@@ -1,0 +1,17 @@
+# Text files: git decides, and stores them with LF line endings.
+* text=auto
+
+# Hidden & Dangerous 2 data: binary, never converted, diffed or merged as text.
+# (Both cases: the game's own files use either, e.g. .5DS.)
+*.6ds binary
+*.6DS binary
+*.4ds binary
+*.4DS binary
+*.5ds binary
+*.5DS binary
+*.dta binary
+*.DTA binary
+*.bin binary
+*.BIN binary
+*.ver binary
+*.VER binary
