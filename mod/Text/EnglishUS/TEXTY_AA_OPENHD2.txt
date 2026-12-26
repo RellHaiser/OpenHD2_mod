@@ -103,3 +103,8 @@
 24115    "LOOK FOR UPDATES"
 24116    "Version %s of OpenHD2 is available. This is version %s. Open the download page?"
 24117    "The browser could not be opened. The download page is github.com/RellHaiser/OpenHD2_game/releases"
+24118    "Your mods do not match the server's: %s."
+24119    "items"
+24120    "materials"
+24121    "tires"
+24122    "MATCHING MODS ONLY"

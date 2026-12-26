@@ -103,3 +103,8 @@
 24115    "NACH UPDATES SUCHEN"
 24116    "Version %s von OpenHD2 ist verfügbar. Dies ist Version %s. Download-Seite öffnen?"
 24117    "Der Browser konnte nicht geöffnet werden. Die Download-Seite ist github.com/RellHaiser/OpenHD2_game/releases"
+24118    "Andere Mods als der Server: %s."
+24119    "Gegenstände"
+24120    "Materialien"
+24121    "Reifen"
+24122    "NUR GLEICHE MODS"
