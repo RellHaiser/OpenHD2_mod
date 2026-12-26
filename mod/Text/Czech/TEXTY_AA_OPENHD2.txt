@@ -103,3 +103,8 @@
 24115    "HLEDAT AKTUALIZACE"
 24116    "Je k dispozici OpenHD2 verze %s. Toto je verze %s. Otevøít stránku ke stažení?"
 24117    "Prohlížeè se nepodaøilo otevøít. Stránka ke stažení: github.com/RellHaiser/OpenHD2_game/releases"
+24118    "Jiné mody než server: %s."
+24119    "pøedmìty"
+24120    "materiály"
+24121    "pneumatiky"
+24122    "JEN SHODNÉ MODY"

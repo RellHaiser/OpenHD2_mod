@@ -103,3 +103,8 @@
 24115    "RECHERCHER LES MISES A JOUR"
 24116    "La version %s d'OpenHD2 est disponible. Vous avez la version %s. Ouvrir la page de téléchargement ?"
 24117    "Impossible d'ouvrir le navigateur. La page de téléchargement est github.com/RellHaiser/OpenHD2_game/releases"
+24118    "Mods différents du serveur : %s."
+24119    "objets"
+24120    "matériaux"
+24121    "pneus"
+24122    "MODS IDENTIQUES"
