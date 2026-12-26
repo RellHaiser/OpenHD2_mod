@@ -100,3 +100,6 @@
 24112    "TAILLE DE L'ATH %"
 24113    "GRIMPER SUR LES VEHICULES"
 24114    "OCCLUSION RAPIDE"
+24115    "RECHERCHER LES MISES A JOUR"
+24116    "La version %s d'OpenHD2 est disponible. Vous avez la version %s. Ouvrir la page de téléchargement ?"
+24117    "Impossible d'ouvrir le navigateur. La page de téléchargement est github.com/RellHaiser/OpenHD2_game/releases"

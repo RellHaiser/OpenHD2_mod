@@ -100,3 +100,6 @@
 24112    "HUD-GRÖSSE %"
 24113    "AUF FAHRZEUGE KLETTERN"
 24114    "SCHNELLE VERDECKUNG"
+24115    "NACH UPDATES SUCHEN"
+24116    "Version %s von OpenHD2 ist verfügbar. Dies ist Version %s. Download-Seite öffnen?"
+24117    "Der Browser konnte nicht geöffnet werden. Die Download-Seite ist github.com/RellHaiser/OpenHD2_game/releases"

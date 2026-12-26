@@ -100,3 +100,6 @@
 24112    "DIMENSIONE HUD %"
 24113    "SALIRE SUI VEICOLI"
 24114    "OCCLUSIONE RAPIDA"
+24115    "CERCA AGGIORNAMENTI"
+24116    "È disponibile la versione %s di OpenHD2. Questa è la versione %s. Aprire la pagina di download?"
+24117    "Impossibile aprire il browser. La pagina di download è github.com/RellHaiser/OpenHD2_game/releases"

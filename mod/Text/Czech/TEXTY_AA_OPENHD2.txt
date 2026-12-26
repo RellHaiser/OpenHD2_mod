@@ -100,3 +100,6 @@
 24112    "VELIKOST HUD %"
 24113    "LEZENÍ NA VOZIDLA"
 24114    "RYCHLÉ ZASTÍNÌNÍ"
+24115    "HLEDAT AKTUALIZACE"
+24116    "Je k dispozici OpenHD2 verze %s. Toto je verze %s. Otevøít stránku ke stažení?"
+24117    "Prohlížeè se nepodaøilo otevøít. Stránka ke stažení: github.com/RellHaiser/OpenHD2_game/releases"
