@@ -127,10 +127,11 @@ def _studio_spec(n, rough):
     return broad * (1.0 - 0.45 * rough) + crisp * (1.0 - 0.70 * rough)
 
 
-def metal(c, p, n, AO, d, noise, m, sheen=1.0, nicks=1.0, wear=1.0):
+def metal(c, p, n, AO, d, noise, m, sheen=1.0, nicks=1.0, wear=1.0, halo=1.0):
     """Finished gunmetal: multi-scale bluing/oil patina, organically broken silver edge wear,
     machining grain, directional scratches, crevice grime, and baked overhead studio specular.
-    `nicks`: how strong the bright specks are, less for a surface close to the eye. `wear`: the same for the worn edges."""
+    `nicks`: how strong the bright specks are, less for a surface close to the eye.
+    `wear`: how strong the worn edges are, 1 as in the guide, 0 none. `halo`: the same for the rubbed zone beside them."""
     macro = noise(p * (1.0, 1.0, 0.55), 26, 15)
     big = noise(p, 48, 0)
     mid = noise(p, 165, 1)
@@ -149,7 +150,7 @@ def metal(c, p, n, AO, d, noise, m, sheen=1.0, nicks=1.0, wear=1.0):
 
     # 2. Soft handling rub halo + organically chipped bright steel edge wear
     rub = ss(1.35, 0.12, mm) * (0.30 + 0.70 * ss(0.25, 0.75, mid)) * m
-    c = c * (1.0 - 0.32 * rub[:, None]) + np.array([112.0, 115.0, 120.0]) * (0.32 * rub[:, None])
+    c = c * (1.0 - 0.32 * halo * rub[:, None]) + np.array([112.0, 115.0, 120.0]) * (0.32 * halo * rub[:, None])
 
     wid = 0.14 + 0.55 * ss(0.30, 0.82, 0.55 * mid + 0.45 * fine)
     chip_mask = ss(0.22, 0.54, 0.48 * big + 0.32 * noise(p, 280, 12) + 0.20 * fine)
@@ -191,8 +192,9 @@ def bare(p, n, AO, d, noise):
     return col
 
 
-def walnut(p, n, AO, d, noise, axis, off, seed):
-    """Oiled walnut: lengthwise growth rings, dark streaks, pores, warm amber edge wear, satin sheen."""
+def walnut(p, n, AO, d, noise, axis, off, seed, grain=1.0):
+    """Oiled walnut: lengthwise growth rings, dark streaks, pores, warm amber edge wear, satin sheen.
+    `grain`: how strong streaks and pores are, 1 for walnut, about 0.4 for beech."""
     a = np.array(axis, float)
     a /= np.linalg.norm(a)
     u = np.array([1.0, 0, 0])
@@ -210,11 +212,11 @@ def walnut(p, n, AO, d, noise, axis, off, seed):
     c = (
         np.array([118.0, 70.0, 40.0])
         * (1.0 - (0.06 + 0.22 * noise(q * (1, 1, 0.12), 48, seed + 6))[:, None] * band[:, None])
-        * (0.72 + 0.42 * tone + 0.34 * (streak - 0.5) + 0.22 * (fibre - 0.5))[:, None]
+        * (0.72 + 0.42 * tone + 0.34 * grain * (streak - 0.5) + 0.22 * (fibre - 0.5))[:, None]
     )
-    c = c * (1.0 - 0.36 * ss(0.56, 0.84, streak)[:, None] * np.array([0.8, 1.0, 1.1]))
+    c = c * (1.0 - 0.36 * grain * ss(0.56, 0.84, streak)[:, None] * np.array([0.8, 1.0, 1.1]))
     pore = ss(0.70, 0.82, noise(q * (1, 1, 0.045), 2100, seed + 5)) * (0.45 + 0.55 * band)
-    c *= (1.0 - 0.40 * pore)[:, None]
+    c *= (1.0 - 0.40 * grain * pore)[:, None]
     mm = d * 1e3
     e = ss(1.2, 0.1, mm) * ss(0.28, 0.72, noise(p, 200, 1)) * 0.36
     c = c * (1.0 - e[:, None]) + np.array([168.0, 114.0, 70.0]) * e[:, None]
@@ -227,6 +229,65 @@ def walnut(p, n, AO, d, noise, axis, off, seed):
         c * ((0.32 + 0.68 * np.clip(AO, 0.0, 1.0) ** 1.15) * (0.95 + 0.18 * n[:, 1]))[:, None]
         + (spec * 18.0)[:, None] * np.array([1.05, 0.90, 0.72])
     )
+
+
+def close_to(p, q, reach=0.008, cell=0.002):
+    """Distance (metres, in steps of `cell`, clamped at `reach`) from points `p` to the nearest of the points `q`."""
+    lo = np.minimum(p.min(0), q.min(0)) - reach - cell
+    size = np.ceil((np.maximum(p.max(0), q.max(0)) + reach + cell - lo) / cell).astype(int) + 1
+    near_ = np.zeros(size, bool)
+    near_[tuple(((q - lo) / cell).astype(int).T)] = True
+    steps = int(round(reach / cell))
+    D = np.where(near_, 0, steps).astype("u1")
+    for k in range(1, steps):
+        g = near_.copy()
+        for ax in range(3):
+            g |= np.roll(near_, 1, ax) | np.roll(near_, -1, ax)
+        D[g & ~near_] = k
+        near_ = g
+    return D[tuple(((p - lo) / cell).astype(int).T)] * cell
+
+
+def used_wood(c, p, n, AO, d, noise, seed, steel=None, hands=None, used=1.0):
+    """A soldier's stock instead of a new one, over the colours of `walnut`: uneven and duller, dark where it meets steel and where hands hold it,
+    edges rubbed pale and chipped, dents and scratches along and across the grain.
+    `steel`: points of the metal parts; `hands`: 0 to 1, where it is held; `used`: 0 new, 1 like the worn steel of `metal`."""
+    mm = d * 1e3
+    # the noise lies on a grid: turned and bent here, or its squares show on a large flat side
+    mid = noise(p, 170, seed + 22)
+    bend = np.stack([noise(p, 38, seed + 26 + k) - 0.5 for k in range(3)], -1) * 0.030
+    turned_ = (p + bend) @ np.array([[0.36, 0.48, -0.80], [-0.80, 0.60, 0.0], [0.48, 0.64, 0.60]]).T
+    cloud = 0.5 * noise(turned_, 13, seed + 20) + 0.3 * noise(turned_, 37, seed + 21) + 0.2 * noise(turned_, 90, seed + 29)
+    fine = noise(p, 640, seed + 23)
+    # duller and uneven: dry pale stretches, dark oily ones
+    grey = c.mean(1, keepdims=True) * np.array([1.12, 0.99, 0.86])
+    c = c + (grey - c) * 0.30 * used
+    c = c * (1.0 + used * (0.62 * (cloud - 0.56) + 0.16 * (mid - 0.5)))[:, None]
+    # oil and dirt: seams to the steel, hollows, places that are held
+    dirt = 0.75 * ss(0.92, 0.45, AO)
+    if steel is not None and len(steel):
+        near_steel = close_to(p, steel) * 1e3 + 3.0 * (mid - 0.5)
+        dirt = np.maximum(dirt, 0.85 * ss(6.5, 0.5, near_steel))
+    if hands is not None:
+        dirt = np.maximum(dirt, 0.62 * hands * (0.55 + 0.75 * cloud))
+    dirt = np.clip(dirt * (0.62 + 0.62 * fine) * used, 0, 0.85)[:, None]
+    c = c * (1.0 - dirt) + np.array([38.0, 25.0, 16.0]) * dirt
+    # edges: rubbed band, bare pale wood on the crest, broken into chips
+    rub = ss(1.35, 0.15, mm) * (0.35 + 0.65 * ss(0.3, 0.7, mid))
+    wid = 0.16 + 0.62 * ss(0.35, 0.80, 0.55 * mid + 0.45 * fine)
+    bare_ = ss(wid + 0.2, wid - 0.05, mm) * ss(0.26, 0.50, 0.55 * noise(turned_, 45, seed + 24) + 0.45 * noise(p, 260, seed + 25))
+    k = np.clip(0.26 * rub * used, 0, 1)[:, None]
+    c = c * (1.0 - k) + np.array([140.0, 100.0, 66.0]) * k
+    k = np.clip(0.88 * bare_ * used, 0, 1)[:, None]
+    c = c * (1.0 - k) + np.array([186.0, 146.0, 104.0]) * (0.82 + 0.3 * fine)[:, None] * k
+    # dents, scratches: dark ones with dirt in them, pale fresh ones
+    on = np.ones(len(p), bool)
+    dark = np.clip(scratches(p, n, on, 520, seed + 30, 0.004, 0.030, 0.00022, 0.9) + scratches(p, n, on, 500, seed + 31, 0.0015, 0.008, 0.00018, 0.2), 0, 1)
+    pale = np.clip(scratches(p, n, on, 420, seed + 32, 0.003, 0.022, 0.00016, 0.5), 0, 1)
+    dent = ss(0.86, 0.92, noise(p * (1, 1, 0.35), 520, seed + 33)) * ss(0.42, 0.60, noise(turned_, 30, seed + 34))
+    c = c * (1.0 - used * (0.55 * dark + 0.45 * dent))[:, None]
+    k = np.clip(0.42 * pale * used, 0, 1)[:, None]
+    return c * (1.0 - k) + np.array([170.0, 130.0, 92.0]) * k
 
 
 def _find_bold_font():

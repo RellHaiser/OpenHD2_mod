@@ -20,9 +20,28 @@ if _PDIR not in sys.path:
     sys.path.insert(0, _PDIR)
 
 
+def _fast():
+    """The same function in C (tools/fastnoise), bit for bit, many times faster; None without it."""
+    import ctypes
+    try:
+        f = ctypes.CDLL(str(Path(_PDIR) / "fastnoise" / "fastnoise.dll")).noise3
+    except OSError:
+        return None
+    f.argtypes = [ctypes.c_void_p, ctypes.c_longlong, ctypes.c_float, ctypes.c_longlong, ctypes.c_void_p]
+    f.restype = None
+    return f
+
+
+_FAST = None if os.environ.get("SLOWNOISE") else _fast()
+
+
 def noise(p, s, seed=0):
     """Deterministic 3D value noise at frequency `s`."""
     p = p.astype("f4")
+    if _FAST is not None and p.ndim == 2 and np.ndim(s) == 0:
+        p, r = np.ascontiguousarray(p), np.empty(len(p))
+        _FAST(p.ctypes.data, len(p), float(s), int(seed), r.ctypes.data)
+        return r
     q = p * s
     i = np.floor(q).astype(np.int64)
     f = q - i
@@ -63,6 +82,10 @@ def main():
         noise,
     )
 
+    # `GAIN = (first person, carried)` in the gun file brings the whole texture into the guide's brightness range
+    if "GAIN" in NS:
+        col *= NS["GAIN"]["world" in Path(maps_npz).name]
+
     # Bleed colours 10 px past UV island seams to prevent dark mip/filtering fringes
     for _ in range(10):
         s = np.zeros_like(col)
@@ -74,10 +97,15 @@ def main():
         col[n_fill] = s[n_fill] / w[n_fill][:, None]
         m |= n_fill
 
-    if "FLAT" in NS:
+    # Parts named in FLAT share the texture's corner; faces of other parts packed there keep their paint
+    if NS.get("FLAT"):
         q = int(m.shape[0] * 0.97)
-        col[: m.shape[0] - q, q:] = NS["FLATCOL"]
-        m[: m.shape[0] - q, q:] = True
+        free = np.ones(m.shape, bool)
+        free[z["mask"]] = np.isin(z["ids"], [i for i, n_ in enumerate(names) if n_ in NS["FLAT"]])
+        free[m.shape[0] - q :] = False
+        free[:, :q] = False
+        col[free] = NS["FLATCOL"]
+        m |= free
 
     S = m.shape[0] // 2
     o = np.clip(col.reshape(S, 2, S, 2, 3).mean((1, 3)), 0, 255).astype("u1")
