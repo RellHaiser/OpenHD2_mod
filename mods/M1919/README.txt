@@ -1,0 +1,22 @@
+Browning M1919A4: new models for the stationary guns and the one on the SAS Jeep
+
+In place of the game's own (same names, item 34, same limits of aim; every mission that has them shows the new ones)
+Models/w_1919Crouch.4ds            on the M2 tripod, the gunner crouches: 24,491 vertices near, then three coarser levels (6, 15, 32 m)
+Models/la_Jeepsas.4ds              the SAS Jeep: only the gun, its fork, bracket, ammunition box and belt are new (27,098 vertices for them)
+Models/cla_jeepsas.4ds             the Jeep's wreck, with the burnt gun
+Models/*_f0N_00.5DS                their shots: small recoil, the bolt's handle and the belt move, a little shake
+
+For missions to place, as in the older mod HD2_M1919_FrontSights (same names, poses and limits)
+Models/w_1919Lie.4ds               low tripod, the gunner lies: 25,015
+Models/w_1919Stand.4ds             long legs, the gunner stands: 24,498
+Tables/anim.sav                    the older mod's table; only w_1919Lie needs it
+
+Maps/w_m1919gun, w_m1919mnt (2048), w_m1919belt (512), w_m1919lod (far levels), w_m1919bur, w_m1919bul (the wreck's)
+                                   all new names: no texture of the game is replaced
+
+Where to see them   tripod: Tutorial, Sicily 2, Normandy 3 (multiplayer)
+                    Jeep: Africa 1 to 3, Libya 1 to 3, Burgundy 3
+Test_Range                         a Tutorial with both the lying gun (on the ground ahead of the start) and the standing one (in the
+                                   firing range), its doors open and its scripts off; for testing only: Missions/TUTORIAL and Scripts/TUTORIAL
+
+Built by tools/build_m1919.py.

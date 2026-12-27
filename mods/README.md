@@ -1,0 +1,38 @@
+# Weapon mods
+
+Each folder is a mod of its own, laid out like the game's folder. Its `README.txt` says what every file is.
+
+| Mod | What it is | Item |
+|---|---|---|
+| [`MG34`](MG34) | MG 34 with the Gurttrommel 34, carried, with a reload of its own | 309 |
+| [`MG34_Lafette`](MG34_Lafette) | MG 34 on the Lafette 34, for missions to place | 361 |
+| [`MG34_Ground`](MG34_Ground) | MG 34s on the bipod (gunner standing or lying) and on the anti-aircraft tripod. Needs `MG34_Lafette` | 361 |
+| [`MG42`](MG42) | New models for the game's stationary MG 42s, and a carried MG 42 | 33, 362 |
+| [`M1919`](M1919) | Browning M1919A4: the game's on its tripod and on the SAS Jeep, and two more for missions to place | 34 |
+
+They are made with the scripts in `tools` from the models in [`source_models`](../source_models), as `docs/Weapon_Pipeline.md` describes. Our own meshes and textures are on
+the rigs of the game's weapons. The Jeep is the game's, with a new gun.
+
+## Installing
+
+Copy the mod's folders (`Models`, `Maps`, `Tables` ...) into the game's, after a backup of what they replace, and delete the textures' caches in `Maps` that its `README.txt` names.
+In multiplayer everyone needs the same item table.
+
+**The tables replace each other.** `Tables/items.sav`, `Tables/FpvAnims.sav` and `mpmaplist.txt` are whole files, made from the ones of HD2_ItemMod_NWM (the MG 42's `Tables/FpvAnims.sav`
+from another installation's). With more than one mod take the MG 42's, which have the items of all of them. OpenHD2 reads `Tables/OpenHD2/items.toml` instead, where the MG 42's is the
+complete one too.
+
+## The test maps
+
+`Missions/MG34_*` hold only the files we changed. The rest is the game's and not here. To play one, unpack the mission it is made from out of your own game (`missions.dta` and
+`Scripts.dta`, then `Patch.dta` over them) under the new name, and copy the mod's two files over it:
+
+| Map | In | Made from `Missions/` and `Scripts/` |
+|---|---|---|
+| `MG34_Test` | `MG34_Lafette` | `Africa1_mp` |
+| `MG34_Stand` | `MG34_Ground` | `Africa1_obj` |
+| `MG34_Lie` | `MG34_Ground` | `Africa3_mp` (has no scripts) |
+| `MG34_Tower` | `MG34_Ground` | `Arctic1_obj` |
+
+`mpmaplist.txt` lists these maps. Without them leave it out, or the game offers maps that are not there.
+`M1919/Test_Range` needs nothing else: the game takes the rest of its Tutorial from its archives. Remove it after testing.

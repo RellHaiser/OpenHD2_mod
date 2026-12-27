@@ -1,0 +1,2992 @@
+<MAP_LIST>
+    <GAMESTYLE  type="deathmatch">
+        <MAP  name="Africa1"  dir="Africa1_mp">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="3"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="5"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="8"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="12"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="16"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="23"  item_num="1"  ammo_num="50"/>
+                <ITEM  item_id="24"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="25"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="31"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="5"/>
+                <ITEM  item_id="61"  item_num="5"/>
+                <ITEM  item_id="62"  item_num="5"/>
+                <ITEM  item_id="63"  item_num="5"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="114"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="119"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="139"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="140"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="141"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="143"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="157"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="228"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+				<ITEM  item_id="285"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="286"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="287"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="288"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="289"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="290"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="291"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="292"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="293"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="294"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="295"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="296"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="297"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="298"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="299"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="300"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="301"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="302"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="303"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="304"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="305"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="306"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="307"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="308"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="309"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="310"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="311"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="312"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="313"  item_num="1"  ammo_num="10" />
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+        </MAP>
+        <MAP  name="MG34 Test"  dir="MG34_Test">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="3"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="5"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="8"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="12"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="16"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="23"  item_num="1"  ammo_num="50"/>
+                <ITEM  item_id="24"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="25"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="31"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="5"/>
+                <ITEM  item_id="61"  item_num="5"/>
+                <ITEM  item_id="62"  item_num="5"/>
+                <ITEM  item_id="63"  item_num="5"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="114"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="119"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="139"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="140"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="141"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="143"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="157"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="228"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+				<ITEM  item_id="285"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="286"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="287"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="288"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="289"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="290"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="291"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="292"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="293"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="294"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="295"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="296"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="297"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="298"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="299"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="300"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="301"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="302"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="303"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="304"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="305"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="306"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="307"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="308"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="309"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="310"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="311"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="312"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="313"  item_num="1"  ammo_num="10" />
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+        </MAP>
+        <MAP  name="Africa3"  dir="Africa3_mp">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="3"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="5"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="8"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="12"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="16"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="23"  item_num="1"  ammo_num="50"/>
+                <ITEM  item_id="24"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="25"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="31"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="5"/>
+                <ITEM  item_id="61"  item_num="5"/>
+                <ITEM  item_id="62"  item_num="5"/>
+                <ITEM  item_id="63"  item_num="5"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="114"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="119"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="139"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="140"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="141"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="143"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="157"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="228"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+        </MAP>
+        <MAP  name="MG34 Lie"  dir="MG34_Lie">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="3"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="5"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="8"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="12"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="16"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="23"  item_num="1"  ammo_num="50"/>
+                <ITEM  item_id="24"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="25"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="31"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="5"/>
+                <ITEM  item_id="61"  item_num="5"/>
+                <ITEM  item_id="62"  item_num="5"/>
+                <ITEM  item_id="63"  item_num="5"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="114"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="119"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="139"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="140"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="141"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="143"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="157"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="228"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+        </MAP>
+        <MAP  name="Africa5"  dir="Africa5_mp">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="3"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="5"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="8"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="12"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="16"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="23"  item_num="1"  ammo_num="50"/>
+                <ITEM  item_id="24"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="25"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="31"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="38"  item_num="1"/>
+                <ITEM  item_id="39"  item_num="1"  ammo_num="5"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="5"/>
+                <ITEM  item_id="61"  item_num="5"/>
+                <ITEM  item_id="62"  item_num="5"/>
+                <ITEM  item_id="63"  item_num="5"/>
+                <ITEM  item_id="66"  item_num="1"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="71"  item_num="1"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="114"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="119"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="139"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="140"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="141"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="143"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="157"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="228"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+<ITEM  item_id="285"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="286"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="287"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="288"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="289"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="290"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="291"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="292"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="293"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="294"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="295"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="296"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="297"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="298"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="299"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="300"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="301"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="302"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="303"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="304"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="305"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="306"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="307"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="308"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="309"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="310"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="311"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="312"  item_num="1"  ammo_num="10" />
+<ITEM  item_id="313"  item_num="1"  ammo_num="10" />
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+        </MAP>
+        <MAP  name="Arctic1"  dir="Arctic1_mp">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="3"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="5"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="8"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="12"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="16"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="23"  item_num="1"  ammo_num="50"/>
+                <ITEM  item_id="24"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="25"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="31"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="59"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="5"/>
+                <ITEM  item_id="61"  item_num="5"/>
+                <ITEM  item_id="62"  item_num="5"/>
+                <ITEM  item_id="63"  item_num="5"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="122"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="125"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="126"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="127"  item_num="1"/>
+                <ITEM  item_id="128"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="136"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="154"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="167"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="222"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+        </MAP>
+        <MAP  name="Arctic2"  dir="Arctic2_mp">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="3"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="5"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="8"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="12"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="16"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="23"  item_num="1"  ammo_num="50"/>
+                <ITEM  item_id="24"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="25"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="31"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="5"/>
+                <ITEM  item_id="61"  item_num="5"/>
+                <ITEM  item_id="62"  item_num="5"/>
+                <ITEM  item_id="63"  item_num="5"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="122"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="125"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="126"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="127"  item_num="1"/>
+                <ITEM  item_id="128"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="136"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="154"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="167"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="222"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+        </MAP>
+        <MAP  name="Burma1"  dir="Burma1_mp">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="3"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="5"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="8"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="12"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="16"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="23"  item_num="1"  ammo_num="50"/>
+                <ITEM  item_id="24"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="25"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="31"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="5"/>
+                <ITEM  item_id="61"  item_num="5"/>
+                <ITEM  item_id="62"  item_num="5"/>
+                <ITEM  item_id="63"  item_num="5"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="101"  item_num="1"/>
+                <ITEM  item_id="115"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="118"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="120"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="123"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="129"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="131"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="132"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="162"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="168"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+        </MAP>
+        <MAP  name="Czech3"  dir="Czech3_mp">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="3"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="5"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="8"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="12"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="16"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="23"  item_num="1"  ammo_num="50"/>
+                <ITEM  item_id="24"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="25"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="31"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="59"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="5"/>
+                <ITEM  item_id="61"  item_num="5"/>
+                <ITEM  item_id="62"  item_num="5"/>
+                <ITEM  item_id="63"  item_num="5"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="95"  item_num="1"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="115"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="118"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="123"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="129"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="131"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="132"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="137"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="138"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="152"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="153"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="159"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="168"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="222"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+        </MAP>
+        <MAP  name="Normandy"  dir="Normandy_mp">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="3"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="5"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="8"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="12"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="16"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="23"  item_num="1"  ammo_num="50"/>
+                <ITEM  item_id="24"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="25"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="31"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="5"/>
+                <ITEM  item_id="61"  item_num="5"/>
+                <ITEM  item_id="62"  item_num="5"/>
+                <ITEM  item_id="63"  item_num="5"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="115"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="118"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="123"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="129"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="131"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="138"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="144"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="145"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="152"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="153"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="168"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="169"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="222"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+        </MAP>
+        <MAP  name="Burgundy3"  dir="Burgundy3_mp">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="23"  item_num="1"  ammo_num="50"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="38"  item_num="1"/>
+                <ITEM  item_id="39"  item_num="1"  ammo_num="5"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="1"/>
+                <ITEM  item_id="61"  item_num="1"/>
+                <ITEM  item_id="62"  item_num="1"/>
+                <ITEM  item_id="63"  item_num="1"/>
+                <ITEM  item_id="66"  item_num="2"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="71"  item_num="1"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="115"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="118"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="123"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="129"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="131"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="138"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="144"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="145"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="152"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="153"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="168"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="169"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="222"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+             <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+        </MAP>
+        <MAP  name="Libya1"  dir="Libye1_mp">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="3"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="5"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="8"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="12"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="16"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="23"  item_num="1"  ammo_num="50"/>
+                <ITEM  item_id="24"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="25"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="31"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="2"/>
+                <ITEM  item_id="61"  item_num="2"/>
+                <ITEM  item_id="62"  item_num="2"/>
+                <ITEM  item_id="63"  item_num="2"/>
+                <ITEM  item_id="70"  item_num="1"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="114"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="119"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="139"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="140"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="141"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="143"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="157"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="228"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="266"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="267"  item_num="1"  ammo_num="1"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+        </MAP>
+        <MAP  name="Poland"  dir="London_mp">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="3"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="5"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="8"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="12"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="16"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="23"  item_num="1"  ammo_num="50"/>
+                <ITEM  item_id="24"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="25"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="31"  item_num="1"  ammo_num="20"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="59"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="2"/>
+                <ITEM  item_id="61"  item_num="2"/>
+                <ITEM  item_id="62"  item_num="2"/>
+                <ITEM  item_id="63"  item_num="2"/>
+                <ITEM  item_id="70"  item_num="1"/>
+                <ITEM  item_id="95"  item_num="1"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="115"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="118"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="123"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="129"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="131"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="132"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="137"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="138"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="152"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="153"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="159"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="168"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="222"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+        </MAP>
+    </GAMESTYLE>
+    <GAMESTYLE  type="teamplay">
+        <MAP  name="Africa2"  dir="africa2_mp_zone"  mode="FRONTLINE">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="38"  item_num="1"/>
+                <ITEM  item_id="39"  item_num="1"  ammo_num="5"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="2"/>
+                <ITEM  item_id="61"  item_num="4"/>
+                <ITEM  item_id="62"  item_num="2"/>
+                <ITEM  item_id="66"  item_num="1"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="71"  item_num="1"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="114"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="119"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="139"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="140"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="141"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="143"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="157"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="228"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+            <BALANCED  allied="50"  axis="50"/>
+            <AIRCRAFTATACK  allied="0"  axis="1"/>
+        </MAP>
+        <MAP  name="Africa5"  dir="Africa5_mp_zone">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="38"  item_num="1"/>
+                <ITEM  item_id="39"  item_num="1"  ammo_num="5"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="2"/>
+                <ITEM  item_id="61"  item_num="4"/>
+                <ITEM  item_id="62"  item_num="2"/>
+                <ITEM  item_id="66"  item_num="1"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="71"  item_num="1"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="114"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="119"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="139"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="140"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="141"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="143"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="157"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="228"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+            <BALANCED  allied="50"  axis="50"/>
+            <AIRCRAFTATACK  allied="0"  axis="1"/>
+        </MAP>
+        <MAP  name="Alps1"  dir="Alps1_mp_zone"  mode="FRONTLINE">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="1"/>
+                <ITEM  item_id="61"  item_num="1"/>
+                <ITEM  item_id="62"  item_num="1"/>
+                <ITEM  item_id="63"  item_num="1"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="101"  item_num="1"/>
+                <ITEM  item_id="115"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="118"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="123"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="129"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="130"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="131"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="132"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="152"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="153"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="168"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="169"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+            <BALANCED  allied="50"  axis="50"/>
+        </MAP>
+        <MAP  name="Arctic4"  dir="Arctic4_mp_zone">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="2"/>
+                <ITEM  item_id="61"  item_num="4"/>
+                <ITEM  item_id="62"  item_num="2"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="122"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="126"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="127"  item_num="1"/>
+                <ITEM  item_id="128"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="136"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="154"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="167"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="222"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+            <BALANCED  allied="50"  axis="50"/>
+        </MAP>
+        <MAP  name="Burma1"  dir="Burma1_mp_zone">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="3"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="12"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="16"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="2"/>
+                <ITEM  item_id="61"  item_num="2"/>
+                <ITEM  item_id="62"  item_num="2"/>
+                <ITEM  item_id="63"  item_num="2"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="101"  item_num="1"/>
+                <ITEM  item_id="115"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="118"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="120"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="123"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="129"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="131"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="132"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="162"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="168"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+            <BALANCED  allied="50"  axis="50"/>
+        </MAP>
+        <MAP  name="Czech2"  dir="Czech2_mp_zone"  mode="FRONTLINE">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="5"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="8"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="24"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="25"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="31"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="2"/>
+                <ITEM  item_id="61"  item_num="4"/>
+                <ITEM  item_id="62"  item_num="2"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="115"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="118"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="123"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="129"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="131"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="132"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="137"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="138"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="152"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="153"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="159"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="168"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="222"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+            <BALANCED  allied="50"  axis="50"/>
+        </MAP>
+        <MAP  name="Czech4"  dir="Czech4_mp_zone">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="5"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="8"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="24"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="25"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="31"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="38"  item_num="1"/>
+                <ITEM  item_id="39"  item_num="1"  ammo_num="5"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="2"/>
+                <ITEM  item_id="61"  item_num="4"/>
+                <ITEM  item_id="62"  item_num="2"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="71"  item_num="1"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="115"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="118"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="123"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="129"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="131"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="132"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="137"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="138"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="152"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="153"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="159"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="168"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="222"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+            <BALANCED  allied="50"  axis="50"/>
+        </MAP>
+        <MAP  name="Czech5"  dir="Czech5_mp_zone">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="5"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="8"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="24"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="25"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="31"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="2"/>
+                <ITEM  item_id="61"  item_num="4"/>
+                <ITEM  item_id="62"  item_num="2"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="115"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="118"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="123"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="129"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="131"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="132"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="137"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="138"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="152"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="153"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="159"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="168"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="222"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+            <BALANCED  allied="50"  axis="50"/>
+        </MAP>
+        <MAP  name="Czech6"  dir="Czech6_mp_zone">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="5"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="8"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="24"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="25"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="31"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="38"  item_num="1"/>
+                <ITEM  item_id="39"  item_num="1"  ammo_num="5"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="2"/>
+                <ITEM  item_id="61"  item_num="4"/>
+                <ITEM  item_id="62"  item_num="2"/>
+                <ITEM  item_id="66"  item_num="1"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="71"  item_num="1"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="115"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="118"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="123"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="129"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="131"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="132"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="137"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="138"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="152"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="153"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="159"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="168"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="222"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+            <BALANCED  allied="50"  axis="50"/>
+        </MAP>
+        <MAP  name="Normandy2"  dir="Normandy2_mp_zone"  mode="FRONTLINE">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="1"/>
+                <ITEM  item_id="61"  item_num="1"/>
+                <ITEM  item_id="62"  item_num="1"/>
+                <ITEM  item_id="63"  item_num="1"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="115"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="118"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="123"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="129"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="131"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="138"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="144"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="145"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="152"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="153"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="168"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="169"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="222"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+            <BALANCED  allied="50"  axis="50"/>
+        </MAP>
+        <MAP  name="Normandy2B"  dir="Normandy2b_mp_zone"  mode="FRONTLINE">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="1"/>
+                <ITEM  item_id="61"  item_num="1"/>
+                <ITEM  item_id="62"  item_num="1"/>
+                <ITEM  item_id="63"  item_num="1"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="115"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="118"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="123"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="129"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="131"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="138"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="144"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="145"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="152"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="153"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="168"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="169"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="222"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+            <BALANCED  allied="50"  axis="50"/>
+        </MAP>
+        <MAP  name="Normandy3"  dir="Normandy3_mp" mode="FRONTLINE">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="38"  item_num="1"/>
+                <ITEM  item_id="39"  item_num="1"  ammo_num="5"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="1"/>
+                <ITEM  item_id="61"  item_num="1"/>
+                <ITEM  item_id="62"  item_num="1"/>
+                <ITEM  item_id="63"  item_num="1"/>
+                <ITEM  item_id="66"  item_num="2"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="71"  item_num="1"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="115"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="118"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="123"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="129"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="131"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="138"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="144"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="145"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="152"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="153"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="168"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="169"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="222"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+            <BALANCED  allied="50"  axis="50"/>
+        </MAP>
+        <MAP  name="Ardennes2"  dir="Ardens2_mp_zone"  mode="FRONTLINE">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="2"/>
+                <ITEM  item_id="61"  item_num="4"/>
+                <ITEM  item_id="62"  item_num="2"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="122"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="126"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="127"  item_num="1"/>
+                <ITEM  item_id="128"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="136"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="154"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="167"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="222"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+            <BALANCED  allied="50"  axis="50"/>
+        </MAP>
+        <MAP  name="Alps3"  dir="alps3_mp_zone"  mode="FRONTLINE">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="1"/>
+                <ITEM  item_id="61"  item_num="1"/>
+                <ITEM  item_id="62"  item_num="1"/>
+                <ITEM  item_id="63"  item_num="1"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="101"  item_num="1"/>
+                <ITEM  item_id="115"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="118"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="123"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="129"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="130"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="131"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="132"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="152"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="153"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="168"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="169"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+            <BALANCED  allied="50"  axis="50"/>
+        </MAP>
+        <MAP  name="Normandy4"  dir="Normandy4_mp_zone"  mode="FRONTLINE">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="38"  item_num="1"/>
+                <ITEM  item_id="39"  item_num="1"  ammo_num="5"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="1"/>
+                <ITEM  item_id="61"  item_num="1"/>
+                <ITEM  item_id="62"  item_num="1"/>
+                <ITEM  item_id="63"  item_num="1"/>
+                <ITEM  item_id="66"  item_num="2"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="71"  item_num="1"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="115"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="118"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="123"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="129"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="131"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="138"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="144"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="145"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="152"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="153"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="168"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="169"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="222"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+            <BALANCED  allied="50"  axis="50"/>
+        </MAP>
+    </GAMESTYLE>
+    <GAMESTYLE  type="hd2multiplayer">
+        <MAP  name="Africa1"  dir="Africa1_obj">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="2"/>
+                <ITEM  item_id="61"  item_num="4"/>
+                <ITEM  item_id="62"  item_num="2"/>
+                <ITEM  item_id="68"  item_num="5"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="114"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="119"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="139"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="140"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="141"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="143"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="157"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="228"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+            <BALANCED  allied="60"  axis="40"/>
+            <OBJECTIVE  allied_text="8001"  axis_text="8011"  value="03"/>
+            <OBJECTIVE  allied_text="8002"  axis_text="8012"  value="05"/>
+            <OBJECTIVE  type="VIP"  allied_text="8003"  axis_text="8013"  value="05"  vip_uniform_id="146"/>
+        </MAP>
+        <MAP  name="MG34 Stand"  dir="MG34_Stand">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="2"/>
+                <ITEM  item_id="61"  item_num="4"/>
+                <ITEM  item_id="62"  item_num="2"/>
+                <ITEM  item_id="68"  item_num="5"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="114"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="119"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="139"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="140"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="141"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="143"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="157"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="228"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+            <BALANCED  allied="60"  axis="40"/>
+            <OBJECTIVE  allied_text="8001"  axis_text="8011"  value="03"/>
+            <OBJECTIVE  allied_text="8002"  axis_text="8012"  value="05"/>
+            <OBJECTIVE  type="VIP"  allied_text="8003"  axis_text="8013"  value="05"  vip_uniform_id="146"/>
+        </MAP>
+        <MAP  name="Africa3"  dir="Africa3_obj">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="2"/>
+                <ITEM  item_id="61"  item_num="4"/>
+                <ITEM  item_id="62"  item_num="2"/>
+                <ITEM  item_id="68"  item_num="5"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="114"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="119"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="139"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="140"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="141"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="143"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="157"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="228"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+            <BALANCED  allied="50"  axis="50"/>
+            <OBJECTIVE  allied_text="8021"  axis_text="8031"  value="03"/>
+            <OBJECTIVE  allied_text="8022"  axis_text="8032"  value="03"/>
+        </MAP>
+        <MAP  name="Africa4"  dir="Africa4_obj">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="2"/>
+                <ITEM  item_id="61"  item_num="4"/>
+                <ITEM  item_id="62"  item_num="2"/>
+                <ITEM  item_id="68"  item_num="5"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="114"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="119"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="139"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="140"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="141"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="143"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="157"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="228"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+            <BALANCED  allied="60"  axis="40"/>
+            <OBJECTIVE  side="AXIS"  allied_text="8051"  axis_text="8041"  value="03"/>
+            <OBJECTIVE  side="AXIS"  allied_text="8052"  axis_text="8042"  value="03"/>
+        </MAP>
+        <MAP  name="Arctic1"  dir="Arctic1_obj">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="59"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="2"/>
+                <ITEM  item_id="61"  item_num="4"/>
+                <ITEM  item_id="62"  item_num="2"/>
+                <ITEM  item_id="68"  item_num="5"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="122"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="125"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="126"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="127"  item_num="1"/>
+                <ITEM  item_id="128"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="136"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="154"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="167"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="222"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+            <BALANCED  allied="50"  axis="50"/>
+            <OBJECTIVE  allied_text="8061"  axis_text="8074"  value="03"/>
+            <OBJECTIVE  allied_text="8062"  axis_text="8075"  value="03"/>
+            <OBJECTIVE  allied_text="8071"  axis_text="8076"  value="03"/>
+            <OBJECTIVE  allied_text="8072"  axis_text="8077"  value="03"/>
+            <OBJECTIVE  allied_text="8073"  axis_text="8078"  value="03"/>
+        </MAP>
+        <MAP  name="MG34 Tower"  dir="MG34_Tower">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="59"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="2"/>
+                <ITEM  item_id="61"  item_num="4"/>
+                <ITEM  item_id="62"  item_num="2"/>
+                <ITEM  item_id="68"  item_num="5"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="122"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="125"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="126"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="127"  item_num="1"/>
+                <ITEM  item_id="128"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="136"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="154"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="167"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="222"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+            <BALANCED  allied="50"  axis="50"/>
+            <OBJECTIVE  allied_text="8061"  axis_text="8074"  value="03"/>
+            <OBJECTIVE  allied_text="8062"  axis_text="8075"  value="03"/>
+            <OBJECTIVE  allied_text="8071"  axis_text="8076"  value="03"/>
+            <OBJECTIVE  allied_text="8072"  axis_text="8077"  value="03"/>
+            <OBJECTIVE  allied_text="8073"  axis_text="8078"  value="03"/>
+        </MAP>
+        <MAP  name="Arctic3"  dir="Arctic3_obj">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="59"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="2"/>
+                <ITEM  item_id="61"  item_num="4"/>
+                <ITEM  item_id="62"  item_num="2"/>
+                <ITEM  item_id="68"  item_num="6"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="122"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="125"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="126"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="127"  item_num="1"/>
+                <ITEM  item_id="128"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="136"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="154"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="167"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="222"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+            <BALANCED  allied="50"  axis="50"/>
+            <OBJECTIVE  type="VIP"  side="AXIS"  allied_text="8093"  axis_text="8081"  value="07"  vip_uniform_id="128"/>
+            <OBJECTIVE  side="AXIS"  allied_text="8094"  axis_text="8082"  value="05"/>
+            <OBJECTIVE  side="AXIS"  allied_text="8095"  axis_text="8091"  value="04"/>
+            <OBJECTIVE  side="AXIS"  allied_text="8096"  axis_text="8092"  value="02"/>
+        </MAP>
+        <MAP  name="Burma1"  dir="Burma1_obj">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="3"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="12"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="16"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="2"/>
+                <ITEM  item_id="61"  item_num="2"/>
+                <ITEM  item_id="62"  item_num="2"/>
+                <ITEM  item_id="63"  item_num="2"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="101"  item_num="1"/>
+                <ITEM  item_id="115"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="118"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="120"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="123"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="129"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="131"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="132"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="162"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="168"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+            <BALANCED  allied="50"  axis="50"/>
+            <OBJECTIVE  allied_text="8102"  axis_text="8112"  value="04"/>
+            <OBJECTIVE  allied_text="8104"  axis_text="8114"  value="02"/>
+            <OBJECTIVE  allied_text="8105"  axis_text="8115"  value="05"/>
+        </MAP>
+        <MAP  name="Burma2"  dir="Burma2_obj">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="3"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="12"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="16"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="2"/>
+                <ITEM  item_id="61"  item_num="2"/>
+                <ITEM  item_id="62"  item_num="2"/>
+                <ITEM  item_id="63"  item_num="2"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="101"  item_num="1"/>
+                <ITEM  item_id="115"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="118"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="120"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="123"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="129"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="131"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="132"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="162"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="168"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+            <BALANCED  allied="50"  axis="50"/>
+            <OBJECTIVE  allied_text="8121"  axis_text="8131"  value="02"/>
+            <OBJECTIVE  allied_text="8122"  axis_text="8132"  value="02"/>
+            <OBJECTIVE  allied_text="8123"  axis_text="8133"  value="06"/>
+            <AIRCRAFTATACK  allied="0"  axis="1"/>
+        </MAP>
+        <MAP  name="Czech1"  dir="Czech1_obj">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="5"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="8"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="24"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="25"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="31"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="2"/>
+                <ITEM  item_id="61"  item_num="4"/>
+                <ITEM  item_id="62"  item_num="2"/>
+                <ITEM  item_id="68"  item_num="2"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="95"  item_num="1"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="115"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="118"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="123"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="129"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="131"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="132"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="137"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="138"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="152"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="153"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="159"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="168"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="222"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+            <BALANCED  allied="50"  axis="50"/>
+            <OBJECTIVE  allied_text="8142"  axis_text="8152"  value="03"/>
+            <OBJECTIVE  allied_text="8141"  axis_text="8151"  value="03"/>
+        </MAP>
+        <MAP  name="Czech2"  dir="Czech2_obj">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="5"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="8"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="24"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="25"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="31"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="2"/>
+                <ITEM  item_id="61"  item_num="4"/>
+                <ITEM  item_id="62"  item_num="2"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="95"  item_num="1"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="115"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="118"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="123"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="129"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="131"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="132"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="137"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="138"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="152"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="153"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="159"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="168"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="222"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+            <BALANCED  allied="60"  axis="40"/>
+            <OBJECTIVE  allied_text="8161"  axis_text="8171"  value="03"/>
+            <OBJECTIVE  type="VIP"  allied_text="8162"  axis_text="8172"  value="03"  vip_uniform_id="146"/>
+        </MAP>
+        <MAP  name="Czech3"  dir="Czech3_obj">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="5"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="8"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="24"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="25"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="31"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="59"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="2"/>
+                <ITEM  item_id="61"  item_num="4"/>
+                <ITEM  item_id="62"  item_num="2"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="95"  item_num="1"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="115"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="118"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="123"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="129"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="131"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="132"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="137"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="138"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="152"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="153"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="159"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="168"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="222"  item_num="1"/>
+                <ITEM  item_id="229"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+            <BALANCED  allied="50"  axis="50"/>
+            <OBJECTIVE  type="VIP"  allied_text="8181"  axis_text="8191"  value="04"  vip_uniform_id="146"/>
+            <OBJECTIVE  allied_text="8182"  axis_text="8192"  value="05"/>
+        </MAP>
+        <MAP  name="Alps3"  dir="Alps3_obj">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="1"/>
+                <ITEM  item_id="61"  item_num="1"/>
+                <ITEM  item_id="62"  item_num="1"/>
+                <ITEM  item_id="63"  item_num="1"/>
+                <ITEM  item_id="68"  item_num="2"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="101"  item_num="1"/>
+                <ITEM  item_id="115"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="118"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="123"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="129"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="130"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="131"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="132"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="152"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="153"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="168"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="169"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+            <BALANCED  allied="50"  axis="50"/>
+            <OBJECTIVE  side="AXIS"  allied_text="15011"  axis_text="15003"  value="02"/>
+            <OBJECTIVE  side="AXIS"  allied_text="15010"  axis_text="15004"  value="02"/>
+            <OBJECTIVE  side="AXIS"  allied_text="15002"  axis_text="15001"  value="02"/>
+        </MAP>
+        <MAP  name="Ardennes1"  dir="Ardens1_obj">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="38"  item_num="2"/>
+                <ITEM  item_id="39"  item_num="1"  ammo_num="3"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="2"/>
+                <ITEM  item_id="61"  item_num="4"/>
+                <ITEM  item_id="62"  item_num="2"/>
+                <ITEM  item_id="66"  item_num="1"/>
+                <ITEM  item_id="68"  item_num="3"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="122"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="125"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="126"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="127"  item_num="1"/>
+                <ITEM  item_id="128"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="136"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="154"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="167"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="222"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
+            <BALANCED  allied="50"  axis="50"/>
+            <OBJECTIVE  allied_text="15020"  axis_text="15030"  value="03"/>
+            <OBJECTIVE  allied_text="15021"  axis_text="15031"  value="03"/>
+            <OBJECTIVE  allied_text="15022"  axis_text="15032"  value="03"/>
+        </MAP>
+    </GAMESTYLE>
+    <GAMESTYLE  type="cooperative">
+        <MAP  name="Brest"  dir="Co_Brest" desc="17820">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="38"  item_num="1"/>
+                <ITEM  item_id="39"  item_num="1"  ammo_num="5"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="1"/>
+                <ITEM  item_id="61"  item_num="1"/>
+                <ITEM  item_id="62"  item_num="1"/>
+                <ITEM  item_id="63"  item_num="1"/>
+                <ITEM  item_id="66"  item_num="2"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="71"  item_num="1"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="115"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="118"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="123"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="129"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="131"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="138"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="144"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="145"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="152"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="153"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="168"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="169"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="222"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Allied sniper" "Allied rifleman" "Allied heavy gunner" "Allied assault gunner"</ALLOWEDPRESETS>
+            <OBJECTIVE  allied_text="15500"  axis_text="15500"  value="03"/>
+            <OBJECTIVE  allied_text="15506"  axis_text="15506"  value="03"/>
+            <OBJECTIVE  allied_text="15503"  axis_text="15503"  value="03"/>
+            <OBJECTIVE  allied_text="15501"  axis_text="15501"  value="03"/>
+        </MAP>
+        <MAP  name="Libya1"  dir="Co_Libye1" desc="17821">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="2"/>
+                <ITEM  item_id="61"  item_num="4"/>
+                <ITEM  item_id="62"  item_num="2"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="114"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="119"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="139"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="140"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="141"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="143"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="157"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="228"  item_num="1"/>
+                <ITEM  item_id="229"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Allied rifleman" "Allied heavy gunner" "Allied assault gunner"</ALLOWEDPRESETS>
+            <OBJECTIVE  allied_text="15510"  axis_text="15510"  value="03"/>
+            <OBJECTIVE  allied_text="15518"  axis_text="15518"  value="03"/>
+            <OBJECTIVE  allied_text="15514"  axis_text="15514"  value="03"/>
+            <OBJECTIVE  allied_text="15515"  axis_text="15515"  value="03"/>
+            <OBJECTIVE  allied_text="15519"  axis_text="15519"  value="03"/>
+            <OBJECTIVE  allied_text="15509"  axis_text="15509"  value="03"/>
+        </MAP>
+        <MAP  name="Libya2"  dir="Co_Libye2" desc="17822">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="39"  item_num="1"  ammo_num="5"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="2"/>
+                <ITEM  item_id="61"  item_num="4"/>
+                <ITEM  item_id="62"  item_num="2"/>
+                <ITEM  item_id="66"  item_num="1"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="114"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="119"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="139"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="140"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="141"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="143"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="157"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="228"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Allied rifleman" "Allied heavy gunner" "Allied assault gunner"</ALLOWEDPRESETS>
+            <OBJECTIVE  allied_text="15520"  axis_text="15520"  value="03"/>
+            <OBJECTIVE  allied_text="15521"  axis_text="15521"  value="03"/>
+        </MAP>
+        <MAP  name="Libya3"  dir="Co_Libye3" desc="17823">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="2"/>
+                <ITEM  item_id="61"  item_num="4"/>
+                <ITEM  item_id="62"  item_num="2"/>
+                <ITEM  item_id="66"  item_num="1"/>
+                <ITEM  item_id="68"  item_num="1"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="114"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="119"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="139"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="140"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="141"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="143"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="157"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="228"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Allied rifleman" "Allied heavy gunner" "Allied assault gunner"</ALLOWEDPRESETS>
+            <OBJECTIVE  allied_text="15535"  axis_text="15535"  value="03"/>
+            <OBJECTIVE  allied_text="15536"  axis_text="15536"  value="03"/>
+            <OBJECTIVE  allied_text="15530"  axis_text="15530"  value="03"/>
+            <OBJECTIVE  allied_text="15537"  axis_text="15537"  value="03"/>
+            <OBJECTIVE  allied_text="15538"  axis_text="15538"  value="03"/>
+            <OBJECTIVE  allied_text="15531"  axis_text="15531"  value="03"/>
+            <OBJECTIVE  allied_text="15545"  axis_text="15545"  value="03"/>
+            <OBJECTIVE  allied_text="15501"  axis_text="15501"  value="03"/>
+        </MAP>
+        <MAP  name="Sicily1"  dir="Co_Sicily1" desc="17824">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="1"/>
+                <ITEM  item_id="61"  item_num="1"/>
+                <ITEM  item_id="62"  item_num="1"/>
+                <ITEM  item_id="63"  item_num="1"/>
+                <ITEM  item_id="66"  item_num="1"/>
+                <ITEM  item_id="68"  item_num="1"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="115"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="118"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="123"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="129"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="131"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="138"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="144"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="145"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="152"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="153"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="168"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="169"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="222"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Allied sniper" "Allied rifleman" "Allied heavy gunner" "Allied assault gunner"</ALLOWEDPRESETS>
+            <OBJECTIVE  allied_text="15540"  axis_text="15540"  value="03"/>
+            <OBJECTIVE  allied_text="15541"  axis_text="15541"  value="03"/>
+            <OBJECTIVE  allied_text="15542"  axis_text="15542"  value="03"/>
+            <OBJECTIVE  allied_text="15545"  axis_text="15545"  value="03"/>
+            <OBJECTIVE  allied_text="15546"  axis_text="15546"  value="03"/>
+            <OBJECTIVE  allied_text="15547"  axis_text="15547"  value="03"/>
+            <OBJECTIVE  allied_text="15548"  axis_text="15548"  value="03"/>
+        </MAP>
+        <MAP  name="Sicily2"  dir="Co_Sicily2" desc="17825">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="38"  item_num="1"/>
+                <ITEM  item_id="39"  item_num="1"  ammo_num="5"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="1"/>
+                <ITEM  item_id="61"  item_num="1"/>
+                <ITEM  item_id="62"  item_num="1"/>
+                <ITEM  item_id="63"  item_num="1"/>
+                <ITEM  item_id="66"  item_num="2"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="71"  item_num="1"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="115"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="118"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="123"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="129"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="131"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="138"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="144"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="145"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="152"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="153"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="168"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="169"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="222"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Allied sniper" "Allied rifleman" "Allied heavy gunner" "Allied assault gunner"</ALLOWEDPRESETS>
+            <OBJECTIVE  allied_text="15550"  axis_text="15550"  value="03"/>
+            <OBJECTIVE  allied_text="15553"  axis_text="15553"  value="03"/>
+            <OBJECTIVE  allied_text="15554"  axis_text="15554"  value="03"/>
+            <OBJECTIVE  allied_text="15556"  axis_text="15556"  value="03"/>
+            <OBJECTIVE  allied_text="15557"  axis_text="15557"  value="03"/>
+        </MAP>
+        <MAP  name="Burgundy1"  dir="Co_Burgundy1" desc="17826">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="38"  item_num="1"/>
+                <ITEM  item_id="39"  item_num="1"  ammo_num="5"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="59"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="1"/>
+                <ITEM  item_id="61"  item_num="1"/>
+                <ITEM  item_id="62"  item_num="1"/>
+                <ITEM  item_id="63"  item_num="1"/>
+                <ITEM  item_id="66"  item_num="2"/>
+                <ITEM  item_id="68"  item_num="3"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="71"  item_num="1"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="115"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="118"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="123"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="129"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="131"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="138"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="144"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="145"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="152"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="153"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="168"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="169"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="222"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Allied sniper" "Allied rifleman" "Allied heavy gunner" "Allied assault gunner"</ALLOWEDPRESETS>
+            <OBJECTIVE  allied_text="15560"  axis_text="15560"  value="03"/>
+            <OBJECTIVE  allied_text="15561"  axis_text="15561"  value="03"/>
+            <OBJECTIVE  allied_text="15562"  axis_text="15562"  value="03"/>
+            <OBJECTIVE  allied_text="15563"  axis_text="15563"  value="03"/>
+        </MAP>
+        <MAP  name="Burgundy2"  dir="Co_Burgundy2" desc="17827">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="38"  item_num="1"/>
+                <ITEM  item_id="39"  item_num="1"  ammo_num="5"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="1"/>
+                <ITEM  item_id="61"  item_num="1"/>
+                <ITEM  item_id="62"  item_num="1"/>
+                <ITEM  item_id="63"  item_num="1"/>
+                <ITEM  item_id="66"  item_num="2"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="71"  item_num="1"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="115"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="118"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="123"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="129"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="131"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="138"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="144"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="145"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="152"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="153"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="168"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="169"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="222"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Allied sniper" "Allied rifleman" "Allied heavy gunner" "Allied assault gunner"</ALLOWEDPRESETS>
+            <OBJECTIVE  allied_text="15570"  axis_text="15570"  value="03"/>
+            <OBJECTIVE  allied_text="15571"  axis_text="15571"  value="03"/>
+            <OBJECTIVE  allied_text="15572"  axis_text="15572"  value="03"/>
+            <OBJECTIVE  allied_text="15575"  axis_text="15575"  value="03"/>
+            <OBJECTIVE  allied_text="15576"  axis_text="15576"  value="03"/>
+        </MAP>
+        <MAP  name="Burgundy3"  dir="Co_Burgundy3" desc="17828">
+            <ALLOWEDITEMS  version="0.1">
+                <ITEM  item_id="0"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="1"  item_num="1"  ammo_num="10"/>
+                <ITEM  item_id="2"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="4"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="6"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="7"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="10"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="11"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="13"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="14"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="15"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="17"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="18"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="19"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="20"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="21"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="22"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="26"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="28"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="29"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="38"  item_num="1"/>
+                <ITEM  item_id="39"  item_num="1"  ammo_num="5"/>
+                <ITEM  item_id="53"  item_num="1"/>
+                <ITEM  item_id="54"  item_num="5"/>
+                <ITEM  item_id="56"  item_num="1"/>
+                <ITEM  item_id="57"  item_num="1"/>
+                <ITEM  item_id="60"  item_num="1"/>
+                <ITEM  item_id="61"  item_num="1"/>
+                <ITEM  item_id="62"  item_num="1"/>
+                <ITEM  item_id="63"  item_num="1"/>
+                <ITEM  item_id="66"  item_num="2"/>
+                <ITEM  item_id="68"  item_num="1"/>
+                <ITEM  item_id="70"  item_num="2"/>
+                <ITEM  item_id="71"  item_num="1"/>
+                <ITEM  item_id="97"  item_num="1"/>
+                <ITEM  item_id="99"  item_num="1"/>
+                <ITEM  item_id="115"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="118"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="123"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="124"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="129"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="131"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="138"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="144"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="145"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="152"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="153"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="168"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="169"  item_num="1"  ammo_num="1"/>
+                <ITEM  item_id="222"  item_num="1"/>
+                <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
+                <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
+            </ALLOWEDITEMS>
+            <ALLOWEDPRESETS>"Allied gunner" "Allied sniper" "Allied rifleman" "Allied heavy gunner" "Allied assault gunner"</ALLOWEDPRESETS>
+            <OBJECTIVE  allied_text="15588"  axis_text="15588"  value="03"/>
+            <OBJECTIVE  allied_text="15580"  axis_text="15580"  value="03"/>
+            <OBJECTIVE  allied_text="15581"  axis_text="15581"  value="03"/>
+            <OBJECTIVE  allied_text="15582"  axis_text="15582"  value="03"/>
+            <OBJECTIVE  allied_text="15584"  axis_text="15584"  value="03"/>
+            <OBJECTIVE  allied_text="15585"  axis_text="15585"  value="03"/>
+            <OBJECTIVE  allied_text="15586"  axis_text="15586"  value="03"/>
+        </MAP>
+    </GAMESTYLE>
+</MAP_LIST>

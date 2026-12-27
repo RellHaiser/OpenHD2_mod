@@ -1,0 +1,16 @@
+MG 34 on the Lafette 34, a stationary gun of its own beside the MG 42 (second build: larger textures, more detail, new paint)
+
+Models/w_mg34Crouch.4ds            the gun: 22,866 vertices near, then 8,824 / 2,209 / 774 (from 6, 15 and 32 m)
+Models/w_mg34Crouch_f00_00.5DS     a shot, as before: recoil in the cradle, the belt moves on by a round
+Maps/w_mg34laf.bmp, w_mg34lafm.bmp 2048: gun, mount. w_mg34belt.bmp, w_mg34laflod.bmp 512: belt, far levels
+Tables/items.sav                   the item mod's table with item 361, "MG 34 Lafette" (mounted MG 42's figures, MG 34 ammunition 201)
+Tables/OpenHD2/items.toml          items 201, 309 and 361 for OpenHD2, without an items.sav. The original game does not read it.
+Missions/MG34_Test, mpmaplist.txt
+                                   the game's deathmatch map Africa1 with four of its six MG 42s turned into MG 34s; for testing only.
+                                   Only the two files that differ are here. For the rest see "The test maps" in ../README.md
+
+When replacing the first build, delete the caches of its textures in Maps: w_mg34laf*, w_mg34belt* ending in .565 or .DX*
+Needs the item mod (its text 525 and picture wi_ge-mg34.bmp). Players and host need the same item table.
+In a mission: place w_mg34Crouch as w_mg42Crouch is placed, and give it item 201 as ammunition.
+Limits: 20 degrees up and down, 45 to each side (the MG 42: 30, 35 and 55).
+Built by tools/build_mg34_lafette.py and tools/add_mounted_mg34.py.
