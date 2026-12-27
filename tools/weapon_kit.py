@@ -249,7 +249,7 @@ def graft_fpv(
                 fr["instance"] = 0
                 fr["lods"] = [_pack_lod(0.0, v, f, 1)]
             else:
-                M = overrides.get(k, R0[k]).copy()
+                M = (overrides[k] if k in overrides else R0[k]).copy()       # a part may be in no animation (cocking piece of the No.4 (T))
                 v_loc = into(v, M)
                 fr["pos"] = tuple(M[3, :3].tolist())
                 fr["rot"] = quat(M[:3, :3])

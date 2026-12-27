@@ -1,2 +1,11 @@
 __pycache__/
 *.pyc
+
+# What the scripts of the guns read and write
+/unpacked/
+/build/
+/tools/guns/*/work/
+/tools/arms/work/
+/tools/arms/pack/
+/tools/natural*.npz
+/tools/fastnoise/*.dll
