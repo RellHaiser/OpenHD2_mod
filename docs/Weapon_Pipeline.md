@@ -21,6 +21,7 @@ the inventory's picture, on the Degtyarev's rig. It runs in Blender without the 
 `tools/build_mg42.py` is one of A2 (the game's stationary MG 42s with new models) and of B1 (a carried MG 42). It uses the MG 34's scripts and only sets
 what is different about the gun: a second weapon of a kind needs a page of numbers, not another script.
 `tools/build_m1919.py` is the example of A2 with a vehicle: the game's Browning on its tripod, and the one on the SAS Jeep ([A gun on a vehicle](#a-gun-on-a-vehicle)).
+`tools/build_m2hb.py` adds a gun to a vehicle that had none, and a second one to the SAS Jeep.
 
 Much of the advice on textures, checks and grips comes from Readher's remakes of the Colt M1911A1, the Parabellum P08 and the Tokarev TT-33. The scripts made
 for them are in `tools/` too, and take a weapon from a description in Python to finished models: [With the scripts](#with-the-scripts). The steps below also say
@@ -451,9 +452,15 @@ Only `fpv_weapon`, its **direct** children and `magazine` are animated: a part b
 - **Look through the sights once with a narrow picture** (a field of view of 14 degrees, from `cameraFPV`): the front blade's tip belongs in the middle of the
   notch or peep. In the wide picture a blade that is an inch too high goes unnoticed. The Browning's was, because its script had taken over the MG 34's
   correction of the front post: when a script builds on another gun's, go through every value that it does not set.
+- **One tripod for three heights:** `posed` in `tools/build_m2hb.py` turns the source's own legs about their hinges until the feet stand on the ground, draws the tubes out, and
+  keeps the feet level. All heights then share one texture. Raise the pintle in its socket by a few centimetres where the receiver touches the head when the muzzle goes up.
+- **An open ammunition box** is under `VERTNN`, and so are the rounds in it: below the barrel they would come through its side at every shot.
 - **A new gun on a map** needs a mission that places it: an actor in the mission's `actors.bin`. The halftrack script replaces the model name
   of actors that are there with one of the same length, the easiest way to try a gun. The gun's ammunition is in the mission's `items.dat`,
   by the actor's name. `tools/add_mounted_mg34.py place` changes both. (Rotations in the mission files have w first, those in a `.4ds` last.)
+- **To move a gun that a mission already has,** give its actor a new name too, in `actors.bin` and `items.dat`. The mission's `check2.bin` ties a checkpoint to the
+  old name, and a gunner who leaves is put there: the lying M2HB, moved to the yard as `Browning`, sent its gunner into the Tutorial's range building. Without such a point they
+  stand half a metre behind the gun.
 
 ## A gun on a vehicle
 
@@ -480,7 +487,12 @@ a vehicle a new gun, change those frames and leave the rest of the file alone (`
 8. **The companions:** the wreck (`c<vehicle>`) has a gun of its own, which needs the new shape from a coarser level and a burnt texture, or the old gun appears when the vehicle
    blows up. Look into `DM<vehicle>` and `s<vehicle>` too. The Jeep's have no gun, so they stay.
 
-A new gun on a vehicle that has none needs the frames too: `tools/build_halftrack_mg42.py` makes them.
+A new gun on a vehicle that has none needs the frames too: `tools/build_halftrack_mg42.py` and `tools/build_m2hb.py` (the US Jeep) make them.
+
+**Only one seated gunner in a vehicle can hold his gun.** The game looks for `LWS` and `RWS` in the whole vehicle, not below the seat, and takes the first it finds
+(`C_HumanWeaponPose::SetSeat`). With two guns both men would hold the same one. Which one is found first depends on the order the engine links the frames in, so leave only one
+pair of these names. The other gunner's seat loses the digit 1 ("sits": `SEAT18` becomes `SEAT8`), and he sits as a passenger does. His gun works as before. `la_JeepsM2` is
+the example. The two guns' animated parts need names of their own too, because a shot finds them by name in the whole vehicle.
 
 ## Animations
 
