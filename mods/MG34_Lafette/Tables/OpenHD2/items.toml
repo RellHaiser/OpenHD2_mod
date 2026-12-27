@@ -1,0 +1,107 @@
+# The MG 34 with the 50 round drum, and the MG 34 on the Lafette tripod: our own items for OpenHD2.
+#
+# This file belongs at Tables\OpenHD2\items.toml. With it OpenHD2 needs no items.sav of a mod for these guns. The original
+# game does not read it and still needs the items.sav. Only one items.toml is read: put these entries into the one
+# there is, if there is one.
+#
+# Still needed beside it: Tables\FpvAnims.sav, for the carried gun's first-person animations (item 309).
+
+# The belt of the MG 34: 50 rounds in the drum. (The tank's MG 34, item 48, uses the same.)
+[items.201]
+weight = 2.26
+team = "axis"
+rounds = 50.0
+
+# Carried
+[items.309]
+record = "animated"
+components = ["firearm", "scope"]
+name = "MG 34"
+text = 525
+model = "w_mg34"
+fpv_model = "w_mg34FPV"
+image = "wi_ge-mg34"
+weight = 14.26
+size = 2
+team = "axis"
+category = 7
+shell_sound = 0
+armed_sound = 40
+pouch = 0
+carry_mode = "lmg"
+behaviour = "lmg"
+attachment = "none"
+ammo_item = 201
+holster_slot = 5                # as the original's machine guns; without it, items after 238 are worn nowhere
+
+[items.309.firearm]
+unknown_0c = 1.0
+damage = 480.0
+shot_sound = 76
+attack_delay = 100.0
+effect = 11
+can_reload = true
+unknown_24 = 0
+projectile_type = 2
+reload_sound = 116
+reload_time = 2640.0
+muzzle_velocity = 765.0
+ideal_range = 84.0
+damage_falloff = 2.0
+aimed_dispersion = 0.27
+unknown_44 = 0.0045
+last_shot_sound = -1
+bolt_sound = -1
+short_name = "mg34"
+unknown_58 = 1.0
+
+[items.309.scope]
+aim_mode = "iron_sights"
+fov_factor = 0.9599311
+front_sight = 0.768             # metres from the eye to the front sight's tip, aimed (the option "Aimed weapon tilt")
+
+# On the Lafette
+[items.361]
+record = "animated"
+components = ["firearm", "scope"]
+name = "MG 34 Lafette"
+text = 525
+model = ""
+fpv_model = ""
+image = "wi_ge-mg34"
+weight = 14.26
+size = 2
+team = "none"
+category = 7
+shell_sound = 0
+armed_sound = 40
+pouch = 0
+carry_mode = "lmg"
+behaviour = "fixed"
+attachment = "none"
+ammo_item = 201
+
+[items.361.firearm]
+unknown_0c = 1.0
+damage = 725.0
+shot_sound = 34
+attack_delay = 100.0
+effect = 65
+can_reload = true
+unknown_24 = 0
+projectile_type = 0
+reload_sound = 38
+reload_time = 4500.0
+muzzle_velocity = 754.0
+ideal_range = 75.4
+damage_falloff = 2.0
+aimed_dispersion = 0.8
+unknown_44 = 0.004
+last_shot_sound = -1
+bolt_sound = -1
+short_name = "MG 42"
+unknown_58 = 1.0
+
+[items.361.scope]
+aim_mode = "iron_sights"
+fov_factor = 1.0471976
