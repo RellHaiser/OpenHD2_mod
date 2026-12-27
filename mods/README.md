@@ -18,9 +18,9 @@ the rigs of the game's weapons. The Jeep is the game's, with a new gun.
 Copy the mod's folders (`Models`, `Maps`, `Tables` ...) into the game's, after a backup of what they replace, and delete the textures' caches in `Maps` that its `README.txt` names.
 In multiplayer everyone needs the same item table.
 
-**The tables replace each other.** `Tables/items.sav`, `Tables/FpvAnims.sav` and `mpmaplist.txt` are whole files, made from the ones of HD2_ItemMod_NWM (the MG 42's `Tables/FpvAnims.sav`
-from another installation's). With more than one mod take the MG 42's, which have the items of all of them. OpenHD2 reads `Tables/OpenHD2/items.toml` instead, where the MG 42's is the
-complete one too.
+**The tables replace each other.** `Tables/items.sav`, `Tables/FpvAnims.sav` and `mpmaplist.txt` are whole files. The item table is HD2_ItemMod_NWM's with our guns added,
+the map list is the game's own with ours. `MG42/Tables_ItemMod_NWM/FpvAnims.sav` is for that mod, `MG42/Tables/FpvAnims.sav` for the game without it. With more than one mod take
+the MG 42's tables, which have the items of all of them. OpenHD2 reads `Tables/OpenHD2/items.toml` instead, where the MG 42's is the complete one too.
 
 ## The test maps
 
