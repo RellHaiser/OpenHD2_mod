@@ -11,6 +11,8 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`M1919`](M1919) | Browning M1919A4: the game's on its tripod and on the SAS Jeep, and two more for missions to place | 34 |
 | [`Pistols`](Pistols) | New models for the game's M1911A1, TT-33, P08s, Enfield No.2, Nambu Type 14 and Webley signal pistol | the game's |
 | [`New_Pistols`](New_Pistols) | Beretta M1934, Walther P38, Browning Hi-Power, Modèle 1935 A | 411, 413, 415, 421 |
+| [`Submachine_Guns`](Submachine_Guns) | New models for the game's MP 40, M1A1 Thompson, Sten Mk 2 and Mk 2(S), PPSh-41, PPS-43 | the game's |
+| [`New_Submachine_Guns`](New_Submachine_Guns) | Thompson M1928A1, Sten Mk 5, Sten Mk 6(S) | 462, 406, 423 |
 | [`First_Person_Arms`](First_Person_Arms) | New arms and hands in first person, for every soldier | |
 
 They are made with the scripts in `tools` from the models in [`source_models`](../source_models), as `docs/Weapon_Pipeline.md` describes. Our own meshes and textures are on
@@ -25,7 +27,8 @@ In multiplayer everyone needs the same item table.
 the map list is the game's own with ours. `MG42/Tables_ItemMod_NWM/FpvAnims.sav` is for that mod, `MG42/Tables/FpvAnims.sav` for the game without it. With more than one mod take
 the MG 42's tables, which have the items of all of them. OpenHD2 reads `Tables/OpenHD2/items.toml` instead, where the MG 42's is the complete one too.
 
-The four new pistols are not in the machine guns' tables. For both together take `items.toml` and `FpvAnims.sav` from `New_Pistols/Tables_with_MGs`. `Pistols` and
+The new pistols and submachine guns are not in the machine guns' tables. For the machine guns and the new pistols together take `items.toml` and `FpvAnims.sav` from
+`New_Pistols/Tables_with_MGs`; for the new submachine guns with either or both, from `New_Submachine_Guns/Tables_with_MGs_and_pistols`. `Pistols`, `Submachine_Guns` and
 `First_Person_Arms` have no tables.
 
 ## The test maps
