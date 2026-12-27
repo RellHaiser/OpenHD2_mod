@@ -86,6 +86,26 @@ def ease(x, a, b):
     return 1 - t * t * (3 - 2 * t)
 
 
+def open_bolt(base, rest, back, cocked, src=None, part="gunlock", axis=(0, 0, 1)):
+    """tracks for `make` that let a gun rest with its bolt open, as the real one does, in the way the game's PPSh and Sten do it: with a shot the bolt runs forward and is caught again; drawing the gun and reloading
+    it is closed until it is cocked. rest: its place when closed (metres, the clip's gun axes); back: how far it goes (mm, along axis); cocked: {event: frame at which the hand has it all the way back}."""
+    src, tr = Path(src or config.UNPACKED_MODELS_DIR), {}
+    at = lambda t: np.array(rest, float) + np.array(axis, float) * back * 1e-3 * t                         # 0 closed, 1 open
+    for f5 in sorted(glob.glob(glob.escape(str(src)) + "/" + glob.escape(base) + "*.5DS")):
+        ev = Path(f5).name[len(base):-4]
+        r, _, mx = wk.rel_pose(base + ev, 0, models_dir=src)
+        if ev in cocked:
+            c = cocked[ev]
+            way = [np.clip((wk.rel_pose(base + ev, f, models_dir=src)[0][part][3, :3] - np.array(rest)) @ np.array(axis, float) * 1e3 / back, 0, 1) for f in range(mx + 1)]
+            k = [1.0 if f >= c else max(way[f], {0: 1.0, 1: .5}.get(f, 0.0) if ev.lower().startswith("rel") else 0.0) for f in range(mx + 1)]
+        elif "shot" in ev.lower() or ev.lower().endswith("sh"):
+            k = [{0: 1.0, 1: .45, 2: 0.0, 3: .55}.get(f, 1.0) for f in range(mx + 1)]
+        else:
+            k = [1.0] * (mx + 1)
+        tr[ev, part, "pos"] = [(f, at(t)) for f, t in enumerate(k)]
+    return tr
+
+
 def steady(qs):
     r = []
     for q in qs:

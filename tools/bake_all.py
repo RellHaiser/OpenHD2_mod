@@ -17,6 +17,9 @@ JOBS.update({v: ("guns/pistols/pistols.py", "pis_" + v, {"PISTOL": v}) for v in 
 JOBS["n14"] = ("guns/taisho14/nambu14.py", "n14", {})
 JOBS["web"] = ("guns/flaregun/webley.py", "web", {})
 JOBS["no2"] = ("guns/enfield_no2_revolver/revolver.py", "no2", {})
+JOBS.update({"th_" + v: ("guns/thompson/thompson.py", "th_" + v, {"TH_VARIANT": v}) for v in ("m1a1", "m1928")})
+JOBS.update({"st_" + v: ("guns/sten/sten.py", "st_" + v, {"ST_VARIANT": v}) for v in ("mk2", "mk2s", "mk5", "mk6s")})
+JOBS.update({"mp40": ("guns/mp40/mp40.py", "mp40", {}), "ppsh": ("guns/ppsh41/ppsh41.py", "ppsh", {}), "pps": ("guns/pps43/pps43.py", "pps", {})})
 
 
 def shapes(job):
