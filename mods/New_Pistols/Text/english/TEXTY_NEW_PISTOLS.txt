@@ -1,0 +1,8 @@
+31411	"Beretta M1934"		;
+31412	"Ammunition - Beretta M1934"		;
+31413	"Walther P38"		;
+31414	"Ammunition - Walther P38"		;
+31415	"Browning Hi-Power"		;
+31416	"Ammunition - Browning Hi-Power"		;
+31421	"Pistolet Mle 1935 A"		;
+31422	"Ammunition - Mle 1935 A"		;
