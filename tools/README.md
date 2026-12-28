@@ -45,5 +45,8 @@ python tools/guns/taisho14/build_nambu.py
 python tools/mips.py build/pack
 ```
 
+The guns with a `left.json` have a fitted left hand too; `<gun>_clips.py left fit` fits both again after the shape has changed. `thompson` and `sten` make several guns from one
+script: `TH_VARIANT` (`m1a1`, `m1928`) and `ST_VARIANT` (`mk2`, `mk2s`, `mk5`, `mk6s`) in the environment choose one for `paint.py`.
+
 The M1911A1, TT-33 and P08 do all of it in their build script. `close.py` and the pictures of the arms need `fastnoise/raster.dll`, which `fastnoise/build.sh` makes with clang. The other
 library there makes `paint.py` many times faster, with the same result.

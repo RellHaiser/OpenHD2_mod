@@ -1,0 +1,141 @@
+# Three new submachine guns for OpenHD2: Sten Mk 5 (406), Sten Mk 6(S) (423), Thompson M1928A1 (462).
+#
+# This file belongs at Tables\OpenHD2\items.toml. With it OpenHD2 needs no items.sav for these guns. The original game and OpenHD2 up to 1.13.1
+# do not read it and need Tables\items.sav. Only one items.toml is read: put these entries into the one there is, if there is one.
+#
+# Still needed beside it: Tables\FpvAnims.sav (the first-person animations) and Text (the names).
+
+[items.406]
+record = "animated"
+components = ["firearm", "scope"]
+name = "Sten Mk 5"
+text = 31406
+model = "w_stenmk5"
+fpv_model = "w_stenmk5fpv"
+image = "wi_br-stenmk5"
+weight = 3.86
+size = 2
+team = "allied"
+category = 7
+shell_sound = 0
+armed_sound = 48
+pouch = 0
+carry_mode = "smg"
+behaviour = "smg"
+attachment = "none"
+ammo_item = 190
+
+[items.406.firearm]
+unknown_0c = 0.8
+damage = 300.0
+shot_sound = 1
+attack_delay = 100.0
+effect = 11
+can_reload = true
+unknown_24 = 0
+projectile_type = 2
+reload_sound = 0
+reload_time = 2400.0
+muzzle_velocity = 366.0
+ideal_range = 35.0
+damage_falloff = 5.7
+aimed_dispersion = 2.8
+unknown_44 = 0.004
+last_shot_sound = -1
+bolt_sound = -1
+short_name = "Sten 5"
+unknown_58 = 1.0
+
+[items.406.scope]
+aim_mode = "iron_sights"
+fov_factor = 0.9599311
+
+[items.423]
+record = "animated"
+components = ["firearm", "scope"]
+name = "Sten Mk 6(S)"
+text = 31423
+model = "w_stenmk6s"
+fpv_model = "w_stenmk6sfpv"
+image = "wi_br-stenmk6s"
+weight = 4.45
+size = 2
+team = "allied"
+category = 7
+shell_sound = 0
+armed_sound = 48
+pouch = 0
+carry_mode = "smg"
+behaviour = "smg"
+attachment = "silencer"
+ammo_item = 190
+
+[items.423.firearm]
+unknown_0c = 0.8
+damage = 275.0
+shot_sound = 2
+attack_delay = 100.0
+effect = 11
+can_reload = true
+unknown_24 = 0
+projectile_type = 2
+reload_sound = 21
+reload_time = 2400.0
+muzzle_velocity = 305.0
+ideal_range = 28.0
+damage_falloff = 5.0
+aimed_dispersion = 3.2
+unknown_44 = 0.005
+last_shot_sound = -1
+bolt_sound = -1
+short_name = "Sten 6"
+unknown_58 = 1.0
+
+[items.423.scope]
+aim_mode = "iron_sights"
+fov_factor = 0.9599311
+
+[items.462]
+record = "animated"
+components = ["firearm", "scope"]
+name = "Thompson M1928A1"
+text = 31462
+model = "w_thom28"
+fpv_model = "w_thom28fpv"
+image = "wi_us-m1928a1"
+weight = 4.9
+size = 2
+team = "allied"
+category = 7
+shell_sound = 0
+armed_sound = 52
+pouch = 0
+carry_mode = "smg"
+behaviour = "smg"
+attachment = "none"
+ammo_item = 189
+
+[items.462.firearm]
+unknown_0c = 0.8
+damage = 380.0
+shot_sound = 3
+attack_delay = 100.0
+effect = 11
+can_reload = true
+unknown_24 = 0
+projectile_type = 2
+reload_sound = 20
+reload_time = 2400.0
+muzzle_velocity = 274.0
+ideal_range = 25.0
+damage_falloff = 6.6
+aimed_dispersion = 3.1
+unknown_44 = 0.0045
+last_shot_sound = -1
+bolt_sound = -1
+short_name = "M1928A1"
+unknown_58 = 1.0
+
+[items.462.scope]
+aim_mode = "iron_sights"
+fov_factor = 0.9599311

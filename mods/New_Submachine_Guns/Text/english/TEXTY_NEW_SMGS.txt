@@ -1,0 +1,3 @@
+31406	"Sten Mk 5"		;
+31423	"Sten Mk 6(S)"		;
+31462	"Thompson M1928A1"		;
