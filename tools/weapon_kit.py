@@ -211,12 +211,15 @@ def graft_fpv(
     part_overrides: dict = None,
     dummies: dict = None,
     drop_envmap: bool = True,
+    keep_scale: bool = False,
 ):
     """Graft baked FPV meshes (from bake.py .npz) onto a stock w_*FPV.4ds rig.
 
     Every animated part is transformed into its exact .5DS frame-0 rest frame from `clip_base`,
     so stock animations move every part cleanly with zero offset drift. Donor meshes without a new one
     stay as they are, and are named in a printed line.
+    keep_scale: the donor's own scale of fpv_weapon stays (Type 97 0.85, Tellermine 0.752, dynamite 0.64): the game never sets it back,
+    so a mesh made to the donor's raw size needs it.
     """
     stock_fpv_4ds = Path(stock_fpv_4ds)
     out_4ds = Path(out_4ds)
@@ -245,7 +248,8 @@ def graft_fpv(
             if k == "fpv_weapon":
                 fr["pos"] = (0.0, 0.0, 0.0)
                 fr["rot"] = (0.0, 0.0, 0.0, 1.0)
-                fr["scale"] = (1.0, 1.0, 1.0)
+                if not keep_scale:
+                    fr["scale"] = (1.0, 1.0, 1.0)
                 fr["instance"] = 0
                 fr["lods"] = [_pack_lod(0.0, v, f, 1)]
             else:
