@@ -27,6 +27,8 @@ The models the weapons in [`mods`](../mods) are made from, at full detail.
 | `Type99`, `BrenMk3` | Light machine guns | `New_Light_Machine_Guns` |
 | `FairbairnSykes`, `Nahkampfmesser42` | Knives | `Knives` |
 
+- `icon_background.bmp` is the empty background of our inventory pictures, 256 x 128: put your gun on it, muzzle to the upper right, with a soft shadow below and to the
+  right, and save it as `Maps\wi_<name>.bmp` (weapon) or `ii_<name>.bmp` (ammunition), 24-bit. It is our own and free to use for mods.
 - `<model>.glb` is the shape as Sculta wrote it, without textures.
 - `<model>_textured.glb` is the same with texture coordinates, and its base colour, ORM (occlusion, roughness, metal) and normal map inside.
 
