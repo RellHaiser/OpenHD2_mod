@@ -10,7 +10,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parent)]
 import close as C
 import sculta as SC
 
-COL = dict(wood_butt=(120, 72, 42), wood_grip=(120, 72, 42), wood_fore=(120, 72, 42), upper=(98, 100, 102), plate=(125, 125, 122), lever=(150, 150, 148), pin=(165, 163, 158), block=(104, 106, 108), lower=(112, 46, 38), grip=(60, 60, 62), wood=(120, 72, 42), bolt=(170, 168, 164), handle=(150, 150, 150), round=(175, 138, 76), guide=(150, 155, 160), inner=(15, 15, 16), mag=(70, 76, 88), screw=(160, 158, 150), button=(130, 132, 134), trigger=(140, 138, 130), housing=(104, 108, 114),
+COL = dict(wood_handle=(120, 72, 42), wood_butt=(120, 72, 42), wood_grip=(120, 72, 42), wood_fore=(120, 72, 42), upper=(98, 100, 102), plate=(125, 125, 122), lever=(150, 150, 148), pin=(165, 163, 158), block=(104, 106, 108), lower=(112, 46, 38), grip=(60, 60, 62), wood=(120, 72, 42), bolt=(170, 168, 164), handle=(150, 150, 150), round=(175, 138, 76), guide=(150, 155, 160), inner=(15, 15, 16), mag=(70, 76, 88), screw=(160, 158, 150), button=(130, 132, 134), trigger=(140, 138, 130), housing=(104, 108, 114),
            stock=(110, 108, 104), butt=(96, 92, 88), frame=(122, 122, 120), rsight=(120, 124, 130), fsight=(108, 104, 98), nut=(112, 110, 106))
 
 

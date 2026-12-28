@@ -1,0 +1,297 @@
+"""mas36_clips.py : hands and clips of mas36.py (item 263), under the game's names d_#FPVMAS36...
+    mas36_clips.py left | fit | way | make      left hand (left.json), right hand (fingers.json), the right hand's way round the stock (way.json), clips into the pack
+Changed against the game's:
+- both hands lie on our stock; the trigger turns about its pin (the game's never moved) and the finger goes with it;
+- the bolt goes back 82 mm, its handle turns up 87 degrees (the game's 60); the hand is drawn to our knob;
+- all five rounds are `ammo`; the empty case (`bullet`) comes out on the bolt's face and is thrown to the right, also with an aimed shot;
+- the clip (`pas`) stands before the bridge, its rounds go down into the magazine, the empty clip flies off; else it is hidden in the butt;
+- aimed, the rifle stands at the height of our sights, level, M.AHEAD mm further forward."""
+import functools
+import json
+import os
+import shutil
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.dont_write_bytecode = True
+sys.path[:0] = [str(HERE), str(ROOT)]
+import config
+
+config.setup_sys_path()
+import hand_fit as HF
+import hands as HD
+import left_hand as LH
+import numpy as np
+import outline as O
+import own_clips as OC
+import shapes as SH
+import mas36 as M
+import weapon_kit as wk
+
+BASE = NAME = "d_#FPVMAS36"
+ORIG = config.UNPACKED_MODELS_DIR
+F = np.diag([-1.0, 1, -1, 1])                                                                     # from the clips' gun axes to the script's (metres): turned half round
+FI = np.linalg.inv(F)
+GLB = HERE / "work" / "mas.glb"
+PULL = 9.0
+PIN = M.A((404, 146))
+FILE = lambda n: HERE / (n + ".json")
+load = lambda n, d: json.loads(FILE(n).read_text()) if FILE(n).exists() else d
+AWAY = {"shot": [(2, 0), (6, 1), (29, 1), (34, 0)], "rel": [(1, 0), (5, 1), (59, 1), (65, 0)], "arm": [(0, 1), (46, 1), (56, 0)]}                                                          # the right hand is off the grip
+KNOB_ = {"shot": [(9, 0), (12, 1), (26, 1), (29, 0)], "rel": [(5, 0), (8, 1), (12, 1), (14, 0), (49, 0), (53, 1), (58, 1), (61, 0)]}                    # it has the knob
+CLIP_ = [(16, 0), (25, 1), (43, 1), (47, 0)]                                                                                                          # it brings the clip
+BACK = {"shot": [(14, 0), (15, .52), (16, 1), (21, 1), (22, .73), (23, .32), (24, 0)], "rel": [(10, 0), (11, .52), (12, 1), (53, 1), (54, .73), (55, .32), (56, 0)]}
+TURN = {"shot": [(12, 0), (13, .45), (14, 1), (24, 1), (25, .7), (26, .28), (27, 0)], "rel": [(8, 0), (9, .45), (10, 1), (56, 1), (57, .65), (58, .25), (59, 0)]}
+CASE = {"shot": 14, "rel": 10}                                                                                                                        # the empty case comes out from here on
+SHOTS, LOADS = ("shot", "aimshot"), ("rel",)
+for _d in (AWAY, KNOB_, BACK, TURN, CASE):
+    _d["aimshot"] = _d["shot"]
+BACK["aimshot"] = [(14, 0), (15, .52), (21, 1), (22, .73), (23, .32), (24, 0)]
+ROUND = load("way", {})
+
+
+def ease(f, k):
+    t = float(np.interp(f, *zip(*k)))
+    return t * t * (3 - 2 * t)
+
+
+back = lambda k, f: float(np.interp(f, *zip(*BACK[k]))) * M.TRAVEL if k in BACK else 0.0          # mm
+turned = lambda k, f: float(np.interp(f, *zip(*TURN[k]))) * M.OPEN if k in TURN else 0.0                   # degrees
+G = lambda p: (np.r_[np.array(p, float) * 1e-3, 1.0] @ FI)[:3]                                    # a place on our gun (mm) in the clips' gun axes
+
+# ---- right hand
+SKIP = ("inner", "case", "case_stack", "bullet_stack", "clip", "screw", "follower")
+LO, HI = (-34.0, -36.0, -70.0), (34.0, 122.0, 230.0)
+
+
+@functools.lru_cache(None)
+def spec():
+    solids = HF.from_mesh(HERE / "work" / (M.TAG + ".glb"), SKIP + ("trigger", "handle"), LO, HI)
+    p = np.array(O.smooth(M.GUARD, 1))
+    g = np.gradient(p, axis=0)
+    n = np.stack([-g[:, 1], g[:, 0]], -1) / np.linalg.norm(g, axis=1)[:, None]
+    band = np.vstack([p + n * 1.3, (p - n * 1.3)[::-1]])
+    trig = np.array(SH.simp(O.soft(M.TRIG, .5, 2, 2), .2))
+    return HF.Spec(BASE, solids, trig, PIN, PULL, shot=0, touch_y=M.A((401, 163))[1], thumb_x=-20.5, wrap=14.0, thumb_down=(.0, .60), half=3.7, flip=F, guard=(band, 6.6), lo=LO, hi=HI,
+                   starts=((12, 2, -8), (14, -4, -12), (12, 6, -14), (16, -2, -6), (10, 4, -20), (14, 8, -10)))
+
+
+# ---- left hand
+FLO, FHI = (-38.0, -8.0, 236.0), (38.0, 112.0, 470.0)
+
+
+@functools.lru_cache(None)
+def fore_():
+    return HF.from_mesh(HERE / "work" / (M.TAG + ".glb"), SKIP, FLO, FHI)
+
+
+def fore(q):
+    return fore_()(q)
+
+
+HOLDS = load("holds", {"fore": {}})
+
+
+def held():
+    rest = wk.rel_pose(BASE + "Idle1", 0, models_dir=ORIG)[0]["gunlock"] @ F
+    g = {k: {a: tuple(b) if isinstance(b, list) else b for a, b in v.items()} for k, v in HOLDS.items()}
+    return LH.Held(BASE, str(ORIG), F, rest, grips={"fore": LH.Grip(fore, fore, **g["fore"]), "aim": LH.Grip(fore, fore, **g.get("aim", {}))}, holds={"Idle1": {"fore": [0]}, "AimShot": {"aim": [0]}}, pin=True)
+
+
+def weights(ev, f):
+    if ev == "DisArm":
+        return {"fore": ease(f, [(1, 1), (12, 0)])}
+    if ev in ("Aim", "DisAim", "AimShot"):                                                          # aimed, the game's hand lies turned a little
+        t = aimed(ev, f)
+        return {"fore": 1 - t, "aim": t}
+    return {"fore": 1.0}
+
+
+# ---- where our moving parts are
+_r = wk.rel_pose(BASE + "Idle1", 0, models_dir=ORIG)[0]
+norm = lambda m: m[:3, :3] / np.linalg.norm(m[:3, :3], axis=1)[:, None]
+
+
+def place(rot, p):
+    m = np.eye(4)
+    m[:3, :3], m[3, :3] = rot, G(p)
+    return m
+
+
+Z0 = float((_r["gunlock"] @ F)[3, 2] * 1e3)
+SEAT = np.array([0.0, M.TOP, M.ZR + 27.0])                                                        # the pivot of the rounds in the magazine; clip and empty case are moved by the same point
+REST = {"gunlock": place(np.eye(3), (0, M.AX, Z0)), "cock": place(np.eye(3), (0, PIN[1], PIN[0])), **{k: place(np.eye(3), SEAT) for k in ("ammo", "bullet", "pas")}}
+BUTT = np.array([0.0, -12.0, -150.0])                                                              # hidden inside the butt
+CL = np.array([4.0, 2.0, -8.0])                                                                   # the hand with the clip, against the game's
+quat = lambda r: np.array(wk.quat(r), float)
+
+
+def lathe(a):
+    """Turn by a degrees about the bore, as the handle is raised, in the clips' gun axes."""
+    c, s = np.cos(np.radians(a)), np.sin(np.radians(a))
+    t = np.array([[c, s, 0], [-s, c, 0], [0, 0, 1.0]])                                           # row vectors, script's axes
+    return F[:3, :3] @ t @ FI[:3, :3]
+
+
+def knob_at(k, f):
+    a = np.radians(turned(k, f))
+    n = M.KNOB
+    x, y = n[0], n[1] - M.AX
+    return np.array([x * np.cos(a) - y * np.sin(a), M.AX + x * np.sin(a) + y * np.cos(a), n[2] - back(k, f)])
+
+
+SIGN = 1 if (np.array([0, -1.0, 0]) @ OC.turn((.1, 0, 0)))[2] < 0 else -1                         # the trigger's tip goes back
+PULLED = [(0, 0), (1, 1), (3, 1), (7, 0)]
+
+
+def events():
+    for f5 in sorted(Path(ORIG).glob("*.5DS")):
+        if f5.name.lower().startswith(BASE.lower()):
+            ev = f5.name[len(BASE):-4]
+            yield ev, ev.lower(), wk.rel_pose(BASE + ev, 0, models_dir=ORIG)[2]
+
+
+def tracks():
+    t = {}
+    for ev, k, n in events():
+        fr = range(n + 1)
+        t[ev, "gunlock", "pos"] = [(f, G((0, M.AX, Z0 - back(k, f)))) for f in fr]
+        t[ev, "gunlock", "rot"] = list(enumerate(OC.steady(quat(REST["gunlock"][:3, :3] @ lathe(turned(k, f))) for f in fr)))
+        a = [PULL * float(np.interp(f, *zip(*PULLED))) if k in SHOTS else 0.0 for f in fr]
+        t[ev, "cock", "rot"] = [(f, quat(OC.turn((SIGN * np.radians(v), 0, 0)))) for f, v in enumerate(a)]
+        rel = [wk.rel_pose(BASE + ev, f, models_dir=ORIG)[0] for f in fr] if k in SHOTS + LOADS else None
+        turn_of = lambda f, part: norm(_r[part]).T @ norm(rel[f][part])                           # how the game turns that part
+        off = lambda f, part: ((rel[f][part] @ F)[3, :3] - (_r[part] @ F)[3, :3]) * 1e3           # and moves it
+        for part in ("ammo", "bullet", "pas"):
+            p, r = [], []
+            for f in fr:
+                q, w = SEAT if part == "ammo" else BUTT, np.eye(3)
+                if part == "bullet" and k in CASE and CASE[k] < f <= CASE[k] + 7:
+                    i = f - CASE[k]
+                    if i <= 3:                                                                    # on the bolt's face
+                        q = np.array([0, M.AX, M.FACE - 1.2 + 27 - back(k, f)])
+                    else:                                                                         # thrown out to the right
+                        q = np.array([0, M.AX, M.FACE - 1.2 + 27 - M.TRAVEL]) + [(34, 28, 8), (98, 70, 4), (164, 66, 0), (226, 20, 0)][i - 4]
+                        w = turn_of(CASE["shot"] + i if k in SHOTS else f, part)
+                elif k in LOADS and part == "ammo" and f < 44:
+                    q = BUTT
+                    if f >= 25:
+                        q, w = SEAT + off(f, "ammo"), turn_of(f, "ammo")
+                elif k in LOADS and part == "pas" and 25 <= f <= 49:
+                    if f < 44:                                                                    # exactly with the rounds; while they are pushed down it stands in its guide
+                        g = min(f, 36)
+                        q, w = SEAT + off(g, "ammo"), turn_of(g, "ammo")
+                    else:
+                        q, w = SEAT + off(f, "pas"), turn_of(f, "pas")
+                p.append((f, G(q)))
+                r.append(quat(w))
+            t[ev, part, "pos"], t[ev, part, "rot"] = p, list(enumerate(OC.steady(r)))
+    return t
+
+
+# ---- the hand on the knob
+@functools.lru_cache(None)
+def to_knob(ev):
+    """For each frame: how the game's hand must move (mm, script's axes) for its nearest skin to lie on our knob."""
+    v, _, _, par, inv, vj, names, _ = HD.load(HF.HANDS)
+    low = [n.lower() for n in names]
+    w = np.array(["" if j == 0 else low[j - 1] for j in vj[:, 0]])
+    R = np.nonzero(np.char.find(w, " r finger") >= 0)[0]
+    j, wt, P = vj[R, 0], vj[R, 1] / 256.0, np.c_[v[R, :3], np.ones(len(R))]
+    o = []
+    for f in range(wk.rel_pose(BASE + ev, 0, models_dir=ORIG)[2] + 1):
+        if not ease(f, KNOB_[ev.lower()]):
+            o.append(np.zeros(3))
+            continue
+        N = wk.pose_clip(BASE + ev, f, models_dir=ORIG)[0]
+        I = np.linalg.inv(N["fpv_weapon"]) @ F
+        q = {a.lower(): N[a] @ I for a in N}
+        A = np.array([np.eye(4)] + [inv[i] @ q[a] for i, a in enumerate(low)])
+        s = np.einsum("ni,nij->nj", P, A[j] * (1 - wt)[:, None, None] + A[np.r_[0, par][j]] * wt[:, None, None])[:, :3] * 1e3
+        d = knob_at(ev.lower(), f) - s
+        m = d[np.argsort(np.linalg.norm(d, axis=1))[:25]].mean(0)
+        o.append(m * max(0.0, 1 - 10.0 / max(np.linalg.norm(m), 1e-6)))
+    o = np.array(o)
+    return np.array([o[max(0, i - 1):i + 2].mean(0) if np.any(o[i]) else o[i] for i in range(len(o))])
+
+
+def free(ev, f):
+    """(how far the right hand is off the grip, where it goes instead of where the game's goes)."""
+    k = ev.lower()
+    if k not in AWAY:
+        return 0.0, np.zeros(3)
+    t = max(ease(f, AWAY[k]), 1e-3)
+    o = to_knob(ev)[f] * ease(f, KNOB_[k]) if k in KNOB_ else np.zeros(3)
+    if k in LOADS:
+        o = o + (CL + np.array(HOLDS.get("clip", (0, 0, 0)))) * ease(f, CLIP_)
+    if k in ROUND:
+        o = o + np.array(ROUND[k][f]) / t
+    return t, (o * 1e-3) @ FI[:3, :3]
+
+
+# ---- aiming: the game's aimed rifle may point a little up and its eye sits at the height of its own sights; ours is level, with the eye behind our sights
+EYE_Z = -36.1                                                                                     # the eye when the game's rifle is aimed, on the gun (mm)
+_a = wk.pose_clip(BASE + "Aim", wk.rel_pose(BASE + "Aim", 0, models_dir=ORIG)[2], models_dir=ORIG)[0]["fpv_weapon"]
+_d = np.array([0, 0, 1.0]) @ FI[:3, :3] @ norm(_a)
+LEVEL = np.cross(_d, [0, 0, 1.0])
+LEVEL = LEVEL / max(np.linalg.norm(LEVEL), 1e-9) * np.arcsin(min(np.linalg.norm(LEVEL), 1.0))
+if (_d @ OC.turn(LEVEL))[2] < (_d @ OC.turn(-LEVEL))[2]:
+    LEVEL = -LEVEL
+AIMED = -(np.r_[np.array([0, M.SIGHT, EYE_Z - M.AHEAD]) * 1e-3, 1.0] @ FI)[:3] @ norm(_a) @ OC.turn(LEVEL) - _a[3, :3]
+_n = {e: wk.rel_pose(BASE + e, 0, models_dir=ORIG)[2] for e in ("Aim", "DisAim")}
+
+
+LOADING = np.array(json.loads(os.environ.get("MAS_LOAD", "[-0.05, 0, 0.10, 24, 10, 0]")), float)            # while it is loaded: metres the rifle is held away (the eye's axes: right, up, forward), degrees the muzzle goes up and to the left, degrees it rolls to the right
+HOLD_ = [(13, 0), (24, 1), (45, 1), (54, 0)]
+
+
+def tilt(ev, f):
+    if ev in ("Aim", "DisAim", "AimShot"):                                                          # rifle and arms are levelled together, or the hands would slip off it
+        t = aimed(ev, f)
+        return None if not t else (LEVEL * t, wk.pose_clip(BASE + ev, f, models_dir=ORIG)[0]["fpv_weapon"][3, :3] + AIMED * t)
+    t = ease(f, HOLD_) if ev == "Rel" else 0.0
+    if not t:
+        return None
+    g = wk.pose_clip(BASE + ev, f, models_dir=ORIG)[0]["fpv_weapon"]
+    return np.radians(LOADING[3:] * [-1, -1, -1]) * t, (np.r_[G((0, M.AX - 10, 120)), 1.0] @ g)[:3] + LOADING[:3] * t
+
+
+def aimed(ev, f):
+    """0 to 1: how far the rifle is at the eye."""
+    t = min(max({"Aim": f / _n["Aim"], "AimShot": 1.0, "DisAim": 1 - f / _n["DisAim"]}.get(ev, 0.0), 0.0), 1.0)
+    return t * t * (3 - 2 * t)
+
+
+def make(out):
+    left = {}
+    if FILE("left").exists():
+        m = LH.Moves(held(), FILE("left"), weights)
+        m.clear(("DisArm", "Aim", "DisAim"), cache=HERE / "work" / "detours.json", after=(FILE("left"), __file__))
+        left = dict(left=m.left, left_bend=m.bend)
+    tr = tracks()
+    shift = lambda ev, f: AIMED * aimed(ev, f) + (LOADING[:3] * ease(f, HOLD_) if ev == "Rel" else 0.0)
+    pull = [(0, .6), (1, 1), (3, 1), (7, 0)]
+    fj = FILE("fingers")
+    tmp = HERE / "work" / os.environ.get("MAS_MADE", "made")
+    shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir(parents=True)
+    done = OC.make(tmp, BASE, {"cock": REST["cock"][3, :3]}, pull=(None, 1.0, 1), squeeze={e: pull for e in ("Shot", "AimShot")}, fingers=fj if fj.exists() else None, flip=F, grip=(0, .020, .040), firm=True, still=2.5,
+                   free=free, tracks=tr, shift=shift, tilt=tilt, src=ORIG, **left)
+    raw = Path(out).name.startswith("noway")                                                      # for right_way.py: under the game's name
+    for f in tmp.iterdir():
+        shutil.copyfile(f, Path(out) / ((BASE if raw else NAME) + f.name[len(BASE):]))
+    return done
+
+
+if __name__ == "__main__":
+    if "left" in sys.argv:
+        LH.fit(held, FILE("left"))
+    if "fit" in sys.argv:
+        HF.fit(spec, FILE("fingers"))
+    if "way" in sys.argv:
+        import right_way
+        right_way.find("mas36_clips", ("Shot", "AimShot", "Rel", "Arm"), FILE("way"), HERE / "work" / "noway")
+    if "make" in sys.argv:
+        print(*make(config.BUILD_PACK_DIR / "Models"))

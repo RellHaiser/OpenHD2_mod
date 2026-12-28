@@ -90,3 +90,27 @@ def buttplate(P, name, outline, width, over=16.0, n=15, back=2.0, front=1.2):
         z, w = span(f, y)[1], width(t)
         R.append((y, [(-w, z + front), (-w, z - back / 2), (-w + 1.0, z - back), (w - 1.0, z - back), (w, z - back / 2), (w, z + front)]))
     P.part(name, vertical(R))
+
+def spaced(p, d):
+    """The line without points nearer than d to the one before."""
+    o = [p[0]]
+    for q in p[1:]:
+        if math.dist(q, o[-1]) >= d:
+            o.append(q)
+    return o
+
+
+def curve(q):
+    """Smooth line y(x) through the points without overshoot (monotone cubic)."""
+    x, y = np.array(sorted(q), float).T
+    h = np.diff(x); d = np.diff(y) / h; m = np.zeros(len(x))
+    for i in range(1, len(x) - 1):
+        if d[i - 1] * d[i] > 0:
+            a, b = 2 * h[i] + h[i - 1], h[i] + 2 * h[i - 1]
+            m[i] = (a + b) / (a / d[i - 1] + b / d[i])
+    m[0], m[-1] = d[0], d[-1]
+
+    def f(v):
+        v = min(max(v, x[0]), x[-1]); i = min(max(int(np.searchsorted(x, v)) - 1, 0), len(h) - 1); t = (v - x[i]) / h[i]
+        return float(y[i] * (1 + 2 * t) * (1 - t) ** 2 + h[i] * m[i] * t * (1 - t) ** 2 + y[i + 1] * t * t * (3 - 2 * t) + h[i] * m[i + 1] * t * t * (t - 1))
+    return f
