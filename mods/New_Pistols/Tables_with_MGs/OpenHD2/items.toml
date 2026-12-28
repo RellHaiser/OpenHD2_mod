@@ -6,6 +6,10 @@
 #
 # Still needed beside it: Tables\FpvAnims.sav, for the carried gun's first-person animations (items 309 and 362).
 
+# The Browning M2HB: the game has the item, without a stationary gun. 0 is the group of gunner's poses (standing, crouching and lying at an MG 42).
+[items.36.firearm]
+projectile_type = 0
+
 # The belt of the MG 34: 50 rounds in the drum. (The tank's MG 34, item 48, uses the same.)
 [items.201]
 weight = 2.26

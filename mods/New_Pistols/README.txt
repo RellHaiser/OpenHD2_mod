@@ -14,7 +14,7 @@ Tables     OpenHD2\items.toml   the items for OpenHD2
            FpvAnims.sav          the game's own table with the animations of 411, 413, 415 and 421 added. Everybody needs it
 Text       english: the names, texts 31411 to 31422. Other languages have none yet
 
-Tables_with_MGs   OpenHD2\items.toml and FpvAnims.sav with the MG 42's and MG 34's items as well (mods/MG42): take these two in place of the ones in Tables
+Tables_with_MGs   OpenHD2\items.toml and FpvAnims.sav with the MG 42's, MG 34's and M2HB's items as well (mods/M2HB): take these two in place of the ones in Tables
                   when those guns are installed too
 
 Weight, muzzle velocity and damage are ours, set beside the game's pistols. The game cannot aim pistols; the sights are lined up for it already.

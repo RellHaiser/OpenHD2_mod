@@ -9,6 +9,7 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`MG34_Ground`](MG34_Ground) | MG 34s on the bipod (gunner standing or lying) and on the anti-aircraft tripod. Needs `MG34_Lafette` | 361 |
 | [`MG42`](MG42) | New models for the game's stationary MG 42s, and a carried MG 42 | 33, 362 |
 | [`M1919`](M1919) | Browning M1919A4: the game's on its tripod and on the SAS Jeep, and two more for missions to place | 34 |
+| [`M2HB`](M2HB) | Browning M2HB: three on the M3 tripod, one on the US Jeep, one on the SAS Jeep beside the M1919A4; for missions to place | 36 |
 | [`Pistols`](Pistols) | New models for the game's M1911A1, TT-33, P08s, Enfield No.2, Nambu Type 14 and Webley signal pistol | the game's |
 | [`New_Pistols`](New_Pistols) | Beretta M1934, Walther P38, Browning Hi-Power, Modèle 1935 A | 411, 413, 415, 421 |
 | [`First_Person_Arms`](First_Person_Arms) | New arms and hands in first person, for every soldier | |
@@ -22,8 +23,8 @@ Copy the mod's folders (`Models`, `Maps`, `Tables` ...) into the game's, after a
 In multiplayer everyone needs the same item table.
 
 **The tables replace each other.** `Tables/items.sav`, `Tables/FpvAnims.sav` and `mpmaplist.txt` are whole files. The item table is HD2_ItemMod_NWM's with our guns added,
-the map list is the game's own with ours. `MG42/Tables_ItemMod_NWM/FpvAnims.sav` is for that mod, `MG42/Tables/FpvAnims.sav` for the game without it. With more than one mod take
-the MG 42's tables, which have the items of all of them. OpenHD2 reads `Tables/OpenHD2/items.toml` instead, where the MG 42's is the complete one too.
+the map list is the game's own with ours. `MG42/Tables_ItemMod_NWM/FpvAnims.sav` is for that mod, `MG42/Tables/FpvAnims.sav` for the game without it. With more than one of the machine guns' mods take
+the M2HB's `items.sav`, which has the items of all of them, and the MG 42's `FpvAnims.sav`. OpenHD2 reads `Tables/OpenHD2/items.toml` instead, where the M2HB's is the complete one too.
 
 The four new pistols are not in the machine guns' tables. For both together take `items.toml` and `FpvAnims.sav` from `New_Pistols/Tables_with_MGs`. `Pistols` and
 `First_Person_Arms` have no tables.
@@ -41,4 +42,4 @@ The four new pistols are not in the machine guns' tables. For both together take
 | `MG34_Tower` | `MG34_Ground` | `Arctic1_obj` |
 
 `mpmaplist.txt` lists these maps. Without them leave it out, or the game offers maps that are not there.
-`M1919/Test_Range` needs nothing else: the game takes the rest of its Tutorial from its archives. Remove it after testing.
+`M1919/Test_Range` and `M2HB/Test_Range` need nothing else: the game takes the rest of its Tutorial from its archives. Use one at a time, and remove it after testing.

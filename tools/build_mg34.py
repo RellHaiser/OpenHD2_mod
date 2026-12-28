@@ -173,6 +173,8 @@ def load_source(a, name):
             m = o.matrix_world.copy()
             o.parent = None
             o.matrix_world = m
+            if o.data.users > 1:                          # (a belt's rounds are one mesh)
+                o.data = o.data.copy()
             o.data.transform(m)
             o.matrix_world.identity()
             o.data.materials.clear()
