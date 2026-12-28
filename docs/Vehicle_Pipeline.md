@@ -12,7 +12,7 @@ into a `.4ds` are the same as for a weapon and are described in [Making weapons]
 The rule is the weapons': **the rig comes from a vehicle of the game, only the meshes are new.** Only V3 can write a rig of its own, and then every frame has to be one that the game knows. Seats, wheels, collision, smoke, lamps and cameras are frames
 with fixed names, and a vehicle without some of them is no vehicle for the game.
 
-V1 is tried: `tools/build_m1919.py` and `tools/build_m2hb.py` did it on two Jeeps. So is V2, on the US Jeep and the Citroën 11 ([Example](#example-the-us-jeep)).
+V1 is tried: `tools/build_m1919.py` and `tools/build_m2hb.py` did it on two Jeeps. So is V2, on the US Jeep, the Citroën 11 and the Tigers ([Example](#example-the-us-jeep)).
 V3 was done once, for the [Sd.Kfz. 222](#example-the-sdkfz-222-a-new-vehicle). What is here about the frames comes from the code of OpenHD2_game (`src/game/vehicle_*.cpp`, `src/game/car_*.cpp`) and from measuring 35 of the game's vehicles, each with its companions.
 
 - [The files](#the-files)
@@ -21,6 +21,7 @@ V3 was done once, for the [Sd.Kfz. 222](#example-the-sdkfz-222-a-new-vehicle). W
 - [Example: the US Jeep](#example-the-us-jeep)
 - [Example: the Citroën 11, a closed car](#example-the-citroën-11-a-closed-car)
 - [Example: the Sd.Kfz. 222, a new vehicle](#example-the-sdkfz-222-a-new-vehicle)
+- [Example: the Tigers, on tracks](#example-the-tigers-on-tracks)
 - [The frames](#the-frames)
 - [Hit zones](#hit-zones), [how much armour](#how-much-armour)
 - [The wreck](#the-wreck)
@@ -215,6 +216,37 @@ and three people who are all seen.
   made the whole car and its wreck see-through surfaces for the engine, which blends and sorts them like glass. Blender's pictures show nothing of it. The solid paint is flag 0x00840001 without a map;
   `vehicle_check.py` warns when more than half of a vehicle or wreck is drawn as see-through, and a warning about a texture you do not know is worth following up.
 
+## Example: the Tigers, on tracks
+
+`tools/build_tiger.py` makes `mods/Tiger_I`: new meshes for the game's three Tigers (`--tank africa`, `europe`, `winter`), one early and two of the middle series, from one set of measures
+(`tiger_source.py`). `--stage` builds the hull, the turret, the running gear, the far levels and the wreck separately, so that they can run at the same time, and `--repaint` keeps the layouts of the last run.
+
+- **The turret sat half a metre too far back** on the game's Tiger. Moving a turret means moving its seat (`SEAT02`, and the commander's `SEAT03`) in the model **and in the hit zones and the shadow**, or shots
+  at the front of the turret pass through it. In the hit model the game gives `HORT` and `VERT` only the turn of the visible ones, never their place.
+  `armour_check.py` has to say the same before and after.
+- **The wheels' radius is half the height of their mesh,** and driving hangs on it. A sprocket with other teeth than the game's changes it. `specks` adds a few triangles without area at the old mesh's limits.
+- **Keep the number of axles.** The real tank's eighth road wheel has none in the game's rig, so it is part of the hull and stands still.
+- **The track is a belt with rows where the game wants them** (`tiger_tracks.py`): one under each road wheel, exactly at its middle. Of the vertices within 5 cm of a wheel's middle, along the
+  vehicle and below it, the **highest** is laid against the wheel's bottom, and the others keep their distance to it. So the inner face lies just below the wheel and the outer below that.
+  Between the wheels nothing follows, so keep all else out of these 10 cm. The outer face leans into them where the track rises, and guide horns do too. A sprocket's and an idler's size is
+  often not that of the track round them: there only a speck stands in the 10 cm.
+- **Model the track round the wheels as they hang in the game, not as they are in the model.** Standing on its springs, the Tiger's road wheels are 3 to 9 cm lower with the soft values and 15 to
+  17 cm with the hard ones; sprocket and idler, off the ground, always hang at the end of their travel (5 cm). What does not follow a wheel stays where it was modelled. Our first track had a kink
+  beside each wheel and stood off the sprocket; no picture of the model showed it. `DROP` in `tiger_source.py` has the middle of both. Look at the model with the wheels moved down and the
+  track's rows moved as the game does it.
+- **Close the belt, and fill what stands out of it.** Links with gaps are a second material with a colour key (flags 0x30048001: colour 0 of the palette is see-through, and both sides are drawn).
+  Only what stands out of the track may have it, the bars and the guide horns; outer face, inner face and both edges are solid. A bar is no body, as nothing of a link can be mesh, but a stack of
+  sheets with the same holes: seven layers over one another and 21 sheets across. With the ends alone, or with layers that face outwards only, one sees the ground through the bars from the inside of
+  the loop, at sprocket and idler. Both of our first versions had that. Measured against bars that are real boxes, from 36 places, up to 62% of the bars was missing before, and at most 1% is now.
+  6,400 vertices for a side.
+- **Look at a track from the inside of its loop too:** stand beside the middle of the tank and look towards the sprocket, then towards the idler.
+- **One metre of road is 1.0 of u,** growing towards the front along the ground. A whole number of links has to fit into the texture, and into the ribbon's length, or there is a seam.
+- **First-person parts can stay the game's** (`VIEW##` and what hangs below). But try each seat's view with them: a cupola higher than the old one shows its lid below the commander's slit. Eye and slit go up together.
+- **The driver looks through his own armour.** Behind a tank's slit the hull must have no face turned towards the eye: neither the back of the plate nor that of the visor before it. The game draws a
+  face from its front only, so the outside is no hindrance. `see_through` in `build_tiger.py` takes them out. In Blender the slit's glass (`LA_P20`, `LA_P21`) is opaque and hides the mistake: make it
+  clear for these pictures.
+- **Far levels need the outline, not the parts.** Between sprocket and first road wheel one sees through a tank, and a level without the inner wheels has a bright hole there.
+
 ## The frames
 
 Capitals do not matter where the game looks for a frame, but they do in `DWHL`, `DWHR`, `BODYCOL`, `SPECCOLL` and in every property. Write everything as here.
@@ -230,7 +262,7 @@ Capitals do not matter where the game looks for a frame, but they do in `DWHL`, 
 | `DWHL00`, `DWHR00` dummies | Where the left and right wheel of axle 00 (the front one) are held, at the top of the model. Next axle 01, no gap. The suspension begins here and the wheel hangs below. `[20]` is the wheel's width in cm; without it the mesh's width counts |
 | `WHL00`, `WHR00` meshes | The wheel, below its holder, turning about x. **Half the height of its mesh is the radius**, for driving too. Every frame whose name begins with `WH` is taken as a wheel, so give nothing else such a name |
 | `AXIS00` mesh | An axle, from the right wheel to the left one. The mesh is 1 m long, from 0 to 1 along its own z, and the game stretches it. `AXISL00`, `AXISR00`: half an axle, from its own place to the wheel. `[x y z]` moves it, in cm |
-| `STRIPL`, `STRIPR` meshes | Tracks, one level, at the top of the model. The vertices below a wheel's middle and within 5 cm of it along the vehicle follow that wheel, so put a row of vertices under each one. The texture runs along **u** as the vehicle moves |
+| `STRIPL`, `STRIPR` meshes | Tracks, one level, at the top of the model. The vertices below a wheel's middle and within 5 cm of it along the vehicle follow that wheel, so put a row of vertices under each one ([how](#example-the-tigers-on-tracks)). The texture runs along **u** as the vehicle moves, 1.0 for a metre |
 | `BODYCOLB..`, `BODYCOL..` dummies | What the vehicle hits the world with. A name with B is a box, the others are balls. **The dummies directly below one are the points that touch**, balls with half their own height as radius. Without them it touches nothing |
 | `SPECCOLL..` dummies | Boxes that soldiers, shots and other vehicles meet. Without any it is the `CENTRE` box. Do not turn them: the box stays along the axes of the vehicle, or of the turret it is under. |
 | `AI00`, `AI01` dummies | Front and rear end, in every vehicle of the game. No use of them was found in the code; keep them |
@@ -384,9 +416,30 @@ Some vehicles in the missions have a block that fits something else: `Jeep2` of 
 | `driven0`, `steered0`, `handbrake0` | 1 or 0 | Jeep and Puma drive all wheels |
 | `inertia_yaw`, `_roll`, `_pitch` | how hard it is to turn, about each axis | 2,400, 1,100, 2,200 (Jeep); 7,500, 6,000, 7,000 (Opel) |
 | `centre_x`, `_y`, `_z` | centre of mass in the `CENTRE` box | the table above |
+| `steering` | the largest angle of the wheels, in degrees | 50 or 70 (Tiger) |
+| `brake` | force of the brakes. So much that the wheels lock at once: 50,000 | 900 or 50,000 (Tiger) |
+| `slide0`, `grip_ease` | from which angle a wheel leaves skid marks, in degrees; how fast the grip follows a change | 20 or 89; 10 or 1 (Tiger) |
 
 Two sums to check with: **the top speed** in km/h is `limit_rpm` / the last gear × 0.377 × the wheel's radius in metres; **the springs give** by weight / (number of wheels × spring), and that should be about half of the travel.
 The 222 has the block of an Opel in Africa 1, with 4,800 kg, all wheels driven, stiffer springs and a longer last gear: 81 km/h.
+
+### One vehicle that drives differently from map to map
+
+It has another copy of the values there. Nearly all Tigers in the game's and the players' missions have one of two sets:
+
+| | `brake` | `steering` | `spring` of the road wheels | `travel` | `centre_y` | `grip_ease` | `slide` | Where |
+|---|---|---|---|---|---|---|---|---|
+| Soft | 900 | 50 | 150 | 0.35 | 0.25 | 10 | 20 | Africa 4 and 5, Czech 5, Normandy 2, the cooperative missions made from them |
+| Hard | 50,000 | 70 | 500 | 0.25 | 0.30 | 1 | 89 | Africa 5 of the patch for several players, most missions of Sabre Squadron and of players |
+
+Mass, engine and gears are the same. By the game's code, with the hard set the tracks lock at the first touch of the brake, and the tank turns in more sharply on springs that hardly give. To give a mission's Tiger the soft set:
+`place_vehicle.py actors.bin OUT/actors.bin --car NAME --like AFRICA5/actors.bin:la_tiger_1`.
+
+**The ground explains it only on stone.** `tables/tyres.bin` limits the force of each wheel by what is under it: for the Tiger's tracks 150 kN on road and sand, 100 on grass, earth, gravel and snow, 50 on ice,
+20 on stone paving. The standing tank has about 33 kN on each of its 18 wheels, so sand (nearly all of Africa 5) and grass (nearly all of Czech 4) both hold it, and paving does not.
+`mods/Tiger_I/Test_Range` has both sets side by side on the same ground.
+
+`car_table.dat`, which many missions have, is read by nothing.
 
 ## Placing it in a mission
 
@@ -417,8 +470,8 @@ Try it in the original game **and** in OpenHD2.
 | Lean against it and climb on it; shoot at it from each side | `SPECCOLL`, `matid` |
 | Shoot at a second one until it blows up, from the front, the side and the rear | The hit model loads; hits needed as `armour_check.py` says; the wreck |
 | Get into every seat and out again, beside a wall too | Seats, cameras, `CENTRE`; nobody gets stuck |
-| Driver in first person: hands, view to the front, inside, nothing cut away | `SWHEEL`, `LWC`, `RWC`, camera, inner faces |
-| Drive: full speed, brake, reverse, a slope, rough ground, over an edge | Driving values, suspension, axles, tracks, `BODYCOL`, exhaust, brake lights |
+| Driver in first person: hands, view to the front (through a tank's slit too), inside, nothing cut away | `SWHEEL`, `LWC`, `RWC`, camera, inner faces |
+| Drive: full speed, brake, reverse, a slope, rough ground, over an edge. Stand beside a tank and look at the track round sprocket and idler | Driving values, suspension, axles, tracks, `BODYCOL`, exhaust, brake lights |
 | Drive against a wall, slowly and fast | Dents, glass, parts that fall off |
 | Each gun: every seat, all limits, during the drive | [The weapon guide's table](Weapon_Pipeline.md#testing-in-the-game) |
 | Shoot the driver and passengers | `SEAT` boxes in the hit zones |
@@ -429,6 +482,5 @@ Try it in the original game **and** in OpenHD2.
 ## What is not known yet
 
 - How many vertices and textures a mission with many new vehicles bears in the original game. Tried so far: a Jeep of 32,000 and one of 60,000, both on the same map.
-- Whether the direction of a track's texture matters (u is moved, but the sign was not compared with a drive).
 - What `AI00` and `AI01` are for, and `HEAD` and `BALLAST`, which the code knows and no vehicle has.
 - The meaning of the other driving values.
