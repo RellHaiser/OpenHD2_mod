@@ -12,8 +12,9 @@
 --set    single driving values, after --like; those whose meaning is known:
          mass (kg), power, top_rpm, limit_rpm, idle_rpm, forward_gears, gear0 (reverse) to gear15 (engine turns for one of the wheel),
          centre_x/y/z (centre of mass in the CENTRE box, 0 to 1 across, up, along), tank (litres), inertia_yaw/roll/pitch,
+         steering (the largest angle, degrees), brake (its force; so much that the wheels lock: 50000), grip_ease,
          and for each axle from the front, 0 to 11: spring0 (kN per metre), travel0 (metres), bump0, rebound0 (damping),
-         driven0, steered0, handbrake0 (1 or 0)
+         driven0, steered0, handbrake0 (1 or 0), slide0 (degrees)
 --copy   leaves the old vehicle as it is and adds a second one under this name (a multiplayer mission's records are not extended)
 actors.bin is in the mission's folder in the archives: unpack it first. The mission's scripts and items.dat know a vehicle by its name.
 """
@@ -86,16 +87,19 @@ def unpacked(values):
 
 
 AXLES, AXLE = 87 * 4, 112                                                     # the axles' values in the block, and the size of one's
-ORDER = {'mass': 0, 'power': 1, 'top_rpm': 3, 'limit_rpm': 4, 'idle_rpm': 5, 'forward_gears': 19, 'centre_x': 81, 'centre_y': 82, 'centre_z': 83,
+ORDER = {'steering': 74, 'mass': 0, 'power': 1, 'top_rpm': 3, 'limit_rpm': 4, 'idle_rpm': 5, 'forward_gears': 19, 'centre_x': 81, 'centre_y': 82, 'centre_z': 83,
          'tank': 85, 'inertia_yaw': 423, 'inertia_roll': 424, 'inertia_pitch': 425}
 ORDER.update({'gear%d' % i: 20 + 3 * i for i in range(16)})
-OF_AXLE = {'spring': (0, '<f'), 'travel': (4, '<f'), 'bump': (8, '<f'), 'rebound': (12, '<f'), 'driven': (88, '<B'), 'steered': (89, '<B'), 'handbrake': (90, '<B')}
+PLACES = {'brake': 0x6A8, 'grip_ease': 0x6CD}                                   # after the axles; single bytes lie between them
+OF_AXLE = {'spring': (0, '<f'), 'travel': (4, '<f'), 'bump': (8, '<f'), 'rebound': (12, '<f'), 'driven': (88, '<B'), 'steered': (89, '<B'), 'handbrake': (90, '<B'), 'slide': (99, '<f')}
 
 
 def where(name):
     """(place in the block, format) of a driving value; the order is that of the game's ReadVehicleParams."""
     if name in ORDER:
         return ORDER[name] * 4, '<f'
+    if name in PLACES:
+        return PLACES[name], '<f'
     key = name.rstrip('0123456789')
     if key in OF_AXLE and name[len(key):] and int(name[len(key):]) < 12:
         at, form = OF_AXLE[key]
@@ -140,7 +144,7 @@ def main():
     if a.car and not a.out and VALUES in found.get(a.car, ({}, {}))[1]:
         block = unpacked(found[a.car][1][VALUES])
         axles = [i for i in range(12) if i < 2 or struct.unpack_from('<f', block, where('spring%d' % i)[0])[0]]
-        for name in list(ORDER) + ['%s%d' % (k, i) for i in axles for k in OF_AXLE]:
+        for name in list(ORDER) + list(PLACES) + ['%s%d' % (k, i) for i in axles for k in OF_AXLE]:
             print('%-16s %g' % (name, struct.unpack_from(where(name)[1], block, where(name)[0])[0]))
         return
     if not a.out:
