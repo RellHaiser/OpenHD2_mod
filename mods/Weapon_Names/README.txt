@@ -20,7 +20,7 @@ Corrected, among 39 of the game's weapons and 29 kinds of ammunition (the game's
   Type 96                    Type 92, ammunition
 Names that were right are not touched, nor the 10.5 cm leFH 18/40 and the PT boats' twin Browning, whose names come with the mods of these guns.
 
-The new guns of New_Pistols, New_Submachine_Guns, New_Rifles and New_Light_Machine_Guns are in it as well: those mods have English names only, this one all languages.
+The new weapons of New_Pistols, New_Submachine_Guns, New_Rifles, New_Light_Machine_Guns and New_Grenades are in it as well: those mods have English names only, this one all languages.
 Names wider than the game's panel would be cut, so some are shorter than they could be.
 
 Seen in the game in English, for some of the rifles, in single player. The other languages, and the names of the new guns in this file, have not been seen in the game.

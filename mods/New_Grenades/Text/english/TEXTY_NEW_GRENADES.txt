@@ -1,0 +1,4 @@
+31410	"Grenade SRCM 35"		;
+31430	"Grenade Mk 2"		;
+31431	"Grenade F1"		;
+31432	"Eihandgranate 39"		;

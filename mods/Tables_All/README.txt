@@ -1,6 +1,6 @@
 One set of tables for everything in this repository that OpenHD2 needs a table for
 
-OpenHD2\items.toml   every new item: the machine guns, vehicles' guns, pistols, submachine guns, rifles and light machine guns, and the front sights of the game's guns made again
+OpenHD2\items.toml   every new item: the machine guns, vehicles' guns, pistols, submachine guns, rifles, light machine guns and grenades, and the front sights of the game's guns made again
 FpvAnims.sav          the first-person animations of all of them, and the ZB 26's own
 
 Copy both into the game's Tables folder in place of the ones of the single mods. An item without its models does no harm as long as nobody is given it.

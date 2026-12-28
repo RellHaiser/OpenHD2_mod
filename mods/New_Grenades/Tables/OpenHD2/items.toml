@@ -1,0 +1,178 @@
+# New items for OpenHD2: Grenade SRCM 35 (410), Grenade Mk 2 (430), Grenade F1 (431), Eihandgranate 39 (432).
+#
+# This file belongs at Tables\OpenHD2\items.toml. The original game and OpenHD2 up to 1.13.1 do not read it and need Tables\items.sav. If there is an items.toml
+# in that folder already, put these entries into it. In a mod of its own in OpenHD2's Mods folder it only adds to the others.
+#
+# Still needed beside it: Tables\FpvAnims.sav (the first-person animations) and Text (the names).
+
+[items.410]
+record = "animated"
+components = ["projectile"]
+name = "SRCM 35"
+text = 31410
+model = "w_srcm35"
+fpv_model = "w_srcm35FPV"
+image = "wi_it-srcm35"
+weight = 0.18
+size = 0
+team = "allied"
+category = 12
+shell_sound = 12
+armed_sound = 56
+pouch = 0
+carry_mode = "equipment"
+behaviour = "thrown"
+attachment = "none"
+ammo_item = -1
+
+[items.410.projectile]
+unknown_0c = 1.0
+damage = 7.0
+shot_sound = 49
+attack_delay = 1600.0
+effect = 0
+can_reload = true
+short_name = "SRCM 35"
+projectile_type = 2
+reload_sound = 0
+reload_time = 0.0
+muzzle_velocity = 18.0
+ideal_range = 45.0
+damage_falloff = 5.0
+aimed_dispersion = 0.0
+unknown_48 = 0.0
+fuse_time = 0
+unknown_50 = 1
+explosion_effect = 41
+explosion_sound = 0
+explosion_damage = 1500.0
+explosion_radius = 5.0
+
+[items.430]
+record = "animated"
+components = ["projectile"]
+name = "Grenade Mk 2"
+text = 31430
+model = "w_m1gran"
+fpv_model = "w_m1granfpv"
+image = "wi_us-gren-mk2"
+weight = 0.595
+size = 0
+team = "allied"
+category = 12
+shell_sound = 12
+armed_sound = 56
+pouch = 0
+carry_mode = "equipment"
+behaviour = "thrown"
+attachment = "none"
+ammo_item = -1
+
+[items.430.projectile]
+unknown_0c = 1.0
+damage = 7.0
+shot_sound = 42
+attack_delay = 1600.0
+effect = 0
+can_reload = true
+short_name = "MK2 GR"
+projectile_type = 2
+reload_sound = 0
+reload_time = 0.0
+muzzle_velocity = 18.0
+ideal_range = 45.0
+damage_falloff = 5.0
+aimed_dispersion = 0.0
+unknown_48 = 0.0
+fuse_time = 4500
+unknown_50 = 1
+explosion_effect = 41
+explosion_sound = 0
+explosion_damage = 1999.0
+explosion_radius = 10.0
+
+[items.431]
+record = "animated"
+components = ["projectile"]
+name = "Grenade F1"
+text = 31431
+model = "w_f1gran"
+fpv_model = "w_f1granfpv"
+image = "wi_ru-gren-f1"
+weight = 0.6
+size = 0
+team = "allied"
+category = 12
+shell_sound = 12
+armed_sound = 56
+pouch = 0
+carry_mode = "equipment"
+behaviour = "thrown"
+attachment = "none"
+ammo_item = -1
+
+[items.431.projectile]
+unknown_0c = 1.0
+damage = 7.0
+shot_sound = 42
+attack_delay = 1600.0
+effect = 0
+can_reload = true
+short_name = "F1 GR"
+projectile_type = 2
+reload_sound = 0
+reload_time = 0.0
+muzzle_velocity = 18.0
+ideal_range = 45.0
+damage_falloff = 5.0
+aimed_dispersion = 0.0
+unknown_48 = 0.0
+fuse_time = 3800
+unknown_50 = 1
+explosion_effect = 41
+explosion_sound = 0
+explosion_damage = 1999.0
+explosion_radius = 10.0
+
+[items.432]
+record = "animated"
+components = ["projectile"]
+name = "Eihandgranate 39"
+text = 31432
+model = "w_m39egg"
+fpv_model = "w_m39eggfpv"
+image = "wi_ge-gren-m39"
+weight = 0.23
+size = 0
+team = "axis"
+category = 12
+shell_sound = 12
+armed_sound = 77
+pouch = 0
+carry_mode = "equipment"
+behaviour = "thrown"
+attachment = "none"
+ammo_item = -1
+
+[items.432.projectile]
+unknown_0c = 1.0
+damage = 7.0
+shot_sound = 43
+attack_delay = 1600.0
+effect = 0
+can_reload = true
+short_name = "M39"
+projectile_type = 2
+reload_sound = 0
+reload_time = 0.0
+muzzle_velocity = 18.0
+ideal_range = 45.0
+damage_falloff = 5.0
+aimed_dispersion = 0.0
+unknown_48 = 0.0
+fuse_time = 4500
+unknown_50 = 1
+explosion_effect = 41
+explosion_sound = 0
+explosion_damage = 1999.0
+explosion_radius = 10.0
