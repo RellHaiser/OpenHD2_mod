@@ -86,7 +86,7 @@ def black(image, name, dark=(.0125, .0125, .0135), light=(.030, .030, .031), bar
 
 
 def green(image, name, dark=(.040, .046, .026), light=(.076, .083, .049), bare=(.120, .112, .098), mud=True):
-    """The tripod's grey green: chipped to rust and steel, dirty below."""
+    """The tripod's grey green: chipped to rust and steel, dirty below. `mud`: also the heights (mm) between which the mud begins, from above."""
     g = Nodes(name)
     big, mid, fine = g.noise(.010, 3), g.noise(.045, 4, off=7), g.noise(.26, 3, .6, off=3)
     edge, corner = g.less(g.open(1.8, inside=True)), g.less(g.open(20))
@@ -102,8 +102,8 @@ def green(image, name, dark=(.040, .046, .026), light=(.076, .083, .049), bare=(
     colour = g.mix(g.mul(g.step(g.nz, .35, .95), g.step(g.add(mid, g.mul(big, .6)), .6, 1.35), .30), colour, DUST)
     colour = g.mix(g.mul(g.step(g.add(corner, g.about(mid, .5)), .34, .85), .62), colour, GRIME)
     if mud:                                              # (`low` stands higher in the source than the other: both feet are below this)
-        low = g.step(g.add(g.z, g.mul(mid, 90), g.mul(fine, 25)), -560, -690)
-        flat = g.mul(g.step(g.y, 1500, 1600), g.step(g.y, 4500, 4400), g.step(g.add(g.z, g.mul(mid, 60)), -185, -235))
+        low = g.step(g.add(g.z, g.mul(mid, 90), g.mul(fine, 25)), *(mud if isinstance(mud, tuple) else (-560, -690)))
+        flat = 0.0 if isinstance(mud, tuple) else g.mul(g.step(g.y, 1500, 1600), g.step(g.y, 4500, 4400), g.step(g.add(g.z, g.mul(mid, 60)), -185, -235))
         colour = g.mix(g.mul(g.most(low, flat), .65), colour, g.mix(fine, tuple(.6 * v for v in base.MUD), tuple(1.2 * v for v in base.MUD)))
     return g.finish(image, colour, .10)
 
