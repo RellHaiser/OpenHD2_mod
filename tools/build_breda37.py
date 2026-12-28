@@ -41,6 +41,7 @@ import hd2_4ds as h              # noqa: E402
 import hd2_5ds as h5             # noqa: E402
 
 ITEM = 363
+SOURCE = 'Breda37'
 DISTANCES = (6.0, 15.0, 32.0, 0.0)           # metres up to which each level is drawn
 STRIP_LEVELS = 3
 FAR = {3: 0.5}                               # shares of the source's triangles
@@ -103,7 +104,7 @@ def options():
 def load(a, number):
     """[(group, part, object)] of a source level, in metres, places applied."""
     b.reset()
-    bpy.ops.import_scene.gltf(filepath=os.path.join(a.glb, 'Breda37_%d.glb' % number))
+    bpy.ops.import_scene.gltf(filepath=os.path.join(a.glb, '%s_%d.glb' % (SOURCE, number)))
     parts = []
     for o in [o for o in bpy.context.scene.objects if o.type == 'MESH']:
         o.data = o.data.copy()
