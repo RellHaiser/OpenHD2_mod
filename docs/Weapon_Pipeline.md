@@ -27,6 +27,7 @@ what is different about the gun: a second weapon of a kind needs a page of numbe
 `tools/build_pak40.py` is A2 for a gun on wheels, the PaK 40. Its shape and its lower levels come from one script (`tools/pak40_source.py`), and its paint is made in Blender.
 `tools/build_lefh18.py` is A2 on the PaK 40's scripts, for two guns that differ in their paint and at rest: the game's "17mm kanon", now the leFH 18/40 that it was meant to be.
 `tools/build_mk17.py` is A2 for a seated gunner between two guns that fire in turn: the twin .50 of the PT boats, with its belts.
+`tools/build_flak38.py` is A2 for a seated gunner beside the gun, who aims through a reflector sight: the 2 cm Flak 38, in three paints.
 
 Much of the advice on textures, checks and grips comes from Readher's remakes of the Colt M1911A1, the Parabellum P08 and the Tokarev TT-33. The scripts made
 for them are in `tools/` too, and take a weapon from a description in Python to finished models: [With the scripts](#with-the-scripts). The steps below also say
@@ -71,7 +72,7 @@ serrations, hammer or bolt, trigger guard, muzzle, the edges of the grips. Keep 
 | … 5 to 12 m | 80 to 180 | 800 triangles | pistols 720 to 786 |
 | … 12 to 25 m | 40 to 115 | 250 to 300 triangles | pistols 312 to 336 |
 | … beyond 25 m | | 100 to 130 triangles | pistols 104 to 132 |
-| Static or vehicle gun, nearest level | 1,070 to 2,880 vertices | up to 25,000, 30,000 at most | MG 34 on its Lafette 17,942, up to 6 m; M1919A4 on its tripod 24,491, on the Jeep 27,098 |
+| Static or vehicle gun, nearest level | 1,070 to 2,880 vertices | up to 25,000, 30,000 at most | MG 34 on its Lafette 17,942, up to 6 m; M1919A4 on its tripod 24,491, on the Jeep 27,098; Flak 38 29,949, up to 8 m |
 | … next levels | | about a half, an eighth and a twentieth of it | 8,546 up to 15 m, 2,209 up to 32 m, 774 beyond |
 | Anti-tank gun | 6,539 vertices | up to 60,000, 75,000 at most | PaK 40 51,950 up to 8 m, 29,864 up to 20 m, 12,559 up to 45 m, 5,899 up to 110 m, 1,063 beyond; leFH 18/40 58,295 |
 
@@ -448,7 +449,8 @@ Only `fpv_weapon`, its **direct** children and `magazine` are animated: a part b
 - **Files that go with it:** `<model>_fNN_MM.5DS` (a shot: the game plays it on the whole model, so it also moves the belt and the camera; the
   stock `.4ds` of the same name is only what it was made with), `C<model>` (destroyed; the MG 42 has none), `s<model>` (shadow; none either), and
   for a vehicle `DM<model>` (damage zones). A model with a new name needs its own. `tools/build_shadows.py` makes shadows.
-- **The wreck of a static gun** gives the game only meshes and rotations, by the parts' names. Each part stays where the intact gun has it, and keeps the aim
+- **The wreck of a static gun** gives the game only meshes and rotations, by the parts' names. The game shows it only when a mission's script says so (`SetActorState(gun, 2)`), never after shots or explosions: to look at
+  it, put one more gun into the test Tutorial and have its script do that. Each part stays where the intact gun has it, and keeps the aim
   (`C_StaticWeapon::CopyPart`). So place the wreck's frames exactly as the gun's and put what fell off or sank into the mesh. A part that the wreck lacks stays unburnt: give what is gone a
   tiny mesh (`burnt_away` in `tools/build_m1919.py`). The PaK 40's first wreck had places of its own and looked right in every viewer, but would have been scattered in the game, by up to a metre.
   `weapon_check.py` compares a wreck with the gun beside it. A wreck that has lost a wheel shows what the wheel hid: remove hidden faces from the wreck's levels with the wheel
@@ -459,6 +461,17 @@ Only `fpv_weapon`, its **direct** children and `magazine` are animated: a part b
   and the rate of fire are the first one's.
 - **A seated gunner does not follow the gun.** With `SEAT18` his body keeps the pose of a passenger (`!spol.5DS`), and only the hands go to `LWS` and `RWS`. His arms reach 50 cm from the shoulders, which are
   53 cm over the seat: check the grips at both ends of the tilt, his toes, and his thighs under the gun.
+- **Parts around the gunner's head.** The player's eye tilts with the gun (`cameraFPV` below `VERTNN`), so it passes through what stands still beside him: the Flak 38's sight arm and his own shield
+  plate. Put these into a visual of their own whose first level shows nothing, up to about 0.55 m: a face without a width, across the same box, as the game measures to the middle of a level's
+  box. He sees nothing of them, and everybody else all of them (`nothing` in `tools/build_flak38.py`). Measure the distance over the whole tilt: 0.14 to 0.30 m there. The shadow is a file of its own and
+  keeps them.
+- **`VIEWNN` is the sight for his eye alone.** Below `VERTNN` it goes with the gun, while the real sight stays level in the hidden visual. The lines on a glass are two triangles with a picture and an
+  opacity picture. No paint may use that opacity picture: it needs materials of its own.
+- **A sight beside the gun** cannot be parallel to it and meet its shots. Turn `cameraFPV` and `VIEWNN` so that their line crosses the shot's at one distance, 80 m for the Flak 38: the shot is
+  then 24 cm beside and 20 cm below the cross at 20 m, and as much on the other sides at 140 m.
+- **`AIMNN` moves nothing during play.** The game sets it only when it loads a saved game, so it cannot make a sight's arm follow the gun.
+- **Threads, bolts and nets** cost the most where each has its own seams: one patch of paint for all of them (`tiny` in `tools/build_flak38.py`), and threads shaded as round, need a third of the vertices.
+- **Thin plates** do not survive being thinned out: their two faces come through each other, and the paint shows blotches of bare steel. Leave them out of it (`SHEET` in that script).
 - **A belt that rises from the mount into a gun that tilts:** nothing bends in a model, so the two part at the trunnions. What guides the belt there must hang from the mount and not from the gun, or the
   belt comes through its wall. The Mark 17's guides swivel on the trunnions for just that. The belt is three visuals: up from the box, over the turn, level into the gun.
 - **A gun with a shield:** move the barrel through all its angles and its whole recoil against shield and carriage. The PaK 40's needed a taller slot, and a shutter on the
