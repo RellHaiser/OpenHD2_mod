@@ -485,14 +485,19 @@ a vehicle a new gun, change those frames and leave the rest of the file alone (`
    Compare with the old gun: what touched before may touch now. The Jeep's ammunition box went through the cowl from 17 degrees up and through the bracket's
    clamp to the left, until it was raised by 16 mm and the clamp moved to the front.
 8. **The companions:** the wreck (`c<vehicle>`) has a gun of its own, which needs the new shape from a coarser level and a burnt texture, or the old gun appears when the vehicle
-   blows up. Look into `DM<vehicle>` and `s<vehicle>` too. The Jeep's have no gun, so they stay.
+   blows up. **Give each burnt mesh the name of the part it replaces** (`BARRELNN_00`), in that part's own space: the game shows no others ([The wreck](Vehicle_Pipeline.md#the-wreck)).
+   Look into `DM<vehicle>` and `s<vehicle>` too. The Jeep's have no gun, so they stay.
+9. **Check it** with `python tools/vehicle_check.py la_NEW.4ds --like la_OLD.4ds`. [Making vehicles](Vehicle_Pipeline.md) explains a vehicle's other frames and files.
 
 A new gun on a vehicle that has none needs the frames too: `tools/build_halftrack_mg42.py` and `tools/build_m2hb.py` (the US Jeep) make them.
 
-**Only one seated gunner in a vehicle can hold his gun.** The game looks for `LWS` and `RWS` in the whole vehicle, not below the seat, and takes the first it finds
+**In the original game only one seated gunner in a vehicle can hold his gun.** It looks for `LWS` and `RWS` in the whole vehicle, not below the seat, and takes the first it finds
 (`C_HumanWeaponPose::SetSeat`). With two guns both men would hold the same one. Which one is found first depends on the order the engine links the frames in, so leave only one
 pair of these names. The other gunner's seat loses the digit 1 ("sits": `SEAT18` becomes `SEAT8`), and he sits as a passenger does. His gun works as before. `la_JeepsM2` is
 the example. The two guns' animated parts need names of their own too, because a shot finds them by name in the whole vehicle.
+
+**OpenHD2 gives each gunner his own grips:** a pair named after the seat, `LWS01` and `RWS01`, and in `la_JeepsM2` both men hold their guns there. The original does not know these names, so
+one pair stays `LWS` and `RWS`.
 
 ## Animations
 

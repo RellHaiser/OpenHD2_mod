@@ -548,8 +548,15 @@ def build_jeep(a, levels, belt_meshes):
     build_wreck(a, place)
 
 
+def burnt_away(like, name, material):
+    """A wreck's mesh for a part that is gone: a triangle too small to see. A part that the wreck lacks keeps its unburnt mesh (docs/Vehicle_Pipeline.md)."""
+    corners = b''.join(struct.pack('<8f', x, 0.0, z, 0.0, 1.0, 0.0, 0.0, 0.0) for x, z in ((0.0, 0.0), (0.0, 1e-4), (1e-4, 0.0)))
+    return l.visual(like, name, 0, (0, 0, 0), [{'distance': 0.0, 'unk': 0, 'vertices': corners,
+                                                'groups': [{'faces': struct.pack('<3H', 0, 1, 2), 'material': material}]}])
+
+
 def build_wreck(a, place):
-    """The wreck's gun, hanging in its fork as the game's does."""
+    """The wreck's gun. The game takes only its meshes, by their names in the Jeep, and puts them on the Jeep's own frames."""
     rig = h.load(os.path.join(a.game, 'cla_jeepsas.4ds'))
     first = len(rig['materials'])
     rig['materials'] += [dict(rig['materials'][0])] * 4
@@ -560,9 +567,13 @@ def build_wreck(a, place):
     gun, post = live['BARREL01_00'], live['Box04']
     gun['pos'] = place.pivot
     gun['lods'] = place.lods(('gun',), place.pivot, WRECK_DISTANCES, 1)
-    post['lods'] = place.lods(('bracket', 'fork'), post['pos'], (15.0, 0.0), 2)
+    post['lods'] = place.lods(('bracket',), post['pos'], (15.0, 0.0), 2)
+    more = [l.visual(gun, name, 0, place.pivot, place.lods((group,), place.pivot, distances, skip)) for name, group, distances, skip in (
+        ('vidlice', 'fork', WRECK_DISTANCES, 1), ('truhlik', 'box', WRECK_DISTANCES, 1), ('zaver', 'handle', (0.0,), 1))]
+    more += [burnt_away(gun, name, first + 2) for name in ['Object01', 'ammo', 'pas_prazdny'] + ROUNDS[1:]]
+    rig['frames'] += more
     h.save(rig, os.path.join(a.out, 'Models', 'cla_jeepsas.4ds'))
-    totals('cla_jeepsas', rig['frames'], {'BARREL01_00', 'Box04'})
+    totals('cla_jeepsas', rig['frames'], {'BARREL01_00', 'Box04'} | {f['name'] for f in more})
 
 
 def build_shot(a, donor_name, name, frames, belt, barrel, eye, handle, shake):

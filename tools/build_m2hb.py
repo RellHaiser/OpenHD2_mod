@@ -137,7 +137,7 @@ SEAT_AT, SEAT_PARAMS = (0.0, 0.770, -1.255), 'SEAT18,name7101'
 PASSENGER_AT, PASSENGER_YAW = (0.490, 0.770, -1.290), 6.0
 JEEP_LIMITS = 'up13,down5,left25,right25'    # what the seated gunner reaches, and what clears the driver's helmet
 JEEP_CAMERA = (0.0, 2.105, -3.481)
-DROOP = 10.0                                 # the wreck's gun
+DROOP = 8.0                                  # the wreck's gun; from its lowest aim it still clears the windscreen
 
 
 class Jeep:
@@ -688,12 +688,15 @@ def in_folder(folder, name):
 
 
 def build_wreck(a, jeep, levels, donor, like):
+    """The burnt gun, its muzzle down. The game takes only the meshes, by their names in the Jeep, and puts them on the Jeep's own frames: HORT and VERT as the gunner
+    left them. A part without a burnt mesh would look new."""
     rig = h.load(in_folder(a.game, 'c%s.4ds' % jeep.base))
     place = Place(levels, JEEP_PIN, new_materials(rig, donor, True))
     first = len(rig['frames'])
     droop = turned_about_x(DROOP)
-    rig['frames'] += [dict(l.visual(like, 'm2column', 0, JEEP_PIN, place.lods(('column', 'fork'), place.pin, WRECK_DISTANCES, 1)), params='matid12'),
-                      dict(l.visual(like, 'm2wreck', 0, JEEP_PIN, place.lods(('gun', 'box'), place.pin, WRECK_DISTANCES, 1, droop)), params='matid12')]
+    parts = (('m2column', 'column', None), ('m2pintle', 'fork', None), ('m2box', 'box', droop), ('BARREL%02d_00' % SEAT, 'gun', droop))
+    rig['frames'] += [dict(l.visual(like, name, 0, JEEP_PIN, place.lods((group,), place.pin, WRECK_DISTANCES, 1, way)), params='matid12') for name, group, way in parts]
+    rig['frames'] += [m.burnt_away(like, name, place.materials['belt']) for name in ['m2naboj%02d' % (i + 1) for i in range(LOOSE)] + ['m2pas', 'm2clanek']]
     h.save(rig, os.path.join(a.out, 'Models', 'c%s.4ds' % jeep.model))
     m.totals('c' + jeep.model, rig['frames'][first:])
 
