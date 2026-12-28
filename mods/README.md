@@ -26,6 +26,7 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`Light_Machine_Guns`](Light_Machine_Guns) | New models for the game's ZB vz. 26, Bren Mk 1, DP-28 and BAR | the game's |
 | [`New_Light_Machine_Guns`](New_Light_Machine_Guns) | Type 99, Bren Mk 3 | 427, 424 |
 | [`Knives`](Knives) | New models for the game's Fairbairn-Sykes and German close-combat knife | the game's |
+| [`Weapon_Names`](Weapon_Names) | No guns: the real names of the game's weapons and their ammunition, and of our new guns, in every language | |
 | [`Tables_All`](Tables_All) | No guns: `items.toml` and `FpvAnims.sav` for all of these mods together | |
 | [`First_Person_Arms`](First_Person_Arms) | New arms and hands in first person, for every soldier | |
 

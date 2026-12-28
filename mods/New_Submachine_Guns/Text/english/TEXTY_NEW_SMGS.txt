@@ -1,5 +1,5 @@
 31406	"Sten Mk V"		;
 31423	"Sten Mk VI(S)"		;
-31425	"Type 100 SMG"		;
+31425	"Type 100"		;
 31428	"Ammunition - Type 100"		;
 31462	"Thompson M1928A1"		;

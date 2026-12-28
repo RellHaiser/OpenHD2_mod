@@ -18,7 +18,7 @@ Tables     OpenHD2\items.toml   the items for OpenHD2
            items.sav             the same for the original game and OpenHD2 up to 1.13.1: the game's own table with these items added
            FpvAnims.sav          the game's own table with their animations added. Everybody needs it
            With other mods of this repository take the files in mods/Tables_All instead
-Text       english: the names, texts 31405 to 31461. Other languages have none yet
+Text       english: the names, texts 31405 to 31461. Other languages: mods/Weapon_Names
 
 Must go    in Maps: the game's copies of the old pictures, <name>_<number>.565 and .DX*, of every texture in this folder
 Goes with  First_Person_Arms: the hands were fitted to those arms

@@ -12,7 +12,7 @@ Maps       first person 2048, carried 1024; wi_*, ii_* the pictures for the inve
 Tables     OpenHD2\items.toml   the items for OpenHD2
            items.sav             the same for the original game and OpenHD2 up to 1.13.1: the game's own table with these items added
            FpvAnims.sav          the game's own table with the animations of 406, 423, 425 and 462 added. Everybody needs it
-Text       english: the names, texts 31406, 31423, 31425, 31428 and 31462. Other languages have none yet
+Text       english: the names, texts 31406, 31423, 31425, 31428 and 31462. Other languages: mods/Weapon_Names
 
 Tables_with_MGs_and_pistols   OpenHD2\items.toml and FpvAnims.sav with the items of mods/MG42 (MG 42, MG 34) and mods/New_Pistols as well: take these two
                               in place of the ones in Tables when those guns are installed too. With the rifles and light machine guns as well: mods/Tables_All
