@@ -14,6 +14,7 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`Type92`](Type92) | New models for the game's Japanese Type 92 (its "Type 97"), on the tripod and in the bunkers of Burma | 30 |
 | [`US_Jeep`](US_Jeep) | New model for the game's US Jeep without a gun, and its wreck | |
 | [`Citroen_11`](Citroen_11) | New model for the game's Citroën 11 (Traction Avant), as built before the war, and its wreck | |
+| [`SdKfz_222`](SdKfz_222) | Light armoured car Sd.Kfz. 222 with a 2 cm KwK 38 and an MG 34, for Europe and for Africa: a new vehicle, for missions to place | 364 |
 | [`PaK40`](PaK40) | A new model for the game's 7.5 cm PaK 40, with its shot and its wreck | 259 |
 | [`leFH18_40`](leFH18_40) | 10.5 cm leFH 18/40 in place of the game's "17mm kanon", green and in the snow, with their shots and wrecks | 41 |
 | [`Pistols`](Pistols) | New models for the game's M1911A1, TT-33, P08s, Enfield No.2, Nambu Type 14 and Webley signal pistol | the game's |
@@ -23,7 +24,7 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`First_Person_Arms`](First_Person_Arms) | New arms and hands in first person, for every soldier | |
 
 They are made with the scripts in `tools` from the models in [`source_models`](../source_models), as `docs/Weapon_Pipeline.md` describes. Our own meshes and textures are on
-the rigs of the game's weapons. The Jeeps' and the Citroën's bodies are ours too, on the rigs of the game's vehicles.
+the rigs of the game's weapons. The Jeeps' and the Citroën's bodies are ours too, on the rigs of the game's vehicles. The Sd.Kfz. 222 has a rig of its own.
 
 ## Installing
 
@@ -31,8 +32,8 @@ Copy the mod's folders (`Models`, `Maps`, `Tables` ...) into the game's, after a
 In multiplayer everyone needs the same item table.
 
 **The tables replace each other.** `Tables/items.sav`, `Tables/FpvAnims.sav` and `mpmaplist.txt` are whole files. The item table is HD2_ItemMod_NWM's with our guns added,
-the map list is the game's own with ours. `MG42/Tables_ItemMod_NWM/FpvAnims.sav` is for that mod, `MG42/Tables/FpvAnims.sav` for the game without it. With more than one of the machine guns' mods take
-the Breda's `items.sav`, which has the items of all of them, and the MG 42's `FpvAnims.sav`. OpenHD2 reads `Tables/OpenHD2/items.toml` instead, where the Breda's is the complete one too.
+the map list is the game's own with ours. `MG42/Tables_ItemMod_NWM/FpvAnims.sav` is for that mod, `MG42/Tables/FpvAnims.sav` for the game without it. With more than one of these mods take
+`SdKfz_222`'s `items.sav`, which has the items of all of them, and the MG 42's `FpvAnims.sav`. OpenHD2 reads `Tables/OpenHD2/items.toml` instead, where `SdKfz_222`'s is the complete one too.
 
 The new pistols and submachine guns are not in the machine guns' tables. For the machine guns and the new pistols together take `items.toml` and `FpvAnims.sav` from
 `New_Pistols/Tables_with_MGs`; for the new submachine guns with either or both, from `New_Submachine_Guns/Tables_with_MGs_and_pistols`. `PaK40`, `leFH18_40`, `Type92`, `Pistols`, `Submachine_Guns` and
@@ -51,4 +52,4 @@ The new pistols and submachine guns are not in the machine guns' tables. For the
 | `MG34_Tower` | `MG34_Ground` | `Arctic1_obj` |
 
 `mpmaplist.txt` lists these maps. Without them leave it out, or the game offers maps that are not there.
-The folders `Test_Range` in `M1919`, `M2HB`, `BredaM37` and `Type92` need nothing else: the game takes the rest of its Tutorial from its archives. Use one at a time, and remove it after testing.
+The folders `Test_Range` in `M1919`, `M2HB`, `BredaM37`, `Type92` and `SdKfz_222` need nothing else: the game takes the rest of its Tutorial from its archives. Use one at a time, and remove it after testing.

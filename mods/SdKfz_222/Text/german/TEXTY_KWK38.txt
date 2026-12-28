@@ -1,0 +1,2 @@
+31255	"Munition - 2 cm KwK 38"		;
+31364	"2 cm KwK 38"		;

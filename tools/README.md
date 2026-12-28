@@ -12,7 +12,8 @@ comments are in [OpenHD2_game](https://github.com/RellHaiser/OpenHD2_game).
 | `dump4ds.py`, `render4ds.py` | List a model's parts; draw it |
 | `weapon_check.py` | Checks a weapon's model for the frames, names and limits the game needs, and a static gun's wreck against the gun |
 | `vehicle_check.py` | Checks a vehicle with its hit zones, wreck and shadow, also against the vehicle it was made from |
-| `place_vehicle.py` | Lists a mission's vehicles; gives one another model, place or driving values |
+| `armour_check.py` | Shoots at a vehicle's hit zones by the game's rules: how many hits destroy it from the front, the side and the rear |
+| `place_vehicle.py` | Lists a mission's vehicles; gives one another model, place or driving values, and prints or changes single ones |
 | `gun_clearance.py`, `roof_contact.py` | Measure where a mounted gun touches its mount or vehicle |
 | `sculta.py`, `shapes.py`, `bake.py`, `paint.py`, `surf.py`, `hands.py`, `weapon_kit.py` | Make a weapon from a script: shape, texture, models on a donor's rig, check pictures ([With the scripts](../docs/Weapon_Pipeline.md#with-the-scripts)) |
 | `build_mg34.py`, `build_mg34_reload.py`, `build_mg34_lafette.py`, `build_mg34_ground.py` | The MG 34s: carried, its reload, on the Lafette, on the bipod and the tripod |
@@ -22,6 +23,8 @@ comments are in [OpenHD2_game](https://github.com/RellHaiser/OpenHD2_game).
 | `breda37_source.py`, `breda37_paint.py`, `build_breda37.py`, `add_breda37.py` | The Breda M37: its shape for Sculta, its paint, the guns with their shots and pictures, and its items |
 | `build_jeep.py`, `jeep_paint.py` | The US Jeep, the SAS Jeep's body (`--jeep sas`) and their wrecks; what is painted where |
 | `citroen_source.py`, `citroen_parts.py`, `citroen_paint.py`, `build_citroen.py` | The Citroën 11: its curves, its parts for Sculta, its paint, and the finished car with its wreck, on `build_jeep.py` |
+| `sdkfz222_source.py`, `sdkfz222_parts.py`, `sdkfz222_paint.py`, `build_sdkfz222.py` | The Sd.Kfz. 222: its plates as planes, its parts, its paint, and the finished car with rig, wreck, hit zones, shadow and shots (`--car europe` or `africa`) |
+| `add_kwk38.py` | Its 2 cm KwK 38 and the magazine of 10 rounds, in `items.sav` |
 | `pak40_source.py`, `pak40_paint.py`, `build_pak40.py` | The PaK 40: its shape for Sculta, its paint, and the finished gun with its shot and wreck |
 | `lefh18_source.py`, `lefh18_paint.py`, `build_lefh18.py` | The leFH 18/40: its shape for Sculta, its green and its winter paint, and both guns with their shots, wrecks and shadows, on the PaK 40's scripts |
 | `type92_source.py`, `type92_paint.py`, `build_type92.py` | The Japanese Type 92: its shape for Sculta, its paint, and the two guns with their shots, on the Breda's scripts |
