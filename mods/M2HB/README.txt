@@ -20,7 +20,7 @@ Needed from the mod M1919          Maps/w_m1919*.bmp, for la_JeepsM2
 
 In a mission    a static weapon with one of the w_M2 models, item 36 and boxes of item 203 in its store; a car with one of the Jeeps, boxes
                 of 203 in its store (la_JeepsM2: also 202). la_jeepM2H has as many letters as la_jeepuvj, la_JeepsM2 as la_Jeepsas.
-Limit           The game lets only one seated gunner of a vehicle hold his gun. In la_JeepsM2 that is the M2HB's; the one at the
+Limit           The original game lets only one seated gunner of a vehicle hold his gun. In la_JeepsM2 that is the M2HB's; the one at the
                 M1919A4 aims and shoots as usual with his hands in his lap.
 Test_Range      a Tutorial with all five in the yard ahead of the start, its scripts off and the range's doors open. For testing only.
 
