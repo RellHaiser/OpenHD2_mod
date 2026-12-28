@@ -111,12 +111,12 @@ def main():
         tt = sum(t for _, t in fpv_counts.values())
         print(f"[4] FPV grafted (w_sthndgrFPV.4ds): {fpv_counts} -> TOTAL {tv} verts / {tt} tris (roundtrip OK)")
 
-    # 4. Graft World (.4ds) onto stock w_sthndgr.4ds (stock spans y=[-170.9, +97.0] vs FPV [-75.5, +199.5] -> scale=0.98, dy=-98.0 mm!)
+    # 4. Graft World (.4ds) onto stock w_sthndgr.4ds (stock spans y=[-170.9, +97.0] vs FPV [-75.5, +199.5] -> scale=0.98, turned about x, dy=+24 mm)
     zw = np.load(str(WORK / "sth24_world.npz"))
     lod_meshes = [(zw[f"v|w_sthndgr|{k}"].astype(float), zw[f"f|w_sthndgr|{k}"].astype(int)) for k in range(4)]
     X_w = np.eye(4)
-    X_w[:3, :3] *= 0.98
-    X_w[3, 1] = -0.0980
+    X_w[:3, :3] = np.diag([0.98, -0.98, -0.98])                      # the game's carried one has its head at the bottom: half a turn, or soldiers hold it by the head (12-28)
+    X_w[3, 1] = 0.0240
 
     wld_out = PACK_MODELS / "w_sthndgr.4ds"
     wld_counts = wk.graft_world(
