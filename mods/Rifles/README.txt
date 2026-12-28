@@ -19,7 +19,7 @@ Item  Gun                                        Models: first person, carried  
 263   MAS-36 (Sabre Squadron)                    w_masfpv, w_MAS                      d_#FPVMAS36*
 
 They replace the game's files of the same names. No item changes, so everybody in a network game can have them or not. All were carried, aimed, fired and
-reloaded in the game in single player. Not tried: multiplayer, the guns in other soldiers' hands from close by, and Tables.
+reloaded in the game in single player. Not tried: the reload of the M1903 with the Unertl, multiplayer, the guns in other soldiers' hands from close by, and Tables.
 
 Models     carried ones with four levels each. Models and animations belong together: both hands lie on our guns
 Maps       first person 2048, carried 1024
@@ -31,7 +31,7 @@ Goes with  First_Person_Arms: the hands were fitted to those arms
 
 Real, and not
   Size       The game's rifles were up to 217 mm too short (Type 38) or too thick. These have the length of the real ones, so their muzzles reach further
-  Sights     Aimed, the rifles are held up to 135 mm further from the eye than in the game, so that a sight of real size leaves the target visible
+  Sights     Aimed, the rifles are held up to 200 mm (Gewehr 43) further from the eye than in the game, so that a sight of real size leaves the target visible
   Wood       Every family has its own, from photos of the real ones: tools/woods.py
   Shotgun    The game's is carried by a German pilot. It is now the gun German pilots had, with two smooth barrels over a rifled one; the third barrel does not fire
 
