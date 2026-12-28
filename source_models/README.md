@@ -20,7 +20,12 @@ The models the weapons in [`mods`](../mods) are made from, at full detail.
 | `M1911A1`, `TT33`, `P08`, `P08_silenced`, `EnfieldNo2`, `NambuType14`, `WebleyNo1Mk3` | Pistols | `Pistols` |
 | `BerettaM1934`, `P38`, `HiPower`, `Modele1935A` | Pistols | `New_Pistols` |
 | `MP40`, `ThompsonM1A1`, `StenMk2`, `StenMk2S`, `PPSh41`, `PPS43` | Submachine guns | `Submachine_Guns` |
-| `ThompsonM1928A1`, `StenMk5`, `StenMk6S` | Submachine guns | `New_Submachine_Guns` |
+| `ThompsonM1928A1`, `StenMk5`, `StenMk6S`, `Type100` | Submachine guns | `New_Submachine_Guns` |
+| `Karabiner98k`, `Karabiner98k_ZF`, `LeeEnfieldNo4`, `LeeEnfieldNo4T`, `DeLisle`, `M1903`, `M1903_Unertl`, `Mosin9130`, `ArisakaType38`, `ArisakaType97`, `M1Garand`, `M1Carbine`, `MP44`, `M30Drilling`, `Gewehr43`, `MAS36` | Rifles, and the shotgun | `Rifles` |
+| `LeeEnfieldNo5`, `SMLE`, `M1903A3`, `M1903A4`, `MosinPU`, `M1A1Carbine`, `M2Carbine` | Rifles | `New_Rifles` |
+| `ZB26`, `BrenMk1`, `DP28`, `BAR_M1918` | Light machine guns | `Light_Machine_Guns` |
+| `Type99`, `BrenMk3` | Light machine guns | `New_Light_Machine_Guns` |
+| `FairbairnSykes`, `Nahkampfmesser42` | Knives | `Knives` |
 
 - `<model>.glb` is the shape as Sculta wrote it, without textures.
 - `<model>_textured.glb` is the same with texture coordinates, and its base colour, ORM (occlusion, roughness, metal) and normal map inside.
@@ -28,7 +33,7 @@ The models the weapons in [`mods`](../mods) are made from, at full detail.
 The Jeep has no textured model. Its shapes are written in `JeepMB.sculta` and `JeepMB_moving.sculta`, which `tools/build_jeep.py` reads for each level. `JeepSAS.sculta` has
 what the SAS Jeep has more: cut grille, condenser, cans, rolls and sun compass.
 
-The pistols and submachine guns have no textured model: their scripts in [`tools/guns`](../tools/README.md#the-guns-scripts) unwrap, bake and paint them, and write the shape itself too.
+The pistols, submachine guns, rifles, light machine guns and knives have no textured model: their scripts in [`tools/guns`](../tools/README.md#the-guns-scripts) unwrap, bake and paint them, and write the shape itself too.
 
 The PaK 40 has none either: `tools/pak40_source.py` writes the four shapes, `tools/build_pak40.py` lays out and paints each level. The leFH 18/40, the Breda M37 and the Type 92 are made the same way (`lefh18_source.py`, `build_lefh18.py`; `breda37_source.py`, `build_breda37.py`; `type92_source.py`, `build_type92.py`), and so is the Citroën 11 (`citroen_source.py`, `citroen_parts.py`, `build_citroen.py`).
 
