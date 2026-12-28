@@ -20,7 +20,7 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`First_Person_Arms`](First_Person_Arms) | New arms and hands in first person, for every soldier | |
 
 They are made with the scripts in `tools` from the models in [`source_models`](../source_models), as `docs/Weapon_Pipeline.md` describes. Our own meshes and textures are on
-the rigs of the game's weapons. The SAS Jeep is the game's, with new guns.
+the rigs of the game's weapons. The Jeeps' bodies are ours too, on the rigs of the game's Jeeps.
 
 ## Installing
 

@@ -14,7 +14,7 @@
         (where Patch.dta has one, that: the game loads it); and mods/M1919's la_Jeepsas.4ds, la_Jeepsas_f01_00.5DS and cla_jeepsas.4ds;
         and mods/US_Jeep's la_ and cla_jeepuvj.4ds
 --out   gets Models/ and Maps/w_m2hbgun.bmp, w_m2hbmnt.bmp (tripod, pedestal, ammunition box), w_m2hbbelt.bmp, w_m2hblod.bmp (far levels),
-        w_m2hbbur.bmp and w_m2hbbul.bmp (burnt)
+        w_m2hbsan.bmp and w_m2hbsal.bmp (the pedestal in the SAS Jeep's sand paint, near and far), w_m2hbbur.bmp and w_m2hbbul.bmp (burnt)
 
 What moves the parts, NN the seat (00 on the ground, 03 in the Jeeps):
     lafeta / m2column   stand still: the tripod; the pedestal
@@ -106,6 +106,7 @@ FAR = (({'gun': 560, 'box': 60, 'pintle': 40, 'head': 60, 'rear': 6, 'front': 6,
 TEXTURES = {'gun': (2048, 0.150), 'mnt': (2048, 0.190)}
 WEAR = 0.45
 WRECK_DISTANCES = (12.0, 32.0, 0.0)
+SPRAYED = ('column', 'fork')                 # what has the SAS Jeep's sand paint (tools/build_m1919.py, sand)
 
 # ---- the tripod's joints, as the source stands (source x, y; the legs' feet: x, z) ----
 BEND = (-0.070, 0.400)                       # where the head's rear plate bends
@@ -325,6 +326,8 @@ def make_levels(a, groups):
             b.decimate(second, SECOND.get(n, SECOND_MOUNT))
             b.shade(second, 65)
             levels[n] = [first, second]
+        if kind == 'mnt':
+            m.save_sand(a, px, [o for n in SPRAYED for o in levels[n]], 'san')
 
     solid = b.solids(groups['gun'])
     shapes = {n: list(parts.values()) for n, parts in groups.items()}
@@ -348,6 +351,7 @@ def make_levels(a, groups):
     b.save_bmp(m.burnt(px, 1), os.path.join(a.out, 'Maps', 'w_%sbul.bmp' % b.MODEL))
     for k, (i, n) in enumerate(order):
         levels[n].append(l.part_of(both, k))
+    m.save_sand(a, px, [o for n in SPRAYED for o in levels[n][2:]], 'sal', whole=True)      # (else the lock's dark steel is all over the pedestal)
     return levels
 
 
@@ -507,8 +511,8 @@ def struts(levels, gun):
 class Place:
     """The gun in a model: the pin at (side, height, ahead), and the materials' numbers."""
 
-    def __init__(self, levels, pin, materials):
-        self.levels, self.pin = levels, pin
+    def __init__(self, levels, pin, materials, sprayed=None):
+        self.levels, self.pin, self.sprayed = levels, pin, sprayed       # `sprayed`: the materials of the parts in sand paint, near and far
         self.up, self.ahead = pin[1] - PIVOT[1], pin[2] - PIVOT[0]
         self.materials = dict(zip(('gun', 'mnt', 'belt', 'far'), materials))
 
@@ -520,6 +524,8 @@ class Place:
             for n in groups:
                 if i + skip < len(self.levels[n]):
                     material = self.materials['far' if i + skip > 1 else 'gun' if n == 'gun' else 'mnt']
+                    if self.sprayed and n in SPRAYED:
+                        material = self.sprayed[i + skip > 1]
                     origin = (frame[0] - self.pin[0] + ASIDE[n], frame[1], frame[2])
                     to = b.placer(self.up, self.ahead, origin)
                     parts.append(b.level(self.levels[n][i + skip], (lambda *v, n=n, to=to: place(to(*v), len(v) > 3)) if place else to, material, distances[i]))
@@ -655,6 +661,9 @@ def build_jeep(a, jeep, levels, belt, places):
         for n in ('LWS', 'RWS'):                                         # the only pair of these names must be the M2's
             live[n]['name'] = n + '01'
     place = Place(levels, JEEP_PIN, new_materials(rig, donor))
+    if jeep.sas:
+        place.sprayed = [len(rig['materials']) + 1, len(rig['materials']) + 2]
+        rig['materials'] += [dict(rig['materials'][-1], diffuse_map='W_%s%s.BMP' % (b.MODEL.upper(), n)) for n in ('SAN', 'SAL')]
     like = old['BARREL00_00']
     nn = '%02d' % SEAT
     first = len(frames)

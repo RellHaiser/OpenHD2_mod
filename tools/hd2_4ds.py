@@ -223,6 +223,17 @@ def save(m, path):
     open(path, 'wb').write(dumps(m))
 
 
+def without_unused_materials(m):
+    """Only the materials that something uses."""
+    keep = sorted({g['material'] for f in m['frames'] for l in f.get('lods') or [] for g in l['groups']})
+    new = {k: i for i, k in enumerate(keep, 1)}
+    m['materials'] = [m['materials'][k - 1] for k in keep]
+    for f in m['frames']:
+        if f.get('lods'):                                    # (frames can share their levels: copies, not the same ones changed twice)
+            f['lods'] = [dict(l, groups=[dict(g, material=new[g['material']]) for g in l['groups']]) for l in f['lods']]
+    return m
+
+
 def roundtrip(paths):
     import collections
     errors = collections.Counter()

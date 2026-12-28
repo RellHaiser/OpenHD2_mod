@@ -1,0 +1,67 @@
+# What the SAS's desert Jeep has beside JeepMB.sculta (tools/build_jeep.py says what it goes without): a grille with bars cut out, the condenser
+# for the radiator's steam, a can on each side of the cowl, rolls on the sides, a sun compass. From photographs of January 1943.
+# Same axes, names and level L as in JeepMB.sculta: millimetres, x ahead, y to the vehicle's left, z up.
+units("mm")
+smooth(40)
+def cx(r,x0,x1,y,z,n=16) = cyl(r,abs(x1-x0),segs=n,axis="x",at=((x0+x1)/2,y,z))
+def cz(r,z0,z1,x,y,n=16) = cyl(r,abs(z1-z0),segs=n,at=(x,y,(z0+z1)/2))
+def bx(x0,x1,y0,y1,z0,z1) = box(abs(x1-x0),abs(y1-y0),abs(z1-z0),at=((x0+x1)/2,(y0+y1)/2,(z0+z1)/2))
+def yz(p,x0,x1) = extrude2d(p,x0,x1) | rot(90,0,90)
+def rod(p,r,n=8) = sweep(circle2d(r,segs=n),p)
+def od(m) = m | unwrap() | mat("OliveDrab",color=(0.42,0.36,0.24),roughness=0.7)
+def dark(m) = m | unwrap() | mat("Chassis",color=(0.07,0.07,0.05),roughness=0.8)
+def cnv(m) = m | unwrap() | mat("Canvas",color=(0.27,0.24,0.14),roughness=0.95)
+def rub(m) = m | unwrap() | mat("Rubber",color=(0.04,0.04,0.04),roughness=0.95)
+def blk(m) = m | unwrap() | mat("Black",color=(0.03,0.03,0.03),roughness=0.4)
+n8 = 6 if L==0 else 4
+n12 = 10 if L==0 else 6
+n16 = 18 if L==0 else (10 if L==1 else 8)
+n24 = 20 if L==0 else (12 if L==1 else 8)
+
+# ================= the grille: three bars cut out for more air, their stumps left (the slots are 62 mm apart)
+_go = [(0,884),(300,882),(440,876),(492,858),(506,826),(506,694),(470,640),(428,598),(372,566),(342,530),(330,470),(326,336),(0,336)]
+_gl = _go + [(-_go[12-i][0],_go[12-i][1]) for i in range(1,12)]
+_h = [[(p[1]+62*i,p[0]+652) for p in slot2d(366,38,segs=(6 if L==0 else 4))] for i in range(-4,5)]
+_cut = rect2d(214,268,at=(93,656))
+telo__grille = od((yz(_gl | cut2d(union2d(_h[4],_cut) | union2d(_h[5]) | union2d(_h[6]) | union2d(_h[7])) | cut2d(_h[0]) | cut2d(_h[1]) | cut2d(_h[2]) | cut2d(_h[3]) | cut2d(_h[8]),1460,1467) | cut(cx(84,1440,1480,400,783,n24)) | cut(cx(84,1440,1480,-400,783,n24))) if L<2 else yz(_gl,1460,1467))
+
+# ================= the condenser, on a tray between bumper and grille, and its hose to the radiator
+_cy = -194
+_cp = [(0,402),(88,402),(93,408),(93,476),(96,482),(93,488),(93,686),(96,692),(93,698),(93,752),(86,764),(40,780),(22,784),(22,800),(0,800)] if L==0 else ([(0,402),(93,404),(93,752),(40,780),(0,784)] if L<3 else [(0,402),(93,404),(93,770),(0,780)])
+Kondenz00__can = od(revolve(_cp,segs=n16) | move(1588,_cy,0))
+Kondenz00__cap = od(cz(30,784,806,1588,_cy,n12) | bevel(outer_rim,3) | add(cz(12,752,790,1626,_cy-44,n8)))
+Kondenz00__tray = dark(bx(1476,1762,_cy-68,_cy+68,394,402) | add(bx(1476,1484,_cy-68,_cy+68,352,398)))
+Kondenz00__strap = od(sheet([[(1588+97*cos(a),_cy+97*sin(a),z) for a in [30*i*pi/180 for i in (range(13))]] for z in [604,628]],t=3) | add(rod([(1588,_cy+97,616),(1530,_cy+112,616),(1466,_cy+118,616)],5,5)) | add(rod([(1588-97,_cy,616),(1466,_cy,616)],5,5)) if L==0 else cz(1,1,2,1588,_cy,3))
+Kondenz00__hose = rub(rod([(1588,_cy,792),(1586,_cy,842),(1570,_cy+12,866),(1536,_cy+34,868),(1500,_cy+56,846),(1470,-124,806),(1428,-112,790)] if L==0 else [(1588,_cy,784),(1580,_cy+6,856),(1530,_cy+38,864),(1470,-124,806),(1440,-118,794)],14,n8))
+
+# ================= a can on each side of the cowl, on the wing's foot: frame, lip and strap
+_cn = rect2d(345,165,r=34,segs=(4 if L==0 else 2))
+_zc = 330
+_canl = loft([(0,_cn | offset2d(-10)),(12,_cn),(408,_cn),(436,_cn | offset2d(-12)),(446,_cn | offset2d(-34))]) if L==0 else loft([(0,_cn),(420,_cn),(446,_cn | offset2d(-26))])
+_x1 = [(-128,56),(-24,218),(-128,380)]
+_rib = [rod([(-126,-83,60),(126,-83,376)],5,4),rod([(126,-83,60),(-126,-83,376)],5,4)]
+_top = [rod([(-96,d,430),(-90,d,470),(56,d,470),(64,d,430)],8,4) for d in [-32,0,32]] + [cz(27,434,472,124,0,9)]
+# the cowl's side runs inwards to the front: 650 at x 330, 594 at 612
+def put(m,s) = m | rot(0,0,-11.2*s) | move(446,s*718,_zc)
+kanyst15__can = od(put(_canl | add([_rib[0] | move(0,166,0),_rib[1] | move(0,166,0)]),1) if L==0 else put(_canl,1))
+kanyst13__can = od(put(_canl | add(_rib),-1) if L==0 else put(_canl,-1))
+kanyst15__top = od([put(m,1) for m in _top])
+kanyst13__top = od([put(m,-1) for m in _top])
+_tray = bx(-182,182,-90,90,-7,-1) | add(bx(-182,182,-92,-88,-7,44)) | add(bx(-182,182,88,92,-7,44)) | add([bx(s*180-2,s*180+2,-90,90,-7,44) for s in [1,-1]])
+kanyst15__tray = od(put(_tray,1))
+kanyst13__tray = od(put(_tray,-1))
+_belt = sheet([[(x,-110,250),(x,-86,254),(x,85.5,254),(x,110,250)] for x in [60,92]],t=3)
+def strap(s) = cnv(put(sheet([[(p[0],p[1],z) for p in [(-180,-20*s),(-176,s*68),(-146,s*86.5),(146,s*86.5),(176,s*68),(180,-20*s)]] for z in [246,276]],t=3) | add(bx(-14,14,s*86-4,s*86+7,240,282)),s))
+kanyst15__strap = strap(1)
+kanyst13__strap = strap(-1)
+
+# ================= rolls on the sides above the rear wheels: bedding in a ground sheet on the left, the camouflage net on the right
+def roll(s,x0,x1,r,w) = loft([(t*(x1-x0),[(r*f*(1+w*sin(5*a+9*t))*cos(a),r*f*(1+w*cos(3*a+7*t))*sin(a)) for a in [2*pi*i/n12 for i in range(n12)]]) for (t,f) in [(0,0.55),(0.012,0.88),(0.05,1),(0.20,0.985),(0.27,0.90),(0.34,1),(0.5,1.01),(0.66,1),(0.73,0.90),(0.80,0.985),(0.95,1),(0.988,0.88),(1,0.55)]]) | rot(0,90,0) | move(x0,s*(744+r),812)
+def far(s,x0,x1,r) = loft([(0,circle2d(r*0.8,segs=n12)),((x1-x0)*0.06,circle2d(r,segs=n12)),((x1-x0)*0.94,circle2d(r,segs=n12)),(x1-x0,circle2d(r*0.8,segs=n12))]) | rot(0,90,0) | move(x0,s*(744+r),812)
+telo__bedroll = cnv(roll(1,-1470,-730,66,0.03) if L==0 else far(1,-1470,-730,65))
+telo__net = cnv(roll(-1,-1440,-760,74,0.07) if L==0 else far(-1,-1440,-760,73))
+def belt(s,x,r) = rod([(x,s*738,812+r+34),(x,s*(744+r*0.5),812+r*0.95),(x,s*(744+r),812+r*0.94),(x,s*(744+r*1.68),812+r*0.68),(x,s*(744+r*1.97),812),(x,s*(744+r*1.68),812-r*0.68),(x,s*(744+r),812-r*0.95),(x,s*738,812-r-10)],8,4)
+telo__rollstraps = cnv([belt(1,-1270,66),belt(1,-930,66),belt(-1,-1256,74),belt(-1,-944,74)])
+
+# ================= on the cowl, ahead of the driver: the sun compass
+telo__compass = blk(cz(38,929,936,520,176,16) | add(cz(9,912,930,520,176,8)) | add(extrude2d([(-1,0),(1,0),(1,36),(-1,36)],-1,1) | rot(90,0,30) | move(520,176,936)))

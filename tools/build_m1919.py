@@ -3,16 +3,17 @@
     w_1919Crouch    on the M2 tripod with steep legs, as the game's stands on its walls
     w_1919Lie       on the tripod as low as it is, the gunner lies (needs Tables/anim.sav, below)
     w_1919Stand     on long legs, the gunner stands
-    la_Jeepsas      the SAS Jeep: only the gun, its mount and its belt are new
+    la_Jeepsas      the SAS Jeep, on the body from tools/build_jeep.py; its bracket and fork have the Jeep's sand paint
     cla_jeepsas     the Jeep's wreck, with the burnt gun
 
     blender -b --factory-startup -P tools/build_m1919.py -- --glb DIR --game MODELS --out DIR [--size N]
 
 --glb   holds M1919A4, M1919Mounts and Belt1917 (_textured.glb, _BaseColor / _ORM / _Normal .png)
---game  the unpacked game's w_1919Crouch.4ds, w_1919Crouch_f00_00.5DS, la_Jeepsas.4ds (the one in Patch.dta: the game loads
-        that), la_Jeepsas_f01_00.5DS and cla_jeepsas.4ds
+--game  the unpacked game's w_1919Crouch.4ds, w_1919Crouch_f00_00.5DS and la_Jeepsas_f01_00.5DS; la_Jeepsas.4ds and cla_Jeepsas.4ds
+        as tools/build_jeep.py --jeep sas has made them (still with the game's old gun)
 --out   gets Models/ (the five models and a shot for each gun) and Maps/w_m1919gun.bmp, w_m1919mnt.bmp (all mounts),
-        w_m1919belt.bmp, w_m1919lod.bmp (far levels), w_m1919bur.bmp and w_m1919bul.bmp (burnt)
+        w_m1919belt.bmp, w_m1919lod.bmp (far levels), w_m1919san.bmp and w_m1919sal.bmp (the Jeep's mount in sand paint, near and far),
+        w_m1919bur.bmp and w_m1919bul.bmp (burnt)
 
 What moves the parts, NN the seat (00 on the ground, 01 in the Jeep):
     lafeta / Box04      stand still: the tripod; the bracket on the Jeep's cowl
@@ -67,6 +68,7 @@ l.FEED_X, l.FEED_Y = FEED
 EMPTY = ((0.036, 0.0), (0.014, 86.0)), 8
 
 ROUNDS = ['naboj%02d' % (i + 1) for i in range(l.LOOSE)]       # the loose rounds' frames
+JEEP_BOX = 0.010                             # the ammunition box is this much higher on the Jeep: free of the cowl with the gun pointing up
 IN_BOX = 14, FEED[0], -0.050, -0.082         # the Jeep's belt lying in its box: rounds, and where the first one lies (source x, y, z)
 
 # ---- the shared functions' values for this gun ----
@@ -101,6 +103,9 @@ TEXTURES = {'gun': (2048, 0.150), 'mnt': (2048, 0.200)}
 WEAR = 0.45                                  # bright edges: the sources have some already, and this gun is all edges
 BURNT = ((1.0, 0.93, 0.86), 0.42)            # colour, brightness
 WRECK_DISTANCES = (12.0, 32.0, 0.0)
+# The SAS Jeep's sand paint on what is fixed to it (tools/jeep_paint.py, DESERT): colour, and how much lighter it is than the olive drab.
+SAND, LIGHTER = (1.145, 0.985, 0.745), 1.45
+SPRAYED = ('bracket', 'fork')
 
 
 class Ground:
@@ -258,6 +263,8 @@ def make_levels(a, groups):
             b.decimate(second, SECOND.get(n, SECOND_MOUNT))
             b.shade(second, 65)
             levels[n] = [first, second]
+        if kind == 'mnt':
+            save_sand(a, px, [o for n in SPRAYED for o in levels[n]], 'san')
 
     solid = b.solids(groups['gun'])
     shapes = {n: list(parts.values()) for n, parts in groups.items()}
@@ -279,6 +286,7 @@ def make_levels(a, groups):
     b.save_bmp(burnt(px, 1), os.path.join(a.out, 'Maps', 'w_%sbul.bmp' % b.MODEL))
     for k, (i, n) in enumerate(order):
         levels[n].append(l.part_of(both, k))
+    save_sand(a, px, [o for n in SPRAYED for o in levels[n][2:]], 'sal')
     return levels
 
 
@@ -301,6 +309,33 @@ def burnt(px, smaller):
     colour, bright = BURNT
     black = (0.35 * px + 0.65 * grey) * colour * bright
     return black * (1 - rust) + (0.35 + grey) * np.array((0.27, 0.155, 0.085)) * rust
+
+
+def sand(px, objects, lighter=None, whole=False):
+    """The texture with sand paint in place of the olive drab, and black where none of `objects` has a face. Steel stays as it is, or with
+    `whole` gets the paint as well: a few faces around everything show a dark part of the mount across all of it."""
+    n = px.shape[0]
+    grey = px @ (0.299, 0.587, 0.114)
+    paint = np.clip(((px[..., 1] - px[..., 2]) / np.maximum(px[..., 1], 0.02) - 0.08) / 0.10, 0, 1)[..., None]
+    tone = np.clip(grey * (lighter or LIGHTER), 0, 1)[..., None] * SAND
+    if whole:
+        usual = np.median(grey[paint[..., 0] > 0.9])
+        tone = tone * paint + np.clip(usual * (lighter or LIGHTER) * (0.75 + 0.25 * np.clip(grey / usual, 0, 1.4)), 0, 1)[..., None] * SAND * (1 - paint)
+        paint = np.ones_like(paint)
+    used = np.zeros((n, n), bool)
+    for o in objects:
+        uv = np.empty(2 * len(o.data.loops), 'f4')
+        o.data.uv_layers.active.data.foreach_get('uv', uv)
+        uv = uv.reshape(-1, 2) * n
+        for p in o.data.polygons:
+            c = uv[p.loop_start:p.loop_start + p.loop_total]
+            (x0, y0), (x1, y1) = np.maximum(c.min(0).astype(int) - 6, 0), c.max(0).astype(int) + 7
+            used[y0:y1, x0:x1] = True
+    return np.clip(px * (1 - paint) + tone * paint, 0, 1) * used[..., None]
+
+
+def save_sand(a, px, objects, ending, lighter=None, whole=False):
+    b.save_bmp(sand(px, objects, lighter, whole), os.path.join(a.out, 'Maps', 'w_%s%s.bmp' % (b.MODEL, ending)))
 
 
 def build_belt(a):
@@ -353,10 +388,12 @@ def merged(parts):
 class Place:
     """Where the gun is in a model: the bore's height, the receiver's rear face, the pivot's x, and the materials' numbers."""
 
-    def __init__(self, levels, up, ahead, side, near_gun, near_mount, belt, far):
+    def __init__(self, levels, up, ahead, side, near_gun, near_mount, belt, far, sprayed=None, box_up=0.0):
         self.levels, self.up, self.ahead, self.side = levels, up, ahead, side
         self.materials = {'gun': near_gun, 'mnt': near_mount, 'belt': belt, 'far': far}
+        self.sprayed = sprayed                           # the materials of the parts in sand paint, near and far
         self.pivot = (side, PIVOT[1] + up, PIVOT[0] + ahead)
+        self.box_up = box_up                             # how much higher the ammunition box hangs than on the tripod
 
     def lods(self, groups, frame, distances=l.DISTANCES, skip=0):
         """The levels of `groups` in the space of a frame at `frame` (in the model)."""
@@ -367,7 +404,9 @@ class Place:
             for n in groups:
                 if i + skip < len(self.levels[n]):
                     material = self.materials['far' if i + skip > 1 else 'gun' if n in GUN else 'mnt']
-                    origin = (frame[0] - self.side + aside(n), frame[1], frame[2])
+                    if self.sprayed and n in SPRAYED:
+                        material = self.sprayed[i + skip > 1]
+                    origin = (frame[0] - self.side + aside(n), frame[1] - (self.box_up if n == 'box' else 0.0), frame[2])
                     parts.append(b.level(self.levels[n][i + skip], b.placer(self.up, self.ahead, origin), material, distances[i]))
             made.append(merged(parts))
         return made
@@ -375,6 +414,9 @@ class Place:
     def on_gun(self, x, y, z, direction=False):
         """A source point in the space of the gun's frame, which is at the pivot."""
         return b.placer(self.up, self.ahead, (0.0, self.pivot[1], self.pivot[2]))(x, y, z, direction)
+
+    def in_box(self, x, y, z, direction=False):
+        return self.on_gun(x, y if direction else y + self.box_up, z, direction)
 
 
 def belt_place(s):
@@ -428,12 +470,22 @@ def gun_frames(place, old, like, parent, number, hanging, belt_meshes, names):
     return frames, belt
 
 
-def materials(rig, slots, burnt_ones=False):
+def materials(rig, slots):
     """Puts the new textures into the materials `slots` (numbers from 1), on the donor's gun material."""
-    like = next(m for m in rig['materials'] if m['diffuse_map'].upper() == 'W_1919FPV.BMP')
-    names = ('bur', 'mnt', 'belt', 'bul') if burnt_ones else ('gun', 'mnt', 'belt', 'lod')
-    for i, slot in enumerate(slots):
-        rig['materials'][slot - 1] = b.textured(like, 'w_%s%s.bmp' % (b.MODEL, names[i] if i < 4 else names[0]))
+    like = gun_material(rig)
+    for slot, name in zip(slots, ('gun', 'mnt', 'belt', 'lod')):
+        rig['materials'][slot - 1] = b.textured(like, 'w_%s%s.bmp' % (b.MODEL, name))
+
+
+def gun_material(rig):
+    return next(m for m in rig['materials'] if m['diffuse_map'].upper() == 'W_1919FPV.BMP')
+
+
+def added_materials(rig, like, names):
+    """More materials on `like`, the donor's gun material, with the new textures. Their numbers."""
+    first = len(rig['materials']) + 1
+    rig['materials'] += [b.textured(like, 'w_%s%s.bmp' % (b.MODEL, n)) for n in names]
+    return list(range(first, first + len(names)))
 
 
 def world(frames, number):
@@ -505,13 +557,14 @@ def build_ground(a, gun, levels, belt_meshes):
 def build_jeep(a, levels, belt_meshes):
     """The Jeep: its own frames keep their numbers, places and meshes; the gun's take the new meshes, and the new frames come last."""
     rig = h.load(os.path.join(a.game, 'la_Jeepsas.4ds'))
+    like_gun = gun_material(rig)
     frames = rig['frames']
     old = {f['name']: dict(f) for f in frames}
     number = {f['name']: i for i, f in enumerate(frames, 1)}
     live = {f['name']: f for f in frames}
     side = world(frames, number['BARREL01_00'])[0]
-    place = Place(levels, JEEP_BORE - b.BORE, JEEP_REAR, side, 34, 35, 36, 37)
-    materials(rig, range(34, 41))                        # (nothing but the old gun used these seven)
+    new = added_materials(rig, like_gun, ('gun', 'mnt', 'belt', 'lod', 'san', 'sal'))
+    place = Place(levels, JEEP_BORE - b.BORE, JEEP_REAR, side, *new[:4], sprayed=new[4:], box_up=JEEP_BOX)
     seat, post = world(frames, number['SEAT01']), world(frames, number['Box04'])
     at = world(frames, number['CAMERA3RD0'])
     barrel = number['BARREL01_00']
@@ -538,14 +591,15 @@ def build_jeep(a, levels, belt_meshes):
     like = old['BARREL01_00']
     frames += [l.visual(like, 'vidlice', number['HORT01'], (0, 0, 0), place.lods(('fork',), place.pivot)),
                l.visual(like, 'truhlik', number['VERT01'], (0, 0, 0), place.lods(('box',), place.pivot))]
-    lying = b.level(lying_rounds(belt_meshes[0][1], *IN_BOX), place.on_gun, place.materials['belt'], 0.0)
+    lying = b.level(lying_rounds(belt_meshes[0][1], *IN_BOX), place.in_box, place.materials['belt'], 0.0)
     frames[-1]['lods'][0] = merged([frames[-1]['lods'][0], lying])
     names = [f['name'] for f in frames]
     assert len(set(names)) == len(names), sorted(n for n in names if names.count(n) > 1)
+    h.without_unused_materials(rig)                      # (the old gun's)
     h.save(rig, os.path.join(a.out, 'Models', 'la_Jeepsas.4ds'))
     totals('la_Jeepsas', frames, {'BARREL01_00', 'Box04', 'vidlice', 'truhlik'} | {f['name'] for f in more})
     build_shot(a, 'la_Jeepsas_f01_00.5DS', 'la_Jeepsas_f01_00.5DS', {f['name']: f for f in frames}, belt, 'BARREL01_00', 'CAMERAFPVStatic', 'zaver', 1.0)
-    build_wreck(a, place)
+    build_wreck(a, place, like_gun)
 
 
 def burnt_away(like, name, material):
@@ -555,22 +609,16 @@ def burnt_away(like, name, material):
                                                 'groups': [{'faces': struct.pack('<3H', 0, 1, 2), 'material': material}]}])
 
 
-def build_wreck(a, place):
+def build_wreck(a, place, like_gun):
     """The wreck's gun. The game takes only its meshes, by their names in the Jeep, and puts them on the Jeep's own frames."""
-    rig = h.load(os.path.join(a.game, 'cla_jeepsas.4ds'))
-    first = len(rig['materials'])
-    rig['materials'] += [dict(rig['materials'][0])] * 4
-    materials(rig, range(first + 1, first + 5), True)
-    del rig['materials'][first + 1:first + 3]            # the mount and the gun share the burnt texture of the far levels
-    place.materials = {'gun': first + 1, 'mnt': first + 2, 'far': first + 2}
-    live = {f['name']: f for f in rig['frames']}
-    gun, post = live['BARREL01_00'], live['Box04']
-    gun['pos'] = place.pivot
-    gun['lods'] = place.lods(('gun',), place.pivot, WRECK_DISTANCES, 1)
-    post['lods'] = place.lods(('bracket',), post['pos'], (15.0, 0.0), 2)
+    rig = h.load(os.path.join(a.game, 'cla_Jeepsas.4ds'))
+    near, far = added_materials(rig, like_gun, ('bur', 'bul'))       # the mount and the gun share the burnt texture of the far levels
+    place.materials, place.sprayed = {'gun': near, 'mnt': far, 'far': far}, None
+    gun = next(f for f in rig['frames'] if f['name'] == 'telo')
     more = [l.visual(gun, name, 0, place.pivot, place.lods((group,), place.pivot, distances, skip)) for name, group, distances, skip in (
+        ('BARREL01_00', 'gun', WRECK_DISTANCES, 1), ('Box04', 'bracket', WRECK_DISTANCES, 1),
         ('vidlice', 'fork', WRECK_DISTANCES, 1), ('truhlik', 'box', WRECK_DISTANCES, 1), ('zaver', 'handle', (0.0,), 1))]
-    more += [burnt_away(gun, name, first + 2) for name in ['Object01', 'ammo', 'pas_prazdny'] + ROUNDS[1:]]
+    more += [burnt_away(gun, name, far) for name in ['Object01', 'ammo', 'pas_prazdny'] + ROUNDS[1:]]
     rig['frames'] += more
     h.save(rig, os.path.join(a.out, 'Models', 'cla_jeepsas.4ds'))
     totals('cla_jeepsas', rig['frames'], {'BARREL01_00', 'Box04'} | {f['name'] for f in more})

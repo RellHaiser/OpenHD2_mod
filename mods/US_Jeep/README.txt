@@ -10,7 +10,8 @@ Maps/cla_usjeep.bmp      the wreck (1024)
 The game's own and unchanged: frames, driving, seats, hit zones (DMla_jeepuvj), shadow (sla_jeepuvj), window panes and lamps' glow. The game's
 Jeep has a longer wheelbase than the real one (2.29 m instead of 2.03 m) and wheels of 0.68 m; the new body is drawn to that.
 
-The Jeep with the M2HB (la_jeepM2H in the mod M2HB) has this body too and needs these maps. The SAS Jeep still has the old one.
+The Jeep with the M2HB (la_jeepM2H in the mod M2HB) has this body too and needs these maps. The SAS Jeep
+(la_Jeepsas in the mod M1919, la_JeepsM2 in M2HB) is built from the same source, with a sand-coloured body and maps of its own.
 
 No textures' caches to delete: the names of the maps are new.
 Tried in the game's Tutorial.

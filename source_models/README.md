@@ -23,7 +23,8 @@ The models the weapons in [`mods`](../mods) are made from, at full detail.
 - `<model>.glb` is the shape as Sculta wrote it, without textures.
 - `<model>_textured.glb` is the same with texture coordinates, and its base colour, ORM (occlusion, roughness, metal) and normal map inside.
 
-The Jeep has no textured model. Its shapes are written in `JeepMB.sculta` and `JeepMB_moving.sculta`, which `tools/build_jeep.py` reads for each level.
+The Jeep has no textured model. Its shapes are written in `JeepMB.sculta` and `JeepMB_moving.sculta`, which `tools/build_jeep.py` reads for each level. `JeepSAS.sculta` has
+what the SAS Jeep has more: cut grille, condenser, cans, rolls and sun compass.
 
 The pistols and submachine guns have no textured model: their scripts in [`tools/guns`](../tools/README.md#the-guns-scripts) unwrap, bake and paint them, and write the shape itself too.
 

@@ -54,7 +54,7 @@ For a vehicle `la_x`:
 | Wreck | 1,700 to 5,300 | up to 8,000 without its guns |
 | Hit zones | 100 to 350 | the same: boxes |
 
-- The suggestions are ours, not the engine's. Heavier has worked: the SAS Jeep with two new guns has 59,700 vertices, 9,000 of them the Jeep's. Our US Jeep has 32,900,
+- The suggestions are ours, not the engine's. Heavier has worked: the game's SAS Jeep with two new guns had 59,700 vertices, 9,000 of them the Jeep's; with our body it has 90,000. Our US Jeep has 32,900,
   9,300 of them its five wheels. But a mission can have ten
   vehicles, so spend the vertices where the driver and passengers look (dashboard, steering wheel, bonnet, windscreen frame) and on the outline: wheels, wings, bows.
 - One level of one mesh can have at most 65,535 vertices.
@@ -218,6 +218,21 @@ Give each mesh one job. The body as a single `[DEFORM BODY]` mesh of 15,000 vert
 - A zone without `HP` is destroyed by the first hit that goes through. One without `matid` stops nothing.
 - An explosion takes the zone whose **frame** is nearest, not its mesh.
 - Leave out the `SEAT` box of people behind armour, as the game does; everybody who is drawn needs one. When a seat moves, its box moves too.
+
+### A second vehicle from the same source: the SAS Jeep
+
+`build_jeep.py --jeep sas` makes the body of `la_Jeepsas`. The class `Jeep` in the script lists what differs: a third source (`JeepSAS.sculta`) with the parts it has more, the parts it lacks
+(windscreen, bows, tools), the paint, the maps' names and their brightness.
+
+- **Compare the two donors first** (`vehicle_check.py --like`). The game's two Jeeps have the same frames for body, wheels and seats, but the SAS Jeep's wheels are 4 mm smaller. Copied
+  unchanged, ours would have stood higher and driven faster.
+- **Take the donor that the game loads:** `la_Jeepsas.4ds` is in `Patch.dta` too, and that one is different.
+- **What is bolted to the vehicle has the vehicle's paint.** The M2HB's pedestal was olive on the sand-coloured Jeep. The mount's texture is painted again in sand where it is olive, and steel stays
+  steel (`sand` in `tools/build_m1919.py`). In the far levels all of the pedestal gets the paint: with a few faces around everything, a dark lever in front of it showed across half of it.
+- **Desert paint** is thin and sprayed over the green: olive shows at edges and in patches, and dust makes it flatter than the green.
+- **Try the gun again over its whole swing.** The new cowl is 5 mm higher than the game's: with the gun pointing up, the ammunition box's corner went into it. It hangs 10 mm higher now.
+- The scripts run in a chain, each reading what the one before wrote: `build_jeep.py --jeep sas`, `build_m1919.py --stage jeep`, `build_m2hb.py --stage jeep`.
+- **A build must come out the same twice**, so that a change shows as a difference between files. A Python `set` of faces or vertices has another order in each run: sort it.
 
 ## The wreck
 
