@@ -71,6 +71,7 @@
 31407	"M2 Carbine"		;
 31408	"Munición: M2 Carbine"		;
 31409	"M1A1 Carbine"		;
+31410	"Granada SRCM 35"		;
 31411	"Beretta M1934"		;
 31412	"Munición: Beretta M1934"		;
 31413	"Walther P38"		;
@@ -86,6 +87,9 @@
 31427	"Tipo 99"		;
 31428	"Munición: Tipo 100"		;
 31429	"Munición: Tipo 99"		;
+31430	"Granada Mk 2"		;
+31431	"Granada F1"		;
+31432	"Eihandgranate 39"		;
 31458	"SMLE No.1 Mk III"		;
 31460	"Springfield M1903A3"		;
 31461	"Springfield M1903A4"		;

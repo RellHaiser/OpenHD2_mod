@@ -28,6 +28,10 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`Light_Machine_Guns`](Light_Machine_Guns) | New models for the game's ZB vz. 26, Bren Mk 1, DP-28 and BAR | the game's |
 | [`New_Light_Machine_Guns`](New_Light_Machine_Guns) | Type 99, Bren Mk 3 | 427, 424 |
 | [`Knives`](Knives) | New models for the game's Fairbairn-Sykes and German close-combat knife | the game's |
+| [`Grenades`](Grenades) | New models for the game's No.69, Stielhandgranate 24, Mills No.36 and Type 97 | the game's |
+| [`New_Grenades`](New_Grenades) | SRCM Mod. 35, Mk 2, F1, Eihandgranate 39 | 410, 430, 431, 432 |
+| [`Explosives`](Explosives) | New models for the game's mines and charges: S-mine, Tellermine 42, limpet, Clam, dynamite, bag | the game's |
+| [`Launchers`](Launchers) | New models for the game's bazooka, Panzerschreck and Panzerfaust | the game's |
 | [`Weapon_Names`](Weapon_Names) | No guns: the real names of the game's weapons and their ammunition, and of our new guns, in every language | |
 | [`Tables_All`](Tables_All) | No guns: `items.toml` and `FpvAnims.sav` for all of these mods together | |
 | [`First_Person_Arms`](First_Person_Arms) | New arms and hands in first person, for every soldier | |
@@ -46,7 +50,7 @@ the map list is the game's own with ours. `MG42/Tables_ItemMod_NWM/FpvAnims.sav`
 
 The new pistols and submachine guns are not in the machine guns' tables. For the machine guns and the new pistols together take `items.toml` and `FpvAnims.sav` from
 `New_Pistols/Tables_with_MGs`; for the new submachine guns with either or both, from `New_Submachine_Guns/Tables_with_MGs_and_pistols`. `PaK40`, `leFH18_40`, `PT_Boat_Gun`, `Type92`, `Pistols`, `Submachine_Guns` and
-`First_Person_Arms` have no tables, `Knives` neither. `mods/Tables_All` has `items.toml` and `FpvAnims.sav` for all of them together, with the rifles and light machine guns.
+`First_Person_Arms` have no tables, nor have `Knives`, `Grenades`, `Explosives` and `Launchers`. `mods/Tables_All` has `items.toml` and `FpvAnims.sav` for all of them together, with the rifles, light machine guns and new grenades.
 
 ## The test maps
 

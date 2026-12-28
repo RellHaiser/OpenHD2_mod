@@ -27,6 +27,10 @@ The models the weapons in [`mods`](../mods) are made from, at full detail.
 | `ZB26`, `BrenMk1`, `DP28`, `BAR_M1918` | Light machine guns | `Light_Machine_Guns` |
 | `Type99`, `BrenMk3` | Light machine guns | `New_Light_Machine_Guns` |
 | `FairbairnSykes`, `Nahkampfmesser42` | Knives | `Knives` |
+| `Stielhandgranate24`, `MillsNo36`, `GrenadeNo69`, `GrenadeType97` | Grenades | `Grenades` |
+| `SRCM35`, `GrenadeMk2`, `GrenadeF1`, `Eihandgranate39` | Grenades | `New_Grenades` |
+| `SMine35`, `Tellermine42`, `Limpet`, `Clam`, `Dynamite`, `ExplosivesBag` | Mines and charges | `Explosives` |
+| `BazookaM9`, `Panzerschreck`, `Panzerfaust60` | Anti-tank weapons, with their rockets | `Launchers` |
 
 - `icon_background.bmp` is the empty background of our inventory pictures, 256 x 128: put your gun on it, muzzle to the upper right, with a soft shadow below and to the
   right, and save it as `Maps\wi_<name>.bmp` (weapon) or `ii_<name>.bmp` (ammunition), 24-bit. It is our own and free to use for mods.
@@ -36,7 +40,7 @@ The models the weapons in [`mods`](../mods) are made from, at full detail.
 The Jeep has no textured model. Its shapes are written in `JeepMB.sculta` and `JeepMB_moving.sculta`, which `tools/build_jeep.py` reads for each level. `JeepSAS.sculta` has
 what the SAS Jeep has more: cut grille, condenser, cans, rolls and sun compass.
 
-The pistols, submachine guns, rifles, light machine guns and knives have no textured model: their scripts in [`tools/guns`](../tools/README.md#the-guns-scripts) unwrap, bake and paint them, and write the shape itself too.
+The pistols, submachine guns, rifles, light machine guns, knives, grenades, explosives and launchers have no textured model: their scripts in [`tools/guns`](../tools/README.md#the-guns-scripts) unwrap, bake and paint them, and write the shape itself too.
 
 The PaK 40 has none either: `tools/pak40_source.py` writes the four shapes, `tools/build_pak40.py` lays out and paints each level. The leFH 18/40, the Breda M37 and the Type 92 are made the same way (`lefh18_source.py`, `build_lefh18.py`; `breda37_source.py`, `build_breda37.py`; `type92_source.py`, `build_type92.py`; `mk17_source.py`, `build_mk17.py`), and so is the Citroën 11 (`citroen_source.py`, `citroen_parts.py`, `build_citroen.py`).
 
