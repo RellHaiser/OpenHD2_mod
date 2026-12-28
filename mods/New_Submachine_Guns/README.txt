@@ -17,8 +17,7 @@ Tables_with_MGs_and_pistols   OpenHD2\items.toml and FpvAnims.sav with the items
                               in place of the ones in Tables when those guns are installed too
 
 Damage, speed and rate of fire are those of the game's guns they are made from; only the weights are their own.
-All three were carried, aimed, fired and reloaded in the game in single player, with items.sav. The Mk 6(S)'s aimed view was moved a little further from the
-eye after that and not looked at again in the game. Not tried: items.toml, multiplayer.
+All three were carried, aimed, fired and reloaded in the game in single player, with items.sav. Not tried: items.toml, multiplayer.
 In multiplayer everyone needs the same item table.
 
 Sights     M1928A1: the Lyman sight folded down, with its open notch. Mk 5: the winged front sight on the barrel. Mk 6(S): a single blade at the front of the
