@@ -19,6 +19,7 @@ comments are in [OpenHD2_game](https://github.com/RellHaiser/OpenHD2_game).
 | `build_mg42.py` | The MG 42s, stationary and carried |
 | `build_m1919.py` | The Browning M1919A4s, on tripods and on the SAS Jeep |
 | `build_m2hb.py` | The Browning M2HBs, on the M3 tripod in three heights and on two Jeeps |
+| `build_jeep.py`, `jeep_paint.py` | The US Jeep and its wreck; what is painted where |
 | `add_mounted_mg34.py`, `add_carried_mg42.py` | Add those guns to the game's item tables, and place the MG 34 in a mission |
 | `build_m1919_sight.py`, `build_bunker_sight.py`, `build_halftrack_mg42.py` | Changes to the game's own models: the Browning's front sight, the bunker gun's sight, a halftrack with an MG 42 |
 | `build_shadows.py` | Shadow models |

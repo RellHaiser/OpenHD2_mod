@@ -1,0 +1,38 @@
+# The 16 inch combat wheel with a 6.00-16 non-directional tyre, about its hub: y to the outside. L as in JeepMB.sculta; the game's radius is 340.5.
+units("mm")
+smooth(40)
+k = pi/180
+T = 13.5
+n = 24 if L==0 else (18 if L==1 else (12 if L==2 else 9))
+def rub(m) = m | unwrap() | mat("Rubber",color=(0.04,0.04,0.04),roughness=0.95)
+def od(m) = m | unwrap() | mat("OliveDrab",color=(0.16,0.17,0.09),roughness=0.7)
+def stl(m) = m | unwrap() | mat("Steel",color=(0.2,0.2,0.2),metallic=1,roughness=0.4)
+def turn(m) = m | rot(-90,0,0)
+R = 329 if L==0 else 340.5
+_ty0 = [(212,-54),(276,-79),(R-7,-68),(R,-40),(R,40),(R-7,68),(306,77),(276,79),(238,70),(212,54),(212,-54)]
+_ty1 = [(212,-54),(262,-78),(320,-76),(R,-58),(R,58),(320,76),(262,78),(212,54),(212,-54)]
+_ty2 = [(205,-60),(270,-78),(R,-62),(R,62),(270,78),(205,60),(205,-60)]
+WHEEL__tire = rub(revolve(_ty0 if L==0 else (_ty1 if L==1 else _ty2),segs=n) | turn() | move(0,T,0))
+# a lug: four sections from the middle of the tread outwards and down the shoulder, wider at its foot, so that it needs no sharp edge
+_lg = [(2,325,340.5),(50,325,340.5),(68,318,335),(83,288,300)]
+_lh = [_lg[3-i] for i in range(4)]
+def lug(a,s) = loft([(s*p[0],[(p[1],-16.5),(p[2],-11.5),(p[2],11.5),(p[1],16.5)]) for p in (_lg if s>0 else _lh)]) | turn() | rot(0,a,0) | move(0,T,0)
+WHEEL__lugs = rub([lug(15*(i+(0 if s>0 else 0.5)),s) for s in [1,-1] for i in range(24)]) if L==0 else rub(cyl(1,1,segs=3))
+_rm0 = [(0,40),(36,38),(39,16),(92,14),(112,24),(142,30),(166,22),(177,8),(188,18),(200,50),(218,60),(212,46),(208,-55),(190,-52),(170,-10),(0,-2)]
+_rm1 = [(0,36),(38,34),(40,16),(110,20),(142,28),(178,10),(198,48),(217,58),(212,48),(208,-55),(190,-52),(170,-6),(0,-2)]
+_rm2 = [(0,24),(140,24),(178,10),(210,56),(210,-55),(170,-6),(0,-2)]
+WHEEL__rim = od(revolve(_rm0 if L==0 else (_rm1 if L==1 else _rm2),segs=(20 if L==0 else n)) | turn() | move(0,T,0))
+WHEEL__nuts = stl([cyl(9,16,segs=6,axis="y",at=(70*sin(72*i*k),T+22,70*cos(72*i*k))) for i in range(5)] + [cyl(24,16,segs=9,axis="y",at=(0,T+46,0))] if L==0 else cyl(1,1,segs=3))
+WHEEL__drum = stl(cyl(128,52,segs=(14 if L==0 else 8),axis="y",at=(0,T-32,0)))
+# ---- the parts below are in the space of their frames too, x along the column or the axle
+def blk(m) = m | unwrap() | mat("Black",color=(0.03,0.03,0.03),roughness=0.4)
+def dark(m) = m | unwrap() | mat("Chassis",color=(0.07,0.07,0.05),roughness=0.8)
+def alongx(m) = m | rot(0,90,0)
+SWHEEL__rim = blk(torus(211,12.5,segs=(32 if L==0 else (16 if L==1 else 12)),rings=(7 if L==0 else 4)) | alongx() | move(-424,0,0))
+_spk = [(-404,0,0),(-410,40,0),(-418,120,0),(-423,204,0)]
+SWHEEL__spokes = blk([sweep(ellipse2d(11,7,segs=(8 if L==0 else 4)),_spk) | rot(a,0,0) for a in [90,210,330]])
+SWHEEL__hub = blk(revolve([(0,-14),(26,-14),(30,-6),(30,10),(24,26),(24,40),(0,40)],segs=(16 if L==0 else 8)) | alongx() | move(-410,0,0) | add(revolve([(0,-24),(17,-22),(20,-17),(20,-12),(0,-12)],segs=(14 if L==0 else 6)) | alongx() | move(-410,0,0)))
+SWHEEL__column = dark(revolve([(0,-376),(23,-376),(23,440),(0,440)],segs=(14 if L==0 else 6)) | alongx() | add(revolve([(0,448),(48,440),(52,400),(30,372),(0,372)],segs=(12 if L==0 else 6)) | alongx()))
+# the axle: 1000 long, which the game stretches from wheel to wheel, and 1/1.61 as thick as it looks
+AXLE__tube = dark(revolve([(0,0),(24,0),(24,90),(20,110),(20,890),(24,910),(24,1000),(0,1000)],segs=(12 if L==0 else 6)) | alongx())
+DIFF__case = dark(revolve([(0,-120),(44,-112),(64,-74),(116,-44),(122,-10),(114,34),(84,66),(44,82),(0,86)],segs=(12 if L==0 else 6)) | alongx() | add(cyl(46,170,segs=(12 if L==0 else 6),axis="z",at=(-10,0,0)) | rot(90,0,0) | move(0,-66,0)) | scale(1.2384,0.3791,0.3791))

@@ -1,0 +1,18 @@
+US Jeep: new model and textures for the game's Jeep without a gun (la_jeepuvj), wherever a mission has one
+
+Models/la_jeepuvj.4ds    the Jeep: about 33,000 vertices near, then three coarser levels (from 10, 22 and 45 m)
+Models/cla_jeepuvj.4ds   its wreck
+Maps/la_usjeep.bmp       body, windscreen, wings (2048)
+Maps/la_usjeepm.bmp      wheels, seats, instruments, engine, chassis (2048)
+Maps/la_usjeepl.bmp      the three far levels (1024)
+Maps/cla_usjeep.bmp      the wreck (1024)
+
+The game's own and unchanged: frames, driving, seats, hit zones (DMla_jeepuvj), shadow (sla_jeepuvj), window panes and lamps' glow. The game's
+Jeep has a longer wheelbase than the real one (2.29 m instead of 2.03 m) and wheels of 0.68 m; the new body is drawn to that.
+
+Not changed: the Jeeps with guns. They still have the old body.
+
+No textures' caches to delete: the names of the maps are new.
+Tried in the game's Tutorial.
+
+Built by tools/build_jeep.py from source_models/JeepMB.sculta and JeepMB_moving.sculta.
