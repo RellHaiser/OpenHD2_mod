@@ -17,6 +17,7 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`SdKfz_222`](SdKfz_222) | Light armoured car Sd.Kfz. 222 with a 2 cm KwK 38 and an MG 34, for Europe and for Africa: a new vehicle, for missions to place | 364 |
 | [`PaK40`](PaK40) | A new model for the game's 7.5 cm PaK 40, with its shot and its wreck | 259 |
 | [`leFH18_40`](leFH18_40) | 10.5 cm leFH 18/40 in place of the game's "17mm kanon", green and in the snow, with their shots and wrecks | 41 |
+| [`PT_Boat_Gun`](PT_Boat_Gun) | The twin .50 Browning on the Mark 17 mount for the PT boats of Arctic 3 and 4, in place of the game's "Browning M1919 Twin" | 35 |
 | [`Pistols`](Pistols) | New models for the game's M1911A1, TT-33, P08s, Enfield No.2, Nambu Type 14 and Webley signal pistol | the game's |
 | [`New_Pistols`](New_Pistols) | Beretta M1934, Walther P38, Browning Hi-Power, Modèle 1935 A | 411, 413, 415, 421 |
 | [`Submachine_Guns`](Submachine_Guns) | New models for the game's MP 40, M1A1 Thompson, Sten Mk 2 and Mk 2(S), PPSh-41, PPS-43 | the game's |
@@ -36,7 +37,7 @@ the map list is the game's own with ours. `MG42/Tables_ItemMod_NWM/FpvAnims.sav`
 `SdKfz_222`'s `items.sav`, which has the items of all of them, and the MG 42's `FpvAnims.sav`. OpenHD2 reads `Tables/OpenHD2/items.toml` instead, where `SdKfz_222`'s is the complete one too.
 
 The new pistols and submachine guns are not in the machine guns' tables. For the machine guns and the new pistols together take `items.toml` and `FpvAnims.sav` from
-`New_Pistols/Tables_with_MGs`; for the new submachine guns with either or both, from `New_Submachine_Guns/Tables_with_MGs_and_pistols`. `PaK40`, `leFH18_40`, `Type92`, `Pistols`, `Submachine_Guns` and
+`New_Pistols/Tables_with_MGs`; for the new submachine guns with either or both, from `New_Submachine_Guns/Tables_with_MGs_and_pistols`. `PaK40`, `leFH18_40`, `PT_Boat_Gun`, `Type92`, `Pistols`, `Submachine_Guns` and
 `First_Person_Arms` have no tables.
 
 ## The test maps

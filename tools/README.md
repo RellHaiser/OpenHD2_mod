@@ -24,6 +24,7 @@ comments are in [OpenHD2_game](https://github.com/RellHaiser/OpenHD2_game).
 | `build_jeep.py`, `jeep_paint.py` | The US Jeep, the SAS Jeep's body (`--jeep sas`) and their wrecks; what is painted where |
 | `citroen_source.py`, `citroen_parts.py`, `citroen_paint.py`, `build_citroen.py` | The Citroën 11: its curves, its parts for Sculta, its paint, and the finished car with its wreck, on `build_jeep.py` |
 | `sdkfz222_source.py`, `sdkfz222_parts.py`, `sdkfz222_paint.py`, `build_sdkfz222.py` | The Sd.Kfz. 222: its plates as planes, its parts, its paint, and the finished car with rig, wreck, hit zones, shadow and shots (`--car europe` or `africa`) |
+| `mk17_source.py`, `mk17_paint.py`, `build_mk17.py` | The twin .50 of the PT boats: its shape for Sculta, its paint and the icy tub, and the gun with its two shots and shadow, on the PaK 40's scripts |
 | `add_kwk38.py` | Its 2 cm KwK 38 and the magazine of 10 rounds, in `items.sav` |
 | `pak40_source.py`, `pak40_paint.py`, `build_pak40.py` | The PaK 40: its shape for Sculta, its paint, and the finished gun with its shot and wreck |
 | `lefh18_source.py`, `lefh18_paint.py`, `build_lefh18.py` | The leFH 18/40: its shape for Sculta, its green and its winter paint, and both guns with their shots, wrecks and shadows, on the PaK 40's scripts |

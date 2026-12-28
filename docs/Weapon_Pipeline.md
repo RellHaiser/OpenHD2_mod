@@ -26,6 +26,7 @@ what is different about the gun: a second weapon of a kind needs a page of numbe
 `tools/build_type92.py` is A2 on the Breda's scripts, for the Japanese Type 92, which missions place in the openings of bunkers.
 `tools/build_pak40.py` is A2 for a gun on wheels, the PaK 40. Its shape and its lower levels come from one script (`tools/pak40_source.py`), and its paint is made in Blender.
 `tools/build_lefh18.py` is A2 on the PaK 40's scripts, for two guns that differ in their paint and at rest: the game's "17mm kanon", now the leFH 18/40 that it was meant to be.
+`tools/build_mk17.py` is A2 for a seated gunner between two guns that fire in turn: the twin .50 of the PT boats, with its belts.
 
 Much of the advice on textures, checks and grips comes from Readher's remakes of the Colt M1911A1, the Parabellum P08 and the Tokarev TT-33. The scripts made
 for them are in `tools/` too, and take a weapon from a description in Python to finished models: [With the scripts](#with-the-scripts). The steps below also say
@@ -454,6 +455,12 @@ Only `fpv_weapon`, its **direct** children and `magazine` are animated: a part b
   as a body of its own (`BODIES` in `tools/build_lefh18.py`), or there are holes in the brake drum.
 - **What the stock gun is, is not in its name.** The "17mm kanon", in the texts a 170 mm cannon, has the muzzle brake, the tubular trails and the proportions of a leFH 18/40, at two thirds of its
   width. Compare the parts with photographs before choosing what to make. To correct a name in the texts, add a file that comes before `TEXTY.txt` in the alphabet: the first text of a number stays.
+- **Two guns on one mount:** `BARREL00_00`, `BARREL00_01` ... fire in turn. Each has its own `SHDUM` and `CARDUM` below it and its own shot, `<model>_f00_00.5DS`, `_f00_01.5DS`. The item, the limits
+  and the rate of fire are the first one's.
+- **A seated gunner does not follow the gun.** With `SEAT18` his body keeps the pose of a passenger (`!spol.5DS`), and only the hands go to `LWS` and `RWS`. His arms reach 50 cm from the shoulders, which are
+  53 cm over the seat: check the grips at both ends of the tilt, his toes, and his thighs under the gun.
+- **A belt that rises from the mount into a gun that tilts:** nothing bends in a model, so the two part at the trunnions. What guides the belt there must hang from the mount and not from the gun, or the
+  belt comes through its wall. The Mark 17's guides swivel on the trunnions for just that. The belt is three visuals: up from the box, over the turn, level into the gun.
 - **A gun with a shield:** move the barrel through all its angles and its whole recoil against shield and carriage. The PaK 40's needed a taller slot, and a shutter on the
   cradle that closes it.
 - **Clearance:** `tools/gun_clearance.py` finds the angles at which gun, mount and vehicle touch. It is slow with more than a few thousand triangles;
