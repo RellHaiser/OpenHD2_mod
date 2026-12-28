@@ -37,6 +37,7 @@ class Grip:
     hand: int = None                     # number in natural_left_all.npz (search_hand): all fingers from there
     thumb_of: int = None                 # with `hand`: the thumb from this other number of natural_left_all.npz
     moves: bool = False                  # the thing moves with the clip's `magazine`
+    place: object = None                 # or (event, frame) -> 4x4: how far it has moved from its seated place, in our axes (barrels that break open)
     tips: tuple = ("12", "22", "32", "42", "01")
     turn: float = None                   # how freely the wrist turns in the fit (radians)
     start: tuple = (0.0, 0.0, 0.0)       # its turn to begin with, the hand's own axes
@@ -138,7 +139,7 @@ def setting(S, g, ev, k):
     """The clip's pose in the seated thing's axes, and the way back to the gun's."""
     N, _ = wk.pose_clip(S.base + ev, k, models_dir=S.src)
     I = np.linalg.inv(N["fpv_weapon"]) @ S.F
-    T = np.linalg.inv(N["magazine"] @ I) @ S.rest if g.moves else np.eye(4)
+    T = np.linalg.inv(g.place(ev, k)) if g.place else np.linalg.inv(N["magazine"] @ I) @ S.rest if g.moves else np.eye(4)
     Q = {n.lower(): N[n] @ I @ T for n in N}
     return N, Q, np.linalg.inv(T)
 
@@ -415,14 +416,15 @@ class Moves:
                 N, _ = wk.pose_clip(s.S.base + ev, f, models_dir=s.S.src)
                 I = np.linalg.inv(N["fpv_weapon"]) @ s.S.F
                 n = {k.lower(): v @ I for k, v in N.items()}
-                back = np.linalg.inv(n["magazine"]) @ s.S.rest
+                back = np.linalg.inv(n["magazine"]) @ s.S.rest if "magazine" in n else np.eye(4)            # the MAS-36 has none
                 o = s.left(ev, f, None) @ s.S.F[:3, :3]
-                K.append((skin(pose(n, o, s.bend(ev, f)))[keep], back))
+                K.append((skin(pose(n, o, s.bend(ev, f)))[keep], back, {i: np.linalg.inv(g.place(ev, f)) for i, g in s.S.grips.items() if g.place}))
 
             def depth(f, o):
-                q, back = K[f]
+                q, back, by = K[f]
                 q = q + o
-                d = min(float(g.solid((np.c_[q * 1e-3, np.ones(len(q))] @ back)[:, :3] * 1e3 if g.moves else q).min()) for g in s.S.grips.values())
+                at = lambda m: (np.c_[q * 1e-3, np.ones(len(q))] @ m)[:, :3] * 1e3
+                d = min(float(g.solid(at(back) if g.moves else at(by[i]) if g.place else q).min()) for i, g in s.S.grips.items())
                 return -min(d, *(float(g.fixed(q).min()) for g in s.S.grips.values() if g.fixed))
 
             was = [depth(f, 0) for f in range(mx + 1)]

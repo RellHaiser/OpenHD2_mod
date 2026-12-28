@@ -1,0 +1,18 @@
+# Only for OpenHD2 and its option "Aimed weapon tilt": how far the front sights of these guns are from the eye. Without this file they tilt by the old guns' sights.
+# If there is an items.toml in that folder already, put these entries into it.
+
+# ZB vz. 26
+[items.19.scope]
+front_sight = 0.916             # metres from the eye to the front sight's tip, aimed (the option "Aimed weapon tilt")
+
+# BAR M1918
+[items.28.scope]
+front_sight = 0.922             # metres from the eye to the front sight's tip, aimed (the option "Aimed weapon tilt")
+
+# Bren Mk 1
+[items.29.scope]
+front_sight = 0.942             # metres from the eye to the front sight's tip, aimed (the option "Aimed weapon tilt")
+
+# DP-28
+[items.31.scope]
+front_sight = 0.736             # metres from the eye to the front sight's tip, aimed (the option "Aimed weapon tilt")

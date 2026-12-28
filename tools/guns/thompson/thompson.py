@@ -408,6 +408,7 @@ def paint(p, n, ids, names, AO, edge, noise):
     """M1A1: parkerized, worn to grey brown. M1928A1: dark blued. Reddish walnut with years of use."""
     import sculta as SC
     import surf as SF
+    import woods as WD
     noise = SF.par(noise)
     is_ = lambda *q: np.isin(ids, [names.index(s) for s in q if s in names])
     x, y, z = p[:, 0] * 1e3, p[:, 1] * 1e3, p[:, 2] * 1e3
@@ -457,7 +458,7 @@ def paint(p, n, ids, names, AO, edge, noise):
         W_ = np.where(bt[:, None], SF.walnut(B, Q, a, e, noise, (0, .27, .96), (0, .10), 17, .9), np.where(gr[:, None], SF.walnut(B, Q, a, e, noise, (0, .86, .5), (0, -.03), 29, .9), SF.walnut(B, Q, a, e, noise, (0, .015, 1), (.018, .07), 23, .9)))
         W_ = W_ * ((.86, .70, .62) if M1 else (1.02, .72, .60))
         g = np.where(gr, .9, 0.) + np.where(bt, np.exp(-((P[:, 2] + .16) / .05) ** 2) * .7, 0.) + np.where(~bt & ~gr, np.exp(-((P[:, 2] - .22) / .07) ** 2) * .7, 0.)
-        W_ = SF.used_wood(W_, P, Q, a, e, noise, 40, steel=p[metal][::7], hands=np.clip(g, 0, 1), used=.7)
+        W_ = WD.worn(W_, "th_" + VAR, "w_mag" in names, GAIN["w_mag" in names], P, Q, a, e, noise, 40, steel=p[metal][::7], hands=np.clip(g, 0, 1), used=.7)
         c[wood] = np.clip(W_, 0, 235)
     c[dark] = (12, 12, 13)
     # ---- stamps

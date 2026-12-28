@@ -1,26 +1,32 @@
-Three submachine guns the game does not have: Thompson M1928A1, Sten Mk 5, Sten Mk 6(S)
+Four submachine guns the game does not have: Thompson M1928A1, Sten Mk 5, Sten Mk 6(S), Type 100 (overview.jpg)
 
 Item  Gun                Ammunition             Made from the item of
 406   Sten Mk 5          190, the Sten's        the Sten Mk 2
 423   Sten Mk 6(S)       190, the Sten's        the Sten with silencer
+425   Type 100           428, 30 rounds (new)   the Sten Mk 2; damage of the Nambu pistol, which has the same cartridge; the Japanese side's
 462   Thompson M1928A1   189, the Thompson's    the M1 Thompson
 
-Models     w_stenmk5, w_stenmk6s, w_thom28: first person (fpv) and carried, four levels each
-           #FPVSt5* (both Stens), #FPVTh28*  their first-person animations: the game's for the Sten and the Thompson, changed to fit each gun
-Maps       first person 2048, carried 1024; wi_* the pictures for the inventory, 256 x 128
+Models     w_stenmk5, w_stenmk6s, w_thom28, w_type100: first person (fpv) and carried, four levels each
+           #FPVSt5* (both Stens), #FPVTh28*, #FPVT100*  their first-person animations: the game's for the Sten and the Thompson, changed to fit each gun
+Maps       first person 2048, carried 1024; wi_*, ii_* the pictures for the inventory, 256 x 128
 Tables     OpenHD2\items.toml   the items for OpenHD2
-           items.sav             the same for the original game and OpenHD2 up to 1.13.1: the game's own table with these three items added
-           FpvAnims.sav          the game's own table with the animations of 406, 423 and 462 added. Everybody needs it
-Text       english: the names, texts 31406, 31423 and 31462. Other languages have none yet
+           items.sav             the same for the original game and OpenHD2 up to 1.13.1: the game's own table with these items added
+           FpvAnims.sav          the game's own table with the animations of 406, 423, 425 and 462 added. Everybody needs it
+Text       english: the names, texts 31406, 31423, 31425, 31428 and 31462. Other languages: mods/Weapon_Names
 
 Tables_with_MGs_and_pistols   OpenHD2\items.toml and FpvAnims.sav with the items of mods/MG42 (MG 42, MG 34) and mods/New_Pistols as well: take these two
-                              in place of the ones in Tables when those guns are installed too
+                              in place of the ones in Tables when those guns are installed too. With the rifles and light machine guns as well: mods/Tables_All
 
 Damage, speed and rate of fire are those of the game's guns they are made from; only the weights are their own.
-All three were carried, aimed, fired and reloaded in the game in single player, with items.sav. Not tried: items.toml, multiplayer.
+All four were carried, aimed, fired and reloaded in the game in single player, with items.sav. Not tried: items.toml, multiplayer.
 In multiplayer everyone needs the same item table.
 
 Sights     M1928A1: the Lyman sight folded down, with its open notch. Mk 5: the winged front sight on the barrel. Mk 6(S): a single blade at the front of the
            casing like the Mk 2's, because the Mk 5's sits on the barrel, inside the silencer
 
-Made by the scripts in tools/guns/thompson and tools/guns/sten from the shapes in source_models.
+Type 100   the pattern of 1944. Its peep hole is 6.4 mm wide instead of 2, so that the target can be seen. It fires at the 10 rounds a second of the game's other guns, not the real 13.
+           Its magazine follows the arc of the real one, out of the gun as well
+
+in_game.jpg shows the Thompson and the Stens with the wood they had before
+
+Made by the scripts in tools/guns/thompson, tools/guns/sten and tools/guns/japan from the shapes in source_models.

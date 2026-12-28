@@ -1,0 +1,117 @@
+# New items for OpenHD2: Bren Mk 3 (424), Type 99 (427), the Type 99's 30 rounds (429).
+#
+# This file belongs at Tables\OpenHD2\items.toml. The original game and OpenHD2 up to 1.13.1 do not read it and need Tables\items.sav. If there is an items.toml
+# in that folder already, put these entries into it. In a mod of its own in OpenHD2's Mods folder it only adds to the others.
+#
+# Still needed beside it: Tables\FpvAnims.sav (the first-person animations) and Text (the names).
+
+[items.424]
+record = "animated"
+components = ["firearm", "scope"]
+name = "Bren Mk III"
+text = 31424
+model = "w_bren3"
+fpv_model = "w_bren3fpv"
+image = "wi_br-bren3"
+weight = 8.76
+size = 2
+team = "allied"
+category = 7
+shell_sound = 0
+armed_sound = 40
+pouch = 0
+carry_mode = "lmg"
+behaviour = "lmg"
+attachment = "none"
+ammo_item = 198
+holster_slot = 5                # as the long guns of the original; without it, items after 238 are worn nowhere
+
+[items.424.firearm]
+unknown_0c = 1.0
+damage = 550.0
+shot_sound = 22
+attack_delay = 100.0
+effect = 65
+can_reload = true
+unknown_24 = 0
+projectile_type = 2
+reload_sound = 27
+reload_time = 2400.0
+muzzle_velocity = 732.0
+ideal_range = 75.0
+damage_falloff = 2.0
+aimed_dispersion = 2.0
+unknown_44 = 0.004
+last_shot_sound = -1
+bolt_sound = -1
+short_name = "Bren 3"
+unknown_58 = 1.0
+
+[items.424.scope]
+aim_mode = "iron_sights"
+fov_factor = 1.0471976
+front_sight = 0.858             # metres from the eye to the front sight's tip, aimed (the option "Aimed weapon tilt")
+
+[items.427]
+record = "animated"
+components = ["firearm", "scope"]
+name = "Type 99 LMG"
+text = 31427
+model = "w_type99"
+fpv_model = "w_type99fpv"
+image = "wi_jp-type99"
+weight = 11.4
+size = 2
+team = "axis"
+category = 7
+shell_sound = 0
+armed_sound = 40
+pouch = 0
+carry_mode = "lmg"
+behaviour = "lmg"
+attachment = "none"
+ammo_item = 429
+holster_slot = 5                # as the long guns of the original; without it, items after 238 are worn nowhere
+
+[items.427.firearm]
+unknown_0c = 1.0
+damage = 555.0
+shot_sound = 39
+attack_delay = 100.0
+effect = 65
+can_reload = true
+unknown_24 = 0
+projectile_type = 2
+reload_sound = 61
+reload_time = 2400.0
+muzzle_velocity = 715.0
+ideal_range = 75.0
+damage_falloff = 2.0
+aimed_dispersion = 2.0
+unknown_44 = 0.004
+last_shot_sound = -1
+bolt_sound = -1
+short_name = "Type 99"
+unknown_58 = 1.0
+
+[items.427.scope]
+aim_mode = "iron_sights"
+fov_factor = 1.0471976
+front_sight = 0.880             # metres from the eye to the front sight's tip, aimed (the option "Aimed weapon tilt")
+
+[items.429]
+record = "ammo"
+components = []
+name = "AMMO Type 99 LMG"
+text = 31429
+model = "w_ammo"
+fpv_model = ""
+image = "ii_jp-type99-m"
+weight = 1.1
+size = 0
+team = "axis"
+category = 9
+shell_sound = 0
+armed_sound = 0
+pouch = 1
+rounds = 30.0

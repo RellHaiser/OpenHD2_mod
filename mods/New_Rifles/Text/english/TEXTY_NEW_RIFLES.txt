@@ -1,0 +1,8 @@
+31405	"Lee-Enfield No.5"		;
+31407	"M2 Carbine"		;
+31408	"Ammunition - M2 Carbine"		;
+31409	"M1A1 Carbine"		;
+31426	"Mosin-Nagant PU"		;
+31458	"SMLE No.1 Mk III"		;
+31460	"Springfield M1903A3"		;
+31461	"Springfield M1903A4"		;

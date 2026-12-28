@@ -401,7 +401,7 @@ rounds = 8.0
 [items.406]
 record = "animated"
 components = ["firearm", "scope"]
-name = "Sten Mk 5"
+name = "Sten Mk V"
 text = 31406
 model = "w_stenmk5"
 fpv_model = "w_stenmk5fpv"
@@ -417,6 +417,7 @@ carry_mode = "smg"
 behaviour = "smg"
 attachment = "none"
 ammo_item = 190
+holster_slot = 5                # as the long guns of the original; without it, items after 238 are worn nowhere
 
 [items.406.firearm]
 unknown_0c = 0.8
@@ -442,11 +443,12 @@ unknown_58 = 1.0
 [items.406.scope]
 aim_mode = "iron_sights"
 fov_factor = 0.9599311
+front_sight = 0.577             # metres from the eye to the front sight's tip, aimed (the option "Aimed weapon tilt")
 
 [items.423]
 record = "animated"
 components = ["firearm", "scope"]
-name = "Sten Mk 6(S)"
+name = "Sten Mk VI(S)"
 text = 31423
 model = "w_stenmk6s"
 fpv_model = "w_stenmk6sfpv"
@@ -462,6 +464,7 @@ carry_mode = "smg"
 behaviour = "smg"
 attachment = "silencer"
 ammo_item = 190
+holster_slot = 5                # as the long guns of the original; without it, items after 238 are worn nowhere
 
 [items.423.firearm]
 unknown_0c = 0.8
@@ -487,6 +490,71 @@ unknown_58 = 1.0
 [items.423.scope]
 aim_mode = "iron_sights"
 fov_factor = 0.9599311
+front_sight = 0.441             # metres from the eye to the front sight's tip, aimed (the option "Aimed weapon tilt")
+
+[items.425]
+record = "animated"
+components = ["firearm", "scope"]
+name = "Type 100 SMG"
+text = 31425
+model = "w_type100"
+fpv_model = "w_type100fpv"
+image = "wi_jp-type100"
+weight = 3.8
+size = 2
+team = "axis"
+category = 7
+shell_sound = 0
+armed_sound = 48
+pouch = 0
+carry_mode = "smg"
+behaviour = "smg"
+attachment = "none"
+ammo_item = 428
+holster_slot = 5                # as the long guns of the original; without it, items after 238 are worn nowhere
+
+[items.425.firearm]
+unknown_0c = 0.8
+damage = 270.0
+shot_sound = 1
+attack_delay = 100.0
+effect = 11
+can_reload = true
+unknown_24 = 0
+projectile_type = 2
+reload_sound = 0
+reload_time = 2400.0
+muzzle_velocity = 340.0
+ideal_range = 35.0
+damage_falloff = 5.7
+aimed_dispersion = 2.8
+unknown_44 = 0.004
+last_shot_sound = -1
+bolt_sound = -1
+short_name = "Type100"
+unknown_58 = 1.0
+
+[items.425.scope]
+aim_mode = "iron_sights"
+fov_factor = 0.9599311
+front_sight = 0.697             # metres from the eye to the front sight's tip, aimed (the option "Aimed weapon tilt")
+
+[items.428]
+record = "ammo"
+components = []
+name = "AMMO Type 100"
+text = 31428
+model = "w_ammo"
+fpv_model = ""
+image = "ii_jp-type100-m"
+weight = 0.45
+size = 0
+team = "axis"
+category = 9
+shell_sound = 0
+armed_sound = 0
+pouch = 1
+rounds = 30.0
 
 [items.462]
 record = "animated"
@@ -507,6 +575,7 @@ carry_mode = "smg"
 behaviour = "smg"
 attachment = "none"
 ammo_item = 189
+holster_slot = 5                # as the long guns of the original; without it, items after 238 are worn nowhere
 
 [items.462.firearm]
 unknown_0c = 0.8
@@ -532,6 +601,7 @@ unknown_58 = 1.0
 [items.462.scope]
 aim_mode = "iron_sights"
 fov_factor = 0.9599311
+front_sight = 0.701             # metres from the eye to the front sight's tip, aimed (the option "Aimed weapon tilt")
 
 # The strip of the Breda M37: 20 rounds. Its number is below 256 for network games with the original.
 [items.217]
