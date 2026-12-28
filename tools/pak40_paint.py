@@ -1,5 +1,5 @@
 """The PaK 40's paint: procedural materials by place (millimetres, x to the muzzle, z up), with their own dirt, wear and shade in the colour, as the game
-shows nothing else. Used by build_pak40.py."""
+shows nothing else. Used by build_pak40.py; lefh18_paint.py takes its parts for another gun."""
 import math
 
 import bpy
@@ -119,8 +119,9 @@ class Nodes:
         return self.m
 
 
-def paint(image, name, dark, light, bare=(.225, .215, .195), primer=(.085, .050, .034), wear=0.0, mud=False, soot=False):
-    """Paint over steel: clouded, rubbed at the edges down to primer and steel, chipped, with streaks, dust and dirt in the corners."""
+def paint(image, name, dark, light, bare=(.225, .215, .195), primer=(.085, .050, .034), wear=0.0, mud=None, soot=None, cover=None):
+    """Paint over steel: clouded, rubbed at the edges down to primer and steel, chipped, with streaks, dust and dirt in the corners.
+    `mud`: the heights between which it fades out; `soot`: where along the barrel it begins and is full; `cover`: what lies over all that."""
     g = Nodes(name)
     big, mid, fine = g.noise(.0045, 3), g.noise(.022, 4, off=7), g.noise(.13, 3, .6, off=3)
     edge, corner = g.less(g.open(3.8, inside=True)), g.less(g.open(38))
@@ -140,10 +141,12 @@ def paint(image, name, dark, light, bare=(.225, .215, .195), primer=(.085, .050,
     colour = g.mix(g.mul(g.step(g.nz, .35, .95), g.step(g.add(mid, g.mul(big, .6)), .55, 1.35), .42), colour, DUST)
     colour = g.mix(g.mul(g.step(g.add(corner, g.about(mid, .5)), .34, .85), .68), colour, GRIME)
     if soot:                                                 # what the brake's blast leaves
-        colour = g.mix(g.mul(g.step(g.add(g.x, g.mul(mid, 60)), 2300, 2420), .62), colour, (.017, .015, .013))
+        colour = g.mix(g.mul(g.step(g.add(g.x, g.mul(mid, 60)), *soot), .62), colour, (.017, .015, .013))
     if mud:
-        low = g.step(g.add(g.z, g.mul(mid, 210), g.mul(fine, 60)), 440, 90)
+        low = g.step(g.add(g.z, g.mul(mid, 210), g.mul(fine, 60)), *mud)
         colour = g.mix(g.mul(low, .72), colour, g.mix(fine, tuple(.6 * v for v in MUD), tuple(1.25 * v for v in MUD)))
+    if cover:
+        colour = cover(g, colour, edge, corner)
     return g.finish(image, colour)
 
 
@@ -157,13 +160,15 @@ def steel(image, name, dark, light, oil, shine=.16):
     return g.finish(image, colour, shine)
 
 
-def rubber(image, name):
+def rubber(image, name, cover=None):
     g = Nodes(name)
     mid, fine = g.noise(.02, 4, off=7), g.noise(.12, 3, .6, off=3)
     corner = g.less(g.open(16))
     colour = g.mix(g.add(g.mul(mid, .6), g.mul(fine, .4)), (.017, .0165, .0155), (.036, .034, .031))
     colour = g.mix(g.mul(g.step(g.add(corner, g.about(mid, .8)), .15, .7), .65), colour, tuple(.75 * v for v in MUD))
     colour = g.mix(g.mul(g.step(g.add(mid, g.mul(fine, .4)), .72, 1.1), .5), colour, MUD)
+    if cover:
+        colour = cover(g, colour, g.less(g.open(3.8, inside=True)), corner)
     return g.finish(image, colour, .05)
 
 
@@ -192,8 +197,8 @@ GREY, GREY_LIGHT = (.110, .107, .090), (.172, .167, .140)
 DARK, DARK_LIGHT = (.020, .020, .020), (.043, .042, .040)
 MAKE = {
     'PakPaint': lambda i, n: paint(i, n, GREY, GREY_LIGHT),
-    'Barrel': lambda i, n: paint(i, n, GREY, GREY_LIGHT, soot=True, wear=.01),
-    'LowPaint': lambda i, n: paint(i, n, GREY, GREY_LIGHT, mud=True, wear=.02),
+    'Barrel': lambda i, n: paint(i, n, GREY, GREY_LIGHT, soot=(2300, 2420), wear=.01),
+    'LowPaint': lambda i, n: paint(i, n, GREY, GREY_LIGHT, mud=(440, 90), wear=.02),
     'BareSteel': lambda i, n: steel(i, n, (.135, .130, .120), (.260, .250, .232), (.050, .036, .024)),
     'Rails': lambda i, n: steel(i, n, (.085, .080, .072), (.180, .172, .158), (.030, .024, .017)),
     'DarkSteel': lambda i, n: steel(i, n, DARK, DARK_LIGHT, (.010, .009, .008)),
@@ -221,8 +226,8 @@ def on_the_gpu():
         pass
 
 
-def bake(objects, size, samples=16):
-    """Paints `objects`, which share one layout and have faces of the materials named in MAKE; everything else in the scene shades them.
+def bake(objects, size, samples=16, make=None):
+    """Paints `objects`, which share one layout and have faces of the materials named in `make` (MAKE); everything else in the scene shades them.
     Returns size x size x 3 (sRGB, row 0 at the bottom), with the paint bled into the gaps."""
     s = bpy.context.scene
     image = bpy.data.images.new('paint', size, size, alpha=True, float_buffer=True, is_data=True)
@@ -232,7 +237,7 @@ def bake(objects, size, samples=16):
         for slot in o.material_slots:
             n = slot.material.name.split('.')[0].lstrip('=')
             if n not in made:
-                made[n] = MAKE[n](image, 'x' + n)
+                made[n] = (make or MAKE)[n](image, 'x' + n)
             slot.material = made[n]
     on_the_gpu()
     s.cycles.samples, s.cycles.use_denoising, s.cycles.use_adaptive_sampling = samples, False, False

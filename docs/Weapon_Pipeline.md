@@ -25,6 +25,7 @@ what is different about the gun: a second weapon of a kind needs a page of numbe
 `tools/build_breda37.py` is B2 for a gun that the game does not have in any form, the Breda M37: with `tools/add_breda37.py` for its item, ammunition and texts.
 `tools/build_type92.py` is A2 on the Breda's scripts, for the Japanese Type 92, which missions place in the openings of bunkers.
 `tools/build_pak40.py` is A2 for a gun on wheels, the PaK 40. Its shape and its lower levels come from one script (`tools/pak40_source.py`), and its paint is made in Blender.
+`tools/build_lefh18.py` is A2 on the PaK 40's scripts, for two guns that differ in their paint and at rest: the game's "17mm kanon", now the leFH 18/40 that it was meant to be.
 
 Much of the advice on textures, checks and grips comes from Readher's remakes of the Colt M1911A1, the Parabellum P08 and the Tokarev TT-33. The scripts made
 for them are in `tools/` too, and take a weapon from a description in Python to finished models: [With the scripts](#with-the-scripts). The steps below also say
@@ -71,7 +72,7 @@ serrations, hammer or bolt, trigger guard, muzzle, the edges of the grips. Keep 
 | … beyond 25 m | | 100 to 130 triangles | pistols 104 to 132 |
 | Static or vehicle gun, nearest level | 1,070 to 2,880 vertices | up to 25,000, 30,000 at most | MG 34 on its Lafette 17,942, up to 6 m; M1919A4 on its tripod 24,491, on the Jeep 27,098 |
 | … next levels | | about a half, an eighth and a twentieth of it | 8,546 up to 15 m, 2,209 up to 32 m, 774 beyond |
-| Anti-tank gun | 6,539 vertices | up to 60,000, 75,000 at most | PaK 40 51,950 up to 8 m, 29,864 up to 20 m, 12,559 up to 45 m, 5,899 up to 110 m, 1,063 beyond |
+| Anti-tank gun | 6,539 vertices | up to 60,000, 75,000 at most | PaK 40 51,950 up to 8 m, 29,864 up to 20 m, 12,559 up to 45 m, 5,899 up to 110 m, 1,063 beyond; leFH 18/40 58,295 |
 
 Every soldier in view draws a carried model, while only one first-person model is ever drawn: spend the vertices and the texture there. A static gun is
 its own first-person model, so its nearest level may be fine and the next must be coarser.
@@ -449,7 +450,10 @@ Only `fpv_weapon`, its **direct** children and `magazine` are animated: a part b
 - **The wreck of a static gun** gives the game only meshes and rotations, by the parts' names. Each part stays where the intact gun has it, and keeps the aim
   (`C_StaticWeapon::CopyPart`). So place the wreck's frames exactly as the gun's and put what fell off or sank into the mesh. A part that the wreck lacks stays unburnt: give what is gone a
   tiny mesh (`burnt_away` in `tools/build_m1919.py`). The PaK 40's first wreck had places of its own and looked right in every viewer, but would have been scattered in the game, by up to a metre.
-  `weapon_check.py` compares a wreck with the gun beside it.
+  `weapon_check.py` compares a wreck with the gun beside it. A wreck that has lost a wheel shows what the wheel hid: remove hidden faces from the wreck's levels with the wheel
+  as a body of its own (`BODIES` in `tools/build_lefh18.py`), or there are holes in the brake drum.
+- **What the stock gun is, is not in its name.** The "17mm kanon", in the texts a 170 mm cannon, has the muzzle brake, the tubular trails and the proportions of a leFH 18/40, at two thirds of its
+  width. Compare the parts with photographs before choosing what to make. To correct a name in the texts, add a file that comes before `TEXTY.txt` in the alphabet: the first text of a number stays.
 - **A gun with a shield:** move the barrel through all its angles and its whole recoil against shield and carriage. The PaK 40's needed a taller slot, and a shutter on the
   cradle that closes it.
 - **Clearance:** `tools/gun_clearance.py` finds the angles at which gun, mount and vehicle touch. It is slow with more than a few thousand triangles;
@@ -684,7 +688,7 @@ Begin with the meshes on a donor (A1), before any table is changed: if that look
 ## What is not known yet
 
 - Tried so far: 23,000 to 28,000 vertices with textures of 2048×2048 (the MG 34s and MG 42s) in the original game; the M1919A4 too, on its tripod and on the Jeep, and about 11,000 with 2048×2048 (Readher's
-  pistols) in OpenHD2. The PaK 40 with 52,000 vertices and four textures of 2048×2048 on its nearest level.
+  pistols) in OpenHD2. The PaK 40 with 52,000 vertices and the leFH 18/40 with 58,000, each with four textures of 2048×2048 on its nearest level.
 - Hullyeah's lower levels were made for three models, but none has been textured and seen in the game.
 - Readher's scripts were run from the shape to the checked models with a simple trial pistol, in Blender 4.1. How the three pistols were built with them is not in
   this repository.
