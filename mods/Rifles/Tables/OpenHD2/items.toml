@@ -1,0 +1,50 @@
+# Only for OpenHD2 and its option "Aimed weapon tilt": how far the front sights of these guns are from the eye. Without this file they tilt by the old guns' sights.
+# If there is an items.toml in that folder already, put these entries into it.
+
+# Karabiner 98k
+[items.4.scope]
+front_sight = 0.902             # metres from the eye to the front sight's tip, aimed (the option "Aimed weapon tilt")
+
+# Lee-Enfield No.4
+[items.6.scope]
+front_sight = 0.939             # metres from the eye to the front sight's tip, aimed (the option "Aimed weapon tilt")
+
+# De Lisle
+[items.7.scope]
+front_sight = 0.759             # metres from the eye to the front sight's tip, aimed (the option "Aimed weapon tilt")
+
+# Mosin-Nagant 91/30
+[items.8.scope]
+front_sight = 1.025             # metres from the eye to the front sight's tip, aimed (the option "Aimed weapon tilt")
+
+# M1 Garand
+[items.10.scope]
+front_sight = 0.896             # metres from the eye to the front sight's tip, aimed (the option "Aimed weapon tilt")
+
+# M1 Carbine
+[items.11.scope]
+front_sight = 0.709             # metres from the eye to the front sight's tip, aimed (the option "Aimed weapon tilt")
+
+# Arisaka Type 38
+[items.12.scope]
+front_sight = 1.092             # metres from the eye to the front sight's tip, aimed (the option "Aimed weapon tilt")
+
+# Springfield M1903
+[items.14.scope]
+front_sight = 0.889             # metres from the eye to the front sight's tip, aimed (the option "Aimed weapon tilt")
+
+# M30 Drilling
+[items.23.scope]
+front_sight = 0.900             # metres from the eye to the front sight's tip, aimed (the option "Aimed weapon tilt")
+
+# MP 44
+[items.26.scope]
+front_sight = 0.714             # metres from the eye to the front sight's tip, aimed (the option "Aimed weapon tilt")
+
+# Gewehr 43
+[items.262.scope]
+front_sight = 0.855             # metres from the eye to the front sight's tip, aimed (the option "Aimed weapon tilt")
+
+# MAS-36
+[items.263.scope]
+front_sight = 0.811             # metres from the eye to the front sight's tip, aimed (the option "Aimed weapon tilt")

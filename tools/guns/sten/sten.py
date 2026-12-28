@@ -520,6 +520,7 @@ def paint(p, n, ids, names, AO, edge, noise):
     """Black paint over phosphate, rubbed through on the edges (Mk 2 and the silenced ones); the Mk 5 worn to bare grey steel, as in the photos. Canvas, reddish wood, brass."""
     import sculta as SC
     import surf as SF
+    import woods as WD
     noise = SF.par(noise)
     is_ = lambda *q: np.isin(ids, [names.index(s) for s in q if s in names])
     x, y, z = p[:, 0] * 1e3, p[:, 1] * 1e3, p[:, 2] * 1e3
@@ -619,7 +620,7 @@ def paint(p, n, ids, names, AO, edge, noise):
         W_ = np.where(bt[:, None], SF.walnut(B, Q, a, e, noise, (0, .22, .97), (0, .02), 17, .9), SF.walnut(B, Q, a, e, noise, (0, .97, .1), (0, -.05), 29, .9))
         W_ = W_ * ((.62, .53, .52) if grey else (.98, .68, .58))
         g = np.where(gr, .9, 0.) + np.where(bt, np.exp(-((P[:, 2] + .20) / .06) ** 2) * .6, 0.)
-        W_ = SF.used_wood(W_, P, Q, a, e, noise, 40, steel=p[metal][::7], hands=np.clip(g, 0, 1), used=.8)
+        W_ = WD.worn(W_, "sten5" if grey else "sten6", "w_mag" in names, GAIN["w_mag" in names], P, Q, a, e, noise, 40, steel=p[metal][::7], hands=np.clip(g, 0, 1), used=.8)
         c[wood] = np.clip(W_, 0, 235)
     c[dark] = (10, 10, 11)
     # ---- stamps

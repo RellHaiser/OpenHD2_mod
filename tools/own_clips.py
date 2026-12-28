@@ -8,6 +8,7 @@ follow  (barrel, round, rest of the round on our gun): a round that lies in a br
 mag     (way out of our magazine, how far its foot lies from the game's): straight along the grip until it is out, then the game's movement; the left hand goes with it
 src     folder the clips are read from: the game's, or a pack whose clips were already changed (then written back there; once only)
 squeeze {event: [(frame, 0 to 1)]}: when the trigger is pulled, for a gun whose clips never move it. firm: the right hand does not turn on the grip either
+still   the right fingers keep the resting hold while the hand is on the grip (free), whatever the game's do; a number above 1: they open that much sooner than the hand leaves
 left    function(event, frame, turn of the magazine) -> metres the left hand moves; left_bend: small turns of its fingers
 fingers json of hand_fit.py; flip: 4x4 from the clip's gun axes to the ones hand_fit used"""
 import glob
@@ -114,7 +115,7 @@ def steady(qs):
     return r
 
 
-def make(out, base, pivots, pull=None, follow=None, mag=None, fingers=None, flip=None, idle="Idle1", grip=(0.0, .01, -.03), src=None, squeeze=None, left=None, left_bend=None, firm=False, free=None, tracks=None, shift=None):
+def make(out, base, pivots, pull=None, follow=None, mag=None, fingers=None, flip=None, idle="Idle1", grip=(0.0, .01, -.03), src=None, squeeze=None, left=None, left_bend=None, firm=False, free=None, tracks=None, shift=None, still=False, tilt=None):
     out, src, done = Path(out), Path(src or config.UNPACKED_MODELS_DIR), []
     flip = np.eye(4) if flip is None else np.array(flip, float)
     rest_rel = wk.rel_pose(base + idle, 0, models_dir=src)[0]
@@ -184,8 +185,9 @@ def make(out, base, pivots, pull=None, follow=None, mag=None, fingers=None, flip
             new[root, "pos"] = [(f, at(root, "pos", f) + move[f] @ W[f]["fpv_weapon"][:3, :3] @ np.linalg.inv(W[f]["a"][:3, :3])) for f in range(mx + 1)]
         if left:                                                                                  # left(event, frame, turn of the magazine in the gun): metres the left hand moves, gun axes
             root = "bip01 l clavicle"
-            seat_ = np.linalg.inv(rest_rel["magazine"][:3, :3])
-            mv = [np.array(left(ev, f, seat_ @ rel[f]["magazine"][:3, :3]), float) for f in range(mx + 1)]
+            mag_ = lambda r: r["magazine"][:3, :3] if "magazine" in r else np.eye(3)                 # the MAS-36 has none
+            seat_ = np.linalg.inv(mag_(rest_rel))
+            mv = [np.array(left(ev, f, seat_ @ mag_(rel[f])), float) for f in range(mx + 1)]
             new[root, "pos"] = [(f, at(root, "pos", f) + mv[f] @ W[f]["fpv_weapon"][:3, :3] @ np.linalg.inv(W[f]["a"][:3, :3])) for f in range(mx + 1)]
             for j in ("h", "0", "01", "1", "11", "12", "2", "21", "22", "3", "31", "32", "4", "41", "42") if left_bend else ():      # left_bend(event, frame) -> {"11": (x, y, z)}, small turns of its fingers; h = the wrist
                 b = "bip01 l finger" + j if j != "h" else "bip01 l hand"
@@ -208,9 +210,17 @@ def make(out, base, pivots, pull=None, follow=None, mag=None, fingers=None, flip
             slip = [(hold @ here[f] - grip_)[:3] for f in range(mx + 1)]            # the game's hand slides on the grip in some clips: held fast here
             new[root, "pos"] = [(f, at(root, "pos", f) + ((off - slip[f]) * (1 - away[f][0]) + np.array(away[f][1], float) * away[f][0]) @ W[f]["fpv_weapon"][:3, :3] @ np.linalg.inv(W[f]["a"][:3, :3])) for f in range(mx + 1)]
             for j in ("h",) + FINGERS:                                                            # h = the wrist
-                if j in J and (np.any(J[j]) or np.any(J.get("s" + j, 0))):
+                if j in J and (np.any(J[j]) or np.any(J.get("s" + j, 0)) or still):
                     b, a0 = "bip01 r finger" + j if j != "h" else "bip01 r hand", np.array(J[j])
                     a1 = np.array(J.get("s" + j, a0))
+                    if still and j != "h":                                                         # on the grip the fingers keep the resting hold, off it they do what the game's do
+                        up_ = m["frames"][rest[b]["parent"] - 1]["name"].lower()
+                        q0, k_ = np.array(wk.quat((rest_rel[b] @ np.linalg.inv(rest_rel[up_]))[:3, :3]), float), []
+                        for f in range(mx + 1):
+                            q1 = np.array(at(b, "rot", f), float); w_ = min(1.0, away[f][0] * still); q = q0 * (1 - w_) + (q1 if q0 @ q1 >= 0 else -q1) * w_
+                            k_.append(mat(q / np.linalg.norm(q)))
+                        new[b, "rot"] = list(enumerate(steady(wk.quat(turn((a0 + (a1 - a0) * share[f]) * (1 - min(1.0, away[f][0] * still))) @ k_[f]) for f in range(mx + 1))))
+                        continue
                     new[b, "rot"] = list(enumerate(steady(wk.quat(turn((a0 + (a1 - a0) * share[f]) * (1 - away[f][0])) @ mat(at(b, "rot", f))) for f in range(mx + 1))))
         for (e, n, k), v in (tracks or {}).items():                                                # a part's own movement in one event: {(event, part, "pos"): [(frame, value)]}
             if e == ev:
@@ -219,6 +229,14 @@ def make(out, base, pivots, pull=None, follow=None, mag=None, fingers=None, flip
             for n in [q["name"].lower() for q in m["frames"] if not q["parent"]]:
                 old = dict(new.get((n, "pos"), []))
                 new[n, "pos"] = [(f, np.array(old.get(f, at(n, "pos", f)), float) + np.array(shift(ev, f), float)) for f in range(mx + 1)]
+        if tilt:                                                                                  # and turned together, after the shift: tilt(event, frame) -> (turn in radians about x right, y up, z forward; the place that stays, metres) or None
+            T = [tilt(ev, f) for f in range(mx + 1)]
+            if any(t is not None for t in T):
+                T = [(np.eye(3), np.zeros(3)) if t is None else (turn(t[0]), np.array(t[1], float)) for t in T]
+                for n in [q["name"].lower() for q in m["frames"] if not q["parent"]]:
+                    p_, r_ = dict(new.get((n, "pos"), [])), dict(new.get((n, "rot"), []))
+                    new[n, "pos"] = [(f, (np.array(p_.get(f, at(n, "pos", f)), float) - c) @ t + c) for f, (t, c) in enumerate(T)]
+                    new[n, "rot"] = list(enumerate(steady(wk.quat(mat(r_.get(f, at(n, "rot", f))) @ t) for f, (t, c) in enumerate(T))))
         objs, have = [], {}
         for o in a["objects"]:
             n = o["name"].lower()

@@ -23,6 +23,7 @@ comments are in [OpenHD2_game](https://github.com/RellHaiser/OpenHD2_game).
 | `breda37_source.py`, `breda37_paint.py`, `build_breda37.py`, `add_breda37.py` | The Breda M37: its shape for Sculta, its paint, the guns with their shots and pictures, and its items |
 | `build_jeep.py`, `jeep_paint.py` | The US Jeep, the SAS Jeep's body (`--jeep sas`) and their wrecks; what is painted where |
 | `citroen_source.py`, `citroen_parts.py`, `citroen_paint.py`, `build_citroen.py` | The Citroën 11: its curves, its parts for Sculta, its paint, and the finished car with its wreck, on `build_jeep.py` |
+| `tiger_source.py`, `tiger_parts.py`, `tiger_tracks.py`, `tiger_paint.py`, `build_tiger.py` | The Tiger I: measures, parts, tracks, three paints, and the finished tanks on the game's rigs with their wrecks, hit zones and shadows (`--tank africa`, `europe` or `winter`) |
 | `sdkfz222_source.py`, `sdkfz222_parts.py`, `sdkfz222_paint.py`, `build_sdkfz222.py` | The Sd.Kfz. 222: its plates as planes, its parts, its paint, and the finished car with rig, wreck, hit zones, shadow and shots (`--car europe` or `africa`) |
 | `mk17_source.py`, `mk17_paint.py`, `build_mk17.py` | The twin .50 of the PT boats: its shape for Sculta, its paint and the icy tub, and the gun with its two shots and shadow, on the PaK 40's scripts |
 | `add_kwk38.py` | Its 2 cm KwK 38 and the magazine of 10 rounds, in `items.sav` |
@@ -36,6 +37,9 @@ comments are in [OpenHD2_game](https://github.com/RellHaiser/OpenHD2_game).
 | `cast.py`, `outline.py`, `solids.py` | Shapes for Sculta from the outlines of a photo |
 | `bake_all.py`, `rig.py`, `mips.py` | Shapes and bakes of several guns at once; the finished files on the game's rig; smaller copies of large textures switched on |
 | `own_clips.py`, `hand_fit.py`, `left_hand.py` | A gun's own copy of the game's first-person animations; the right and the left hand laid on it |
+| `right_way.py` | The right hand's shortest way round a gun between grip, bolt and clip |
+| `woods.py` | The wood of every family of guns: its colour, wear, streaks and grain |
+| `check_parts.py`, `bake_paint.sh` | Every faulty part of a Sculta text at once; bake and paint one gun |
 | `natural.py`, `natural_left.py` | How the hands of the game's animations bend. Run both once: the two scripts above need their files, which are not in the repository |
 | `grid.py`, `look_glb.py`, `close.py`, `count_parts.py` | A photo with its pixel numbers; a shape before its texture; close-ups with it; vertices of each part |
 | `fmt_4ds.py`, `cut.py`, `pose.py`, `gun4ds.py` | Read, take apart and write models, for the new pistols, the arms and `mips.py` |
@@ -58,7 +62,9 @@ python tools/mips.py build/pack
 ```
 
 The guns with a `left.json` have a fitted left hand too; `<gun>_clips.py left fit` fits both again after the shape has changed. `thompson` and `sten` make several guns from one
-script: `TH_VARIANT` (`m1a1`, `m1928`) and `ST_VARIANT` (`mk2`, `mk2s`, `mk5`, `mk6s`) in the environment choose one for `paint.py`.
+script: `TH_VARIANT` (`m1a1`, `m1928`) and `ST_VARIANT` (`mk2`, `mk2s`, `mk5`, `mk6s`) in the environment choose one for `paint.py`. So do `K98_VARIANT`, `LE_VARIANT`, `SP_VARIANT`, `MOS_VARIANT`, `AR_VARIANT`, `CB_VARIANT`, `BREN_VARIANT` and `KNIFE`; the names are in `bake_all.py`.
+
+The `holds.json` and `way.json` of the rifles are where the left hand holds them, and how the right one gets round the stock. `japan/borrow.py` lays a finished hand of one gun on another.
 
 The M1911A1, TT-33 and P08 do all of it in their build script. `close.py` and the pictures of the arms need `fastnoise/raster.dll`, which `fastnoise/build.sh` makes with clang. The other
 library there makes `paint.py` many times faster, with the same result.
