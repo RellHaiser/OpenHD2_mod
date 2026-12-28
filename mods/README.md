@@ -10,6 +10,7 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`MG42`](MG42) | New models for the game's stationary MG 42s, and a carried MG 42 | 33, 362 |
 | [`M1919`](M1919) | Browning M1919A4: the game's on its tripod and on the SAS Jeep, and two more for missions to place | 34 |
 | [`M2HB`](M2HB) | Browning M2HB: three on the M3 tripod, one on the US Jeep, one on the SAS Jeep beside the M1919A4; for missions to place | 36 |
+| [`US_Jeep`](US_Jeep) | New model for the game's US Jeep without a gun, and its wreck | |
 | [`Pistols`](Pistols) | New models for the game's M1911A1, TT-33, P08s, Enfield No.2, Nambu Type 14 and Webley signal pistol | the game's |
 | [`New_Pistols`](New_Pistols) | Beretta M1934, Walther P38, Browning Hi-Power, Modèle 1935 A | 411, 413, 415, 421 |
 | [`Submachine_Guns`](Submachine_Guns) | New models for the game's MP 40, M1A1 Thompson, Sten Mk 2 and Mk 2(S), PPSh-41, PPS-43 | the game's |

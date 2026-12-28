@@ -12,12 +12,13 @@ into a `.4ds` are the same as for a weapon and are described in [Making weapons]
 The rule is the weapons': **the rig comes from a vehicle of the game, only the meshes are new.** Seats, wheels, collision, smoke, lamps and cameras are frames
 with fixed names, and a vehicle without some of them is no vehicle for the game.
 
-V1 is tried: `tools/build_m1919.py` and `tools/build_m2hb.py` did it on two Jeeps. **V2 and V3 have not been done from start to end yet.** What is here about them
-comes from the code of OpenHD2_game (`src/game/vehicle_*.cpp`, `src/game/car_*.cpp`) and from measuring 35 of the game's vehicles, each with its companions. Begin with V2.
+V1 is tried: `tools/build_m1919.py` and `tools/build_m2hb.py` did it on two Jeeps. So is V2, on the US Jeep ([Example](#example-the-us-jeep)).
+**V3 has not been done.** What is here about it comes from the code of OpenHD2_game (`src/game/vehicle_*.cpp`, `src/game/car_*.cpp`) and from measuring 35 of the game's vehicles, each with its companions.
 
 - [The files](#the-files)
 - [Limits](#limits)
 - [The steps](#the-steps)
+- [Example: the US Jeep](#example-the-us-jeep)
 - [The frames](#the-frames)
 - [Hit zones](#hit-zones)
 - [The wreck](#the-wreck)
@@ -53,7 +54,8 @@ For a vehicle `la_x`:
 | Wreck | 1,700 to 5,300 | up to 8,000 without its guns |
 | Hit zones | 100 to 350 | the same: boxes |
 
-- The suggestions are ours, not the engine's. Heavier has worked: the SAS Jeep with two new guns has 59,700 vertices, 9,000 of them the Jeep's. But a mission can have ten
+- The suggestions are ours, not the engine's. Heavier has worked: the SAS Jeep with two new guns has 59,700 vertices, 9,000 of them the Jeep's. Our US Jeep has 32,900,
+  9,300 of them its five wheels. But a mission can have ten
   vehicles, so spend the vertices where the driver and passengers look (dashboard, steering wheel, bonnet, windscreen frame) and on the outline: wheels, wings, bows.
 - One level of one mesh can have at most 65,535 vertices.
 - **Levels.** The game's have three or four. Cars change at about 8 to 16 m and 16 to 33 m, lorries at 15 to 25, 40 to 50 and 70 m, tanks at 11 to 16, 22 to 35 and 34 to 45 m. With a fine
@@ -120,6 +122,25 @@ parts. In V2 that list has to be empty, except for what you meant to change. The
 ### 6. Try it
 
 [Placing it in a mission](#placing-it-in-a-mission) and [Testing in the game](#testing-in-the-game).
+
+## Example: the US Jeep
+
+`tools/build_jeep.py` makes `mods/US_Jeep` from two scripts for Sculta, `source_models/JeepMB.sculta` and `JeepMB_moving.sculta`. What it taught:
+
+- **Name each part `<frame>__<part>`** (`telo__dash`, `Box09__wipers`). The script then needs no other list to join the parts and put them on their frames.
+- **One source for all levels.** A number `L` at the top of the source sets sides and rows, and a table (`LAST`) says up to which level a small part is drawn. That is cleaner
+  than decimating. The levels came out at 32,900, 15,800, 8,500 and 4,600 vertices.
+- **A wheel counts five times.** Its first version took 22,000 of 51,500 vertices. Most were not shape but seams: a vertex is written once for each normal and each place in the texture.
+  Tyre lugs without sharp edges and laid out in one piece, and rims unrolled by hand, took it from 4,400 to 1,900 with nearly the same look. Count the vertices by part (`JEEP_COUNT=1`).
+- **Do not save on what dents.** Rows in the middle of a flat side look wasted, but without them it cannot dent.
+- **Take away the faces that nobody sees**, but only those hidden by parts of the same frame: a wing falls off and shows what was behind it.
+- **Moving parts are painted at a distance from the body**, or its shade is baked onto a wheel that turns.
+- **Floors, firewall and wheel boxes stay in every level.** Without them one sees through the vehicle from 45 m. **Look straight down once:** two holes behind the front seats
+  showed in no other view.
+- The far levels' grille is a plate, with slots and lamps painted where the near one has openings. Lettering stays readable in a small texture when it is painted at twice the size.
+- **Brightness:** compare with the game's vehicle in the same picture. The mean of all vehicles' textures (0.23) made the Jeep clearly lighter than the game's; it is now 0.19 for the body.
+- The wreck is the second level with its corners pushed about, in the vehicle's own frames, without cushions and glass. The game's wrecks can have frames in frames too.
+- The body, the far levels and the wreck do not depend on each other: `--stage near`, `far` and `wreck` can run at the same time, then `--stage model`. `--draft` halves the textures.
 
 ## The frames
 
@@ -277,7 +298,7 @@ Try it in the original game **and** in OpenHD2.
 
 ## What is not known yet
 
-- Whether V2 and V3 work as described from start to end: no vehicle has been made with this guide yet.
+- Whether V3 works as described.
 - How many vertices and textures a mission with many new vehicles bears in the original game. Tried so far: a Jeep of 32,000 and one of 60,000, both on the same map.
 - Whether the direction of a track's texture matters (u is moved, but the sign was not compared with a drive).
 - What `AI00` and `AI01` are for, and `HEAD` and `BALLAST`, which the code knows and no vehicle has.
