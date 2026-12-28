@@ -1,6 +1,6 @@
 # Tools for weapons and models
 
-Run the scripts from the repository root. Each file's header has its usage. [Making weapons](../docs/Weapon_Pipeline.md) explains the steps.
+Run the scripts from the repository root. Each file's header has its usage. [Making weapons](../docs/Weapon_Pipeline.md) and [making vehicles](../docs/Vehicle_Pipeline.md) explain the steps.
 
 Most need the unpacked game. `bake.py` and the `build_*.py` scripts of the MG 34s, MG 42s and M1919A4s run in Blender. `paint.py`, `surf.py`, `hands.py`,
 `shapes.py`, `sculta.py` and `weapon_kit.py` need numpy, some of them Pillow too (`python -m pip install numpy pillow`). Paths under `src/` and `ls3df/` in the
@@ -11,6 +11,8 @@ comments are in [OpenHD2_game](https://github.com/RellHaiser/OpenHD2_game).
 | `hd2_4ds.py`, `hd2_5ds.py` | Read and write the game's models and animations. The other scripts use them |
 | `dump4ds.py`, `render4ds.py` | List a model's parts; draw it |
 | `weapon_check.py` | Checks a weapon's model for the frames, names and limits the game needs |
+| `vehicle_check.py` | Checks a vehicle with its hit zones, wreck and shadow, also against the vehicle it was made from |
+| `place_vehicle.py` | Lists a mission's vehicles; gives one another model, place or driving values |
 | `gun_clearance.py`, `roof_contact.py` | Measure where a mounted gun touches its mount or vehicle |
 | `sculta.py`, `shapes.py`, `bake.py`, `paint.py`, `surf.py`, `hands.py`, `weapon_kit.py` | Make a weapon from a script: shape, texture, models on a donor's rig, check pictures ([With the scripts](../docs/Weapon_Pipeline.md#with-the-scripts)) |
 | `build_mg34.py`, `build_mg34_reload.py`, `build_mg34_lafette.py`, `build_mg34_ground.py` | The MG 34s: carried, its reload, on the Lafette, on the bipod and the tripod |

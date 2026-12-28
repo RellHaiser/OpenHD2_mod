@@ -96,13 +96,7 @@ class Checker:
             steps = [lod['distance'] for lod in levels[:-1]]
             if any(d <= 0 for d in steps) or steps != sorted(steps):
                 self.warn('"%s": the levels\' distances do not grow' % f['name'])
-        text = '%d vertices in the nearest level' % nearest
-        if nearest > cap:
-            self.warn(text + ', over the cap of %d' % cap)
-        elif nearest > VERTEX_TARGET:
-            self.info(text + ', over the target of %d for a pistol or submachine gun' % VERTEX_TARGET)
-        else:
-            self.info(text)
+        self.size(nearest, cap)
         if 0 in used:
             self.warn('faces without a material')
         files = {os.path.basename(p).lower() for d in maps for p in os.listdir(d)}
@@ -117,6 +111,15 @@ class Checker:
                     self.error('texture "%s": the name has a folder' % name)
                 elif name and maps and name.lower() not in files:
                     self.warn('texture "%s" is not in --maps' % name)
+
+    def size(self, nearest, cap):
+        text = '%d vertices in the nearest level' % nearest
+        if nearest > cap:
+            self.warn(text + ', over the cap of %d' % cap)
+        elif nearest > VERTEX_TARGET:
+            self.info(text + ', over the target of %d for a pistol or submachine gun' % VERTEX_TARGET)
+        else:
+            self.info(text)
 
     def item_name(self):
         if len(self.stem) > ITEM_NAME_LENGTH:
