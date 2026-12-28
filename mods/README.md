@@ -10,6 +10,7 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`MG42`](MG42) | New models for the game's stationary MG 42s, and a carried MG 42 | 33, 362 |
 | [`M1919`](M1919) | Browning M1919A4: the game's on its tripod and on the SAS Jeep, and two more for missions to place | 34 |
 | [`M2HB`](M2HB) | Browning M2HB: three on the M3 tripod, one on the US Jeep (needs the maps of `US_Jeep`), one on the SAS Jeep beside the M1919A4; for missions to place | 36 |
+| [`BredaM37`](BredaM37) | Breda M37, the Italian heavy machine gun, on its tripod in three heights, for missions to place | 363 |
 | [`US_Jeep`](US_Jeep) | New model for the game's US Jeep without a gun, and its wreck | |
 | [`PaK40`](PaK40) | A new model for the game's 7.5 cm PaK 40, with its shot and its wreck | 259 |
 | [`Pistols`](Pistols) | New models for the game's M1911A1, TT-33, P08s, Enfield No.2, Nambu Type 14 and Webley signal pistol | the game's |
@@ -28,7 +29,7 @@ In multiplayer everyone needs the same item table.
 
 **The tables replace each other.** `Tables/items.sav`, `Tables/FpvAnims.sav` and `mpmaplist.txt` are whole files. The item table is HD2_ItemMod_NWM's with our guns added,
 the map list is the game's own with ours. `MG42/Tables_ItemMod_NWM/FpvAnims.sav` is for that mod, `MG42/Tables/FpvAnims.sav` for the game without it. With more than one of the machine guns' mods take
-the M2HB's `items.sav`, which has the items of all of them, and the MG 42's `FpvAnims.sav`. OpenHD2 reads `Tables/OpenHD2/items.toml` instead, where the M2HB's is the complete one too.
+the Breda's `items.sav`, which has the items of all of them, and the MG 42's `FpvAnims.sav`. OpenHD2 reads `Tables/OpenHD2/items.toml` instead, where the Breda's is the complete one too.
 
 The new pistols and submachine guns are not in the machine guns' tables. For the machine guns and the new pistols together take `items.toml` and `FpvAnims.sav` from
 `New_Pistols/Tables_with_MGs`; for the new submachine guns with either or both, from `New_Submachine_Guns/Tables_with_MGs_and_pistols`. `PaK40`, `Pistols`, `Submachine_Guns` and
@@ -47,4 +48,4 @@ The new pistols and submachine guns are not in the machine guns' tables. For the
 | `MG34_Tower` | `MG34_Ground` | `Arctic1_obj` |
 
 `mpmaplist.txt` lists these maps. Without them leave it out, or the game offers maps that are not there.
-`M1919/Test_Range` and `M2HB/Test_Range` need nothing else: the game takes the rest of its Tutorial from its archives. Use one at a time, and remove it after testing.
+`M1919/Test_Range`, `M2HB/Test_Range` and `BredaM37/Test_Range` need nothing else: the game takes the rest of its Tutorial from its archives. Use one at a time, and remove it after testing.

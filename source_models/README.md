@@ -13,6 +13,7 @@ The models the weapons in [`mods`](../mods) are made from, at full detail.
 | `M2HB` | Browning M2HB on the M3 tripod, with its belt | `M2HB` |
 | `M31` | The Jeep's M31 pedestal, and the fork of the gun on it | `M2HB` |
 | `JeepMB`, `JeepMB_moving` | Willys MB; its wheel, steering wheel and axle, each about its own middle | `US_Jeep`, `M2HB` |
+| `Breda37_0` to `Breda37_3` | Breda M37 on its tripod, laid flat and on a mast, at four levels of detail | `BredaM37` |
 | `PaK40_0` to `PaK40_3` | 7.5 cm PaK 40 at four levels of detail | `PaK40` |
 | `M1911A1`, `TT33`, `P08`, `P08_silenced`, `EnfieldNo2`, `NambuType14`, `WebleyNo1Mk3` | Pistols | `Pistols` |
 | `BerettaM1934`, `P38`, `HiPower`, `Modele1935A` | Pistols | `New_Pistols` |
@@ -26,7 +27,7 @@ The Jeep has no textured model. Its shapes are written in `JeepMB.sculta` and `J
 
 The pistols and submachine guns have no textured model: their scripts in [`tools/guns`](../tools/README.md#the-guns-scripts) unwrap, bake and paint them, and write the shape itself too.
 
-The PaK 40 has none either: `tools/pak40_source.py` writes the four shapes, `tools/build_pak40.py` lays out and paints each level.
+The PaK 40 has none either: `tools/pak40_source.py` writes the four shapes, `tools/build_pak40.py` lays out and paints each level. The Breda M37 is made the same way (`breda37_source.py`, `build_breda37.py`).
 
 The build scripts also read the three textures as loose files. `python source_models/unpack_textures.py` writes them here, where git ignores them. A normal map for DirectX is the
 same picture with green inverted.

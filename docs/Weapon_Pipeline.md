@@ -22,6 +22,7 @@ the inventory's picture, on the Degtyarev's rig. It runs in Blender without the 
 what is different about the gun: a second weapon of a kind needs a page of numbers, not another script.
 `tools/build_m1919.py` is the example of A2 with a vehicle: the game's Browning on its tripod, and the one on the SAS Jeep ([A gun on a vehicle](#a-gun-on-a-vehicle)).
 `tools/build_m2hb.py` adds a gun to a vehicle that had none, and a second one to the SAS Jeep.
+`tools/build_breda37.py` is B2 for a gun that the game does not have in any form, the Breda M37: with `tools/add_breda37.py` for its item, ammunition and texts.
 `tools/build_pak40.py` is A2 for a gun on wheels, the PaK 40. Its shape and its lower levels come from one script (`tools/pak40_source.py`), and its paint is made in Blender.
 
 Much of the advice on textures, checks and grips comes from Readher's remakes of the Colt M1911A1, the Parabellum P08 and the Tokarev TT-33. The scripts made
@@ -465,6 +466,9 @@ Only `fpv_weapon`, its **direct** children and `magazine` are animated: a part b
 - **Look through the sights once with a narrow picture** (a field of view of 14 degrees, from `cameraFPV`): the front blade's tip belongs in the middle of the
   notch or peep. In the wide picture a blade that is an inch too high goes unnoticed. The Browning's was, because its script had taken over the MG 34's
   correction of the front post: when a script builds on another gun's, go through every value that it does not set.
+- **Look at every joint from close by, against a light background.** Two parts that overlap by almost nothing flicker in the game: the Breda M37's handle bar was one strap laid into another,
+  0.02 mm apart. Keep faces that look the same way 0.3 mm apart or join the parts. And removing hidden faces can take one that shows only a narrow rim, which leaves a hairline slit:
+  `drop_hidden(..., rims=True)` in `tools/build_pak40.py` looks along the edges too.
 - **One tripod for three heights:** `posed` in `tools/build_m2hb.py` turns the source's own legs about their hinges until the feet stand on the ground, draws the tubes out, and
   keeps the feet level. All heights then share one texture. Raise the pintle in its socket by a few centimetres where the receiver touches the head when the muzzle goes up.
 - **An open ammunition box** is under `VERTNN`, and so are the rounds in it: below the barrel they would come through its side at every shot.
