@@ -12,13 +12,14 @@ into a `.4ds` are the same as for a weapon and are described in [Making weapons]
 The rule is the weapons': **the rig comes from a vehicle of the game, only the meshes are new.** Seats, wheels, collision, smoke, lamps and cameras are frames
 with fixed names, and a vehicle without some of them is no vehicle for the game.
 
-V1 is tried: `tools/build_m1919.py` and `tools/build_m2hb.py` did it on two Jeeps. So is V2, on the US Jeep ([Example](#example-the-us-jeep)).
+V1 is tried: `tools/build_m1919.py` and `tools/build_m2hb.py` did it on two Jeeps. So is V2, on the US Jeep and the Citroën 11 ([Example](#example-the-us-jeep)).
 **V3 has not been done.** What is here about it comes from the code of OpenHD2_game (`src/game/vehicle_*.cpp`, `src/game/car_*.cpp`) and from measuring 35 of the game's vehicles, each with its companions.
 
 - [The files](#the-files)
 - [Limits](#limits)
 - [The steps](#the-steps)
 - [Example: the US Jeep](#example-the-us-jeep)
+- [Example: the Citroën 11, a closed car](#example-the-citroën-11-a-closed-car)
 - [The frames](#the-frames)
 - [Hit zones](#hit-zones)
 - [The wreck](#the-wreck)
@@ -55,7 +56,7 @@ For a vehicle `la_x`:
 | Hit zones | 100 to 350 | the same: boxes |
 
 - The suggestions are ours, not the engine's. Heavier has worked: the game's SAS Jeep with two new guns had 59,700 vertices, 9,000 of them the Jeep's; with our body it has 90,000. Our US Jeep has 32,900,
-  9,300 of them its five wheels. But a mission can have ten
+  9,300 of them its five wheels, and our Citroën 38,600. But a mission can have ten
   vehicles, so spend the vertices where the driver and passengers look (dashboard, steering wheel, bonnet, windscreen frame) and on the outline: wheels, wings, bows.
 - One level of one mesh can have at most 65,535 vertices.
 - **Levels.** The game's have three or four. Cars change at about 8 to 16 m and 16 to 33 m, lorries at 15 to 25, 40 to 50 and 70 m, tanks at 11 to 16, 22 to 35 and 34 to 45 m. With a fine
@@ -143,6 +144,22 @@ parts. In V2 that list has to be empty, except for what you meant to change. The
 - The body, the far levels and the wreck do not depend on each other: `--stage near`, `far` and `wreck` can run at the same time, then `--stage model`. `--draft` halves the textures.
 - **A gun moves onto the new body by itself** when its script reads the new model in place of the game's (`tools/build_m2hb.py`), because the frames are the same. What can differ is
   what the gun and the crew touch: we compared the floor below the mount, the seats, and the gun over its whole swing, with the vehicle and with its wreck.
+
+## Example: the Citroën 11, a closed car
+
+`tools/build_citroen.py` makes `mods/Citroen_11`. A car with round sheet metal, doors that open and windows that break needs more than the Jeep's flat sides:
+
+- **Make the body as one skin** through cross-sections taken from photos and side views (`BODY` in `tools/citroen_source.py`), and cut doors, windows and wheel arches out of it. A door is the same
+  skin inside its outline, so it fits at every level. Two pieces modelled one by one never do.
+- **Give the cut pieces the skin's own normals**, read from a fine version of it. Otherwise every triangle that a cut leaves shows in the light.
+- **Join the points that lie closer than 5 mm after cutting** (16 mm at the last level), and lay each sheet out in one piece. With somewhat coarser grids that took the car from
+  49,700 to 38,600 vertices, and it put right wings whose texture had come out wrong.
+- **Put a lip behind each door's edge.** A gap of 3 mm shows as a white line from the driver's seat. Keep door and lining thin where the roof bends inwards: a door 38 mm thick came through the lining there.
+- **Paint worn edges only where the light breaks.** A search for edges by angle alone also finds the cuts' triangles and draws scratches across smooth wings.
+- **The closed cabin gets almost no light in the bake.** Lift it, or the lining turns black.
+- **Look at the car with its doors open, and with a crew in it and one side taken away:** heads against the roof, hands on the steering wheel, backs on the seats.
+- **Check the year.** Many photos show cars of the fifties. Before the war the car had flaps instead of louvres in the bonnet, the spare wheel outside and no boot, and yellow lamps from 1937.
+- The panes keep the game's glass and need no levels.
 
 ## The frames
 
