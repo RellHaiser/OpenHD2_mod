@@ -13,6 +13,7 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`BredaM37`](BredaM37) | Breda M37, the Italian heavy machine gun, on its tripod in three heights, for missions to place | 363 |
 | [`Type92`](Type92) | New models for the game's Japanese Type 92 (its "Type 97"), on the tripod and in the bunkers of Burma | 30 |
 | [`US_Jeep`](US_Jeep) | New model for the game's US Jeep without a gun, and its wreck | |
+| [`Citroen_11`](Citroen_11) | New model for the game's Citroën 11 (Traction Avant), as built before the war, and its wreck | |
 | [`PaK40`](PaK40) | A new model for the game's 7.5 cm PaK 40, with its shot and its wreck | 259 |
 | [`leFH18_40`](leFH18_40) | 10.5 cm leFH 18/40 in place of the game's "17mm kanon", green and in the snow, with their shots and wrecks | 41 |
 | [`Pistols`](Pistols) | New models for the game's M1911A1, TT-33, P08s, Enfield No.2, Nambu Type 14 and Webley signal pistol | the game's |
@@ -22,7 +23,7 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`First_Person_Arms`](First_Person_Arms) | New arms and hands in first person, for every soldier | |
 
 They are made with the scripts in `tools` from the models in [`source_models`](../source_models), as `docs/Weapon_Pipeline.md` describes. Our own meshes and textures are on
-the rigs of the game's weapons. The Jeeps' bodies are ours too, on the rigs of the game's Jeeps.
+the rigs of the game's weapons. The Jeeps' and the Citroën's bodies are ours too, on the rigs of the game's vehicles.
 
 ## Installing
 

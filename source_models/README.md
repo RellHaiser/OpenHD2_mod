@@ -30,7 +30,7 @@ what the SAS Jeep has more: cut grille, condenser, cans, rolls and sun compass.
 
 The pistols and submachine guns have no textured model: their scripts in [`tools/guns`](../tools/README.md#the-guns-scripts) unwrap, bake and paint them, and write the shape itself too.
 
-The PaK 40 has none either: `tools/pak40_source.py` writes the four shapes, `tools/build_pak40.py` lays out and paints each level. The leFH 18/40, the Breda M37 and the Type 92 are made the same way (`lefh18_source.py`, `build_lefh18.py`; `breda37_source.py`, `build_breda37.py`; `type92_source.py`, `build_type92.py`).
+The PaK 40 has none either: `tools/pak40_source.py` writes the four shapes, `tools/build_pak40.py` lays out and paints each level. The leFH 18/40, the Breda M37 and the Type 92 are made the same way (`lefh18_source.py`, `build_lefh18.py`; `breda37_source.py`, `build_breda37.py`; `type92_source.py`, `build_type92.py`), and so is the Citroën 11 (`citroen_source.py`, `citroen_parts.py`, `build_citroen.py`).
 
 The build scripts also read the three textures as loose files. `python source_models/unpack_textures.py` writes them here, where git ignores them. A normal map for DirectX is the
 same picture with green inverted.
