@@ -1,0 +1,26 @@
+The game's own light machine guns, with new models at real size (overview.jpg)
+
+Item  Gun            Models: first person, carried    Animations
+19    ZB vz. 26      w_26ZBfpv, w_26ZB                #FPVZb26*, new names: see Tables
+28    BAR M1918      w_barFPV, w_Bar                  #FPVBar*
+29    Bren Mk 1      w_brenFPV, w_bren                #FPVBren*
+31    DP-28          w_degFPV, w_deg                  #FPVDekt*
+
+They replace the game's files of the same names; no item changes. All were carried, aimed, fired and reloaded in the game in single player. Not tried: multiplayer.
+
+Models     carried ones with four levels each. Models and animations belong together
+Maps       first person 2048, carried 1024
+Tables     FpvAnims.sav          NEEDED with the Bren: the game's ZB 26 borrows the Bren's animations, in which the hands lie on our Bren now. With this table (the game's own,
+                                 one entry changed) the ZB 26 has its own. With other mods of this repository take the one in mods/Tables_All instead
+           OpenHD2\items.toml   only for OpenHD2 and its option "Aimed weapon tilt": how far the new front sights are from the eye
+
+Must go    in Maps: the game's copies of the old pictures, <name>_<number>.565 and .DX*, of every texture in this folder
+Goes with  First_Person_Arms: the hands were fitted to those arms
+
+Real, and not
+  Left hand  It holds these guns from below, in front of the magazine; the game shows no left hand on them
+  Legs       They stay down, as on the game's guns, with the feet at the game's height
+  Sights     The Bren's drum sight is 8 mm higher and its front sight 6 mm lower than the real ones, or the magazine and the sight hide the target
+  BAR        The M1918 of 1918: no legs, no shoulder rest
+
+Made by the scripts in tools/guns (zb26, bar, bren, dp28) from the shapes in source_models.

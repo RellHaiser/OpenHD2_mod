@@ -1,0 +1,3 @@
+31424	"Bren Mk III"		;
+31427	"Type 99 LMG"		;
+31429	"Ammunition - Type 99"		;
