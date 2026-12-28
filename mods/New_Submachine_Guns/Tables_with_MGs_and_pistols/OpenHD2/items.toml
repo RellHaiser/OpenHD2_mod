@@ -532,3 +532,67 @@ unknown_58 = 1.0
 [items.462.scope]
 aim_mode = "iron_sights"
 fov_factor = 0.9599311
+
+# The strip of the Breda M37: 20 rounds. Its number is below 256 for network games with the original.
+[items.217]
+record = "ammo"
+components = []
+name = "AMMO Breda M37"
+text = 31217
+model = "w_ammo"
+fpv_model = ""
+image = "ii_it-breda37-m"
+weight = 0.8
+size = 0
+team = "axis"
+category = 9
+shell_sound = 0
+armed_sound = 0
+pouch = 1
+rounds = 20.0
+
+# On its tripod
+[items.363]
+record = "animated"
+components = ["firearm", "scope"]
+name = "Breda M37"
+text = 31363
+model = ""
+fpv_model = ""
+image = "wi_it-breda37"
+weight = 19.4
+size = 2
+team = "none"
+category = 7
+shell_sound = 0
+armed_sound = 40
+pouch = 0
+carry_mode = "lmg"
+behaviour = "fixed"
+attachment = "none"
+ammo_item = 217
+
+[items.363.firearm]
+unknown_0c = 1.0
+damage = 750.0
+shot_sound = 32
+attack_delay = 133.0
+effect = 65
+can_reload = true
+unknown_24 = 0
+projectile_type = 0
+reload_sound = 36
+reload_time = 2640.0
+muzzle_velocity = 790.0
+ideal_range = 200.0
+damage_falloff = 2.0
+aimed_dispersion = 0.8
+unknown_44 = 0.004
+last_shot_sound = -1
+bolt_sound = -1
+short_name = "breda37"
+unknown_58 = 1.0
+
+[items.363.scope]
+aim_mode = "iron_sights"
+fov_factor = 1.0471976

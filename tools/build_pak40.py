@@ -120,8 +120,9 @@ def weld(o):
     bm.free()
 
 
-def drop_hidden(parts, wanted, rays=32):
-    """Removes the faces of the groups `wanted` that no one can see from outside the body they move with."""
+def drop_hidden(parts, wanted, rays=32, rims=False):
+    """Removes the faces of the groups `wanted` that no one can see from outside the body they move with.
+    `rims`: looks along the edges too. A face that shows only a narrow rim, as the end of a tube around a thinner one, is lost without it."""
     spiral = math.pi * (3 - math.sqrt(5))
     ways = []
     for i in range(rays):
@@ -152,9 +153,18 @@ def drop_hidden(parts, wanted, rays=32):
             if g in ALONE or g not in wanted:
                 continue
             me, gone = o.data, []
+            def rim(p):
+                corners = [me.vertices[i].co for i in p.vertices]
+                for i, q in enumerate(corners):
+                    along = q - corners[i - 1]
+                    inwards = p.normal.cross(along).normalized()
+                    for t in (.06, .28, .5, .72, .94):
+                        yield corners[i - 1] + along * t + inwards * 3e-4
+
             for p in me.polygons:
                 c, n = p.center, p.normal
-                if not seen(c, n) and not any(seen(c.lerp(me.vertices[i].co, .85), n) for i in p.vertices):
+                if (not seen(c, n) and not any(seen(c.lerp(me.vertices[i].co, .85), n) for i in p.vertices)
+                        and not (rims and any(seen(q, n) for q in rim(p)))):
                     gone.append(p.index)
             total += len(me.polygons)
             dropped += len(gone)
