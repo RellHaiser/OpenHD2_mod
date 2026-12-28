@@ -6,6 +6,7 @@ area-weighted split normals (when `WEIGHTED = True`), Cycles Position/Normal/Par
 
 Supports 3 or 4 carried world LODs (`WORLD_LODS = 4` packs LOD0 into the top 66% of the atlas).
 Game axes: +X right, +Y up, +Z forward (to the muzzle), metres.
+The maps hold positions and normals as the script draws them; only the mesh goes through `FRAMES`. A `paint` must not undo that turn.
 
 Usage:
     blender -b --factory-startup -P tools/bake.py -- <gun.py> <out_mesh.npz> <out_maps.npz> <size> world|fpv
@@ -136,6 +137,23 @@ _WREG3 = [(0, 0.30, 1, 1), (0, 0, 0.60, 0.29), (0.62, 0, 1, 0.29)]
 REG = [(0, 0, 1, 1)] if FPV else (G.get("WORLD_REG") or (_WREG4 if G.get("WORLD_LODS", 3) == 4 else _WREG3))
 WNS = {}
 
+def texel(me):
+    """`TEXEL = {part: factor}` in the weapon script: that part gets a smaller (or larger) share of the texture."""
+    Q = G.get("TEXEL")
+    if not Q or not FPV:                      # the carried model is seen from all sides
+        return
+    bpy.ops.object.mode_set(mode="OBJECT")
+    U = np.zeros(len(me.loops) * 2, "f4")
+    me.uv_layers[0].data.foreach_get("uv", U)
+    w = np.ones(len(me.loops))
+    for f, q in zip(me.polygons, me.attributes["pid"].data):
+        w[f.loop_start : f.loop_start + f.loop_total] = Q.get(names[int(round(q.value))], 1)
+    me.uv_layers[0].data.foreach_set("uv", (U.reshape(-1, 2) * w[:, None]).astype("f4").ravel())
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.select_all(action="SELECT")
+
+
 for k in range(len(REG)):
     V, F, pid = [], [], []
     for p in G["build"](-1 if FPV else k):
@@ -176,9 +194,10 @@ for k in range(len(REG)):
     if G.get("WEIGHTED"):
         bpy.ops.uv.select_all(action="SELECT")
         bpy.ops.uv.average_islands_scale()
+        texel(me)
         bpy.ops.uv.pack_islands(
             rotate=True, rotate_method="ANY", shape_method="CONCAVE",
-            margin_method="FRACTION", margin=G.get("UVMARGIN", 0.004),
+            margin_method=G.get("UVPACK", "FRACTION"), margin=G.get("UVMARGIN", 0.004),
         )
     bpy.ops.object.mode_set(mode="OBJECT")
 
@@ -201,6 +220,13 @@ for k in range(len(REG)):
             np.array([q.co[:] for q in me.vertices]),
             np.array([p.vertices[:] for p in me.polygons]),
         ).reshape(-1, 3)
+        for part, deg in G.get("CREASE", {}).items():                    # ours: edges of these parts are sharp from fewer degrees on (a nut's flats)
+            pq = np.zeros(len(me.polygons))
+            me.attributes["pid"].data.foreach_get("value", pq)
+            on = np.flatnonzero(pq.astype(int) == names.index(part)) if part in names else []
+            if len(on):
+                fc = np.array([p.vertices[:] for p in me.polygons])
+                WN.reshape(-1, 3, 3)[on] = SC.normals(np.array([q.co[:] for q in me.vertices]), fc[on], deg)
         me.normals_split_custom_set([tuple(q) for q in WN])
         ob["wn"] = 1
         WNS[k] = WN

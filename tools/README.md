@@ -20,3 +20,30 @@ comments are in [OpenHD2_game](https://github.com/RellHaiser/OpenHD2_game).
 | `add_mounted_mg34.py`, `add_carried_mg42.py` | Add those guns to the game's item tables, and place the MG 34 in a mission |
 | `build_m1919_sight.py`, `build_bunker_sight.py`, `build_halftrack_mg42.py` | Changes to the game's own models: the Browning's front sight, the bunker gun's sight, a halftrack with an MG 42 |
 | `build_shadows.py` | Shadow models |
+| `config.py` | Where the scripts below find the unpacked game, Blender and Sculta |
+| `cast.py`, `outline.py`, `solids.py` | Shapes for Sculta from the outlines of a photo |
+| `bake_all.py`, `rig.py`, `mips.py` | Shapes and bakes of several guns at once; the finished files on the game's rig; smaller copies of large textures switched on |
+| `own_clips.py`, `hand_fit.py`, `left_hand.py` | A gun's own copy of the game's first-person animations; the right and the left hand laid on it |
+| `natural.py`, `natural_left.py` | How the hands of the game's animations bend. Run both once: the two scripts above need their files, which are not in the repository |
+| `grid.py`, `look_glb.py`, `close.py`, `count_parts.py` | A photo with its pixel numbers; a shape before its texture; close-ups with it; vertices of each part |
+| `fmt_4ds.py`, `cut.py`, `pose.py`, `gun4ds.py` | Read, take apart and write models, for the new pistols, the arms and `mips.py` |
+| `guns/`, `arms/` | The scripts of each gun, and of the first-person arms |
+
+## The guns' scripts
+
+Each folder in `guns` has the gun's shape and paint (`p08.py`), what builds the finished files (`build_p08.py`), and the hand that was fitted (`fingers_*.json`).
+
+They look for the unpacked game in `unpacked` (`Models`, `Maps`) and write to `build/pack`, both in the repository's top folder, where git ignores them. `HD2_UNPACKED`,
+`HD2_BUILD`, `BLENDER` and `SCULTA_EXE` in the environment give other places.
+
+```
+python tools/natural.py
+python tools/bake_all.py n14
+python tools/paint.py tools/guns/taisho14/nambu14.py tools/guns/taisho14/work/n14_fpv_maps.npz tools/guns/taisho14/work/n14_fpv.bmp
+python tools/paint.py tools/guns/taisho14/nambu14.py tools/guns/taisho14/work/n14_world_maps.npz tools/guns/taisho14/work/n14_world.bmp
+python tools/guns/taisho14/build_nambu.py
+python tools/mips.py build/pack
+```
+
+The M1911A1, TT-33 and P08 do all of it in their build script. `close.py` and the pictures of the arms need `fastnoise/raster.dll`, which `fastnoise/build.sh` makes with clang. The other
+library there makes `paint.py` many times faster, with the same result.

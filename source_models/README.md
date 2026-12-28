@@ -12,9 +12,13 @@ The models the weapons in [`mods`](../mods) are made from, at full detail.
 | `M1919A4`, `M1919Mounts`, `Belt1917` | Gun, its mounts, belt | `M1919` |
 | `M2HB` | Browning M2HB on the M3 tripod, with its belt | `M2HB` |
 | `M31` | The Jeep's M31 pedestal, and the fork of the gun on it | `M2HB` |
+| `M1911A1`, `TT33`, `P08`, `P08_silenced`, `EnfieldNo2`, `NambuType14`, `WebleyNo1Mk3` | Pistols | `Pistols` |
+| `BerettaM1934`, `P38`, `HiPower`, `Modele1935A` | Pistols | `New_Pistols` |
 
 - `<model>.glb` is the shape as Sculta wrote it, without textures.
 - `<model>_textured.glb` is the same with texture coordinates, and its base colour, ORM (occlusion, roughness, metal) and normal map inside.
+
+The pistols have no textured model: their scripts in [`tools/guns`](../tools/README.md#the-guns-scripts) unwrap, bake and paint them, and write the shape itself too.
 
 The build scripts also read the three textures as loose files. `python source_models/unpack_textures.py` writes them here, where git ignores them. A normal map for DirectX is the
 same picture with green inverted.

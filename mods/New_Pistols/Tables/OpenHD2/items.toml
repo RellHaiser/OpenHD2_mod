@@ -1,0 +1,238 @@
+# Four new pistols for OpenHD2: Beretta M1934 (411), Walther P38 (413), Browning Hi-Power (415), Pistolet Modele 1935 A (421), each with its ammunition.
+#
+# This file belongs at Tables\OpenHD2\items.toml. With it OpenHD2 needs no items.sav for these guns. The original game and OpenHD2 up to 1.13.1
+# do not read it and need Tables\items.sav. Only one items.toml is read: put these entries into the one there is, if there is one.
+#
+# Still needed beside it: Tables\FpvAnims.sav (the first-person animations) and Text (the names).
+
+[items.411]
+record = "animated"
+components = ["firearm"]
+name = "Beretta M1934"
+text = 31411
+model = "w_b34"
+fpv_model = "w_b34FPV"
+image = "wi_it-b34"
+weight = 0.75
+size = 1
+team = "allied"
+category = 5
+shell_sound = 0
+armed_sound = 42
+pouch = 0
+carry_mode = "sidearm"
+behaviour = "sidearm"
+attachment = "none"
+ammo_item = 412
+
+[items.411.firearm]
+unknown_0c = 0.6
+damage = 215.0
+shot_sound = 10
+attack_delay = 200.0
+effect = 13
+can_reload = true
+unknown_24 = 0
+projectile_type = 2
+reload_sound = 7
+reload_time = 2000.0
+muzzle_velocity = 250.0
+ideal_range = 15.0
+damage_falloff = 10.0
+aimed_dispersion = 2.5
+unknown_44 = 0.0045
+last_shot_sound = 28
+bolt_sound = -1
+short_name = "M1934"
+unknown_58 = 1.0
+
+[items.412]
+record = "ammo"
+components = []
+name = "AMMO Beretta 34"
+text = 31412
+model = "w_ammo"
+fpv_model = ""
+image = "ii_it-b34-m"
+weight = 0.08
+size = 0
+team = "axis"
+category = 9
+shell_sound = 0
+armed_sound = 0
+pouch = 2
+rounds = 7.0
+
+[items.413]
+record = "animated"
+components = ["firearm"]
+name = "Walther P38"
+text = 31413
+model = "w_p38"
+fpv_model = "w_p38FPV"
+image = "wi_ge-p38"
+weight = 0.96
+size = 1
+team = "allied"
+category = 5
+shell_sound = 0
+armed_sound = 42
+pouch = 0
+carry_mode = "sidearm"
+behaviour = "sidearm"
+attachment = "none"
+ammo_item = 414
+
+[items.413.firearm]
+unknown_0c = 0.6
+damage = 300.0
+shot_sound = 13
+attack_delay = 200.0
+effect = 13
+can_reload = true
+unknown_24 = 0
+projectile_type = 2
+reload_sound = 7
+reload_time = 2000.0
+muzzle_velocity = 350.0
+ideal_range = 15.0
+damage_falloff = 14.0
+aimed_dispersion = 2.5
+unknown_44 = 0.0017
+last_shot_sound = 28
+bolt_sound = -1
+short_name = "P38"
+unknown_58 = 1.0
+
+[items.414]
+record = "ammo"
+components = []
+name = "AMMO P38"
+text = 31414
+model = "w_ammo"
+fpv_model = ""
+image = "ii_ge-p38-m"
+weight = 0.1
+size = 0
+team = "axis"
+category = 9
+shell_sound = 0
+armed_sound = 0
+pouch = 2
+rounds = 8.0
+
+[items.415]
+record = "animated"
+components = ["firearm"]
+name = "Browning Hi-Power"
+text = 31415
+model = "w_hp35"
+fpv_model = "w_hp35FPV"
+image = "wi_br-hipow"
+weight = 1.0
+size = 1
+team = "allied"
+category = 5
+shell_sound = 0
+armed_sound = 42
+pouch = 0
+carry_mode = "sidearm"
+behaviour = "sidearm"
+attachment = "none"
+ammo_item = 416
+
+[items.415.firearm]
+unknown_0c = 0.6
+damage = 300.0
+shot_sound = 13
+attack_delay = 200.0
+effect = 13
+can_reload = true
+unknown_24 = 0
+projectile_type = 2
+reload_sound = 7
+reload_time = 2000.0
+muzzle_velocity = 335.0
+ideal_range = 15.0
+damage_falloff = 14.0
+aimed_dispersion = 2.5
+unknown_44 = 0.0017
+last_shot_sound = 28
+bolt_sound = -1
+short_name = "Hi-Pow"
+unknown_58 = 1.0
+
+[items.416]
+record = "ammo"
+components = []
+name = "AMMO Hi-Power"
+text = 31416
+model = "w_ammo"
+fpv_model = ""
+image = "ii_br-hipow-m"
+weight = 0.18
+size = 0
+team = "axis"
+category = 9
+shell_sound = 0
+armed_sound = 0
+pouch = 2
+rounds = 13.0
+
+[items.421]
+record = "animated"
+components = ["firearm"]
+name = "Pistolet Mle 1935 A"
+text = 31421
+model = "w_m35a"
+fpv_model = "w_m35aFPV"
+image = "wi_fr-m35a"
+weight = 0.73
+size = 1
+team = "allied"
+category = 5
+shell_sound = 0
+armed_sound = 42
+pouch = 0
+carry_mode = "sidearm"
+behaviour = "sidearm"
+attachment = "none"
+ammo_item = 422
+
+[items.421.firearm]
+unknown_0c = 0.6
+damage = 235.0
+shot_sound = 10
+attack_delay = 200.0
+effect = 13
+can_reload = true
+unknown_24 = 0
+projectile_type = 2
+reload_sound = 7
+reload_time = 2000.0
+muzzle_velocity = 350.0
+ideal_range = 15.0
+damage_falloff = 10.0
+aimed_dispersion = 2.5
+unknown_44 = 0.0045
+last_shot_sound = 28
+bolt_sound = -1
+short_name = "M1935A"
+unknown_58 = 1.0
+
+[items.422]
+record = "ammo"
+components = []
+name = "AMMO Mle 1935 A"
+text = 31422
+model = "w_ammo"
+fpv_model = ""
+image = "ii_fr-m35a-m"
+weight = 0.1
+size = 0
+team = "axis"
+category = 9
+shell_sound = 0
+armed_sound = 0
+pouch = 2
+rounds = 8.0
