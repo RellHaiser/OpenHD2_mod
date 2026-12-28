@@ -607,7 +607,9 @@ def wreck(a, donor, world, material, work):
     model = assembled(donor, [(arr, material)], world, (0, 16.0, 34.0, 0.0))
     for f in model['frames']:
         if f['name'] in KEPT:                              # the panes are gone
-            f['lods'] = [tiny(material)]
+            # Each with a material of its own: a pane that cracks changes its material's texture, and with it all else that has that material.
+            model['materials'].append(dict(model['materials'][material - 1]))
+            f['lods'] = [tiny(len(model['materials']))]
     model = meshes_only(pruned(model))
     report(model)
     h.save(model, os.path.join(a.out, 'Models', 'c' + MODEL + '.4ds'))

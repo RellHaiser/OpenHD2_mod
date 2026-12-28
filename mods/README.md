@@ -9,7 +9,7 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`MG34_Ground`](MG34_Ground) | MG 34s on the bipod (gunner standing or lying) and on the anti-aircraft tripod. Needs `MG34_Lafette` | 361 |
 | [`MG42`](MG42) | New models for the game's stationary MG 42s, and a carried MG 42 | 33, 362 |
 | [`M1919`](M1919) | Browning M1919A4: the game's on its tripod and on the SAS Jeep, and two more for missions to place | 34 |
-| [`M2HB`](M2HB) | Browning M2HB: three on the M3 tripod, one on the US Jeep, one on the SAS Jeep beside the M1919A4; for missions to place | 36 |
+| [`M2HB`](M2HB) | Browning M2HB: three on the M3 tripod, one on the US Jeep (needs the maps of `US_Jeep`), one on the SAS Jeep beside the M1919A4; for missions to place | 36 |
 | [`US_Jeep`](US_Jeep) | New model for the game's US Jeep without a gun, and its wreck | |
 | [`PaK40`](PaK40) | A new model for the game's 7.5 cm PaK 40, with its shot and its wreck | 259 |
 | [`Pistols`](Pistols) | New models for the game's M1911A1, TT-33, P08s, Enfield No.2, Nambu Type 14 and Webley signal pistol | the game's |
@@ -19,7 +19,7 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`First_Person_Arms`](First_Person_Arms) | New arms and hands in first person, for every soldier | |
 
 They are made with the scripts in `tools` from the models in [`source_models`](../source_models), as `docs/Weapon_Pipeline.md` describes. Our own meshes and textures are on
-the rigs of the game's weapons. The Jeep is the game's, with a new gun.
+the rigs of the game's weapons. The SAS Jeep is the game's, with new guns.
 
 ## Installing
 

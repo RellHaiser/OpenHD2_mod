@@ -12,7 +12,7 @@ The models the weapons in [`mods`](../mods) are made from, at full detail.
 | `M1919A4`, `M1919Mounts`, `Belt1917` | Gun, its mounts, belt | `M1919` |
 | `M2HB` | Browning M2HB on the M3 tripod, with its belt | `M2HB` |
 | `M31` | The Jeep's M31 pedestal, and the fork of the gun on it | `M2HB` |
-| `JeepMB`, `JeepMB_moving` | Willys MB; its wheel, steering wheel and axle, each about its own middle | `US_Jeep` |
+| `JeepMB`, `JeepMB_moving` | Willys MB; its wheel, steering wheel and axle, each about its own middle | `US_Jeep`, `M2HB` |
 | `PaK40_0` to `PaK40_3` | 7.5 cm PaK 40 at four levels of detail | `PaK40` |
 | `M1911A1`, `TT33`, `P08`, `P08_silenced`, `EnfieldNo2`, `NambuType14`, `WebleyNo1Mk3` | Pistols | `Pistols` |
 | `BerettaM1934`, `P38`, `HiPower`, `Modele1935A` | Pistols | `New_Pistols` |

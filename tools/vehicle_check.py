@@ -393,6 +393,18 @@ class VehicleChecker(w.Checker):
         guns = [f['name'] for n, f in own.items() if n not in burnt and re.match(r'barrel\d\d_\d\d', n)]
         if guns:
             self.warn('%s has no mesh "%s": the gun looks new on the wreck' % (name, '", "'.join(guns)))
+        # A pane that cracks gets another texture in its first material: on the wreck, all that shares the material turns into cracked glass with it.
+        glass = {f['name'].lower() for f in self.frames if 'DEFORM GLASS' in f['params'].upper()}
+        users = {}
+        for n, f in burnt.items():
+            for g in (g for l in f['lods'] for g in l['groups']):
+                users.setdefault(g['material'], set()).add(n)
+        for n in sorted(glass & set(burnt)):
+            groups = burnt[n]['lods'][0]['groups']
+            others = users[groups[0]['material']] - glass if groups else ()
+            if others:
+                self.error('%s: the pane "%s" shares its material with %d other parts, which turn into cracked glass when it cracks' % (
+                    name, burnt[n]['name'], len(others)))
         # The game takes only the wreck's mesh, and puts it on the vehicle's own frame.
         places, moved = self.matrices(frames), []
         for i, f in enumerate(frames):
