@@ -16,6 +16,7 @@ The models the weapons in [`mods`](../mods) are made from, at full detail.
 | `Breda37_0` to `Breda37_3` | Breda M37 on its tripod, laid flat and on a mast, at four levels of detail | `BredaM37` |
 | `Type92_0` to `Type92_3` | Type 92 on its tripod and on a pillar, at four levels of detail | `Type92` |
 | `PaK40_0` to `PaK40_3` | 7.5 cm PaK 40 at four levels of detail | `PaK40` |
+| `LeFH18_0` to `LeFH18_3` | 10.5 cm leFH 18/40 at four levels of detail | `leFH18_40` |
 | `M1911A1`, `TT33`, `P08`, `P08_silenced`, `EnfieldNo2`, `NambuType14`, `WebleyNo1Mk3` | Pistols | `Pistols` |
 | `BerettaM1934`, `P38`, `HiPower`, `Modele1935A` | Pistols | `New_Pistols` |
 | `MP40`, `ThompsonM1A1`, `StenMk2`, `StenMk2S`, `PPSh41`, `PPS43` | Submachine guns | `Submachine_Guns` |
@@ -29,7 +30,7 @@ what the SAS Jeep has more: cut grille, condenser, cans, rolls and sun compass.
 
 The pistols and submachine guns have no textured model: their scripts in [`tools/guns`](../tools/README.md#the-guns-scripts) unwrap, bake and paint them, and write the shape itself too.
 
-The PaK 40 has none either: `tools/pak40_source.py` writes the four shapes, `tools/build_pak40.py` lays out and paints each level. The Breda M37 and the Type 92 are made the same way (`breda37_source.py`, `build_breda37.py`; `type92_source.py`, `build_type92.py`).
+The PaK 40 has none either: `tools/pak40_source.py` writes the four shapes, `tools/build_pak40.py` lays out and paints each level. The leFH 18/40, the Breda M37 and the Type 92 are made the same way (`lefh18_source.py`, `build_lefh18.py`; `breda37_source.py`, `build_breda37.py`; `type92_source.py`, `build_type92.py`).
 
 The build scripts also read the three textures as loose files. `python source_models/unpack_textures.py` writes them here, where git ignores them. A normal map for DirectX is the
 same picture with green inverted.
