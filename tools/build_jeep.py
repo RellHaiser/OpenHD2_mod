@@ -1,14 +1,17 @@
-"""Builds the US Jeep (la_jeepuvj): new meshes and textures on the game's frames, and its wreck.
+"""Builds the Jeeps: new meshes and textures on the game's frames, and their wrecks.
 
-    SCULTA_EXE=.../sculta blender -b --factory-startup -P tools/build_jeep.py -- --source source_models --game MODELS --out DIR
+    us      la_jeepuvj, the US Jeep
+    sas     la_Jeepsas, the SAS's desert Jeep, still with the game's old gun: tools/build_m1919.py puts ours on it
 
---source  holds JeepMB.sculta (what stands still, as it stands in the game) and JeepMB_moving.sculta (wheel, steering
-          wheel, axle, each about its own frame). Both are written with a level L, 0 near to 3 far.
---game    the unpacked game's models: la_jeepuvj.4ds, whose frames stay exactly as they are
---out     gets Models/la_jeepuvj.4ds, cla_jeepuvj.4ds and Maps/la_usjeep.bmp (body), la_usjeepm.bmp (wheels, seats,
-          mechanics), la_usjeepl.bmp (levels 1 to 3), cla_usjeep.bmp (the wreck)
+    SCULTA_EXE=.../sculta blender -b --factory-startup -P tools/build_jeep.py -- --source source_models --game MODELS --out DIR [--jeep sas]
 
-The hit zones (DMla_jeepuvj) and the shadow (sla_jeepuvj) stay the game's own: the outline is the same.
+--source  holds JeepMB.sculta (what stands still, as it stands in the game), JeepMB_moving.sculta (wheel, steering
+          wheel, axle, each about its own frame) and JeepSAS.sculta (what only the SAS Jeep has). All are written with a level L, 0 near to 3 far.
+--game    the unpacked game's la_jeepuvj.4ds or la_Jeepsas.4ds (the one in Patch.dta: the game loads that), whose frames stay exactly as they are
+--out     gets Models/<model>.4ds, c<model>.4ds and Maps/la_usjeep.bmp (body), la_usjeepm.bmp (wheels, seats, mechanics),
+          la_usjeepl.bmp (levels 1 to 3), cla_usjeep.bmp (the wreck); for the SAS Jeep la_sasjeep.bmp ...
+
+The hit zones and the shadow stay the game's own: the outline is the same.
 A part is named <frame of the game>__<part>. docs/Vehicle_Pipeline.md explains the steps.
 """
 import argparse
@@ -26,17 +29,34 @@ from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_mg34 as b       # noqa: E402
+from jeep_paint import painted, burnt, US, DESERT      # noqa: E402  (what is painted where)
 import hd2_4ds as h          # noqa: E402
 import paint                 # noqa: E402
 import sculta                # noqa: E402
 import surf                  # noqa: E402
 import vehicle_check         # noqa: E402
 
-MODEL = 'la_jeepuvj'
 METRES = (10.0, 22.0, 45.0, 0.0)        # up to where each level is drawn
-BODY, MECH, FAR, BURNT = 'la_usjeep.bmp', 'la_usjeepm.bmp', 'la_usjeepl.bmp', 'cla_usjeep.bmp'
+BODY, MECH, FAR, BURNT = 'body', 'mech', 'far', 'burnt'
 SIZES = {BODY: 2048, MECH: 2048, FAR: 1024, BURNT: 1024}
-KEPT = ('sklo01', 'sklo02')             # the game's own panes, and the lamps' glow (BILLBOARD..)
+
+
+class Jeep:
+    def __init__(self, model, maps, more, without, panes, gun, look, bright, wheel=1.0):
+        self.model, self.more, self.without, self.look = model, more, without, look
+        self.maps = {BODY: 'la_%s.bmp' % maps, MECH: 'la_%sm.bmp' % maps, FAR: 'la_%sl.bmp' % maps, BURNT: 'cla_%s.bmp' % maps}
+        self.panes, self.gun = panes, gun            # the game's own meshes that stay (and the lamps' glow, BILLBOARD..)
+        self.wheel = wheel                           # the size of the game's wheels against the source's (0.3405 m)
+        self.bright = dict(zip((BODY, MECH, FAR, BURNT), bright))        # mean brightness of the textures
+
+
+JEEPS = {
+    'us': Jeep('la_jeepuvj', 'usjeep', None, (), ('sklo01', 'sklo02'), (), US, (0.185, 0.150, 0.170, 0.095)),
+    # No windscreen, no hood's bows, no tools on the side, no blackout lamp on the wing; its own grille.
+    'sas': Jeep('la_Jeepsas', 'sasjeep', 'JeepSAS',
+                ('Box09__', 'telo__bow', 'telo__grille', 'telo__toolhandles', 'telo__shovel', 'telo__axe', 'telo__straps', 'Line40__lamp', 'Line40__guard'),
+                (), ('BARREL01_00', 'ammo', 'zaver', 'Object01', 'Box04'), DESERT, (0.290, 0.205, 0.265, 0.100), 0.3356 / 0.3405),
+}
 WHEELS = {'WHL00': 0, 'WHL01': 0, 'WHR00': 180, 'WHR01': 180}
 AWAY = 50.0                             # moving parts are laid out beside the vehicle, metres apart
 MOVING = ('WHEEL', 'SWHEEL', 'AXLE', 'DIFF')
@@ -47,19 +67,23 @@ LAST = {0: 'Box02__bolts WHEEL__lugs WHEEL__nuts telo__ribs telo__gauges telo__d
            'telo__bowclips telo__handles telo__straps telo__canstrap telo__glovebox telo__lids telo__cantop telo__lamprings telo__markers '
            'telo__pintle telo__crossmembers telo__tank telo__rearframe telo__grillerim telo__axe telo__shovel telo__canrack '
            'Box01__boot Box06__boot Box26__boot Line05__clamp Line04__brake Box03__pedal Box22__pedal Line07__pedal Box09__clamps '
-           'Box09__rib Box09__wipers Object03__catches Line44__flap Loft12__flap Line40__guard SWHEEL__hub Cylinder14__case WHEEL__drum',
+           'Box09__rib Box09__wipers Object03__catches Line44__flap Loft12__flap Line40__guard SWHEEL__hub Cylinder14__case WHEEL__drum '
+           'telo__compass Kondenz00__cap Kondenz00__strap',
         1: 'telo__rim telo__taillamps telo__carrier telo__radiator telo__tunnel telo__toolhandles telo__bows '
            'Box01__lever Box01__knob Box06__lever Box06__knob Box26__lever Box26__knob Box09__arms Box09__mirrorglass Box09__mirror '
+           'telo__rollstraps Kondenz00__tray kanyst13__top kanyst15__top kanyst13__strap kanyst15__strap '
            'Line40__lamp Line40__lampglass Object03__blocks SWHEEL__spokes DIFF__case Line44__frame Loft12__frame Cylinder14__exhaust',
         2: 'telo__tailglass telo__rearback telo__rearunder Cylinder14__shafts Box25__springs Mesh01__springs AXLE__tube Object03__lip '
+           'Kondenz00__hose kanyst13__tray kanyst15__tray '
            'Line40__flange Line43__flange SWHEEL__column Box02__horns Line44__pan Loft12__pan'}
 LAST = {p: k for k, names in LAST.items() for p in names.split()}
 ROUND = ('WHEEL__lugs',)                  # no sharp edges: vertices that share their normal are shared
 # Texels for a metre, against the others'
-TEXELS = {'telo__gauges': 2.4, 'telo__plates': 2.4, 'telo__dash': 1.5, 'telo__grille': 1.25, 'Object03__bonnet': 1.2, 'SWHEEL__rim': 1.4,
+TEXELS = {'telo__gauges': 2.4, 'telo__compass': 2.4, 'telo__plates': 2.4, 'telo__dash': 1.5, 'telo__grille': 1.25, 'Object03__bonnet': 1.2, 'SWHEEL__rim': 1.4,
           'telo__rearunder': 0.4, 'telo__wells': 0.6, 'telo__firewall': 0.5, 'telo__engine': 0.5, 'telo__radiator': 0.8, 'telo__rails': 0.45,
           'telo__crossmembers': 0.4, 'telo__aprons': 0.6, 'telo__lenses': 1.5, 'Cylinder14__exhaust': 0.6, 'Cylinder14__case': 0.6,
           'telo__carrier': 0.6, 'telo__airfilter': 0.5, 'telo__battery': 0.5, 'WHEEL__drum': 0.35, 'WHEEL__tire': 1.25, 'WHEEL__rim': 1.3,
+          'telo__bedroll': 0.8, 'telo__net': 0.8, 'Kondenz00__tray': 0.6, 'kanyst13__tray': 0.7, 'kanyst15__tray': 0.7,
           'Box25__springs': 0.5, 'Mesh01__springs': 0.5, 'telo__floor': 0.8, 'telo__manifold': 0.5, 'telo__generator': 0.5}
 
 
@@ -68,7 +92,7 @@ TEXELS = {'telo__gauges': 2.4, 'telo__plates': 2.4, 'telo__dash': 1.5, 'telo__gr
 def parts_of(a, lv, folder, tag=''):
     """The source's parts of one level as Blender objects, x ahead, y left, z up, in metres; the moving ones beside the vehicle."""
     out = []
-    for name in ('JeepMB', 'JeepMB_moving'):
+    for name in ('JeepMB', 'JeepMB_moving') + ((a.jeep.more,) if a.jeep.more else ()):
         text = 'L=%d\n%s' % (lv, open(os.path.join(a.source, name + '.sculta'), encoding='utf-8').read())
         glb = os.path.join(folder, '%s%s_%d.glb' % (tag, name, lv))
         if os.path.exists(glb):
@@ -82,7 +106,7 @@ def parts_of(a, lv, folder, tag=''):
             if o.type != 'MESH':
                 continue
             part = o.name.split('.')[0]
-            if lv > LAST.get(part, 3):
+            if lv > LAST.get(part, 3) or (name != a.jeep.more and part.startswith(a.jeep.without or '-')):
                 bpy.data.objects.remove(o)
                 continue
             place = o.matrix_world.copy()
@@ -168,8 +192,11 @@ def open_lugs(o):
     bm.faces.ensure_lookup_table()
     todo = set(bm.faces)
     k = 0
-    while todo:
-        lug, more = set(), [todo.pop()]
+    for first in bm.faces:                                 # (in their order: the layout is the same in every run)
+        if first not in todo:
+            continue
+        todo.discard(first)
+        lug, more = set(), [first]
         while more:
             f = more.pop()
             lug.add(f)
@@ -178,7 +205,7 @@ def open_lugs(o):
                     if q in todo:
                         todo.discard(q)
                         more.append(q)
-        vs = {v for f in lug for v in f.verts}
+        vs = sorted({v for f in lug for v in f.verts}, key=lambda v: v.index)
         c = sum((Vector((v.co.x, 0, v.co.z)) for v in vs), Vector()).normalized()
         side = Vector((c.z, 0, -c.x))
         for f in lug:
@@ -356,9 +383,6 @@ def letters(text, height=96):
 
 
 # ---- painting ----------------------------------------------------------------------------------------------
-from jeep_paint import painted, burnt      # noqa: E402  (what is painted where)
-
-
 def finish(px, used, mask, name, mean):
     px = b.bled(px, used, 12)
     soft = px.copy()
@@ -375,7 +399,8 @@ def finish(px, used, mask, name, mean):
     return px
 
 
-def texture(o, names, name, a, mean, how=painted):
+def texture(o, names, name, a, how=painted):
+    mean = a.jeep.bright[name]
     # the small textures are painted at twice their size: the number on the bonnet stays readable
     more = 2 if name in (FAR, BURNT) else 1
     size = SIZES[name] * more
@@ -397,7 +422,7 @@ def texture(o, names, name, a, mean, how=painted):
         if e.any():
             back = np.array((-j * AWAY, 0, i * AWAY))
             d[q] = surf.near(p[q], A[e] - back, B[e] - back, 0.008)[0]
-    colour = how(p, nrm[used].astype(float), ids[used], names, ao[used].astype(float), d.astype(float), surf.par(paint.noise), letters)
+    colour = how(p, nrm[used].astype(float), ids[used], names, ao[used].astype(float), d.astype(float), surf.par(paint.noise), letters, a.jeep.look)
     px = np.zeros((size, size, 3))
     px[used] = np.clip(colour / 255, 0, 1)
     if more > 1:
@@ -405,6 +430,7 @@ def texture(o, names, name, a, mean, how=painted):
         weight = used.reshape(n, more, n, more).sum((1, 3))
         px = px.reshape(n, more, n, more, 3).sum((1, 3)) / np.maximum(weight, 1)[..., None]
         used = weight > 0
+    name = a.jeep.maps[name]
     px = finish(px, used, used, name, mean)
     b.save_bmp(px, os.path.join(a.out, 'Maps', name))
 
@@ -483,8 +509,8 @@ def source_of(frame):
     return frame, np.eye(3), 'vehicle'
 
 
-def assembled(donor, sets, world, metres):
-    """The donor with new meshes. `sets`: [(arrays, material number)]."""
+def assembled(donor, sets, world, metres, kept, wheel):
+    """The donor with new meshes, except for the frames `kept`. `sets`: [(arrays, material number)]."""
     model = copy.deepcopy(donor)
     new = {}
     for arr, material in sets:
@@ -493,9 +519,10 @@ def assembled(donor, sets, world, metres):
     used = set()
     for i, f in enumerate(model['frames']):
         name = f['name']
-        if not f.get('lods') or name in KEPT or name.startswith('BILLBOARD'):
+        if not f.get('lods') or name in kept or name.startswith('BILLBOARD'):
             continue
         src, turn, where = source_of(name)
+        turn = turn * wheel if src == 'WHEEL' else turn        # (packed() makes the normals 1 long again)
         levels = new[src]
         used.add(src)
         lods = []
@@ -523,20 +550,8 @@ def assembled(donor, sets, world, metres):
     return model
 
 
-def pruned(model):
-    """Only the materials that something uses."""
-    keep = sorted({g['material'] for f in model['frames'] for l in f.get('lods') or [] for g in l['groups']})
-    new = {k: i for i, k in enumerate(keep, 1)}
-    model['materials'] = [model['materials'][k - 1] for k in keep]
-    for f in model['frames']:
-        for l in f.get('lods') or []:
-            for g in l['groups']:
-                g['material'] = new[g['material']]
-    return model
-
-
 def report(model):
-    total = [0, 0, 0, 0]
+    total = [0] * max(len(f.get('lods') or []) for f in model['frames'])
     for f in model['frames']:
         for i, l in enumerate(f.get('lods') or []):
             total[i] += len(l['vertices']) // 32
@@ -552,7 +567,8 @@ def dented(o):
         c = v.co
         q = np.array([[c.x, c.y - side, c.z]])
         w = [float(paint.noise(q, 7, 30 + i)[0]) - 0.5 for i in range(3)]
-        much = {'Object03': 0.05, 'Line40': 0.05, 'Line43': 0.05, 'Box09': 0.025, 'Box02': 0.02, 'Mesh10': 0.02, 'Mesh12': 0.02}.get(frame, 0.0)
+        much = {'Object03': 0.05, 'Line40': 0.05, 'Line43': 0.05, 'Box09': 0.025, 'Box02': 0.02, 'Mesh10': 0.02, 'Mesh12': 0.02,
+                'Kondenz00': 0.03, 'kanyst13': 0.03, 'kanyst15': 0.03}.get(frame, 0.0)
         if part in ('tub', 'cowl', 'dash', 'rim', 'boxes', 'can', 'bows'):
             much = 0.045 * min(1.0, max(0.0, (c.z - 0.42) / 0.25))
         c.x, c.y, c.z = c.x + w[0] * much, c.y + w[1] * much, c.z + w[2] * much
@@ -562,12 +578,12 @@ def dented(o):
             c.x -= 0.28 * (c.z - 0.93)
 
 
-def meshes_only(model):
+def meshes_only(model, left_out=()):
     """Without the points and the lamps' glow: the game takes only the wreck's meshes, by their names."""
     frames = model['frames']
     keep = set()
     for i, f in enumerate(frames, 1):
-        if f.get('lods') and not f['name'].startswith('BILLBOARD'):
+        if f.get('lods') and not f['name'].startswith('BILLBOARD') and f['name'] not in left_out:
             while i:
                 keep.add(i)
                 i = frames[i - 1]['parent']
@@ -590,7 +606,8 @@ def wreck(a, donor, world, material, work):
             o.data.transform(Matrix.Translation((0, AWAY, 0)))
             parts.append(o)
     parts += parts_of(a, 2, work, 'w') + parts_of(a, 3, work, 'w')
-    gone = ('cushion', 'pad', 'flap', 'mirrorglass', 'lampglass', 'lenses', 'wipers', 'canstrap', 'rearcushion', 'rearback', 'toolhandles', 'blocks')
+    gone = ('cushion', 'pad', 'flap', 'mirrorglass', 'lampglass', 'lenses', 'wipers', 'canstrap', 'rearcushion', 'rearback', 'toolhandles', 'blocks',
+            'bedroll', 'net', 'rollstraps', 'strap', 'compass', 'hose')
     left = []
     for o in parts:
         if o['part'].split('__')[1] in gone:
@@ -603,16 +620,16 @@ def wreck(a, donor, world, material, work):
     o, names = together(seen_only(left), 'wreck')
     layout(o, 0.0022)
     arr = arrays(o, names)
-    texture(o, names, BURNT, a, 0.095, burnt)
-    model = assembled(donor, [(arr, material)], world, (0, 16.0, 34.0, 0.0))
+    texture(o, names, BURNT, a, burnt)
+    model = assembled(donor, [(arr, material)], world, (0, 16.0, 34.0, 0.0), a.jeep.panes + a.jeep.gun, a.jeep.wheel)
     for f in model['frames']:
-        if f['name'] in KEPT:                              # the panes are gone
+        if f['name'] in a.jeep.panes:                              # the panes are gone
             # Each with a material of its own: a pane that cracks changes its material's texture, and with it all else that has that material.
             model['materials'].append(dict(model['materials'][material - 1]))
             f['lods'] = [tiny(len(model['materials']))]
-    model = meshes_only(pruned(model))
+    model = meshes_only(h.without_unused_materials(model), a.jeep.gun)
     report(model)
-    h.save(model, os.path.join(a.out, 'Models', 'c' + MODEL + '.4ds'))
+    h.save(model, os.path.join(a.out, 'Models', 'c' + a.jeep.model + '.4ds'))
 
 
 def main():
@@ -620,20 +637,21 @@ def main():
     p.add_argument('--source', required=True)
     p.add_argument('--game', required=True)
     p.add_argument('--out', required=True)
+    p.add_argument('--jeep', default='us', choices=sorted(JEEPS))
     p.add_argument('--stage', default='near,far,wreck,model', help='the first three can run at the same time')
     p.add_argument('--draft', action='store_true', help='textures of half the size')
     a = p.parse_args(sys.argv[sys.argv.index('--') + 1:])
-    a.stage = a.stage.split(',')
+    a.stage, a.jeep = a.stage.split(','), JEEPS[a.jeep]
     if a.draft:
         SIZES.update({k: v // 2 for k, v in SIZES.items()})
     work = os.path.join(a.out, 'work')
     for d in (work, os.path.join(a.out, 'Models'), os.path.join(a.out, 'Maps')):
         os.makedirs(d, exist_ok=True)
-    donor = h.load(os.path.join(a.game, MODEL + '.4ds'))
+    donor = h.load(os.path.join(a.game, a.jeep.model + '.4ds'))
     world = vehicle_check.VehicleChecker.matrices(donor['frames'])
     plain = donor['materials'][0]
     n = len(donor['materials'])
-    donor['materials'] += [b.textured(plain, x) for x in (BODY, MECH, FAR, BURNT)]
+    donor['materials'] += [b.textured(plain, a.jeep.maps[x]) for x in (BODY, MECH, FAR, BURNT)]
     paint_on_body = ('OliveDrab', 'Inside')
     mech_frames = ('WHEEL', 'SWHEEL', 'AXLE', 'DIFF')
 
@@ -651,21 +669,21 @@ def main():
         layout(body, 0.0016)
         layout(mech, 0.0016)
         np.save(os.path.join(work, 'near.npy'), [arrays(body, one), arrays(mech, two)], allow_pickle=True)
-        texture(body, one, BODY, a, 0.185)
-        texture(mech, two, MECH, a, 0.150)
+        texture(body, one, BODY, a)
+        texture(mech, two, MECH, a)
     if 'far' in a.stage:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         far, names = together(seen_only([o for lv in (1, 2, 3) for o in parts_of(a, lv, work)]), 'far')
         layout(far, 0.0022)
         np.save(os.path.join(work, 'far.npy'), [arrays(far, names)], allow_pickle=True)
-        texture(far, names, FAR, a, 0.170)
+        texture(far, names, FAR, a)
     if 'wreck' in a.stage:
         wreck(a, donor, world, n + 4, work)
     if 'model' in a.stage:
         near, far = (np.load(os.path.join(work, x + '.npy'), allow_pickle=True) for x in ('near', 'far'))
-        model = pruned(assembled(donor, [(near[0], n + 1), (near[1], n + 2), (far[0], n + 3)], world, METRES))
+        model = h.without_unused_materials(assembled(donor, [(near[0], n + 1), (near[1], n + 2), (far[0], n + 3)], world, METRES, a.jeep.panes + a.jeep.gun, a.jeep.wheel))
         report(model)
-        h.save(model, os.path.join(a.out, 'Models', MODEL + '.4ds'))
+        h.save(model, os.path.join(a.out, 'Models', a.jeep.model + '.4ds'))
 
 
 if __name__ == '__main__':

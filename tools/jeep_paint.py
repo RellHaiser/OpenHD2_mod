@@ -1,4 +1,4 @@
-"""What is painted where on the US Jeep (tools/build_jeep.py): paint, dust, wear, rust, dials, plates, the star and the number.
+"""What is painted where on the Jeeps (tools/build_jeep.py): paint, dust, wear, rust, dials, plates, the star and the number.
 
 Places are in metres in the game's axes (x right, y up, z ahead), in the vehicle or about a moving part's own frame.
 Colours are 0 to 255. The game has no light of its own for gloss or dirt, so all of it is in the texture.
@@ -10,6 +10,23 @@ from surf import near, ss
 MOVING = ('WHEEL', 'SWHEEL', 'AXLE', 'DIFF')
 GAUGES = [(-0.100, 0.800, 0.046), (-0.176, 0.826, 0.027), (-0.166, 0.765, 0.027), (-0.024, 0.826, 0.027), (-0.034, 0.765, 0.027)]
 NUMBER = 'U.S.A. 20187443'
+
+
+class Look:
+    """The colours of a paint and what is on it."""
+
+    def __init__(self, **k):
+        self.__dict__.update(k)
+
+
+US = Look(paint=(90, 88, 63), inside=(84, 82, 59), chassis=(54, 52, 42), canvas=(122, 110, 78), bleached=(118, 114, 82), streak=(52, 50, 34),
+          seam=(34, 33, 24), seam_lit=(128, 126, 94), screw=(36, 34, 25), rubbed=(134, 131, 98), chip=(72, 58, 44), scuff=(118, 112, 96),
+          dust=(134.0, 118, 88), marks=1.0, under=0.0, grime=0.0, sprayed=(), bars=())
+# Sand sprayed over the olive drab, which shows where it is worn; the old number is only just to be seen. `sprayed`: parts of another
+# kind that got the paint too; `bars`: the grille's bars that are cut out (x of the first and the last one's edges).
+DESERT = Look(paint=(137, 116, 84), inside=(124, 106, 77), chassis=(82, 71, 53), canvas=(128, 112, 78), bleached=(164, 143, 108), streak=(94, 76, 52),
+              seam=(58, 47, 33), seam_lit=(168, 148, 114), screw=(62, 51, 36), rubbed=(166, 147, 114), chip=(70, 66, 45), scuff=(104, 92, 70),
+              dust=(158.0, 136, 101), marks=0.16, under=1.0, grime=0.42, sprayed=('SWHEEL__column',), bars=((-0.200, 0.014),))
 
 
 def mix(c, to, k):
@@ -91,17 +108,17 @@ def askew(noise):
     return lambda p, s, seed=0: noise(p @ q, s, seed)
 
 
-def painted(p, n, ids, names, ao, d, noise, letters):
+def painted(p, n, ids, names, ao, d, noise, letters, look=US):
     noise = askew(noise)
     part = np.array([x[0] for x in names])[ids]
-    kind = np.array([x[1] for x in names])[ids]
+    kind = np.array(['OliveDrab' if x[0] in look.sprayed else x[1] for x in names])[ids]
     fixed = ~np.isin(np.char.partition(part.astype(str), '__')[:, 0], MOVING)
     x, y, z = p.T
     mm = d * 1e3
     big, mid, fine, grit = noise(p, 5, 0), noise(p, 24, 1), noise(p, 110, 2), noise(p, 520, 3)
     run = noise(p * (1, 0.09, 1), 70, 4)                       # what rain leaves on standing sheets
     c = np.zeros((len(p), 3))
-    base = {'OliveDrab': (90, 88, 63), 'Inside': (84, 82, 59), 'Chassis': (54, 52, 42), 'Steel': (86, 83, 78), 'Canvas': (122, 110, 78),
+    base = {'OliveDrab': look.paint, 'Inside': look.inside, 'Chassis': look.chassis, 'Steel': (86, 83, 78), 'Canvas': look.canvas,
             'Rubber': (45, 43, 40), 'Wood': (122, 90, 56), 'Lens': (168, 170, 158), 'Red': (112, 20, 15), 'Black': (38, 37, 35)}
     for k, v in base.items():
         c[kind == k] = v
@@ -111,9 +128,14 @@ def painted(p, n, ids, names, ao, d, noise, letters):
 
     # ---- the paint itself: uneven, bleached above, darker where hands and water were
     c *= (0.86 + 0.20 * big + 0.12 * mid + 0.05 * (grit - 0.5))[:, None]
-    c[od] = mix(c, (118, 114, 82), 0.30 * up * ss(0.35, 0.75, 0.6 * big + 0.4 * mid))[od]
+    c[od] = mix(c, look.bleached, 0.30 * up * ss(0.35, 0.75, 0.6 * big + 0.4 * mid))[od]
     streak = ss(0.62, 0.9, run) * (1 - up) * (np.abs(n[:, 1]) < 0.5)
-    c[od] = mix(c, (52, 50, 34), 0.34 * streak)[od]
+    c[od] = mix(c, look.streak, 0.34 * streak)[od]
+
+    if look.under:                                              # thin places, where the olive drab comes through
+        c[od] = mix(c, (84, 66, 44), look.grime * ss(0.46, 0.80, 0.50 * noise(p, 8, 14) + 0.35 * mid + 0.15 * fine))[od]
+        thin = ss(0.56, 0.70, 0.55 * noise(p, 13, 12) + 0.30 * mid + 0.15 * fine) * np.where(kind == 'Inside', 0.65, 0.40)
+        c[od] = mix(c, (88, 84, 59), thin)[od]
 
     # ---- number, stars
     onhood = part == 'Object03__bonnet'
@@ -133,25 +155,25 @@ def painted(p, n, ids, names, ao, d, noise, letters):
             u = (z[k] - 1.065) * s + ww / 2
             white[k] = np.maximum(white[k], writing(im, u, y[k] - 0.772, ww, hh))
     worn = ss(0.30, 0.55, 0.45 * mid + 0.35 * fine + 0.2 * grit) * 0.35 + 0.60
-    c = mix(c, (190, 188, 172), white * worn * (0.75 + 0.25 * big))
+    c = mix(c, (190, 188, 172), white * worn * (0.75 + 0.25 * big) * look.marks)
 
     # ---- joints, screws
     if fixed.any() and od.any():
         k = np.flatnonzero(od & fixed)
         s = lines(p[k], seams(), 0.012) * 1e3
-        c[k] = mix(mix(c[k], (34, 33, 24), 0.62 * ss(2.4, 0.8, s)), (128, 126, 94), 0.22 * ss(3, 4, s) * ss(7, 5, s))
+        c[k] = mix(mix(c[k], look.seam, 0.62 * ss(2.4, 0.8, s)), look.seam_lit, 0.22 * ss(3, 4, s) * ss(7, 5, s))
         s, way = spots(p[k], bolt_places(), 0.016)
         s = s * 1e3
-        c[k] = mix(c[k], (36, 34, 25), 0.55 * ss(10.5, 8, s) * ss(6, 7.5, s))
+        c[k] = mix(c[k], look.screw, 0.55 * ss(10.5, 8, s) * ss(6, 7.5, s))
         lit = np.clip(way[:, 1] + 0.4 * way[:, 2], -0.006, 0.006) / 0.006
         c[k] = np.where((s < 7)[:, None], c[k] * (1.06 + 0.30 * lit)[:, None], c[k])
     # pressed ribs of the rear floor and bars of the seats are shape; the grille's slots are open
 
     # ---- wear on the edges: rubbed paint, then chips to primer and steel
     rub = ss(6.5, 1.0, mm) * ss(0.25, 0.7, 0.6 * mid + 0.4 * fine)
-    c[od] = mix(c, (134, 131, 98), 0.42 * rub)[od]
+    c[od] = mix(c, look.rubbed, 0.42 * rub)[od]
     chip = ss(0.60, 0.70, 0.40 * mid + 0.35 * fine + 0.25 * grit + 0.16 * ss(4.5, 0.4, mm)) * ss(5.5, 1.2, mm)
-    c[od] = mix(c, (72, 58, 44), 0.85 * chip)[od]
+    c[od] = mix(c, look.chip, 0.85 * chip)[od]
     bare = chip * ss(0.45, 0.65, grit) * ss(2.2, 0.6, mm)
     c[od] = mix(c, (138, 134, 126), 0.65 * bare)[od]
     steel = np.isin(kind, ('Steel', 'Black'))
@@ -160,7 +182,7 @@ def painted(p, n, ids, names, ao, d, noise, letters):
     feet = np.isin(part, ('telo__floor', 'telo__toe', 'telo__tunnel', 'telo__rearfloor', 'telo__ribs', 'telo__lids', 'telo__step'))
     sill = (part == 'telo__tub') & (y > 0.47) & (y < 0.56) & (z < 0.2) & (z > -0.3)
     scuff = ss(0.45, 0.80, 0.5 * noise(p * (1, 1, 0.35), 60, 6) + 0.5 * fine) * (feet * 0.40 + sill * 0.8)
-    c = mix(c, (118, 112, 96), 0.55 * scuff)
+    c = mix(c, look.scuff, 0.55 * scuff)
     # rust where water stands and stones hit
     rust = ss(0.66, 0.80, 0.55 * mid + 0.45 * fine) * (0.15 + 0.5 * ss(0.62, 0.32, y) * fixed + 0.35 * ss(4, 0.5, mm))
     c[metal] = mix(c, (94, 58, 34), 0.50 * rust)[metal]
@@ -210,8 +232,11 @@ def painted(p, n, ids, names, ao, d, noise, letters):
     # ---- the far levels' grille is one plate: its slots and lamps painted where the near ones have their openings
     k = part == 'telo__grille'
     if k.any():
+        far = np.array([v[2] for v in names])[ids[k]] > 1
         u = np.abs((x[k] + 0.031) % 0.062 - 0.031)
         slot = np.hypot(u, np.maximum(np.abs(y[k] - 0.652) - 0.164, 0)) < 0.0185
+        for low, high in look.bars:
+            slot |= (x[k] > low) & (x[k] < high) & (np.abs(y[k] - 0.656) < 0.134) & far
         c[k] = np.where((slot & (np.abs(x[k]) < 0.27))[:, None], 14.0, c[k])
         r = np.hypot(np.abs(x[k]) - 0.400, y[k] - 0.783)
         c[k] = np.where((r < 0.0835)[:, None], mix(np.full((k.sum(), 3), (150.0, 152, 142)), (40, 40, 36), ss(0.035, 0.080, r)), c[k])
@@ -248,8 +273,15 @@ def painted(p, n, ids, names, ao, d, noise, letters):
     front = k & (np.abs(n[:, 2]) > 0.8) & (y < 0.83)
     c[front] = np.where((np.sin(x * 1500) * np.sin(y * 700) > 0)[:, None], c * 0.55, c * 1.05)[front]
 
+    k = (part == 'telo__compass') & (n[:, 1] > 0.8) & (y < 0.94)
+    if k.any():
+        u, v = x[k] + 0.176, z[k] - 0.520
+        r, a = np.hypot(u, v), np.degrees(np.arctan2(u, v))
+        ink = ((np.abs((a + 5) % 10 - 5) < 1.4) & (r > 0.026)) | (np.abs(r - 0.026) < 0.0008) | (np.abs(r - 0.0345) < 0.0008)
+        c[k] = np.where(((r < 0.035) & ~ink)[:, None], (186.0, 180, 160), c[k])
+
     # ---- dirt: dust from the road below, on what lies flat, mud behind the wheels
-    dust = np.array((134.0, 118, 88))
+    dust = np.array(look.dust)
     low = np.where(fixed, ss(0.66, 0.30, y), 0.62)
     outside = np.where(np.isin(kind, ('Lens', 'Black')), 0.35, 1.0) * np.where(part == 'telo__gauges', 0.2, 1.0) * np.where(part == 'telo__plates', 0.3, 1)
     amount = (0.10 + 0.42 * low * ss(0.15, 0.75, 0.5 * big + 0.5 * mid) + 0.16 * up * ss(0.35, 0.7, mid)) * outside
@@ -265,9 +297,9 @@ def painted(p, n, ids, names, ao, d, noise, letters):
     return c
 
 
-def burnt(p, n, ids, names, ao, d, noise, letters):
+def burnt(p, n, ids, names, ao, d, noise, letters, look=US):
     """The same after the fire: soot, bare rust, ash on top, a rest of paint low on the sides."""
-    c = painted(p, n, ids, names, ao, d, noise, letters)
+    c = painted(p, n, ids, names, ao, d, noise, letters, look)
     noise = askew(noise)
     kind = np.array([x[1] for x in names])[ids]
     big, mid, fine = noise(p, 4, 20), noise(p, 17, 21), noise(p, 95, 22)
