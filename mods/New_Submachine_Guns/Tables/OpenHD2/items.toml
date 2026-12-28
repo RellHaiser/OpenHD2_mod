@@ -1,4 +1,4 @@
-# New items for OpenHD2: Sten Mk 5 (406), Sten Mk 6(S) (423), Type 100 (425), the Type 100's 30 rounds (428), Thompson M1928A1 (462).
+# New items for OpenHD2: Sten Mk 5 (406), Sten Mk 6(S) (423), Type 100 (425), the Type 100's 30 rounds (428), Thompson M1928A1 (462), Beretta M1938A (436), the Beretta's 40 rounds (437).
 #
 # This file belongs at Tables\OpenHD2\items.toml. The original game and OpenHD2 up to 1.13.1 do not read it and need Tables\items.sav. If there is an items.toml
 # in that folder already, put these entries into it. In a mod of its own in OpenHD2's Mods folder it only adds to the others.
@@ -209,3 +209,67 @@ unknown_58 = 1.0
 aim_mode = "iron_sights"
 fov_factor = 0.9599311
 front_sight = 0.701             # metres from the eye to the front sight's tip, aimed (the option "Aimed weapon tilt")
+
+[items.436]
+record = "animated"
+components = ["firearm", "scope"]
+name = "Beretta M1938A"
+text = 31436
+model = "w_beretta38"
+fpv_model = "w_beretta38fpv"
+image = "wi_it-beretta38"
+weight = 4.25
+size = 2
+team = "axis"
+category = 7
+shell_sound = 0
+armed_sound = 49
+pouch = 0
+carry_mode = "smg"
+behaviour = "smg"
+attachment = "none"
+ammo_item = 437
+holster_slot = 5                # as the long guns of the original; without it, items after 238 are worn nowhere
+
+[items.436.firearm]
+unknown_0c = 0.8
+damage = 340.0
+shot_sound = 0
+attack_delay = 100.0
+effect = 11
+can_reload = true
+unknown_24 = 0
+projectile_type = 2
+reload_sound = 2
+reload_time = 2400.0
+muzzle_velocity = 420.0
+ideal_range = 33.0
+damage_falloff = 5.5
+aimed_dispersion = 2.3
+unknown_44 = 0.005
+last_shot_sound = -1
+bolt_sound = -1
+short_name = "MAB 38A"
+unknown_58 = 1.0
+
+[items.436.scope]
+aim_mode = "iron_sights"
+fov_factor = 0.9599311
+front_sight = 0.679             # metres from the eye to the front sight's tip, aimed (the option "Aimed weapon tilt")
+
+[items.437]
+record = "ammo"
+components = []
+name = "AMMO Beretta M1938A"
+text = 31437
+model = "w_ammo"
+fpv_model = ""
+image = "ii_it-beretta38-m"
+weight = 0.75
+size = 0
+team = "axis"
+category = 9
+shell_sound = 0
+armed_sound = 0
+pouch = 1
+rounds = 40.0

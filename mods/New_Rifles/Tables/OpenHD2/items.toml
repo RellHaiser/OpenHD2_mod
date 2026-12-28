@@ -1,4 +1,4 @@
-# New items for OpenHD2: Lee-Enfield No.5 (405), M2 Carbine (407), the M2's 30 rounds (408), M1A1 Carbine (409), Mosin-Nagant PU (426), SMLE No.1 Mk III (458), Springfield M1903A3 (460), Springfield M1903A4 (461).
+# New items for OpenHD2: Lee-Enfield No.5 (405), M2 Carbine (407), the M2's 30 rounds (408), M1A1 Carbine (409), Mosin-Nagant PU (426), SMLE No.1 Mk III (458), Springfield M1903A3 (460), Springfield M1903A4 (461), Carcano M91/38 (433), the Carcano's clip of 6 (434), Carcano with Amigues telescope (435).
 #
 # This file belongs at Tables\OpenHD2\items.toml. The original game and OpenHD2 up to 1.13.1 do not read it and need Tables\items.sav. If there is an items.toml
 # in that folder already, put these entries into it. In a mod of its own in OpenHD2's Mods folder it only adds to the others.
@@ -348,3 +348,113 @@ unknown_58 = 6.0
 [items.461.scope]
 aim_mode = "springfield"
 fov_factor = 0.34906584
+
+[items.433]
+record = "animated"
+components = ["firearm", "scope"]
+name = "Carcano M91/38"
+text = 31433
+model = "w_carcano"
+fpv_model = "w_carcanofpv"
+image = "wi_it-carcano"
+weight = 3.45
+size = 2
+team = "axis"
+category = 6
+shell_sound = 0
+armed_sound = 40
+pouch = 0
+carry_mode = "rifle"
+behaviour = "rifle"
+attachment = "none"
+ammo_item = 434
+holster_slot = 5                # as the long guns of the original; without it, items after 238 are worn nowhere
+
+[items.433.firearm]
+unknown_0c = 1.0
+damage = 400.0
+shot_sound = 17
+attack_delay = 1400.0
+effect = 12
+can_reload = false
+unknown_24 = 0
+projectile_type = 2
+reload_sound = 3
+reload_time = 3800.0
+muzzle_velocity = 690.0
+ideal_range = 70.0
+damage_falloff = 1.5
+aimed_dispersion = 0.21
+unknown_44 = 0.0
+last_shot_sound = -1
+bolt_sound = 29
+short_name = "Carcano"
+unknown_58 = 1.0
+
+[items.433.scope]
+aim_mode = "iron_sights"
+fov_factor = 0.83775806
+front_sight = 0.813             # metres from the eye to the front sight's tip, aimed (the option "Aimed weapon tilt")
+
+[items.434]
+record = "ammo"
+components = []
+name = "AMMO Carcano"
+text = 31434
+model = "w_ammo"
+fpv_model = ""
+image = "ii_it-carcano-m"
+weight = 0.13
+size = 0
+team = "axis"
+category = 9
+shell_sound = 0
+armed_sound = 0
+pouch = 0
+rounds = 6.0
+
+[items.435]
+record = "animated"
+components = ["firearm", "scope"]
+name = "Carcano Amigues"
+text = 31435
+model = "w_carcanos"
+fpv_model = "w_carcanosfpv"
+image = "wi_it-carcano-s"
+weight = 3.95
+size = 2
+team = "axis"
+category = 6
+shell_sound = 0
+armed_sound = 40
+pouch = 0
+carry_mode = "rifle"
+behaviour = "rifle"
+attachment = "scope"
+ammo_item = 434
+holster_slot = 5                # as the long guns of the original; without it, items after 238 are worn nowhere
+
+[items.435.firearm]
+unknown_0c = 1.0
+damage = 400.0
+shot_sound = 17
+attack_delay = 1400.0
+effect = 12
+can_reload = false
+unknown_24 = 0
+projectile_type = 2
+reload_sound = 15
+reload_time = 3800.0
+muzzle_velocity = 690.0
+ideal_range = 70.0
+damage_falloff = 1.5
+aimed_dispersion = 0.04
+unknown_44 = 0.0
+last_shot_sound = -1
+bolt_sound = 29
+short_name = "Carcano"
+unknown_58 = 6.0
+
+[items.435.scope]
+aim_mode = "k98"
+fov_factor = 0.29670596

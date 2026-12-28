@@ -21,9 +21,9 @@ The models the weapons in [`mods`](../mods) are made from, at full detail.
 | `M1911A1`, `TT33`, `P08`, `P08_silenced`, `EnfieldNo2`, `NambuType14`, `WebleyNo1Mk3` | Pistols | `Pistols` |
 | `BerettaM1934`, `P38`, `HiPower`, `Modele1935A` | Pistols | `New_Pistols` |
 | `MP40`, `ThompsonM1A1`, `StenMk2`, `StenMk2S`, `PPSh41`, `PPS43` | Submachine guns | `Submachine_Guns` |
-| `ThompsonM1928A1`, `StenMk5`, `StenMk6S`, `Type100` | Submachine guns | `New_Submachine_Guns` |
+| `ThompsonM1928A1`, `StenMk5`, `StenMk6S`, `Type100`, `BerettaM1938A` | Submachine guns | `New_Submachine_Guns` |
 | `Karabiner98k`, `Karabiner98k_ZF`, `LeeEnfieldNo4`, `LeeEnfieldNo4T`, `DeLisle`, `M1903`, `M1903_Unertl`, `Mosin9130`, `ArisakaType38`, `ArisakaType97`, `M1Garand`, `M1Carbine`, `MP44`, `M30Drilling`, `Gewehr43`, `MAS36` | Rifles, and the shotgun | `Rifles` |
-| `LeeEnfieldNo5`, `SMLE`, `M1903A3`, `M1903A4`, `MosinPU`, `M1A1Carbine`, `M2Carbine` | Rifles | `New_Rifles` |
+| `LeeEnfieldNo5`, `SMLE`, `M1903A3`, `M1903A4`, `MosinPU`, `M1A1Carbine`, `M2Carbine`, `CarcanoM9138`, `CarcanoM9138_Amigues` | Rifles | `New_Rifles` |
 | `ZB26`, `BrenMk1`, `DP28`, `BAR_M1918` | Light machine guns | `Light_Machine_Guns` |
 | `Type99`, `BrenMk3` | Light machine guns | `New_Light_Machine_Guns` |
 | `FairbairnSykes`, `Nahkampfmesser42` | Knives | `Knives` |
