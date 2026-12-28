@@ -10,8 +10,9 @@
     blender -b --factory-startup -P tools/build_m2hb.py -- --glb DIR --game MODELS --out DIR [--size N] [--stage ground,jeep]
 
 --glb   holds M2HB and M31 (_textured.glb, _BaseColor / _ORM / _Normal .png)
---game  the game's w_1919Crouch.4ds and w_1919Crouch_f00_00.5DS; la_, cla_, DMla_ and sla_jeepuvj.4ds; DMla_Jeepsas.4ds and sla_jeepsas.4ds
-        (where Patch.dta has one, that: the game loads it); and mods/M1919's la_Jeepsas.4ds, la_Jeepsas_f01_00.5DS and cla_jeepsas.4ds
+--game  the game's w_1919Crouch.4ds and w_1919Crouch_f00_00.5DS; DMla_ and sla_jeepuvj.4ds; DMla_Jeepsas.4ds and sla_jeepsas.4ds
+        (where Patch.dta has one, that: the game loads it); and mods/M1919's la_Jeepsas.4ds, la_Jeepsas_f01_00.5DS and cla_jeepsas.4ds;
+        and mods/US_Jeep's la_ and cla_jeepuvj.4ds
 --out   gets Models/ and Maps/w_m2hbgun.bmp, w_m2hbmnt.bmp (tripod, pedestal, ammunition box), w_m2hbbelt.bmp, w_m2hblod.bmp (far levels),
         w_m2hbbur.bmp and w_m2hbbul.bmp (burnt)
 

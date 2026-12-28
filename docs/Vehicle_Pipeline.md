@@ -141,6 +141,8 @@ parts. In V2 that list has to be empty, except for what you meant to change. The
 - **Brightness:** compare with the game's vehicle in the same picture. The mean of all vehicles' textures (0.23) made the Jeep clearly lighter than the game's; it is now 0.19 for the body.
 - The wreck is the second level with its corners pushed about, in the vehicle's own frames, without cushions and glass. The game's wrecks can have frames in frames too.
 - The body, the far levels and the wreck do not depend on each other: `--stage near`, `far` and `wreck` can run at the same time, then `--stage model`. `--draft` halves the textures.
+- **A gun moves onto the new body by itself** when its script reads the new model in place of the game's (`tools/build_m2hb.py`), because the frames are the same. What can differ is
+  what the gun and the crew touch: we compared the floor below the mount, the seats, and the gun over its whole swing, with the vehicle and with its wreck.
 
 ## The frames
 
@@ -226,6 +228,9 @@ When the vehicle blows up, each of its meshes is replaced by the one **of the sa
 - The vehicle's frames stay where they are, and the mesh is put on them. A part that lies somewhere else in the wreck (a sunk roof, a drooping barrel) needs that in its **mesh**, not in its frame.
 - A mesh that the wreck lacks keeps its unburnt look. The game leaves out 2 to 22 small ones of each vehicle. For a part that has burnt away (a belt, loose rounds),
   give the wreck a tiny mesh of that name (`burnt_away` in `tools/build_m1919.py`).
+- **A pane (`[DEFORM GLASS]`) must not share its material with anything else in the wreck.** When glass cracks, the game changes the texture of the pane's first material. The vehicle's
+  panes get a copy of their own, the wreck's do not: the whole body of our first Jeep wreck turned into white, see-through glass. Leave the pane out, as most of the game's wrecks do, or
+  give each its own material. `vehicle_check.py` finds this.
 - A gun keeps the direction in which the gunner left it. A barrel that droops in the wreck droops from there, so try it at the lowest aim too.
 - A part that fell off before stays off.
 
