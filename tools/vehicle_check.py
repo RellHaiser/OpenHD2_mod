@@ -89,6 +89,59 @@ class VehicleChecker(w.Checker):
         over = [own] + list(guns.values())
         (self.warn if max(over) > cap else self.info)(text + (', over the cap of %d for each' % cap if max(over) > cap else ''))
 
+    def see_through(self, model, what=''):
+        """Most of the vehicle must be solid paint: what has an opacity map is blended and sorted like glass."""
+        faces, clear = 0, 0
+        for f in model['frames']:
+            for g in f['lods'][0]['groups'] if f.get('lods') else ():
+                n = len(g['faces']) // 6
+                faces += n
+                if g['material'] and model['materials'][g['material'] - 1]['flags'] & 0xC0000000:
+                    clear += n
+        if clear * 2 > faces:
+            self.warn('%s%d of the %d triangles are drawn as see-through (material flag 0x40000000 or 0x80000000): only glass and flares should be' % (what, clear, faces))
+
+    def near_cuts(self):
+        """The game draws nothing nearer to a camera than 0.1 m. A mesh that reaches through that plane inside the picture is cut open there, and one looks into it."""
+        near, w, h_ = 0.1, 0.112, 0.063                  # (half the picture's size at that distance: 80 degrees at 4:3, 16:9 with it)
+        for i in [k for k, f in enumerate(self.frames, 1) if f['name'].upper().startswith('CAMERAFPV')]:
+            axes, eye = self.world[i - 1]
+            size = [math.sqrt(sum(v * v for v in a)) for a in axes]
+            cut = []
+            for k, f in enumerate(self.frames, 1):
+                if not f.get('lods') or f['name'].upper().startswith('BILL'):
+                    continue
+                P = [[sum((p[n] - eye[n]) * a[n] for n in range(3)) / s for a, s in zip(axes, size)] for p in self.points(f, self.world[k - 1])]
+                for g in f['lods'][0]['groups']:
+                    if any(self.crosses([P[n] for n in t], near, w, h_) for t in struct.iter_unpack('<3H', g['faces'])):
+                        cut.append(f['name'])
+                        break
+            if cut:
+                self.warn('camera "%s" cuts open what is nearer than %.1f m: %s' % (self.frames[i - 1]['name'], near, ', '.join(cut)))
+
+    @staticmethod
+    def crosses(t, near, w, h_):
+        """Whether a triangle, seen from a camera, goes through the plane at `near` inside the rectangle."""
+        if max(p[2] for p in t) < near or min(p[2] for p in t) > near:
+            return False
+        ends = []
+        for a, b in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0])):
+            if (a[2] - near) * (b[2] - near) < 0:
+                u = (near - a[2]) / (b[2] - a[2])
+                ends.append((a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u))
+        if len(ends) < 2:
+            return False
+        low, high = 0.0, 1.0                             # (what is left of the line between the ends)
+        for n, half in ((0, w), (1, h_)):
+            o, d = ends[0][n], ends[1][n] - ends[0][n]
+            if abs(d) < 1e-9:
+                if abs(o) > half:
+                    return False
+                continue
+            u, v = sorted(((-half - o) / d, (half - o) / d))
+            low, high = max(low, u), min(high, v)
+        return low <= high
+
     def vehicle(self):
         body = self.find('BODY', VIS + DUMMY)
         if not body:
@@ -101,6 +154,8 @@ class VehicleChecker(w.Checker):
             if len(twice) > 1:
                 self.warn('%d meshes are named "%s": the wreck and an animation find one of them only' % (len(twice), name))
         self.centre(body)
+        self.see_through(self.model)
+        self.near_cuts()
         self.wheels()
         self.tracks()
         self.axles()
@@ -338,11 +393,34 @@ class VehicleChecker(w.Checker):
             self.error('no "C%s": the original game crashes when it blows up' % os.path.basename(self.path))
         path = self.companion('S')
         if path:
+            self.loads(path, 'the vehicle has no shadow')
             self.info('shadow: %d vertices' % sum(len(f['lods'][0]['vertices']) // 32 for f in h.load(path)['frames'] if f.get('lods')))
         else:
             self.info('no "s%s": no shadow' % os.path.basename(self.path))
 
+    @staticmethod
+    def refused(model):
+        """Why the engine would not load a model: it takes none of a file with one such fault, and says so nowhere."""
+        out, have = [], len(model['materials'])
+        for i, f in enumerate(model['frames']):
+            if f['parent'] > i:
+                out.append('"%s" comes before its parent' % f['name'])
+            for lod in f.get('lods') or []:
+                count = len(lod['vertices']) // 32
+                for g in lod['groups']:
+                    if g['material'] > have:
+                        out.append('"%s" uses material %d of %d' % (f['name'], g['material'], have))
+                    if max(memoryview(g['faces']).cast('H'), default=-1) >= count:
+                        out.append('"%s": a face uses a vertex that it does not have' % f['name'])
+        return out
+
+    def loads(self, path, without):
+        """A companion that the engine refuses is as good as missing."""
+        for text in self.refused(h.load(path)):
+            self.error('%s: %s. The game does not load this file: %s' % (os.path.basename(path), text, without))
+
     def zones(self, path):
+        self.loads(path, 'nothing can destroy the vehicle')
         name, frames = os.path.basename(path), h.load(path)['frames']
         world = self.matrices(frames)
         zones = [i for i, f in enumerate(frames) if 'D_ZONE' in f['name'] and not ('HOR' in f['name'] or 'VERT' in f['name'])]
@@ -381,7 +459,10 @@ class VehicleChecker(w.Checker):
         self.info('%s: %d zones with %s HP' % (name, len(zones), ', '.join(map(str, sorted({number(frames[i]['params'], 'HP') or 0 for i in zones})))))
 
     def wreck(self, path):
-        name, frames = os.path.basename(path), h.load(path)['frames']
+        self.loads(path, 'the wreck keeps the unburnt look')
+        name, model = os.path.basename(path), h.load(path)
+        frames = model['frames']
+        self.see_through(model, name + ': ')
         burnt = {f['name'].lower(): f for f in frames if f['type'] == h.FRAME_VISUAL and f.get('lods')}
         own = {f['name'].lower(): f for f in self.frames if f['type'] == h.FRAME_VISUAL and f.get('lods')}
         lost = [f['name'] for n, f in burnt.items() if n not in own]

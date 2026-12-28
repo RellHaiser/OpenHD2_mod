@@ -7,21 +7,22 @@ into a `.4ds` are the same as for a weapon and are described in [Making weapons]
 |---|---|---|
 | **V1: a gun** | the gun's frames in the vehicle's model, and in its wreck, hit zones and shadow | everything else: [A gun on a vehicle](Weapon_Pipeline.md#a-gun-on-a-vehicle) |
 | **V2: new meshes** | the meshes and textures of a vehicle of the game | its frames, name, driving, and every mission it is in |
-| **V3: a new vehicle** | a model under a name of its own | the frames of a donor, moved to fit; the driving values, taken from a similar vehicle; a mission has to place it |
+| **V3: a new vehicle** | a model under a name of its own, with companions of its own | the kinds of frames and their names; the driving values, taken from a similar vehicle and changed where they do not fit; a mission has to place it |
 
-The rule is the weapons': **the rig comes from a vehicle of the game, only the meshes are new.** Seats, wheels, collision, smoke, lamps and cameras are frames
+The rule is the weapons': **the rig comes from a vehicle of the game, only the meshes are new.** Only V3 can write a rig of its own, and then every frame has to be one that the game knows. Seats, wheels, collision, smoke, lamps and cameras are frames
 with fixed names, and a vehicle without some of them is no vehicle for the game.
 
 V1 is tried: `tools/build_m1919.py` and `tools/build_m2hb.py` did it on two Jeeps. So is V2, on the US Jeep and the Citroën 11 ([Example](#example-the-us-jeep)).
-**V3 has not been done.** What is here about it comes from the code of OpenHD2_game (`src/game/vehicle_*.cpp`, `src/game/car_*.cpp`) and from measuring 35 of the game's vehicles, each with its companions.
+V3 was done once, for the [Sd.Kfz. 222](#example-the-sdkfz-222-a-new-vehicle). What is here about the frames comes from the code of OpenHD2_game (`src/game/vehicle_*.cpp`, `src/game/car_*.cpp`) and from measuring 35 of the game's vehicles, each with its companions.
 
 - [The files](#the-files)
 - [Limits](#limits)
 - [The steps](#the-steps)
 - [Example: the US Jeep](#example-the-us-jeep)
 - [Example: the Citroën 11, a closed car](#example-the-citroën-11-a-closed-car)
+- [Example: the Sd.Kfz. 222, a new vehicle](#example-the-sdkfz-222-a-new-vehicle)
 - [The frames](#the-frames)
-- [Hit zones](#hit-zones)
+- [Hit zones](#hit-zones), [how much armour](#how-much-armour)
 - [The wreck](#the-wreck)
 - [The shadow](#the-shadow)
 - [Driving values](#driving-values)
@@ -161,6 +162,59 @@ parts. In V2 that list has to be empty, except for what you meant to change. The
 - **Check the year.** Many photos show cars of the fifties. Before the war the car had flaps instead of louvres in the bonnet, the spare wheel outside and no boot, and yellow lamps from 1937.
 - The panes keep the game's glass and need no levels.
 
+## Example: the Sd.Kfz. 222, a new vehicle
+
+`tools/build_sdkfz222.py` makes `mods/SdKfz_222`: a light armoured car that the game does not have, for Europe and for Africa (`--car`), with an open turret, a 2 cm gun, a machine gun
+and three people who are all seen.
+
+**The shape**
+
+- **Armour is planes, so describe it by planes.** `tools/sdkfz222_source.py` has one plane for each plate and gets every corner from three of them. Plates then meet by themselves, at every
+  level, and a visor or a door is drawn in its plate's own flat coordinates.
+- **Measure the planes from photos.** With the wheelbase, track and wheels known, a few photos marked at the same corners give the cameras and the corners together. We had no drawing. A wartime
+  report's plate angles, looked up afterwards, agreed within one to four degrees.
+- **Do not unite plates that only touch along an edge.** The union fails or leaves slivers. Export each plate as a closed piece of its own, and let the step that takes hidden faces away clean up.
+- **Plates need the normals of their own faces.** Joining rounds every edge below 38 degrees, and most of this car's are: it looked inflated. `flat_normals` gives each face its own.
+
+**The rig**
+
+- **It is a table in the script** (`rig`), place by place in the model's own metres; the script turns them into places below the parent. That was less work than moving a donor's 90
+  frames, and the donor's old parts do not stay behind. Only the file's pattern (version, material flags) comes from the Puma.
+- **A gun inside another gun's turret works:** `HORT02 > HORT01 > VERT01 > BARREL01_00`. The game turns a gun by the difference between where it points and where it should.
+- **But the order of the frames matters then.** The game looks for `CAMERAFPV..`, `SHDUM..` and the like in a frame's children **from the last one in the file to the first**, and goes down into each before the
+  next. The gunner's `VERT02`, with his cameras, has to come after `HORT01` with the loader's, or the gunner looks through the loader's eyes.
+- **A coaxial gun needs a seat of its own.** A seat fires `BARREL<seat>_00`, and more barrels of one seat fire in turn with the same item. So the loader has the machine gun.
+- In the original game only one seated gunner can hold his gun. The one at the cannon does (`SEAT18`, with `LWS` and `RWS` on the hand wheels). The other is `SEAT8`, and his hands lie in his lap there; in OpenHD2 he
+  holds it by `LWS01` and `RWS01`.
+- **Try the crew before the details.** The driver's knees and the gunners' feet met in a hull 1.2 m wide inside, and the driver's seat moved twice.
+- **The driver's camera goes to the slit, not to his eyes.** From where his head is, the visor is a letter box; 25 cm further ahead he sees the road.
+- **Turn the gun around once by numbers:** for each point of the hull its distance from the turret's axis and its height, against the barrel's underside at the lowest aim. It found the raised visor covers,
+  and the limit became 5 degrees.
+- **Then try each gun at the corners of its limits against everything near it, the other gun too.** Two guns that move by themselves meet where one mount in reality held both: the raised machine gun's grip went
+  through the cannon's magazine, which no picture had shown. It sits 75 mm further out now, straight ahead of the loader, and turns 5 degrees instead of 10.
+  **Again after each change of place, and between the corners too:** moved ahead for the camera, its charging handle met the magazine from 2 degrees on, at 0 to 20 degrees up and not at 45.
+- **The opening below a turret is a circle around its axis,** smaller than the distance from the axis to the turret's nearest side (71 cm here, so 64). Our first one had the turret's own outline: right
+  while it looked ahead, a hole beside it once it turned. The same goes for its **shadow in the deck's paint**, which is baked with the turret ahead: `turning` in the paint script makes it round.
+- **Nothing nearer than 0.1 m to a camera is drawn.** A gun that reaches past the gunner's eye is cut open there, and he looks into it; Blender shows this only with the same limit
+  (`clip_start`). The camera belongs 0.1 m behind the whole gun, recoil included, at every elevation. `vehicle_check.py` names what a camera cuts. The end of the gun is then what he sees best: ours got a cap.
+- **Take the armour from the material's thickness, not by feeling.** The first car had 15 and 16 everywhere, 40 to 80 mm for the game, and no machine gun could ever hurt it. See
+  [How much armour](#how-much-armour).
+- **`CARDUM` throws the cases along its own y axis.** Unturned, that is up. For a gun that drops them, turn it over: rotation (0, 0, 1, 0), as in the game's Bren.
+- **One wrong material number, and the game refuses the whole file,** without a word that a player would see. The boxes of our crew had material 3 in a hit model with 2: no hit model, so nothing could
+  destroy the car, whatever its armour. The shots worked out by numbers had shown nothing of it, because our own script read the file less strictly than the game does. `vehicle_check.py` now looks for this in
+  hit model, wreck and shadow too, and `armour_check.py` stops at it.
+- Hit zones, shadow and collision boxes come from the same planes as the model, so they fit without measuring again.
+
+**The rest**
+
+- A gun with a magazine of its own is two items: `tools/add_kwk38.py` copies the 2 cm Flak 38 and gives it one of 10 rounds. **Look for a free number in the game's own table and in the
+  mods' tables:** what is free in one can be the Type 92's ammunition in the other.
+- Blender's quick pictures can have errors, more so when several are made at the same time: a wreck once came out half transparent, and single faces turned yellow-green. **Draw the same file again:** an error of the
+  model stays where it is, one of the picture moves or goes.
+- **Look at what comes along with a material taken from another file.** The first material of the game's `la_puma` has an opacity map, and one that the game itself lacks (`LA_S10OP.BMP`). Copied for our paint, it
+  made the whole car and its wreck see-through surfaces for the engine, which blends and sorts them like glass. Blender's pictures show nothing of it. The solid paint is flag 0x00840001 without a map;
+  `vehicle_check.py` warns when more than half of a vehicle or wreck is drawn as see-through, and a warning about a texture you do not know is worth following up.
+
 ## The frames
 
 Capitals do not matter where the game looks for a frame, but they do in `DWHL`, `DWHR`, `BODYCOL`, `SPECCOLL` and in every property. Write everything as here.
@@ -236,6 +290,26 @@ Give each mesh one job. The body as a single `[DEFORM BODY]` mesh of 15,000 vert
 - An explosion takes the zone whose **frame** is nearest, not its mesh.
 - Leave out the `SEAT` box of people behind armour, as the game does; everybody who is drawn needs one. When a seat moves, its box moves too.
 
+### How much armour
+
+The material says how much of a hit is lost on a plate; what is left comes off the zone's `HP`. From the game's `hdmaterials.def`:
+
+| `matid` | For the game | Takes off a hit | What still hurts |
+|---|---|---|---|
+| 11 | thin sheet metal | 50 | everything |
+| 12 | sheet metal, 2 to 6 mm | 150 | nearly everything |
+| 13 | armour, 6 to 20 mm | 300 | rifles and machine guns, a little |
+| 14 | armour, 20 to 40 mm | 450 | heavy machine guns, shells |
+| 15 | armour, 40 to 60 mm | 800 | shells: no machine gun of the game has more than 800 |
+| 16 | armour, 60 to 80 mm | 1,750 | shells from 3.7 cm |
+| 17 | armour, over 80 mm | 3,500 | 7.5 cm and more |
+
+- Bullets have 380 to 490 from a rifle, 450 to 480 from a light machine gun, 700 to 800 from a heavy one, less with the distance. **A shell's direct hit has its `explosion_damage`**, not its `damage`: 1,400 for
+  2 cm, 2,200 for 3.7 cm, about 3,600 for 7.5 cm. Its blast adds a tenth.
+- The game's own vehicles are thicker than the real ones: its half-track has 15 nearly everywhere, its Puma 16. That is a choice for play, not a measure for thickness.
+- `python tools/armour_check.py DMla_x.4ds` shoots at the zones by these rules and prints how many hits it takes from each side. The 222, with 14 in front and 13 elsewhere: a 2 cm shell needs 2 hits from the front, 1
+  from the side.
+
 ### A second vehicle from the same source: the SAS Jeep
 
 `build_jeep.py --jeep sas` makes the body of `la_Jeepsas`. The class `Jeep` in the script lists what differs: a third source (`JeepSAS.sculta`) with the parts it has more, the parts it lacks
@@ -280,7 +354,7 @@ Burnt textures: the game's have a mean brightness of 0.09, most between 0.05 and
 Mass, engine, gears, steering, suspension, tyres, centre of mass and engine sounds are **not in the model**. Each vehicle in each mission has its own copy, in the mission's `actors.bin`.
 
 - **V2 needs none of it**, as long as wheels and `CENTRE` stay as they were.
-- **V3 takes the block of a similar vehicle**, with the same number of axles. The file has room for 12.
+- **V3 takes the block of a similar vehicle**, with the same number of axles, and changes what does not fit with `--set` (below). The file has room for 12 axles.
 
 What the game's have (each has one to five variants in the missions):
 
@@ -298,7 +372,21 @@ What the game's have (each has one to five variants in the missions):
 
 Some vehicles in the missions have a block that fits something else: `Jeep2` of the Tutorial has 1,400 kg and no engine sound, and one Panzer III has the same. Copy from one whose mass is as in the table.
 
-There is no tool here yet to change single values in a block.
+`python tools/place_vehicle.py actors.bin --car NAME` prints the values whose meaning is known, and `--set` changes them:
+
+| Value | What | In the game's |
+|---|---|---|
+| `mass`, `power` | kg; about the horsepower | 55 for a Jeep, 110 for an Opel, 180 for the Puma |
+| `top_rpm`, `limit_rpm`, `idle_rpm` | engine speed | up to 3,500 to 6,000 |
+| `gear0`, `gear1` ..., `forward_gears` | turns of the engine for one of the wheel; 0 is reverse | 45 to 9 |
+| `spring0`, `travel0` | per wheel of the front axle (1: the next): kN per metre, metres | 50 (Jeep) to 120 (Opel); 0.18 to 0.25 |
+| `bump0`, `rebound0` | damping | 2,000 to 7,000 |
+| `driven0`, `steered0`, `handbrake0` | 1 or 0 | Jeep and Puma drive all wheels |
+| `inertia_yaw`, `_roll`, `_pitch` | how hard it is to turn, about each axis | 2,400, 1,100, 2,200 (Jeep); 7,500, 6,000, 7,000 (Opel) |
+| `centre_x`, `_y`, `_z` | centre of mass in the `CENTRE` box | the table above |
+
+Two sums to check with: **the top speed** in km/h is `limit_rpm` / the last gear × 0.377 × the wheel's radius in metres; **the springs give** by weight / (number of wheels × spring), and that should be about half of the travel.
+The 222 has the block of an Opel in Africa 1, with 4,800 kg, all wheels driven, stiffer springs and a longer last gear: 81 km/h.
 
 ## Placing it in a mission
 
@@ -306,6 +394,7 @@ There is no tool here yet to change single values in a block.
 python tools/place_vehicle.py actors.bin
 python tools/place_vehicle.py actors.bin OUT/actors.bin --car Jeep --model la_new --at 22 -0.25 15.6 --turn 90
 python tools/place_vehicle.py actors.bin OUT/actors.bin --car Jeep --model la_new --like AFRICA1/actors.bin:la_Jeepsas_01
+python tools/place_vehicle.py actors.bin OUT/actors.bin --car Jeep --like AFRICA1/actors.bin:la_OpelFuj --set mass=4800 power=120 driven0=1
 ```
 
 The first line lists the vehicles. The second gives one of them another model and place, the third also the driving values of a vehicle in another mission. `--copy NAME` adds a second one instead.
@@ -318,11 +407,15 @@ Unpack `actors.bin` from the archive it is last in.
 
 Try it in the original game **and** in OpenHD2.
 
+**A second version goes in without the first one's texture caches** (`Maps/<name>_*.DX*`), or the new model wears the old textures and looks as if its UVs were wrong:
+[Weapon_Pipeline.md](Weapon_Pipeline.md) says more. The game must not run meanwhile.
+
 | Look at | What it proves |
 |---|---|
 | The mission starts, the vehicle stands on its wheels, not above or in the ground | Required frames, hit zones, wheel radius, `CENTRE` |
 | Walk around it at 3, 10, 20, 40 and 80 m | Levels without gaps or jumps; no hole where a part was forgotten |
 | Lean against it and climb on it; shoot at it from each side | `SPECCOLL`, `matid` |
+| Shoot at a second one until it blows up, from the front, the side and the rear | The hit model loads; hits needed as `armour_check.py` says; the wreck |
 | Get into every seat and out again, beside a wall too | Seats, cameras, `CENTRE`; nobody gets stuck |
 | Driver in first person: hands, view to the front, inside, nothing cut away | `SWHEEL`, `LWC`, `RWC`, camera, inner faces |
 | Drive: full speed, brake, reverse, a slope, rough ground, over an edge | Driving values, suspension, axles, tracks, `BODYCOL`, exhaust, brake lights |
@@ -335,8 +428,7 @@ Try it in the original game **and** in OpenHD2.
 
 ## What is not known yet
 
-- Whether V3 works as described.
 - How many vertices and textures a mission with many new vehicles bears in the original game. Tried so far: a Jeep of 32,000 and one of 60,000, both on the same map.
 - Whether the direction of a track's texture matters (u is moved, but the sign was not compared with a drive).
 - What `AI00` and `AI01` are for, and `HEAD` and `BALLAST`, which the code knows and no vehicle has.
-- The names of all driving values, and a tool to change them.
+- The meaning of the other driving values.

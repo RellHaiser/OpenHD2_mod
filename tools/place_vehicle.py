@@ -2,12 +2,18 @@
 
     python tools/place_vehicle.py actors.bin
     python tools/place_vehicle.py actors.bin OUT/actors.bin --car NAME [--model la_NEW] [--at X Y Z] [--turn DEGREES]
-                                  [--like OTHER/actors.bin:NAME] [--copy NEW_NAME]
+                                  [--like OTHER/actors.bin:NAME] [--set VALUE=NUMBER ...] [--copy NEW_NAME]
+    python tools/place_vehicle.py actors.bin --car NAME                                          (its driving values)
 
 --car    the vehicle's own name in the mission, as the list shows it
 --model  the new model's name, without .4ds
 --at     its place in metres; --turn: 0 looks along +z, 90 along +x
 --like   the driving values (mass, engine, gears, suspension, tyres, sounds) of a vehicle in this or another mission
+--set    single driving values, after --like; those whose meaning is known:
+         mass (kg), power, top_rpm, limit_rpm, idle_rpm, forward_gears, gear0 (reverse) to gear15 (engine turns for one of the wheel),
+         centre_x/y/z (centre of mass in the CENTRE box, 0 to 1 across, up, along), tank (litres), inertia_yaw/roll/pitch,
+         and for each axle from the front, 0 to 11: spring0 (kN per metre), travel0 (metres), bump0, rebound0 (damping),
+         driven0, steered0, handbrake0 (1 or 0)
 --copy   leaves the old vehicle as it is and adds a second one under this name (a multiplayer mission's records are not extended)
 actors.bin is in the mission's folder in the archives: unpack it first. The mission's scripts and items.dat know a vehicle by its name.
 """
@@ -79,6 +85,44 @@ def unpacked(values):
     return bytes(out[:size]).ljust(size, b'\0')
 
 
+AXLES, AXLE = 87 * 4, 112                                                     # the axles' values in the block, and the size of one's
+ORDER = {'mass': 0, 'power': 1, 'top_rpm': 3, 'limit_rpm': 4, 'idle_rpm': 5, 'forward_gears': 19, 'centre_x': 81, 'centre_y': 82, 'centre_z': 83,
+         'tank': 85, 'inertia_yaw': 423, 'inertia_roll': 424, 'inertia_pitch': 425}
+ORDER.update({'gear%d' % i: 20 + 3 * i for i in range(16)})
+OF_AXLE = {'spring': (0, '<f'), 'travel': (4, '<f'), 'bump': (8, '<f'), 'rebound': (12, '<f'), 'driven': (88, '<B'), 'steered': (89, '<B'), 'handbrake': (90, '<B')}
+
+
+def where(name):
+    """(place in the block, format) of a driving value; the order is that of the game's ReadVehicleParams."""
+    if name in ORDER:
+        return ORDER[name] * 4, '<f'
+    key = name.rstrip('0123456789')
+    if key in OF_AXLE and name[len(key):] and int(name[len(key):]) < 12:
+        at, form = OF_AXLE[key]
+        return AXLES + int(name[len(key):]) * AXLE + at, form
+    raise ValueError('no driving value "%s"' % name)
+
+
+def packed(values, block):
+    """`values` with the driving values `block`, packed as the game does: runs of 4 to 255 equal bytes, and every escape byte, as {escape, byte, count}."""
+    count = [0] * 256
+    for x in block:
+        count[x] += 1
+    escape = count.index(min(count))
+    out, at = bytearray(), 0
+    while at < len(block):
+        n = 1
+        while n < 255 and block[at + n:at + n + 1] == block[at:at + 1]:
+            n += 1
+        if n >= 4 or block[at] == escape:
+            out += bytes((escape, block[at], n))
+        else:
+            out += block[at:at + n]
+        at += n
+    data = b'COMP' + struct.pack('<IIB', len(block), len(out) + 13, escape) + out
+    return values[:4] + struct.pack('<I', len(data)) + data
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('mission')
@@ -88,10 +132,17 @@ def main():
     ap.add_argument('--at', nargs=3, type=float)
     ap.add_argument('--turn', type=float)
     ap.add_argument('--like')
+    ap.add_argument('--set', nargs='+', default=[], metavar='VALUE=NUMBER')
     ap.add_argument('--copy')
     a = ap.parse_args()
     root, parts = read(a.mission)
     found = cars(parts)
+    if a.car and not a.out and VALUES in found.get(a.car, ({}, {}))[1]:
+        block = unpacked(found[a.car][1][VALUES])
+        axles = [i for i in range(12) if i < 2 or struct.unpack_from('<f', block, where('spring%d' % i)[0])[0]]
+        for name in list(ORDER) + ['%s%d' % (k, i) for i in axles for k in OF_AXLE]:
+            print('%-16s %g' % (name, struct.unpack_from(where(name)[1], block, where(name)[0])[0]))
+        return
     if not a.out:
         for name, (o, actor) in sorted(found.items()):
             v = unpacked(actor[VALUES]) if VALUES in actor else b''
@@ -119,6 +170,13 @@ def main():
         if name not in others:
             ap.error('no vehicle "%s" there; there are: %s' % (name, ', '.join(sorted(others))))
         new_actor[VALUES] = others[name][1][VALUES]
+    if a.set:
+        values = new_actor.get(VALUES) or found[a.car][1][VALUES]
+        block = bytearray(unpacked(values))
+        for name, number in (s.split('=') for s in a.set):
+            at, form = where(name)
+            struct.pack_into(form, block, at, (float if form == '<f' else int)(number))
+        new_actor[VALUES] = packed(values, bytes(block))
     out = []
     for number, d in parts:
         key, new = (NAME, new_object) if number == OBJECTS else (FRAME, new_actor)

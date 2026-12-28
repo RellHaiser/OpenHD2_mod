@@ -1,0 +1,296 @@
+# The MG 34 and the MG 42 with the 50 round drum, and the MG 34 on the Lafette tripod: our own items for OpenHD2; the
+# Browning M2HB's poses; the Breda M37 with its strip; and the 2 cm KwK 38 of the Sd.Kfz. 222.
+#
+# This file belongs at Tables\OpenHD2\items.toml. With it OpenHD2 needs no items.sav of a mod for these guns. The original
+# game does not read it and still needs the items.sav. Only one items.toml is read: put these entries into the one
+# there is, if there is one.
+#
+# Still needed beside it: Tables\FpvAnims.sav, for the carried gun's first-person animations (items 309 and 362).
+
+# The Browning M2HB: the game has the item, without a stationary gun. 0 is the group of gunner's poses (standing, crouching and lying at an MG 42).
+[items.36.firearm]
+projectile_type = 0
+
+# The belt of the MG 34: 50 rounds in the drum. (The tank's MG 34, item 48, uses the same.)
+[items.201]
+weight = 2.26
+team = "axis"
+rounds = 50.0
+
+# Carried
+[items.309]
+record = "animated"
+components = ["firearm", "scope"]
+name = "MG 34"
+text = 525
+model = "w_mg34"
+fpv_model = "w_mg34FPV"
+image = "wi_ge-mg34"
+weight = 14.26
+size = 2
+team = "axis"
+category = 7
+shell_sound = 0
+armed_sound = 40
+pouch = 0
+carry_mode = "lmg"
+behaviour = "lmg"
+attachment = "none"
+ammo_item = 201
+holster_slot = 5                # as the original's machine guns; without it, items after 238 are worn nowhere
+
+[items.309.firearm]
+unknown_0c = 1.0
+damage = 480.0
+shot_sound = 76
+attack_delay = 100.0
+effect = 11
+can_reload = true
+unknown_24 = 0
+projectile_type = 2
+reload_sound = 116
+reload_time = 2640.0
+muzzle_velocity = 765.0
+ideal_range = 84.0
+damage_falloff = 2.0
+aimed_dispersion = 0.27
+unknown_44 = 0.0045
+last_shot_sound = -1
+bolt_sound = -1
+short_name = "mg34"
+unknown_58 = 1.0
+
+[items.309.scope]
+aim_mode = "iron_sights"
+fov_factor = 0.9599311
+front_sight = 0.768             # metres from the eye to the front sight's tip, aimed (the option "Aimed weapon tilt")
+
+# On the Lafette
+[items.361]
+record = "animated"
+components = ["firearm", "scope"]
+name = "MG 34 Lafette"
+text = 525
+model = ""
+fpv_model = ""
+image = "wi_ge-mg34"
+weight = 14.26
+size = 2
+team = "none"
+category = 7
+shell_sound = 0
+armed_sound = 40
+pouch = 0
+carry_mode = "lmg"
+behaviour = "fixed"
+attachment = "none"
+ammo_item = 201
+
+[items.361.firearm]
+unknown_0c = 1.0
+damage = 725.0
+shot_sound = 34
+attack_delay = 100.0
+effect = 65
+can_reload = true
+unknown_24 = 0
+projectile_type = 0
+reload_sound = 38
+reload_time = 4500.0
+muzzle_velocity = 754.0
+ideal_range = 75.4
+damage_falloff = 2.0
+aimed_dispersion = 0.8
+unknown_44 = 0.004
+last_shot_sound = -1
+bolt_sound = -1
+short_name = "MG 42"
+unknown_58 = 1.0
+
+[items.361.scope]
+aim_mode = "iron_sights"
+fov_factor = 1.0471976
+
+# The belt of the MG 42: 50 rounds, in the drum for the carried gun. The stationary MG 42s use the same.
+[items.216]
+weight = 2.26
+team = "axis"
+pouch = 1
+
+# Carried
+[items.362]
+record = "animated"
+components = ["firearm", "scope"]
+name = "MG 42"
+text = 1033
+model = "w_mg42"
+fpv_model = "w_mg42FPV"
+image = "wi_ge-mg42"
+weight = 13.83
+size = 2
+team = "axis"
+category = 7
+shell_sound = 0
+armed_sound = 40
+pouch = 0
+carry_mode = "lmg"
+behaviour = "lmg"
+attachment = "none"
+ammo_item = 216
+holster_slot = 5                # as the MG 34's
+
+[items.362.firearm]
+unknown_0c = 1.0
+damage = 480.0
+shot_sound = 26
+attack_delay = 100.0
+effect = 11
+can_reload = true
+unknown_24 = 0
+projectile_type = 2
+reload_sound = 116
+reload_time = 2640.0
+muzzle_velocity = 755.0
+ideal_range = 84.0
+damage_falloff = 2.0
+aimed_dispersion = 0.27
+unknown_44 = 0.0045
+last_shot_sound = -1
+bolt_sound = -1
+short_name = "mg42"
+unknown_58 = 1.0
+
+[items.362.scope]
+aim_mode = "iron_sights"
+fov_factor = 0.9599311
+front_sight = 0.676             # metres from the eye to the front sight's tip, aimed (the option "Aimed weapon tilt")
+
+# The strip of the Breda M37: 20 rounds. Its number is below 256 for network games with the original.
+[items.217]
+record = "ammo"
+components = []
+name = "AMMO Breda M37"
+text = 31217
+model = "w_ammo"
+fpv_model = ""
+image = "ii_it-breda37-m"
+weight = 0.8
+size = 0
+team = "axis"
+category = 9
+shell_sound = 0
+armed_sound = 0
+pouch = 1
+rounds = 20.0
+
+# On its tripod
+[items.363]
+record = "animated"
+components = ["firearm", "scope"]
+name = "Breda M37"
+text = 31363
+model = ""
+fpv_model = ""
+image = "wi_it-breda37"
+weight = 19.4
+size = 2
+team = "none"
+category = 7
+shell_sound = 0
+armed_sound = 40
+pouch = 0
+carry_mode = "lmg"
+behaviour = "fixed"
+attachment = "none"
+ammo_item = 217
+
+[items.363.firearm]
+unknown_0c = 1.0
+damage = 750.0
+shot_sound = 32
+attack_delay = 133.0
+effect = 65
+can_reload = true
+unknown_24 = 0
+projectile_type = 0
+reload_sound = 36
+reload_time = 2640.0
+muzzle_velocity = 790.0
+ideal_range = 200.0
+damage_falloff = 2.0
+aimed_dispersion = 0.8
+unknown_44 = 0.004
+last_shot_sound = -1
+bolt_sound = -1
+short_name = "breda37"
+unknown_58 = 1.0
+
+[items.363.scope]
+aim_mode = "iron_sights"
+fov_factor = 1.0471976
+
+# The magazine of the 2 cm KwK 38: 10 rounds. Its number is below 256 for network games with the original.
+[items.255]
+record = "ammo"
+components = []
+name = "AMMO KwK 38"
+text = 31255
+model = "w_ammo"
+fpv_model = ""
+image = ""
+weight = 5.0
+size = 1
+team = "none"
+category = 0
+shell_sound = 0
+armed_sound = 0
+pouch = 0
+rounds = 10.0
+
+# The 2 cm KwK 38 in the turret of the Sd.Kfz. 222: the game's Flak 38 (46) with that magazine
+[items.364]
+record = "animated"
+components = ["projectile", "scope"]
+name = "2 cm KwK 38"
+text = 31364
+model = ""
+fpv_model = ""
+image = "wi_flak38"
+weight = 110.0
+size = 4
+team = "none"
+category = 0
+shell_sound = 0
+armed_sound = 40
+pouch = 0
+carry_mode = "fixed"
+behaviour = "fixed"
+attachment = "none"
+ammo_item = 255
+
+[items.364.projectile]
+unknown_0c = 1.0
+damage = 450.0
+shot_sound = 33
+attack_delay = 300.0
+effect = 38
+can_reload = true
+short_name = "kwk38"
+projectile_type = 0
+reload_sound = 37
+reload_time = 3500.0
+muzzle_velocity = 800.0
+ideal_range = 2000.0
+damage_falloff = 5.0
+aimed_dispersion = 0.5
+unknown_48 = 0.0
+fuse_time = 0
+unknown_50 = 1
+explosion_effect = 39
+explosion_sound = 2
+explosion_damage = 1400.0
+explosion_radius = 3.0
+
+[items.364.scope]
+aim_mode = "iron_sights"
+fov_factor = 1.0471976

@@ -462,3 +462,69 @@ unknown_58 = 1.0
 [items.363.scope]
 aim_mode = "iron_sights"
 fov_factor = 1.0471976
+
+# The magazine of the 2 cm KwK 38: 10 rounds. Its number is below 256 for network games with the original.
+[items.255]
+record = "ammo"
+components = []
+name = "AMMO KwK 38"
+text = 31255
+model = "w_ammo"
+fpv_model = ""
+image = ""
+weight = 5.0
+size = 1
+team = "none"
+category = 0
+shell_sound = 0
+armed_sound = 0
+pouch = 0
+rounds = 10.0
+
+# The 2 cm KwK 38 in the turret of the Sd.Kfz. 222: the game's Flak 38 (46) with that magazine
+[items.364]
+record = "animated"
+components = ["projectile", "scope"]
+name = "2 cm KwK 38"
+text = 31364
+model = ""
+fpv_model = ""
+image = "wi_flak38"
+weight = 110.0
+size = 4
+team = "none"
+category = 0
+shell_sound = 0
+armed_sound = 40
+pouch = 0
+carry_mode = "fixed"
+behaviour = "fixed"
+attachment = "none"
+ammo_item = 255
+
+[items.364.projectile]
+unknown_0c = 1.0
+damage = 450.0
+shot_sound = 33
+attack_delay = 300.0
+effect = 38
+can_reload = true
+short_name = "kwk38"
+projectile_type = 0
+reload_sound = 37
+reload_time = 3500.0
+muzzle_velocity = 800.0
+ideal_range = 2000.0
+damage_falloff = 5.0
+aimed_dispersion = 0.5
+unknown_48 = 0.0
+fuse_time = 0
+unknown_50 = 1
+explosion_effect = 39
+explosion_sound = 2
+explosion_damage = 1400.0
+explosion_radius = 3.0
+
+[items.364.scope]
+aim_mode = "iron_sights"
+fov_factor = 1.0471976
