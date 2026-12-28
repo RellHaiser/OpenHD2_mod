@@ -12,7 +12,7 @@ into a `.4ds` are the same as for a weapon and are described in [Making weapons]
 The rule is the weapons': **the rig comes from a vehicle of the game, only the meshes are new.** Only V3 can write a rig of its own, and then every frame has to be one that the game knows. Seats, wheels, collision, smoke, lamps and cameras are frames
 with fixed names, and a vehicle without some of them is no vehicle for the game.
 
-V1 is tried: `tools/build_m1919.py` and `tools/build_m2hb.py` did it on two Jeeps. So is V2, on the US Jeep, the Citroën 11 and the Tigers ([Example](#example-the-us-jeep)).
+V1 is tried: `tools/build_m1919.py` and `tools/build_m2hb.py` did it on two Jeeps. So is V2, on the US Jeep, the Citroën 11, the Tigers and the Panzer III ([Example](#example-the-us-jeep)).
 V3 was done once, for the [Sd.Kfz. 222](#example-the-sdkfz-222-a-new-vehicle). What is here about the frames comes from the code of OpenHD2_game (`src/game/vehicle_*.cpp`, `src/game/car_*.cpp`) and from measuring 35 of the game's vehicles, each with its companions.
 
 - [The files](#the-files)
@@ -21,7 +21,7 @@ V3 was done once, for the [Sd.Kfz. 222](#example-the-sdkfz-222-a-new-vehicle). W
 - [Example: the US Jeep](#example-the-us-jeep)
 - [Example: the Citroën 11, a closed car](#example-the-citroën-11-a-closed-car)
 - [Example: the Sd.Kfz. 222, a new vehicle](#example-the-sdkfz-222-a-new-vehicle)
-- [Example: the Tigers, on tracks](#example-the-tigers-on-tracks)
+- [Example: the Tigers, on tracks](#example-the-tigers-on-tracks), and what the [Panzer III](#a-second-tank-the-panzer-iii) added
 - [The frames](#the-frames)
 - [Hit zones](#hit-zones), [how much armour](#how-much-armour)
 - [The wreck](#the-wreck)
@@ -246,6 +246,21 @@ and three people who are all seen.
   face from its front only, so the outside is no hindrance. `see_through` in `build_tiger.py` takes them out. In Blender the slit's glass (`LA_P20`, `LA_P21`) is opaque and hides the mistake: make it
   clear for these pictures.
 - **Far levels need the outline, not the parts.** Between sprocket and first road wheel one sees through a tank, and a level without the inner wheels has a bright hole there.
+
+### A second tank: the Panzer III
+
+`tools/build_panzer3.py` makes `mods/Panzer_III_E` with the Tiger's steps: it sets up `build_tiger.py` and `tiger_tracks.py` for its own parts, belt and texture, and writes only what differs.
+
+- **Find out which model the game means before measuring.** Its guns say more than its shape: item 51 is a 3.7 cm KwK 36, so the tank is an early one. Of these, six road wheels make it an Ausf. E or F.
+- **Wheels can get their real size and place** if their holders (`DWHL##`, `DWHR##`) go up by as much as the radius grows: then the tank stands as high as before. Speed and gears follow the largest wheel, here the sprocket, and that
+  one kept its size. The two sides need not be alike, so the belt is made for each side.
+- **A small wheel needs coarse steps in the belt round it.** With the Tiger's 9 degrees, two rows would lie within 5 cm of the middle of a wheel of 52 cm.
+- **One paint more than the game has is a new vehicle:** the winter tank is the grey one's rig under another name, with wreck, hit zones, shadow and shots (`_f01_00`, `_f02_00`) of its own.
+- **No plain boxes for parts that people stand beside.** The first version had blocks for the stops of the wheels' arms and for the doors' hinges, and they were the first thing to be noticed. A bracket
+  is two plates, a bottom and a rubber block; a hinge is a tube in seven pieces with three straps. All of them together are 7,000 vertices in the nearest level. The wreck, made from the second one, needs them too, simpler.
+- **`see_through` takes away only what is as near as the plate** (`reach`). Without a limit it also took the back of the headlamp, which people see who stand on the deck.
+- **The shadow can come from the model:** the farthest level's meshes, each under its frame's name, and a plain belt make a `.6ds` of 60 KB (`shadow` in `build_panzer3.py`).
+- **Blender's packing by outlines (`CONCAVE`) sometimes takes minutes** for the same parts that took seconds before. `j.PACK = 'CONVEX'` does not, for a few percent of the texture.
 
 ## The frames
 

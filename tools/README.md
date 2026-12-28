@@ -23,6 +23,7 @@ comments are in [OpenHD2_game](https://github.com/RellHaiser/OpenHD2_game).
 | `breda37_source.py`, `breda37_paint.py`, `build_breda37.py`, `add_breda37.py` | The Breda M37: its shape for Sculta, its paint, the guns with their shots and pictures, and its items |
 | `build_jeep.py`, `jeep_paint.py` | The US Jeep, the SAS Jeep's body (`--jeep sas`) and their wrecks; what is painted where |
 | `citroen_source.py`, `citroen_parts.py`, `citroen_paint.py`, `build_citroen.py` | The Citroën 11: its curves, its parts for Sculta, its paint, and the finished car with its wreck, on `build_jeep.py` |
+| `panzer3_source.py`, `panzer3_parts.py`, `panzer3_tracks.py`, `panzer3_paint.py`, `build_panzer3.py` | The Panzer III Ausf. E, in the same way: `--tank europe`, `desert` or `winter` (a new vehicle, with hit zones and shots of its own) |
 | `tiger_source.py`, `tiger_parts.py`, `tiger_tracks.py`, `tiger_paint.py`, `build_tiger.py` | The Tiger I: measures, parts, tracks, three paints, and the finished tanks on the game's rigs with their wrecks, hit zones and shadows (`--tank africa`, `europe` or `winter`) |
 | `sdkfz222_source.py`, `sdkfz222_parts.py`, `sdkfz222_paint.py`, `build_sdkfz222.py` | The Sd.Kfz. 222: its plates as planes, its parts, its paint, and the finished car with rig, wreck, hit zones, shadow and shots (`--car europe` or `africa`) |
 | `mk17_source.py`, `mk17_paint.py`, `build_mk17.py` | The twin .50 of the PT boats: its shape for Sculta, its paint and the icy tub, and the gun with its two shots and shadow, on the PaK 40's scripts |

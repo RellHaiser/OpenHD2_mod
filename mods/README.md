@@ -16,6 +16,7 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`Citroen_11`](Citroen_11) | New model for the game's Citroën 11 (Traction Avant), as built before the war, and its wreck | |
 | [`SdKfz_222`](SdKfz_222) | Light armoured car Sd.Kfz. 222 with a 2 cm KwK 38 and an MG 34, for Europe and for Africa: a new vehicle, for missions to place | 364 |
 | [`Tiger_I`](Tiger_I) | New models for the game's three Tigers, for Africa, Europe and the winter, and their wrecks | |
+| [`Panzer_III_E`](Panzer_III_E) | New model for the game's two Panzer IIIs, as an Ausf. E in grey and for the desert, and their wrecks; a third one under whitewash is a new vehicle, for missions to place | |
 | [`PaK40`](PaK40) | A new model for the game's 7.5 cm PaK 40, with its shot and its wreck | 259 |
 | [`leFH18_40`](leFH18_40) | 10.5 cm leFH 18/40 in place of the game's "17mm kanon", green and in the snow, with their shots and wrecks | 41 |
 | [`PT_Boat_Gun`](PT_Boat_Gun) | The twin .50 Browning on the Mark 17 mount for the PT boats of Arctic 3 and 4, in place of the game's "Browning M1919 Twin" | 35 |
@@ -37,7 +38,7 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`First_Person_Arms`](First_Person_Arms) | New arms and hands in first person, for every soldier | |
 
 They are made with the scripts in `tools` from the models in [`source_models`](../source_models), as `docs/Weapon_Pipeline.md` describes. Our own meshes and textures are on
-the rigs of the game's weapons. The Jeeps' and the Citroën's bodies and the Tigers are ours too, on the rigs of the game's vehicles. The Sd.Kfz. 222 has a rig of its own.
+the rigs of the game's weapons. The Jeeps' and the Citroën's bodies and the Tigers and Panzer IIIs are ours too, on the rigs of the game's vehicles. The Sd.Kfz. 222 has a rig of its own.
 
 ## Installing
 
@@ -65,4 +66,4 @@ The new pistols and submachine guns are not in the machine guns' tables. For the
 | `MG34_Tower` | `MG34_Ground` | `Arctic1_obj` |
 
 `mpmaplist.txt` lists these maps. Without them leave it out, or the game offers maps that are not there.
-The folders `Test_Range` in `M1919`, `M2HB`, `BredaM37`, `Type92` and `SdKfz_222` need nothing else: the game takes the rest of its Tutorial from its archives. `Tiger_I`'s is Africa 5 instead. Use one at a time, and remove it after testing.
+The folders `Test_Range` in `M1919`, `M2HB`, `BredaM37`, `Type92` and `SdKfz_222` need nothing else: the game takes the rest of its Tutorial from its archives. Those of `Tiger_I` and `Panzer_III_E` are Africa 5 instead. Use one at a time, and remove it after testing.

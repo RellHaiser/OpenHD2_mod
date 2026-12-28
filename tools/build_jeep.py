@@ -77,6 +77,7 @@ LAST = {0: 'Box02__bolts WHEEL__lugs WHEEL__nuts telo__ribs telo__gauges telo__d
            'Kondenz00__hose kanyst13__tray kanyst15__tray '
            'Line40__flange Line43__flange SWHEEL__column Box02__horns Line44__pan Loft12__pan'}
 LAST = {p: k for k, names in LAST.items() for p in names.split()}
+PACK = 'CONCAVE'                         # 'CONVEX' uses a little less of the texture, but never takes minutes
 ROUND = ('WHEEL__lugs',)                  # no sharp edges: vertices that share their normal are shared
 # Texels for a metre, against the others'
 TEXELS = {'telo__gauges': 2.4, 'telo__compass': 2.4, 'telo__plates': 2.4, 'telo__dash': 1.5, 'telo__grille': 1.25, 'Object03__bonnet': 1.2, 'SWHEEL__rim': 1.4,
@@ -236,7 +237,7 @@ def layout(o, margin):
     for p, t in zip(o.data.polygons, [v.value for v in o.data.attributes['texels'].data]):
         for l in p.loop_indices:
             uv[l].uv *= t
-    edit(lambda: bpy.ops.uv.pack_islands(rotate=True, margin_method='FRACTION', margin=margin, shape_method='CONCAVE'))
+    edit(lambda: bpy.ops.uv.pack_islands(rotate=True, margin_method='FRACTION', margin=margin, shape_method=PACK))
 
 
 def round_about(o, axis, ring=0.0):
