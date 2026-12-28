@@ -1,10 +1,11 @@
 """Checks a weapon's .4ds model against what the game looks for (docs/Weapon_Pipeline.md).
 
-    python tools/weapon_check.py MODEL.4ds [MODEL.4ds ...] [--as world|fpv|seat]
+    python tools/weapon_check.py MODEL.4ds [MODEL.4ds ...] [--as world|fpv|seat|wreck]
                                  [--anim FILE.5ds ...] [--maps DIR ...] [--max-verts 30000]
 
 The kind is guessed from the frames: "BARREL<seat>_<n>" makes a seat weapon (static gun, vehicle),
-"fpv_weapon" a first-person model, anything else the model a soldier carries.
+"fpv_weapon" a first-person model, anything else the model a soldier carries. C<model>.4ds beside <model>.4ds is
+a static gun's wreck, and is compared with it (a vehicle's: tools/vehicle_check.py).
 --anim lists the animation's tracks that find no frame, and the parts it cannot reach.
 A static gun is also looked at from its cameraFPV, with the game's cut-off at 0.1 m.
 --maps looks for the textures there. Exit code 1 when a model has an ERROR: something the game
@@ -125,7 +126,7 @@ class Checker:
         if len(self.stem) > ITEM_NAME_LENGTH:
             self.error('"%s" is longer than the %d characters items.sav keeps' % (self.stem, ITEM_NAME_LENGTH))
 
-    # ---- the three kinds -------------------------------------------------------------------
+    # ---- the four kinds -------------------------------------------------------------------
 
     def world(self):
         self.item_name()
@@ -195,6 +196,28 @@ class Checker:
             for f in self.frames:
                 if f['type'] == h.FRAME_DUMMY and f['name'].lower().startswith('camerafpv'):
                     self.cut_open(f['name'])
+
+    def wreck(self):
+        """The game takes a wreck's meshes and rotations by name and leaves each part where the intact gun has it (C_StaticWeapon::CopyPart)."""
+        path = os.path.join(os.path.dirname(self.path), self.stem[1:] + '.4ds')
+        if not os.path.exists(path):
+            self.warn('no %s beside it to compare it with' % os.path.basename(path))
+            return
+        gun = Checker(path)
+        mine = {f['name'].lower(): (f, at) for f, at in zip(self.frames, self.places())}
+        for f, (axes, at) in zip(gun.frames, gun.places()):
+            if f['type'] != h.FRAME_VISUAL or not f.get('lods'):
+                continue
+            if f['name'].lower() not in mine:
+                self.warn('no part "%s": the gun\'s stays, unburnt' % f['name'])
+                continue
+            where = mine.pop(f['name'].lower())[1][1]
+            off = math.dist(where, at)
+            if off > 0.02:
+                self.warn('"%s" is shown %.2f m from its place in this file: the game takes only mesh and rotation' % (f['name'], off))
+        for f, _ in mine.values():
+            if f['type'] == h.FRAME_VISUAL:
+                self.warn('"%s" is never shown: the gun has no part of that name' % f['name'])
 
     def places(self):
         """Of each frame: its axes and its position in the model."""
@@ -328,7 +351,7 @@ class Checker:
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('models', nargs='+')
-    ap.add_argument('--as', dest='kind', choices=('world', 'fpv', 'seat'))
+    ap.add_argument('--as', dest='kind', choices=('world', 'fpv', 'seat', 'wreck'))
     ap.add_argument('--anim', nargs='+', default=[])
     ap.add_argument('--maps', nargs='+', default=[])
     ap.add_argument('--max-verts', type=int, default=VERTEX_CAP)
@@ -337,7 +360,8 @@ def main():
     failed = False
     for path in a.models:
         c = Checker(path)
-        kind = a.kind or ('seat' if c.find('BARREL??_??*', VIS) else 'fpv' if c.find('fpv_weapon', VIS) else 'world')
+        intact = c.stem[:1].lower() == 'c' and os.path.exists(os.path.join(os.path.dirname(path), c.stem[1:] + '.4ds'))
+        kind = a.kind or ('wreck' if intact else 'seat' if c.find('BARREL??_??*', VIS) else 'fpv' if c.find('fpv_weapon', VIS) else 'world')
         c.common(a.max_verts, a.maps)
         getattr(c, kind)()
         for anim in a.anim:

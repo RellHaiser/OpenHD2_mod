@@ -22,6 +22,7 @@ the inventory's picture, on the Degtyarev's rig. It runs in Blender without the 
 what is different about the gun: a second weapon of a kind needs a page of numbers, not another script.
 `tools/build_m1919.py` is the example of A2 with a vehicle: the game's Browning on its tripod, and the one on the SAS Jeep ([A gun on a vehicle](#a-gun-on-a-vehicle)).
 `tools/build_m2hb.py` adds a gun to a vehicle that had none, and a second one to the SAS Jeep.
+`tools/build_pak40.py` is A2 for a gun on wheels, the PaK 40. Its shape and its lower levels come from one script (`tools/pak40_source.py`), and its paint is made in Blender.
 
 Much of the advice on textures, checks and grips comes from Readher's remakes of the Colt M1911A1, the Parabellum P08 and the Tokarev TT-33. The scripts made
 for them are in `tools/` too, and take a weapon from a description in Python to finished models: [With the scripts](#with-the-scripts). The steps below also say
@@ -43,7 +44,7 @@ what they do, so that it can be done by hand.
 
 | | Limit | Where it comes from |
 |---|---|---|
-| Vertices, nearest level of the whole model | **30,000 at most, 18,000 for a pistol or submachine gun** | Our own rule |
+| Vertices, nearest level of the whole model | **30,000 at most, 18,000 for a pistol or submachine gun, 60,000 for an anti-tank gun** (`--max-verts` of `weapon_check.py`) | Our own rule |
 | Vertices in one mesh level | 65,535 | `.4ds`: 16-bit indices |
 | Levels of detail | 10 a mesh | The engine |
 | Materials in one mesh level | 255 | `.4ds` |
@@ -68,6 +69,7 @@ serrations, hammer or bolt, trigger guard, muzzle, the edges of the grips. Keep 
 | … beyond 25 m | | 100 to 130 triangles | pistols 104 to 132 |
 | Static or vehicle gun, nearest level | 1,070 to 2,880 vertices | up to 25,000, 30,000 at most | MG 34 on its Lafette 17,942, up to 6 m; M1919A4 on its tripod 24,491, on the Jeep 27,098 |
 | … next levels | | about a half, an eighth and a twentieth of it | 8,546 up to 15 m, 2,209 up to 32 m, 774 beyond |
+| Anti-tank gun | 6,539 vertices | up to 60,000, 75,000 at most | PaK 40 51,950 up to 8 m, 29,864 up to 20 m, 12,559 up to 45 m, 5,899 up to 110 m, 1,063 beyond |
 
 Every soldier in view draws a carried model, while only one first-person model is ever drawn: spend the vertices and the texture there. A static gun is
 its own first-person model, so its nearest level may be fine and the next must be coarser.
@@ -109,6 +111,9 @@ each has to be an object of its own. Then:
 - Look at it from six sides without a texture, and let [Hullyeah](#hullyeah) inspect it, before any time goes into the texture.
 - Keep the high-detail model: the levels and the texture are made from it.
 
+In Sculta: `revolve` closes an outline to the axis, so repeat the first point for a ring; bodies whose faces only touch cannot be joined, so let them overlap or keep them
+apart; a hole must lie wholly inside its outline.
+
 ### 3. Prepare it in Blender
 
 1. Import the `.glb`. Turn it so that the **muzzle points to Blender's +Y** and the top to +Z, and apply rotation and scale. Blender's +Y is
@@ -118,6 +123,7 @@ each has to be an object of its own. Then:
 4. Make the lower levels, closed simple shapes without holes. Which way depends on the model:
    - **Made in Sculta:** best written in the model's own script, as solid shapes with fewer details for each level. Decimating the detailed mesh as it is
      does not work: its edges are split and its walls thin, and it falls into shards.
+     At the farthest level make plain shapes of their own for the whole gun: simplifying the PaK 40 to 1,000 vertices tore it to pieces (`far` in `tools/pak40_source.py`).
    - **Quickest, for any model:** Hullyeah's `weld`, `voxel_remesh` and `decimate` in one command ([Hullyeah](#hullyeah)).
    - **In Blender, a long gun or one of many separate pieces:** Decimate alone stops early (the MG 34 at 867 triangles, for a target of 190). Join the pieces into one
      closed shape first (Blender's Remesh, voxels of 5 mm) and decimate that. Thin sheet, such as a drum's shell, is torn by it: take its convex
@@ -404,7 +410,8 @@ Only `fpv_weapon`, its **direct** children and `magazine` are animated: a part b
 - **Properties of the barrel:** the item, the limits in degrees, and the turning speed in degrees a second (`hs` to the sides, `vs` up and
   down). A limit that is left out is no limit.
 - **The item decides the gunner's pose:** the game takes it from the weapon component's projectile type, 0 for the MG 42's gunner, 1 for the
-  Browning's and the Type 97's. With 2, as the tank's MG 34 and all carried weapons have, there is none. So a new gun's item is a copy of the
+  Browning's and the Type 97's. With 2, as the PaK 40, the tank's MG 34 and all carried weapons have, there is none: he crouches as in `!drep1.5DS` at every aim, and only
+  his hands follow `LWS` and `RWS`. **Look the item up before you fit seat and grips.** So a new gun's item is a copy of the
   mounted MG 42 (33) or Browning (34) with its own name, picture, sounds and ammunition: `tools/add_mounted_mg34.py`.
 - **First person shows this same model** from `cameraFPV`, so its nearest level is seen as close as a carried weapon's. With the camera on the
   line of the gun's own sights it needs no `VIEWNN`. In first person a shot goes along the `SHDUM`, so the line of the sights must be parallel to
@@ -437,6 +444,12 @@ Only `fpv_weapon`, its **direct** children and `magazine` are animated: a part b
 - **Files that go with it:** `<model>_fNN_MM.5DS` (a shot: the game plays it on the whole model, so it also moves the belt and the camera; the
   stock `.4ds` of the same name is only what it was made with), `C<model>` (destroyed; the MG 42 has none), `s<model>` (shadow; none either), and
   for a vehicle `DM<model>` (damage zones). A model with a new name needs its own. `tools/build_shadows.py` makes shadows.
+- **The wreck of a static gun** gives the game only meshes and rotations, by the parts' names. Each part stays where the intact gun has it, and keeps the aim
+  (`C_StaticWeapon::CopyPart`). So place the wreck's frames exactly as the gun's and put what fell off or sank into the mesh. A part that the wreck lacks stays unburnt: give what is gone a
+  tiny mesh (`burnt_away` in `tools/build_m1919.py`). The PaK 40's first wreck had places of its own and looked right in every viewer, but would have been scattered in the game, by up to a metre.
+  `weapon_check.py` compares a wreck with the gun beside it.
+- **A gun with a shield:** move the barrel through all its angles and its whole recoil against shield and carriage. The PaK 40's needed a taller slot, and a shutter on the
+  cradle that closes it.
 - **Clearance:** `tools/gun_clearance.py` finds the angles at which gun, mount and vehicle touch. It is slow with more than a few thousand triangles;
   `BVHTree.overlap` in Blender does the same for a detailed gun in seconds.
 - **The model must reach the ground.** The game keeps soldiers out of one box about all meshes of a static gun (`GetWeaponBox` in [`src/game/static_weapon.cpp`](https://github.com/RellHaiser/OpenHD2_game/blob/main/src/game/static_weapon.cpp)). A gunner
@@ -661,7 +674,7 @@ Begin with the meshes on a donor (A1), before any table is changed: if that look
 ## What is not known yet
 
 - Tried so far: 23,000 to 28,000 vertices with textures of 2048×2048 (the MG 34s and MG 42s) in the original game; the M1919A4 too, on its tripod and on the Jeep, and about 11,000 with 2048×2048 (Readher's
-  pistols) in OpenHD2.
+  pistols) in OpenHD2. The PaK 40 with 52,000 vertices and four textures of 2048×2048 on its nearest level.
 - Hullyeah's lower levels were made for three models, but none has been textured and seen in the game.
 - Readher's scripts were run from the shape to the checked models with a simple trial pistol, in Blender 4.1. How the three pistols were built with them is not in
   this repository.
