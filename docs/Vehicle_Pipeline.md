@@ -322,6 +322,18 @@ and three people who are all seen.
   `pressed` lays it out.
 - **Draft first:** `--draft` makes textures of half the size, less tightly packed, in under a minute. When only one paint or one stage is built again, the others' textures no longer fit the new layout: build all before looking at them.
 
+### Six of a kind: the Kübelwagen
+
+`tools/build_kuebel.py` makes `mods/Kuebelwagen`: the game's six cars, grey, desert and winter with the top up, grey, desert and Russian with it folded. It goes by the Opel's steps.
+
+- **Lay the parts out close together, not far apart.** The parts that move or that only some cars have stand beside each other while the textures are made. With 50 m between them the last stood at 550 m, where coordinates are too coarse:
+  seams stayed open, and the folded top had hard edges that nobody had made. `AWAY` is 10 m here.
+- **A thin part that lies on a sheet needs no back.** The ribs pressed into doors and sides are flattened onto the texture front and back together, and the back, which lies on the sheet and is always dark, turned some fronts black.
+  `fronts` takes the backs away first.
+- **Look at the picture on the game's panes.** The door windows of two of the cars have a frame painted on their glass, for a body without one. On a modelled frame it is a second one with a gap between. `assembled` gives all panes the
+  windscreen's glass.
+- **A long soft roll wants a layout of its own.** `unwrap()` folded the rolled-up canvas over itself. `unrolled` lays it out by the way round the car and the angle about its middle.
+
 ## The frames
 
 Capitals do not matter where the game looks for a frame, but they do in `DWHL`, `DWHR`, `BODYCOL`, `SPECCOLL` and in every property. Write everything as here.
