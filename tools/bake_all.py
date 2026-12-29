@@ -43,6 +43,7 @@ JOBS.update({"kn_" + v: ("guns/knives/knives.py", "kn_" + v, {"KNIFE": v}) for v
 JOBS["t100"] = ("guns/japan/type100.py", "t100", {})
 JOBS["t99"] = ("guns/japan/type99.py", "t99", {})
 JOBS["b38"] = ("guns/beretta/beretta.py", "b38", {}); JOBS["car"] = ("guns/carcano/carcano.py", "car", {}); JOBS["carsn"] = ("guns/carcano/carcano.py", "carsn", {"CAR_VARIANT": "amigues"})
+JOBS["b30"] = ("guns/breda30/breda30.py", "b30", {})
 
 
 def shapes(job):

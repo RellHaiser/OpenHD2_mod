@@ -733,6 +733,120 @@ explosion_radius = 3.0
 aim_mode = "iron_sights"
 fov_factor = 1.0471976
 
+# The shell of the 5 cm guns of the Panzer III Ausf. J. Its number is below 256 for network games with the original.
+[items.207]
+record = "ammo"
+components = []
+name = "AMMO 5 cm KwK"
+text = 31207
+model = "w_ammo"
+fpv_model = ""
+image = "ii_tankptrn"
+weight = 4.0
+size = 0
+team = "none"
+category = 0
+shell_sound = 0
+armed_sound = 0
+pouch = 0
+rounds = 1.0
+
+# The short 5 cm gun of the Ausf. J: the game's KwK 36 (Panzer) (51) with that shell and a hit of its own
+[items.365]
+record = "animated"
+components = ["projectile", "scope"]
+name = "5 cm KwK 38 L/42"
+text = 31365
+model = ""
+fpv_model = ""
+image = "wi_tank"
+weight = 1.0
+size = 4
+team = "none"
+category = 0
+shell_sound = 0
+armed_sound = 0
+pouch = 0
+carry_mode = "fixed"
+behaviour = "fixed"
+attachment = "none"
+ammo_item = 207
+
+[items.365.projectile]
+unknown_0c = 1.0
+damage = 99.0
+shot_sound = 38
+attack_delay = 5000.0
+effect = 80
+can_reload = true
+short_name = "kwk5k"
+projectile_type = 2
+reload_sound = 59
+reload_time = 5500.0
+muzzle_velocity = 250.0
+ideal_range = 1000.0
+damage_falloff = 5.0
+aimed_dispersion = 0.5
+unknown_48 = 0.0
+fuse_time = 0
+unknown_50 = 1
+explosion_effect = 43
+explosion_sound = 2
+explosion_damage = 3250.0
+explosion_radius = 6.0
+
+[items.365.scope]
+aim_mode = "iron_sights"
+fov_factor = 1.0471976
+
+# The long 5 cm gun of the Ausf. J in the desert
+[items.366]
+record = "animated"
+components = ["projectile", "scope"]
+name = "5 cm KwK 39 L/60"
+text = 31366
+model = ""
+fpv_model = ""
+image = "wi_tank"
+weight = 1.0
+size = 4
+team = "none"
+category = 0
+shell_sound = 0
+armed_sound = 0
+pouch = 0
+carry_mode = "fixed"
+behaviour = "fixed"
+attachment = "none"
+ammo_item = 207
+
+[items.366.projectile]
+unknown_0c = 1.0
+damage = 99.0
+shot_sound = 38
+attack_delay = 5000.0
+effect = 80
+can_reload = true
+short_name = "kwk5l"
+projectile_type = 2
+reload_sound = 59
+reload_time = 5500.0
+muzzle_velocity = 300.0
+ideal_range = 1000.0
+damage_falloff = 5.0
+aimed_dispersion = 0.5
+unknown_48 = 0.0
+fuse_time = 0
+unknown_50 = 1
+explosion_effect = 43
+explosion_sound = 2
+explosion_damage = 3400.0
+explosion_radius = 6.0
+
+[items.366.scope]
+aim_mode = "iron_sights"
+fov_factor = 1.0471976
+
 [items.436]
 record = "animated"
 components = ["firearm", "scope"]
@@ -1365,6 +1479,71 @@ unknown_58 = 6.0
 aim_mode = "k98"
 fov_factor = 0.29670596
 
+# --- the carried Breda Mod. 30 and its chargers of 20 (mods/Breda30) ---
+
+[items.438]
+record = "animated"
+components = ["firearm", "scope"]
+name = "Breda Mod. 30"
+text = 31438
+model = "w_breda30"
+fpv_model = "w_breda30FPV"
+image = "wi_it-breda30"
+weight = 10.6
+size = 2
+team = "axis"
+category = 7
+shell_sound = 0
+armed_sound = 40
+pouch = 0
+carry_mode = "lmg"
+behaviour = "lmg"
+attachment = "none"
+ammo_item = 439
+holster_slot = 5                # as the long guns of the original; without it, items after 238 are worn nowhere
+
+[items.438.firearm]
+unknown_0c = 1.0
+damage = 450.0
+shot_sound = 39
+attack_delay = 125.0
+effect = 65
+can_reload = true
+unknown_24 = 0
+projectile_type = 2
+reload_sound = 120
+reload_time = 4900.0
+muzzle_velocity = 618.0
+ideal_range = 75.0
+damage_falloff = 2.0
+aimed_dispersion = 0.27
+unknown_44 = 0.004
+last_shot_sound = -1
+bolt_sound = -1
+short_name = "Breda30"
+unknown_58 = 1.0
+
+[items.438.scope]
+aim_mode = "iron_sights"
+fov_factor = 1.0471976
+front_sight = 0.860             # metres from the eye to the front sight's tip, aimed (the option "Aimed weapon tilt")
+
+[items.439]
+record = "ammo"
+components = []
+name = "AMMO Breda 30"
+text = 31439
+model = "w_ammo"
+fpv_model = ""
+image = "ii_it-breda30-m"
+weight = 0.6
+size = 0
+team = "axis"
+category = 9
+shell_sound = 0
+armed_sound = 0
+pouch = 1
+rounds = 20.0
 
 # --- the new grenades (mods/New_Grenades) ---
 

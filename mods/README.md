@@ -11,14 +11,19 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`M1919`](M1919) | Browning M1919A4: the game's on its tripod and on the SAS Jeep, and two more for missions to place | 34 |
 | [`M2HB`](M2HB) | Browning M2HB: three on the M3 tripod, one on the US Jeep (needs the maps of `US_Jeep`), one on the SAS Jeep beside the M1919A4; for missions to place | 36 |
 | [`BredaM37`](BredaM37) | Breda M37, the Italian heavy machine gun, on its tripod in three heights, for missions to place | 363 |
+| [`Breda30`](Breda30) | Breda Mod. 30, the Italian light machine gun, carried, with a reload and a reload sound of its own | 438 |
 | [`Type92`](Type92) | New models for the game's Japanese Type 92 (its "Type 97"), on the tripod and in the bunkers of Burma | 30 |
 | [`US_Jeep`](US_Jeep) | New model for the game's US Jeep without a gun, and its wreck | |
 | [`Citroen_11`](Citroen_11) | New model for the game's Citroën 11 (Traction Avant), as built before the war, and its wreck | |
 | [`SdKfz_222`](SdKfz_222) | Light armoured car Sd.Kfz. 222 with a 2 cm KwK 38 and an MG 34, for Europe and for Africa: a new vehicle, for missions to place | 364 |
 | [`Tiger_I`](Tiger_I) | New models for the game's three Tigers, for Africa, Europe and the winter, and their wrecks | |
+| [`Panzer_III_E`](Panzer_III_E) | New model for the game's two Panzer IIIs, as an Ausf. E in grey and for the desert, and their wrecks; a third one under whitewash is a new vehicle, for missions to place | |
+| [`Panzer_III_J`](Panzer_III_J) | Panzer III Ausf. J, in grey and under whitewash with the 5 cm gun L/42, for the desert with the long L/60, and their wrecks: three new vehicles, for missions to place | 365, 366 |
 | [`PaK40`](PaK40) | A new model for the game's 7.5 cm PaK 40, with its shot and its wreck | 259 |
 | [`leFH18_40`](leFH18_40) | 10.5 cm leFH 18/40 in place of the game's "17mm kanon", green and in the snow, with their shots and wrecks | 41 |
 | [`PT_Boat_Gun`](PT_Boat_Gun) | The twin .50 Browning on the Mark 17 mount for the PT boats of Arctic 3 and 4, in place of the game's "Browning M1919 Twin" | 35 |
+| [`Flak38`](Flak38) | A new model for the game's 2 cm Flak 38, in sand yellow and in grey, and a third one for the snow, with their shots and wrecks | 46 |
+| [`Flakvierling38`](Flakvierling38) | A new model for the game's 2 cm Flakvierling 38, and three more on their three feet, in sand yellow, grey and for the snow, with their shots and wrecks | 47 |
 | [`Pistols`](Pistols) | New models for the game's M1911A1, TT-33, P08s, Enfield No.2, Nambu Type 14 and Webley signal pistol | the game's |
 | [`New_Pistols`](New_Pistols) | Beretta M1934, Walther P38, Browning Hi-Power, Modèle 1935 A | 411, 413, 415, 421 |
 | [`Submachine_Guns`](Submachine_Guns) | New models for the game's MP 40, M1A1 Thompson, Sten Mk 2 and Mk 2(S), PPSh-41, PPS-43 | the game's |
@@ -37,7 +42,7 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`First_Person_Arms`](First_Person_Arms) | New arms and hands in first person, for every soldier | |
 
 They are made with the scripts in `tools` from the models in [`source_models`](../source_models), as `docs/Weapon_Pipeline.md` describes. Our own meshes and textures are on
-the rigs of the game's weapons. The Jeeps' and the Citroën's bodies and the Tigers are ours too, on the rigs of the game's vehicles. The Sd.Kfz. 222 has a rig of its own.
+the rigs of the game's weapons. The Jeeps' and the Citroën's bodies and the Tigers and Panzer IIIs are ours too, on the rigs of the game's vehicles. The Sd.Kfz. 222 has a rig of its own.
 
 ## Installing
 
@@ -46,11 +51,12 @@ In multiplayer everyone needs the same item table.
 
 **The tables replace each other.** `Tables/items.sav`, `Tables/FpvAnims.sav` and `mpmaplist.txt` are whole files. The item table is HD2_ItemMod_NWM's with our guns added,
 the map list is the game's own with ours. `MG42/Tables_ItemMod_NWM/FpvAnims.sav` is for that mod, `MG42/Tables/FpvAnims.sav` for the game without it. With more than one of these mods take
-`SdKfz_222`'s `items.sav`, which has the items of all of them, and the MG 42's `FpvAnims.sav`. OpenHD2 reads `Tables/OpenHD2/items.toml` instead, where `SdKfz_222`'s is the complete one too.
+`Panzer_III_J`'s `items.sav`, which has the items of all of them, and the MG 42's `FpvAnims.sav`. OpenHD2 reads `Tables/OpenHD2/items.toml` instead, where `Panzer_III_J`'s is the complete one too.
 
 The new pistols and submachine guns are not in the machine guns' tables. For the machine guns and the new pistols together take `items.toml` and `FpvAnims.sav` from
-`New_Pistols/Tables_with_MGs`; for the new submachine guns with either or both, from `New_Submachine_Guns/Tables_with_MGs_and_pistols`. `PaK40`, `leFH18_40`, `PT_Boat_Gun`, `Type92`, `Pistols`, `Submachine_Guns` and
-`First_Person_Arms` have no tables, nor have `Knives`, `Grenades`, `Explosives` and `Launchers`. `mods/Tables_All` has `items.toml` and `FpvAnims.sav` for all of them together, with the rifles, light machine guns and new grenades.
+`New_Pistols/Tables_with_MGs`; for the new submachine guns with either or both, from `New_Submachine_Guns/Tables_with_MGs_and_pistols`. `PaK40`, `leFH18_40`, `PT_Boat_Gun`, `Flak38`, `Flakvierling38`, `Type92`, `Pistols`, `Submachine_Guns` and
+`First_Person_Arms` have no tables, nor have `Knives`, `Grenades`, `Explosives` and `Launchers`. `mods/Tables_All` has `items.toml`, `sounds.toml` and `FpvAnims.sav` for all of them together, with the rifles, light machine guns and new grenades.
+`Breda30`'s `items.sav`, `FpvAnims.sav` and `items.toml` have the machine guns' items and its own. It also needs its `sounds.toml` (OpenHD2) or `IngameSounds.def` (the original game).
 
 ## The test maps
 
@@ -65,4 +71,4 @@ The new pistols and submachine guns are not in the machine guns' tables. For the
 | `MG34_Tower` | `MG34_Ground` | `Arctic1_obj` |
 
 `mpmaplist.txt` lists these maps. Without them leave it out, or the game offers maps that are not there.
-The folders `Test_Range` in `M1919`, `M2HB`, `BredaM37`, `Type92` and `SdKfz_222` need nothing else: the game takes the rest of its Tutorial from its archives. `Tiger_I`'s is Africa 5 instead. Use one at a time, and remove it after testing.
+The folders `Test_Range` in `M1919`, `M2HB`, `BredaM37`, `Type92` and `SdKfz_222` need nothing else: the game takes the rest of its Tutorial from its archives. Those of `Tiger_I`, `Panzer_III_E` and `Panzer_III_J` are Africa 5 instead. Use one at a time, and remove it after testing.

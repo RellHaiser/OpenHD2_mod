@@ -12,7 +12,7 @@ into a `.4ds` are the same as for a weapon and are described in [Making weapons]
 The rule is the weapons': **the rig comes from a vehicle of the game, only the meshes are new.** Only V3 can write a rig of its own, and then every frame has to be one that the game knows. Seats, wheels, collision, smoke, lamps and cameras are frames
 with fixed names, and a vehicle without some of them is no vehicle for the game.
 
-V1 is tried: `tools/build_m1919.py` and `tools/build_m2hb.py` did it on two Jeeps. So is V2, on the US Jeep, the Citroën 11 and the Tigers ([Example](#example-the-us-jeep)).
+V1 is tried: `tools/build_m1919.py` and `tools/build_m2hb.py` did it on two Jeeps. So is V2, on the US Jeep, the Citroën 11, the Tigers and the Panzer IIIs ([Example](#example-the-us-jeep)).
 V3 was done once, for the [Sd.Kfz. 222](#example-the-sdkfz-222-a-new-vehicle). What is here about the frames comes from the code of OpenHD2_game (`src/game/vehicle_*.cpp`, `src/game/car_*.cpp`) and from measuring 35 of the game's vehicles, each with its companions.
 
 - [The files](#the-files)
@@ -21,7 +21,7 @@ V3 was done once, for the [Sd.Kfz. 222](#example-the-sdkfz-222-a-new-vehicle). W
 - [Example: the US Jeep](#example-the-us-jeep)
 - [Example: the Citroën 11, a closed car](#example-the-citroën-11-a-closed-car)
 - [Example: the Sd.Kfz. 222, a new vehicle](#example-the-sdkfz-222-a-new-vehicle)
-- [Example: the Tigers, on tracks](#example-the-tigers-on-tracks)
+- [Example: the Tigers, on tracks](#example-the-tigers-on-tracks), and what the [Panzer III](#a-second-tank-the-panzer-iii) and its [later version](#a-later-version-of-a-tank-the-panzer-iii-ausf-j) added
 - [The frames](#the-frames)
 - [Hit zones](#hit-zones), [how much armour](#how-much-armour)
 - [The wreck](#the-wreck)
@@ -50,9 +50,9 @@ For a vehicle `la_x`:
 
 | Whole vehicle, nearest level | The game's own | Suggested |
 |---|---|---|
-| Car | 2,200 to 3,000 vertices | up to 20,000 |
-| Lorry, half-track | 3,000 to 5,200 | up to 25,000 |
-| Tank | 3,200 to 6,600 | up to 30,000 |
+| Car | 2,200 to 3,000 vertices | up to 40,000 |
+| Lorry, half-track | 3,000 to 5,200 | up to 50,000 |
+| Tank | 3,200 to 6,600 | up to 60,000 |
 | Each large gun on it | 2,700 to 2,900 (SAS Jeep, Opel with flak) | as a [mounted gun](Weapon_Pipeline.md#limits): up to 25,000, 30,000 at most |
 | Wreck | 1,700 to 5,300 | up to 8,000 without its guns |
 | Hit zones | 100 to 350 | the same: boxes |
@@ -247,6 +247,42 @@ and three people who are all seen.
   clear for these pictures.
 - **Far levels need the outline, not the parts.** Between sprocket and first road wheel one sees through a tank, and a level without the inner wheels has a bright hole there.
 
+### A second tank: the Panzer III
+
+`tools/build_panzer3.py` makes `mods/Panzer_III_E` with the Tiger's steps: it sets up `build_tiger.py` and `tiger_tracks.py` for its own parts, belt and texture, and writes only what differs.
+
+- **Find out which model the game means before measuring.** Its guns say more than its shape: item 51 is a 3.7 cm KwK 36, so the tank is an early one. Of these, six road wheels make it an Ausf. E or F.
+- **Wheels can get their real size and place** if their holders (`DWHL##`, `DWHR##`) go up by as much as the radius grows: then the tank stands as high as before. Speed and gears follow the largest wheel, here the sprocket, and that
+  one kept its size. The two sides need not be alike, so the belt is made for each side.
+- **A small wheel needs coarse steps in the belt round it.** With the Tiger's 9 degrees, two rows would lie within 5 cm of the middle of a wheel of 52 cm.
+- **One paint more than the game has is a new vehicle:** the winter tank is the grey one's rig under another name, with wreck, hit zones, shadow and shots (`_f01_00`, `_f02_00`) of its own.
+- **No plain boxes for parts that people stand beside.** The first version had blocks for the stops of the wheels' arms and for the doors' hinges, and they were the first thing to be noticed. A bracket
+  is two plates, a bottom and a rubber block; a hinge is a tube in seven pieces with three straps. All of them together are 7,000 vertices in the nearest level. The wreck, made from the second one, needs them too, simpler.
+- **`see_through` takes away only what is as near as the plate** (`reach`). Without a limit it also took the back of the headlamp, which people see who stand on the deck.
+- **The shadow can come from the model:** the farthest level's meshes, each under its frame's name, and a plain belt make a `.6ds` of 60 KB (`shadow` in `build_panzer3.py`).
+- **Blender's packing by outlines (`CONCAVE`) sometimes takes minutes** for the same parts that took seconds before. `j.PACK = 'CONVEX'` does not, for a few percent of the texture.
+
+### A later version of a tank: the Panzer III Ausf. J
+
+`tools/build_panzer3j.py` makes `mods/Panzer_III_J`: `build_panzer3.py` with other parts, belt, paint, places and hit zones. It has nearly all of the 60,000 vertices.
+
+- **Take the measures out of photographs.** Three good ones of tanks of the same version are enough: the places of known things (wheels, whose size and distance are in every book) give each camera, and then a point seen in two pictures
+  has its place in the tank. The mean error was 3 to 4 pixels of 3,840. A turret that is turned, or a tank put together from two versions, spoils it.
+- **Then look through the same cameras.** The model beside the photograph from the same place shows at once what is too long, too high or missing.
+- **Count the vertices the game gets, not the source's.** A vertex is stored once for each normal and each place in the texture it has. The first version had 109,000, and most of what was too much was not detail:
+  - *Bolts:* 42 vertices each, and 13 when they share their normals (`ROUND`) and have one flat piece of the texture (`face_on`).
+  - *Edges:* with `SHARP` at 61 degrees instead of 38, bevels and round things of ten sides or less share their normals. Plates have to stay flat, so they are in `FLAT`.
+  - *Seams:* wheels, cupola and caps as one round piece (`dome`), rods and brackets seen from one side (`face_on`).
+  - *A road wheel is there twelve times.* What its inner discs hide is worth more elsewhere.
+- **Every face needs some room in the texture.** A face seen exactly from its edge has none, and Blender's packing then asks for 100 GB and stops. `face_on` draws what lies deeper a little wider.
+- **Big plates get a layout by their planes** (`planes`). Sculta's `unwrap` with a wide angle puts several into one piece and stretches them, which shows as stripes in the paint.
+- **Look straight from the side at every part that moves.** The mantlet's shield hung free in front of the turret with daylight behind it, which showed in the game but not in the pictures from ahead. The inner mantlet (`Celo_veze01__inner`)
+  belongs to the gun and reaches from inside the turret to the shield, so it stays closed from the lowest to the highest elevation (`down` and `up` in the barrel's parameters). Look at all of them, on every level.
+- **A higher hull moves more than itself:** the turret with guns and cameras, the driver's eye, the bow gun, the exhausts and the hit zones (`rebuilt` and `zones`). `CENTRE`, `BODYCOLB`, `SPECCOLL` and the wheels' heights stay, so it drives as before.
+- **Another gun is another item.** `tools/add_kwk5cm.py` copies the game's tank gun (51) twice, with a hit and a speed for the short and for the long 5 cm gun, and its shell once. The number goes into `itemid` of the barrel (`rebuilt`).
+  The shell has to be below 256, where the mods have used up what the game leaves free: 207 is a flamethrower's tank in the game's own table, which no gun shoots and none of its missions holds (all `items.dat` were searched).
+  A vehicle placed from another one's place in a mission keeps that one's shells: change them in `items.dat`, or it has only the one shell its gun starts with.
+
 ## The frames
 
 Capitals do not matter where the game looks for a frame, but they do in `DWHL`, `DWHR`, `BODYCOL`, `SPECCOLL` and in every property. Write everything as here.
@@ -337,7 +373,7 @@ The material says how much of a hit is lost on a plate; what is left comes off t
 | 17 | armour, over 80 mm | 3,500 | 7.5 cm and more |
 
 - Bullets have 380 to 490 from a rifle, 450 to 480 from a light machine gun, 700 to 800 from a heavy one, less with the distance. **A shell's direct hit has its `explosion_damage`**, not its `damage`: 1,400 for
-  2 cm, 2,200 for 3.7 cm, about 3,600 for 7.5 cm. Its blast adds a tenth.
+  2 cm, 2,200 for 3.7 cm, 3,250 to 3,400 for our 5 cm, about 3,600 for 7.5 cm. Its blast adds a tenth.
 - The game's own vehicles are thicker than the real ones: its half-track has 15 nearly everywhere, its Puma 16. That is a choice for play, not a measure for thickness.
 - `python tools/armour_check.py DMla_x.4ds` shoots at the zones by these rules and prints how many hits it takes from each side. The 222, with 14 in front and 13 elsewhere: a 2 cm shell needs 2 hits from the front, 1
   from the side.

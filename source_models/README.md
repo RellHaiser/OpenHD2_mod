@@ -14,10 +14,13 @@ The models the weapons in [`mods`](../mods) are made from, at full detail.
 | `M31` | The Jeep's M31 pedestal, and the fork of the gun on it | `M2HB` |
 | `JeepMB`, `JeepMB_moving` | Willys MB; its wheel, steering wheel and axle, each about its own middle | `US_Jeep`, `M2HB` |
 | `Breda37_0` to `Breda37_3` | Breda M37 on its tripod, laid flat and on a mast, at four levels of detail | `BredaM37` |
+| `Breda30` | Breda Mod. 30 | `Breda30` |
 | `Type92_0` to `Type92_3` | Type 92 on its tripod and on a pillar, at four levels of detail | `Type92` |
 | `PaK40_0` to `PaK40_3` | 7.5 cm PaK 40 at four levels of detail | `PaK40` |
 | `LeFH18_0` to `LeFH18_3` | 10.5 cm leFH 18/40 at four levels of detail | `leFH18_40` |
 | `Mk17_0` to `Mk17_3` | Twin .50 aircraft Brownings on the US Navy's Mark 17 ring mount, at four levels of detail | `PT_Boat_Gun` |
+| `Flak38_0` to `Flak38_3` | 2 cm Flak 38 on its platform, with shield and sight, at four levels of detail | `Flak38` |
+| `Flakvierling_0` to `Flakvierling_3` | 2 cm Flakvierling 38 with shields and sight, on three feet and on a ship's socket, at four levels of detail. One of its four guns: the script mirrors it | `Flakvierling38` |
 | `M1911A1`, `TT33`, `P08`, `P08_silenced`, `EnfieldNo2`, `NambuType14`, `WebleyNo1Mk3` | Pistols | `Pistols` |
 | `BerettaM1934`, `P38`, `HiPower`, `Modele1935A` | Pistols | `New_Pistols` |
 | `MP40`, `ThompsonM1A1`, `StenMk2`, `StenMk2S`, `PPSh41`, `PPS43` | Submachine guns | `Submachine_Guns` |
@@ -42,7 +45,7 @@ what the SAS Jeep has more: cut grille, condenser, cans, rolls and sun compass.
 
 The pistols, submachine guns, rifles, light machine guns, knives, grenades, explosives and launchers have no textured model: their scripts in [`tools/guns`](../tools/README.md#the-guns-scripts) unwrap, bake and paint them, and write the shape itself too.
 
-The PaK 40 has none either: `tools/pak40_source.py` writes the four shapes, `tools/build_pak40.py` lays out and paints each level. The leFH 18/40, the Breda M37 and the Type 92 are made the same way (`lefh18_source.py`, `build_lefh18.py`; `breda37_source.py`, `build_breda37.py`; `type92_source.py`, `build_type92.py`; `mk17_source.py`, `build_mk17.py`), and so is the Citroën 11 (`citroen_source.py`, `citroen_parts.py`, `build_citroen.py`).
+The PaK 40 has none either: `tools/pak40_source.py` writes the four shapes, `tools/build_pak40.py` lays out and paints each level. The leFH 18/40, the Breda M37 and the Type 92 are made the same way (`lefh18_source.py`, `build_lefh18.py`; `breda37_source.py`, `build_breda37.py`; `type92_source.py`, `build_type92.py`; `mk17_source.py`, `build_mk17.py`; `flak38_source.py`, `build_flak38.py`; `flakvierling_source.py`, `build_flakvierling.py`), and so is the Citroën 11 (`citroen_source.py`, `citroen_parts.py`, `build_citroen.py`).
 
 The build scripts also read the three textures as loose files. `python source_models/unpack_textures.py` writes them here, where git ignores them. A normal map for DirectX is the
 same picture with green inverted.

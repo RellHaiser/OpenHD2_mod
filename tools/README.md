@@ -23,12 +23,17 @@ comments are in [OpenHD2_game](https://github.com/RellHaiser/OpenHD2_game).
 | `breda37_source.py`, `breda37_paint.py`, `build_breda37.py`, `add_breda37.py` | The Breda M37: its shape for Sculta, its paint, the guns with their shots and pictures, and its items |
 | `build_jeep.py`, `jeep_paint.py` | The US Jeep, the SAS Jeep's body (`--jeep sas`) and their wrecks; what is painted where |
 | `citroen_source.py`, `citroen_parts.py`, `citroen_paint.py`, `build_citroen.py` | The Citroën 11: its curves, its parts for Sculta, its paint, and the finished car with its wreck, on `build_jeep.py` |
+| `panzer3_source.py`, `panzer3_parts.py`, `panzer3_tracks.py`, `panzer3_paint.py`, `build_panzer3.py` | The Panzer III Ausf. E, in the same way: `--tank europe`, `desert` or `winter` (a new vehicle, with hit zones and shots of its own) |
+| `panzer3j_source.py`, `panzer3j_parts.py`, `panzer3j_tracks.py`, `panzer3j_paint.py`, `build_panzer3j.py` | The Panzer III Ausf. J, three new vehicles: `build_panzer3.py` with other parts, places and hit zones |
+| `add_kwk5cm.py` | Its 5 cm KwK 38 and KwK 39 and their shell, in `items.sav` |
 | `tiger_source.py`, `tiger_parts.py`, `tiger_tracks.py`, `tiger_paint.py`, `build_tiger.py` | The Tiger I: measures, parts, tracks, three paints, and the finished tanks on the game's rigs with their wrecks, hit zones and shadows (`--tank africa`, `europe` or `winter`) |
 | `sdkfz222_source.py`, `sdkfz222_parts.py`, `sdkfz222_paint.py`, `build_sdkfz222.py` | The Sd.Kfz. 222: its plates as planes, its parts, its paint, and the finished car with rig, wreck, hit zones, shadow and shots (`--car europe` or `africa`) |
 | `mk17_source.py`, `mk17_paint.py`, `build_mk17.py` | The twin .50 of the PT boats: its shape for Sculta, its paint and the icy tub, and the gun with its two shots and shadow, on the PaK 40's scripts |
 | `add_kwk38.py` | Its 2 cm KwK 38 and the magazine of 10 rounds, in `items.sav` |
 | `pak40_source.py`, `pak40_paint.py`, `build_pak40.py` | The PaK 40: its shape for Sculta, its paint, and the finished gun with its shot and wreck |
 | `lefh18_source.py`, `lefh18_paint.py`, `build_lefh18.py` | The leFH 18/40: its shape for Sculta, its green and its winter paint, and both guns with their shots, wrecks and shadows, on the PaK 40's scripts |
+| `flak38_source.py`, `flak38_paint.py`, `build_flak38.py` | The 2 cm Flak 38: its shape for Sculta, its three paints, and the guns with their shots, wrecks and shadows, on the PaK 40's scripts |
+| `flakvierling_source.py`, `build_flakvierling.py` | The 2 cm Flakvierling 38: its shape for Sculta, and the four guns, their shots, wrecks and shadows, on the Flak 38's scripts and with its paint |
 | `type92_source.py`, `type92_paint.py`, `build_type92.py` | The Japanese Type 92: its shape for Sculta, its paint, and the two guns with their shots, on the Breda's scripts |
 | `add_mounted_mg34.py`, `add_carried_mg42.py` | Add those guns to the game's item tables, and place the MG 34 in a mission |
 | `build_m1919_sight.py`, `build_bunker_sight.py`, `build_halftrack_mg42.py` | Changes to the game's own models: the Browning's front sight, the bunker gun's sight, a halftrack with an MG 42 |
@@ -66,6 +71,8 @@ script: `TH_VARIANT` (`m1a1`, `m1928`) and `ST_VARIANT` (`mk2`, `mk2s`, `mk5`, `
 The build scripts of the last three paint too: after `bake_all.py mk2 f1` comes `build_new_grenades.py mk2 f1 --paint-only`, after `bake_all.py clam` only `build_explosives.py clam`.
 
 The `holds.json` and `way.json` of the rifles are where the left hand holds them, and how the right one gets round the stock. `japan/borrow.py` lays a finished hand of one gun on another.
+`breda30` has the way for a gun whose reload is like no other's: `breda30_solid.py` (in Blender) measures the gun's parts, `breda30_hands.py` closes the hands round them, `breda30_clips.py` writes
+every animation from a few holds and curves, `breda30_check.py` looks how deep the hands lie in the gun, and `breda30_sound.py` lays the reload's sound on its moments.
 
 The M1911A1, TT-33 and P08 do all of it in their build script. `close.py` and the pictures of the arms need `fastnoise/raster.dll`, which `fastnoise/build.sh` makes with clang. The other
 library there makes `paint.py` many times faster, with the same result.

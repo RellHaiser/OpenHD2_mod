@@ -27,6 +27,8 @@ what is different about the gun: a second weapon of a kind needs a page of numbe
 `tools/build_pak40.py` is A2 for a gun on wheels, the PaK 40. Its shape and its lower levels come from one script (`tools/pak40_source.py`), and its paint is made in Blender.
 `tools/build_lefh18.py` is A2 on the PaK 40's scripts, for two guns that differ in their paint and at rest: the game's "17mm kanon", now the leFH 18/40 that it was meant to be.
 `tools/build_mk17.py` is A2 for a seated gunner between two guns that fire in turn: the twin .50 of the PT boats, with its belts.
+`tools/build_flak38.py` is A2 for a seated gunner beside the gun, who aims through a reflector sight: the 2 cm Flak 38, in three paints.
+`tools/build_flakvierling.py` is A2 on the Flak 38's scripts, for four guns that fire in turn on two kinds of base: the 2 cm Flakvierling 38.
 
 Much of the advice on textures, checks and grips comes from Readher's remakes of the Colt M1911A1, the Parabellum P08 and the Tokarev TT-33. The scripts made
 for them are in `tools/` too, and take a weapon from a description in Python to finished models: [With the scripts](#with-the-scripts). The steps below also say
@@ -71,7 +73,7 @@ serrations, hammer or bolt, trigger guard, muzzle, the edges of the grips. Keep 
 | … 5 to 12 m | 80 to 180 | 800 triangles | pistols 720 to 786 |
 | … 12 to 25 m | 40 to 115 | 250 to 300 triangles | pistols 312 to 336 |
 | … beyond 25 m | | 100 to 130 triangles | pistols 104 to 132 |
-| Static or vehicle gun, nearest level | 1,070 to 2,880 vertices | up to 25,000, 30,000 at most | MG 34 on its Lafette 17,942, up to 6 m; M1919A4 on its tripod 24,491, on the Jeep 27,098 |
+| Static or vehicle gun, nearest level | 1,070 to 2,880 vertices | up to 25,000, 30,000 at most | MG 34 on its Lafette 17,942, up to 6 m; M1919A4 on its tripod 24,491, on the Jeep 27,098; Flak 38 29,949, up to 8 m |
 | … next levels | | about a half, an eighth and a twentieth of it | 8,546 up to 15 m, 2,209 up to 32 m, 774 beyond |
 | Anti-tank gun | 6,539 vertices | up to 60,000, 75,000 at most | PaK 40 51,950 up to 8 m, 29,864 up to 20 m, 12,559 up to 45 m, 5,899 up to 110 m, 1,063 beyond; leFH 18/40 58,295 |
 
@@ -405,7 +407,7 @@ Only `fpv_weapon`, its **direct** children and `magazine` are animated: a part b
 | `CARDUM`, `BLSDUM` | dummy | Below the barrel |
 | `VIEWNN` | visual | The gunsight, shown when aiming |
 | `AIMNN` | dummy | The aiming point |
-| `cameraFPV`, `camera3RD` | dummy | The gunner's cameras |
+| `cameraFPV`, `camera3RD` | dummy | The gunner's cameras. **Both below `VERTNN`** |
 | `LWS`, `RWS` | dummy | The hands on the gun |
 
 - **Properties of the seat:** each digit after `SEAT` sets one thing: 0 at the controls, 1 sits, 2 stands, 3 crouches, 4 not drawn, 5 keeps
@@ -448,7 +450,8 @@ Only `fpv_weapon`, its **direct** children and `magazine` are animated: a part b
 - **Files that go with it:** `<model>_fNN_MM.5DS` (a shot: the game plays it on the whole model, so it also moves the belt and the camera; the
   stock `.4ds` of the same name is only what it was made with), `C<model>` (destroyed; the MG 42 has none), `s<model>` (shadow; none either), and
   for a vehicle `DM<model>` (damage zones). A model with a new name needs its own. `tools/build_shadows.py` makes shadows.
-- **The wreck of a static gun** gives the game only meshes and rotations, by the parts' names. Each part stays where the intact gun has it, and keeps the aim
+- **The wreck of a static gun** gives the game only meshes and rotations, by the parts' names. The game shows it only when a mission's script says so (`SetActorState(gun, 2)`), never after shots or explosions: to look at
+  it, put one more gun into the test Tutorial and have its script do that. Each part stays where the intact gun has it, and keeps the aim
   (`C_StaticWeapon::CopyPart`). So place the wreck's frames exactly as the gun's and put what fell off or sank into the mesh. A part that the wreck lacks stays unburnt: give what is gone a
   tiny mesh (`burnt_away` in `tools/build_m1919.py`). The PaK 40's first wreck had places of its own and looked right in every viewer, but would have been scattered in the game, by up to a metre.
   `weapon_check.py` compares a wreck with the gun beside it. A wreck that has lost a wheel shows what the wheel hid: remove hidden faces from the wreck's levels with the wheel
@@ -459,6 +462,29 @@ Only `fpv_weapon`, its **direct** children and `magazine` are animated: a part b
   and the rate of fire are the first one's.
 - **A seated gunner does not follow the gun.** With `SEAT18` his body keeps the pose of a passenger (`!spol.5DS`), and only the hands go to `LWS` and `RWS`. His arms reach 50 cm from the shoulders, which are
   53 cm over the seat: check the grips at both ends of the tilt, his toes, and his thighs under the gun.
+- **Parts around the gunner's head.** The player's eye tilts with the gun (`cameraFPV` below `VERTNN`), so it passes through what stands still beside him: the Flak 38's sight arm and his own shield
+  plate. Put these into a visual of their own whose first level shows nothing, up to about 0.55 m: a face without a width, across the same box, as the game measures to the middle of a level's
+  box. He sees nothing of them, and everybody else all of them (`nothing` in `tools/build_flak38.py`). Measure the distance over the whole tilt: 0.14 to 0.30 m there. The shadow is a file of its own and
+  keeps them.
+- **`VIEWNN` is the sight for his eye alone.** Below `VERTNN` it goes with the gun, while the real sight stays level in the hidden visual. The lines on a glass are two triangles with a picture and an
+  opacity picture. No paint may use that opacity picture: it needs materials of its own.
+- **A sight beside the gun** cannot be parallel to it and meet its shots. Turn `cameraFPV` and `VIEWNN` so that their line crosses the shot's at one distance, 80 m for the Flak 38: the shot is
+  then 24 cm beside and 20 cm below the cross at 20 m, and as much on the other sides at 140 m.
+- **In third person the player's shots go to what `camera3RD` looks at,** not where the barrel points (`C_SeatWeapon::Fire`). It has to be below `VERTNN` and look along the gun, or the barrel rises and
+  the cross and the shots stay level. The stock Flak 38s have it below `HORT00` and that flaw, and our first ones copied it; `weapon_check.py` now says so. **Test each gun in third person too, aiming up and down.**
+- **The camera of a gun that goes up steeply** would be in the ground. The game slides it towards the frame it hangs on until it is free, which at the trunnions is inside the gun and the gunner. So hang
+  it on a dummy above them, itself below `VERTNN` (`followed` in `tools/build_flak38.py`): slid along that arm, it still looks past his head. Where the ground comes into the way, about 30 degrees up, the arm has to begin
+  inside the box about the gun's meshes: from outside, the game meets that box first, ignores it and looks no further.
+- **`AIMNN` moves nothing during play.** The game sets it only when it loads a saved game, so it cannot make a sight's arm follow the gun.
+- **More than one barrel recoils only if each shot's file has the right name.** The game looks for `<model>_f00_00.5DS` to `_f00_03.5DS`: seat, then barrel. The stock Flakvierling's are `_f01_00` to `_f03_00`,
+  which it never finds, so only its first barrel ever moved.
+- **Several guns of one kind** need the paint of one: `Level` in `tools/build_flakvierling.py` mirrors it to the four places, and turns the triangles around where the number of mirrors is odd. What must not
+  stand on its head, such as a magazine, is moved instead. The brake is above the upper guns and below the lower ones.
+- **Look where the missions put the gun before giving it feet.** The game's only Flakvierling is on the tower of a submarine, a metre from the rail: its triangular carriage would hang over the side. The stock name got
+  a round socket of the same height, and the guns with the feet names of their own.
+- **A second gun on another's scripts:** the module's constants are what differs (`flak.SOURCE`, `FRAME`, `PAGES` and so on in `tools/build_flakvierling.py`), not a copy of the script.
+- **Threads, bolts and nets** cost the most where each has its own seams: one patch of paint for all of them (`tiny` in `tools/build_flak38.py`), and threads shaded as round, need a third of the vertices.
+- **Thin plates** do not survive being thinned out: their two faces come through each other, and the paint shows blotches of bare steel. Leave them out of it (`SHEET` in that script).
 - **A belt that rises from the mount into a gun that tilts:** nothing bends in a model, so the two part at the trunnions. What guides the belt there must hang from the mount and not from the gun, or the
   belt comes through its wall. The Mark 17's guides swivel on the trunnions for just that. The belt is three visuals: up from the box, over the turn, level into the gun.
 - **A gun with a shield:** move the barrel through all its angles and its whole recoil against shield and carriage. The PaK 40's needed a taller slot, and a shutter on the
@@ -561,6 +587,20 @@ one without an animator:
 - raise and roll the gun so that the magazine is in the picture;
 - read the hits off the reload's sound (its loudest frames, 25 a second) and put the movements there;
 - start and end in the idle pose, and keep the length of the reload it replaces.
+
+**A reload like no other gun's** (`tools/guns/breda30`: a box that swings open on its hinge, a charger pushed in and drawn out empty, a handle pulled back) can still be written by a script:
+
+- Fit each hold of the hands once, with the gun at rest: the grip, the box, the charger's loop, the cocking handle. Begin with a finished hand of another gun or with one of the 250 finger poses in
+  the game's own clips. A free search spreads the fingers. Then a clip is a list of holds and times, with curves for the gun and its moving parts, and a hand that holds a part goes where the part goes.
+- A rig can have more moving parts than the donor's: copy a frame of the donor's kind below `fpv_weapon`, with another name. The game puts back only `fpv_weapon` and `magazine` by itself, so **every
+  clip needs a track for every moving part**, or one stays as the reload left it.
+- **Things vanish with a scale track:** the cartridges after the last shot and the charger outside the reload have a scale of 0.001. The table has clips of their own for the empty gun, idle, last
+  shot and put away, so a window in the magazine can show whether it is loaded.
+- **Test the hands against moving boxes as full blocks.** A magazine is thin sheet: a finger through its wall is never deep in anything, and the check stays silent. That goes for the hand that only
+  holds the gun too: the left fingers lay where the open magazine came. It has a second hold (`under`) while the magazine is open. The way of a hand to and from a box goes past its outer end.
+- Look at every frame through the player's eye, at 80 degrees too: with the gun turned far to show something, the arms' cut ends come into the picture. Bring the gun nearer or move the shoulder.
+- **A longer reload needs a longer sound,** and `reload_time` in the item, or the gun fires while the hand is still on the magazine. In OpenHD2 a new sound is a few lines in `sounds.toml`; the
+  original game needs it as the next number in `IngameSounds.def` (`tools/add_breda30.py`).
 
 ## Textures
 

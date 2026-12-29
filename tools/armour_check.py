@@ -19,7 +19,7 @@ import hd2_4ds as h                     # noqa: E402
 import vehicle_check                    # noqa: E402
 
 ABSORBS = {11: 50, 12: 150, 13: 300, 14: 450, 15: 800, 16: 1750, 17: 3500}     # by the material of the game's hdmaterials.def
-SHOTS = {'rifle': 450, 'machine gun, light': 480, 'machine gun, heavy': 750, '2 cm shell': 1400, '3.7 cm shell': 2200, '7.5 cm shell': 3600}
+SHOTS = {'rifle': 450, 'machine gun, light': 480, 'machine gun, heavy': 750, '2 cm shell': 1400, '3.7 cm shell': 2200, '5 cm shell': 3250, '7.5 cm shell': 3600}
 FROM = {'front': ((3, 1.9, 40), (0, 1.2, 1.4)), 'side': ((40, 1.9, 3), (0.8, 1.2, -0.3)), 'rear': ((3, 1.9, -40), (0, 1.2, -2.0))}
 NEVER = 200
 
