@@ -97,6 +97,10 @@
 31437	"Mun. - Beretta M1938A"		;
 31438	"Breda Mod. 30"		;
 31439	"Mun. - Breda 30"		;
+31440	"FM 24/29"		;
+31441	"Mun. - FM 24/29"		;
+31442	"MAS-38"		;
+31443	"Mun. - MAS-38"		;
 31458	"SMLE No.1 Mk III"		;
 31460	"Springfield M1903A3"		;
 31461	"Springfield M1903A4"		;

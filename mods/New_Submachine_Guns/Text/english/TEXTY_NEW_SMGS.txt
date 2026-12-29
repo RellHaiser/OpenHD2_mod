@@ -4,4 +4,6 @@
 31428	"Ammunition - Type 100"		;
 31436	"Beretta M1938A"		;
 31437	"Ammunition - Beretta M1938A"		;
+31442	"MAS-38"		;
+31443	"Ammunition - MAS-38"		;
 31462	"Thompson M1928A1"		;

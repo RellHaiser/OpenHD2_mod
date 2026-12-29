@@ -1025,6 +1025,70 @@ explosion_radius = 6.0
 aim_mode = "iron_sights"
 fov_factor = 1.0471976
 
+[items.442]
+record = "animated"
+components = ["firearm", "scope"]
+name = "MAS-38"
+text = 31442
+model = "w_mas38"
+fpv_model = "w_mas38fpv"
+image = "wi_fr-mas38"
+weight = 2.87
+size = 2
+team = "allied"
+category = 7
+shell_sound = 0
+armed_sound = 50
+pouch = 0
+carry_mode = "smg"
+behaviour = "smg"
+attachment = "none"
+ammo_item = 443
+holster_slot = 5                # as the long guns of the original; without it, items after 238 are worn nowhere
+
+[items.442.firearm]
+unknown_0c = 0.8
+damage = 260.0
+shot_sound = 1
+attack_delay = 100.0
+effect = 11
+can_reload = true
+unknown_24 = 0
+projectile_type = 2
+reload_sound = 24
+reload_time = 2400.0
+muzzle_velocity = 350.0
+ideal_range = 25.0
+damage_falloff = 4.2
+aimed_dispersion = 2.3
+unknown_44 = 0.003
+last_shot_sound = -1
+bolt_sound = -1
+short_name = "MAS-38"
+unknown_58 = 1.0
+
+[items.442.scope]
+aim_mode = "iron_sights"
+fov_factor = 0.9599311
+front_sight = 0.541             # metres from the eye to the front sight's tip, aimed (the option "Aimed weapon tilt")
+
+[items.443]
+record = "ammo"
+components = []
+name = "AMMO MAS-38"
+text = 31443
+model = "w_ammo"
+fpv_model = ""
+image = "ii_fr-mas38-m"
+weight = 0.45
+size = 0
+team = "allied"
+category = 9
+shell_sound = 0
+armed_sound = 0
+pouch = 1
+rounds = 32.0
+
 
 # --- the new rifles and light machine guns (mods/New_Rifles, mods/New_Light_Machine_Guns) ---
 
@@ -1592,6 +1656,71 @@ unknown_58 = 6.0
 [items.435.scope]
 aim_mode = "k98"
 fov_factor = 0.29670596
+
+[items.440]
+record = "animated"
+components = ["firearm", "scope"]
+name = "FM 24/29"
+text = 31440
+model = "w_fm2429"
+fpv_model = "w_fm2429fpv"
+image = "wi_fr-fm2429"
+weight = 8.9
+size = 2
+team = "allied"
+category = 7
+shell_sound = 0
+armed_sound = 40
+pouch = 0
+carry_mode = "lmg"
+behaviour = "lmg"
+attachment = "none"
+ammo_item = 441
+holster_slot = 5                # as the long guns of the original; without it, items after 238 are worn nowhere
+
+[items.440.firearm]
+unknown_0c = 1.0
+damage = 480.0
+shot_sound = 39
+attack_delay = 100.0
+effect = 65
+can_reload = true
+unknown_24 = 0
+projectile_type = 2
+reload_sound = 61
+reload_time = 2400.0
+muzzle_velocity = 830.0
+ideal_range = 80.0
+damage_falloff = 2.0
+aimed_dispersion = 2.0
+unknown_44 = 0.004
+last_shot_sound = -1
+bolt_sound = -1
+short_name = "FM24/29"
+unknown_58 = 1.0
+
+[items.440.scope]
+aim_mode = "iron_sights"
+fov_factor = 1.0471976
+front_sight = 0.925             # metres from the eye to the front sight's tip, aimed (the option "Aimed weapon tilt")
+
+[items.441]
+record = "ammo"
+components = []
+name = "AMMO FM 24/29"
+text = 31441
+model = "w_ammo"
+fpv_model = ""
+image = "ii_fr-fm2429-m"
+weight = 0.95
+size = 0
+team = "allied"
+category = 9
+shell_sound = 0
+armed_sound = 0
+pouch = 1
+rounds = 25.0
+
 
 # --- the carried Breda Mod. 30 and its chargers of 20 (mods/Breda30) ---
 
