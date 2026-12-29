@@ -28,8 +28,8 @@ BACK = (92, 96, 102)
 SKIP = {"flash", "lw", "rw", "blsdum", "shdum", "cardum", "backlink"}
 # Game helpers, not parts of the thing: light flares, sight reticles, the "stand here" mark.
 SKIP_PREFIX = ("billboard", "zamerovac", "stupacka")
-# Vision-port overlays and the commander's view box of the tanks. The Flak's VIEW00 is its real sight.
-TANK = ("la_panzer", "la_tiger")
+# Vision-port overlays and the commander's view box of the tanks and half-tracks. The Flak's VIEW00 is its real sight.
+TANK = ("la_panzer", "la_tiger", "la_hakl")
 TANK_SKIP = {"view00", "view01", "view02", "view03", "chamferbox03"}
 # The bunker gun's telescope picture and its 3 m case hose swamp a catalog frame; the turret's is its sight.
 SKIP_MODEL = {"la_m_bunkr01": {"view00", "cylinder06"}, "la_m_bunkr02": {"cylinder06"},
@@ -103,6 +103,28 @@ def load_tex(maps, name, cache):
     return tex
 
 
+def settle(frames, wm):
+    """Lowers the wheels of a tracked vehicle into its belts, as the game's suspension does. In the file they stand higher."""
+    def placed(i):
+        v = np.frombuffer(frames[i]["lods"][0]["vertices"], "<f4").reshape(-1, 8)[:, :3]
+        return (np.c_[v, np.ones(len(v))] @ wm[i])[:, :3]
+
+    for side in "LR":
+        belt = [placed(i) for i, f in enumerate(frames) if f["name"] == "STRIP%s00" % side and f.get("lods")]
+        wheels = [i for i, f in enumerate(frames) if f["name"][:3] == "WH" + side and f["name"][3:].isdigit() and f.get("lods")]
+        if not belt:
+            continue
+        for i in wheels:
+            y, z = placed(i)[:, 1], wm[i][3, 2]
+            mid = (y.min() + y.max()) / 2
+            below = belt[0][(np.abs(belt[0][:, 2] - z) < 0.05) & (belt[0][:, 1] < mid), 1]
+            on = below.max() if len(below) else belt[0][:, 1].min()       # the front wheels of a half-track stand on the ground beside it
+            down = y.min() - on
+            if 0 < down < 0.25 and int(frames[i]["name"][3:]) != max(int(frames[k]["name"][3:]) for k in wheels):       # (the last one tightens the belt)
+                wm[i] = wm[i].copy()
+                wm[i][3, 1] -= down
+
+
 def world_meshes(path, pose=None, hide=()):
     model = h4.load(str(path))
     stem = Path(path).stem.lower()
@@ -114,6 +136,8 @@ def world_meshes(path, pose=None, hide=()):
     for frame in frames:
         local = wk.trs(np.array(frame["pos"], float), np.array(frame["rot"], float), np.array(frame["scale"], float))
         wm.append(local @ wm[frame["parent"] - 1] if frame["parent"] else local)
+    if pose is None and any(frame["name"].startswith("STRIP") for frame in frames):
+        settle(frames, wm)
     parts = []
     texnames = [mat.get("diffuse_map") or "" for mat in model["materials"]]
     for i, frame in enumerate(frames):
