@@ -20,6 +20,7 @@ Test_Range                    a Tutorial with all three and a wreck in the yard 
 What is different in the game:
 - The gunner sits to the right of the gun, as on the real one, with his hands on the two wheels. In first person he aims through the reflector sight. The shot
   meets the middle of its cross at 80 m; the gun is 33 cm beside his eye.
+- In third person the cross and the shots go up and down with the gun. In the game's two models they stay level, whatever the barrel does.
 - When a mission's script destroys the gun, it now looks destroyed.
 
 Not as the real gun: the sight's arm stays level for others when the gun is raised, as the game moves only the gun itself; the player's own sight goes with

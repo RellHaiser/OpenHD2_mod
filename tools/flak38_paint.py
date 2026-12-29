@@ -1,5 +1,5 @@
 """The 2 cm Flak 38's paint: sand for the desert, dark grey for Europe, whitewash and snow over the grey for the winter. The way it is made is
-pak40_paint.py's; the snow is lefh18_paint.py's. Used by build_flak38.py."""
+pak40_paint.py's; the snow is lefh18_paint.py's. Used by build_flak38.py and build_flakvierling.py."""
 import lefh18_paint as snow
 import pak40_paint as p
 
@@ -49,7 +49,7 @@ def net(image, name, dark, light):
     return g.finish(image, g.mix(fine, dark, light), .05)
 
 
-def make(dark, light, cover=None, low=None, metal=None, string=((.085, .076, .050), (.150, .135, .092)), around=lambda f: f):
+def make(dark, light, cover=None, low=None, metal=None, string=((.085, .076, .050), (.150, .135, .092)), around=lambda f: f, soot=SOOT):
     def black(**more):
         return around(lambda i, n: p.paint(i, n, BLACK, BLACK_LIGHT, bare=(.17, .165, .16), primer=(.045, .044, .044), wear=-.02, cover=metal, **more))
     own = {'FlakPaint': lambda i, n: p.paint(i, n, dark, light, cover=cover),
@@ -57,10 +57,16 @@ def make(dark, light, cover=None, low=None, metal=None, string=((.085, .076, .05
            'Floor': lambda i, n: floor(i, n, dark, light, metal and snow.winter(.25)),
            'Net': lambda i, n: net(i, n, *string),
            'Pad': lambda i, n: p.steel(i, n, (.016, .015, .014), (.036, .034, .031), (.055, .050, .042), .05)}
-    return {**p.MAKE, **{k: around(v) for k, v in own.items()}, 'GunSteel': black(), 'Barrel': black(soot=SOOT)}
+    return {**p.MAKE, **{k: around(v) for k, v in own.items()}, 'GunSteel': black(), 'Barrel': black(soot=soot)}
 
 
-COATS = {'d': make(SAND, SAND_LIGHT, cover=patches, string=((.20, .155, .095), (.32, .255, .165)), around=in_sand),       # by the letter in the textures' names
-         'e': make(GREY, GREY_LIGHT),
-         'w': make(GREY, GREY_LIGHT, cover=snow.winter(.80), low=snow.winter(.70), metal=snow.winter(.02), string=((.20, .20, .19), (.42, .43, .44)))}
+def coats(soot=SOOT):
+    """By the letter in the textures' names. `soot`: where the barrel is blackened, in millimetres."""
+    return {'d': make(SAND, SAND_LIGHT, cover=patches, string=((.20, .155, .095), (.32, .255, .165)), around=in_sand, soot=soot),
+            'e': make(GREY, GREY_LIGHT, soot=soot),
+            'w': make(GREY, GREY_LIGHT, cover=snow.winter(.80), low=snow.winter(.70), metal=snow.winter(.02), string=((.20, .20, .19), (.42, .43, .44)),
+                      soot=soot)}
+
+
+COATS = coats()
 bake = p.bake

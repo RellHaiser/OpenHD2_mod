@@ -57,11 +57,15 @@ class Checker:
         return sorted(inside - {root})
 
     def find(self, pattern, types, root=0):
-        """The first frame of these types below `root`, any case, as FindChildFrame finds it."""
-        for i in self.below(root):
+        """The first frame of these types below `root`, any case, as FindChildFrame finds it: from a frame's last child to its first, each with all that is below it."""
+        for i in range(len(self.frames), 0, -1):
             f = self.frames[i - 1]
-            if f['type'] in types and fnmatch.fnmatchcase(f['name'].lower(), pattern.lower()):
-                return i
+            if f['parent'] == root:
+                if f['type'] in types and fnmatch.fnmatchcase(f['name'].lower(), pattern.lower()):
+                    return i
+                deeper = self.find(pattern, types, i)
+                if deeper:
+                    return deeper
         return 0
 
     def want(self, name, types, root, loss):
@@ -187,6 +191,7 @@ class Checker:
                 self.error('seat %s: no barrel is left: the gun does not work' % seat)
             if not n:
                 self.error('seat %s: the barrels do not start at BARREL%s_00' % (seat, seat))
+            self.third(seat)
             if not self.find('VIEW' + seat + '*', VIS):
                 self.info('seat %s: no visual "VIEW%s" (gunsight)' % (seat, seat))
         if not any(re.match(r'SEAT\d', f['name'] + f['params'], re.I) for f in self.frames):
@@ -196,6 +201,20 @@ class Checker:
             for f in self.frames:
                 if f['type'] == h.FRAME_DUMMY and f['name'].lower().startswith('camerafpv'):
                     self.cut_open(f['name'])
+
+    def third(self, seat):
+        """In third person the player's shots go to what the seat's camera3RD looks at (C_SeatWeapon::Fire): it has to tilt with the gun."""
+        tilts, base = self.find('VERT' + seat + '*', DUMMY), self.find('SEAT' + seat + '*', DUMMY)
+        if not tilts or not base:
+            return
+        for root in (base, self.frames[base - 1]['parent']):     # as C_StaticWeapon::GetSeatCamera looks for it
+            camera = self.find('camera3RD*', DUMMY, root)
+            if camera:
+                break
+        else:
+            return
+        if camera not in self.below(tilts):
+            self.error('seat %s: "%s" is not below "VERT%s": in third person the player cannot aim up or down' % (seat, self.frames[camera - 1]['name'], seat))
 
     def wreck(self):
         """The game takes a wreck's meshes and rotations by name and leaves each part where the intact gun has it (C_StaticWeapon::CopyPart)."""

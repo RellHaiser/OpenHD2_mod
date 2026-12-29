@@ -31,6 +31,7 @@ comments are in [OpenHD2_game](https://github.com/RellHaiser/OpenHD2_game).
 | `pak40_source.py`, `pak40_paint.py`, `build_pak40.py` | The PaK 40: its shape for Sculta, its paint, and the finished gun with its shot and wreck |
 | `lefh18_source.py`, `lefh18_paint.py`, `build_lefh18.py` | The leFH 18/40: its shape for Sculta, its green and its winter paint, and both guns with their shots, wrecks and shadows, on the PaK 40's scripts |
 | `flak38_source.py`, `flak38_paint.py`, `build_flak38.py` | The 2 cm Flak 38: its shape for Sculta, its three paints, and the guns with their shots, wrecks and shadows, on the PaK 40's scripts |
+| `flakvierling_source.py`, `build_flakvierling.py` | The 2 cm Flakvierling 38: its shape for Sculta, and the four guns, their shots, wrecks and shadows, on the Flak 38's scripts and with its paint |
 | `type92_source.py`, `type92_paint.py`, `build_type92.py` | The Japanese Type 92: its shape for Sculta, its paint, and the two guns with their shots, on the Breda's scripts |
 | `add_mounted_mg34.py`, `add_carried_mg42.py` | Add those guns to the game's item tables, and place the MG 34 in a mission |
 | `build_m1919_sight.py`, `build_bunker_sight.py`, `build_halftrack_mg42.py` | Changes to the game's own models: the Browning's front sight, the bunker gun's sight, a halftrack with an MG 42 |
