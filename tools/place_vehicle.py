@@ -2,14 +2,15 @@
 
     python tools/place_vehicle.py actors.bin
     python tools/place_vehicle.py actors.bin OUT/actors.bin --car NAME [--model la_NEW] [--at X Y Z] [--turn DEGREES]
-                                  [--like OTHER/actors.bin:NAME] [--set VALUE=NUMBER ...] [--copy NEW_NAME]
+                                  [--like OTHER/actors.bin:NAME] [--axles N] [--set VALUE=NUMBER ...] [--copy NEW_NAME]
     python tools/place_vehicle.py actors.bin --car NAME                                          (its driving values)
 
 --car    the vehicle's own name in the mission, as the list shows it
 --model  the new model's name, without .4ds
 --at     its place in metres; --turn: 0 looks along +z, 90 along +x
 --like   the driving values (mass, engine, gears, suspension, tyres, sounds) of a vehicle in this or another mission
---set    single driving values, after --like; those whose meaning is known:
+--axles  after --like: makes the values of a tank for one with N axles. The first and the last keep theirs, those between are shared out among the road wheels
+--set    single driving values, after both; those whose meaning is known:
          mass (kg), power, top_rpm, limit_rpm, idle_rpm, forward_gears, gear0 (reverse) to gear15 (engine turns for one of the wheel),
          centre_x/y/z (centre of mass in the CENTRE box, 0 to 1 across, up, along), tank (litres), inertia_yaw/roll/pitch,
          steering (the largest angle, degrees), brake (its force; so much that the wheels lock: 50000), grip_ease,
@@ -127,6 +128,19 @@ def packed(values, block):
     return values[:4] + struct.pack('<I', len(data)) + data
 
 
+def with_axles(block, many):
+    """The driving values of a tracked vehicle for one with `many` axles. The game reads as many as the model has, so with too few the idler gets none.
+    Its first and last axle (sprocket and idler) hardly give; what follows them in the block is left over from other vehicles."""
+    one = [block[AXLES + i * AXLE:AXLES + (i + 1) * AXLE] for i in range(12)]
+    travel = [struct.unpack_from('<f', a, 4)[0] for a in one]
+    old = next((i + 1 for i in range(3, 12) if 0 < travel[i] < travel[1] / 2), 0)
+    if not old or travel[0] > travel[1] / 2:
+        raise ValueError('these are not the values of a tank with a sprocket and an idler')
+    road = [one[1 + round(i * (old - 3) / (many - 3))] for i in range(many - 2)]
+    new = [one[0], *road, one[old - 1], *one[many:]]
+    return block[:AXLES] + b''.join(new) + block[AXLES + 12 * AXLE:]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('mission')
@@ -136,6 +150,7 @@ def main():
     ap.add_argument('--at', nargs=3, type=float)
     ap.add_argument('--turn', type=float)
     ap.add_argument('--like')
+    ap.add_argument('--axles', type=int, choices=range(4, 13))
     ap.add_argument('--set', nargs='+', default=[], metavar='VALUE=NUMBER')
     ap.add_argument('--copy')
     a = ap.parse_args()
@@ -174,9 +189,9 @@ def main():
         if name not in others:
             ap.error('no vehicle "%s" there; there are: %s' % (name, ', '.join(sorted(others))))
         new_actor[VALUES] = others[name][1][VALUES]
-    if a.set:
+    if a.set or a.axles:
         values = new_actor.get(VALUES) or found[a.car][1][VALUES]
-        block = bytearray(unpacked(values))
+        block = bytearray(with_axles(unpacked(values), a.axles) if a.axles else unpacked(values))
         for name, number in (s.split('=') for s in a.set):
             at, form = where(name)
             struct.pack_into(form, block, at, (float if form == '<f' else int)(number))

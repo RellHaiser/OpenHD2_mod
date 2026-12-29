@@ -58,6 +58,11 @@ LOST = ('lampglass', 'glass', 'spadehandle', 'axehandle', 'aerial', 'trough', 't
 ZONES = (0.0, 0.015, -0.020)                             # how far the winter tank's hit zones stand from the game's: its hull is a little higher and shorter in front
 
 
+def idler():
+    """The last axle's number: the Panzer III's is 7, a tank with more wheels says so in its shape (LAST)."""
+    return getattr(shape, 'LAST', 7)
+
+
 def frames_of(world):
     """j.source_of for this tank: X of a wheel is from the tank's middle, height and place along come from its frame."""
     def source_of(frame):
@@ -65,7 +70,7 @@ def frames_of(world):
         if not m:
             return frame, np.eye(3), 'vehicle'
         _, y, z = world[frame][1]
-        return {0: 'SPR', 7: 'IDL'}.get(int(m.group(2)), 'ROA'), j.half_turn(180 if m.group(1) == 'L' else 0), (0.0, y, z)
+        return {0: 'SPR', idler(): 'IDL'}.get(int(m.group(2)), 'ROA'), j.half_turn(180 if m.group(1) == 'L' else 0), (0.0, y, z)
     return source_of
 
 
@@ -197,7 +202,7 @@ def main():
             y = [q[1] for q in check.points(f, world[f['name']])]
             old[f['name']] = min(y), max(y)
             axle, at = int(m.group(2)), world[f['name']][1]
-            r = {0: shape.SPROCKET * M, 7: max(shape.IDLER * M, (max(y) - min(y)) / 2)}.get(axle, shape.WHEEL * M)
+            r = {0: shape.SPROCKET * M, idler(): max(shape.IDLER * M, (max(y) - min(y)) / 2)}.get(axle, shape.WHEEL * M)
             wheels[1 if m.group(1) == 'R' else -1][axle] = (at[2], at[1], r)
     j.source_of = frames_of(world)
     plain = next(m for m in donor['materials'] if m['flags'] == 0x840001)
