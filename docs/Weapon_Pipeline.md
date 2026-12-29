@@ -24,6 +24,7 @@ what is different about the gun: a second weapon of a kind needs a page of numbe
 `tools/build_m2hb.py` adds a gun to a vehicle that had none, and a second one to the SAS Jeep.
 `tools/build_breda37.py` is B2 for a gun that the game does not have in any form, the Breda M37: with `tools/add_breda37.py` for its item, ammunition and texts.
 `tools/build_type92.py` is A2 on the Breda's scripts, for the Japanese Type 92, which missions place in the openings of bunkers.
+`tools/build_tkvz37.py` is A2 on the same scripts, for a gun in a bunker's opening with a telescope before the wall, or with iron sights behind it: the TK vz. 37.
 `tools/build_pak40.py` is A2 for a gun on wheels, the PaK 40. Its shape and its lower levels come from one script (`tools/pak40_source.py`), and its paint is made in Blender.
 `tools/build_lefh18.py` is A2 on the PaK 40's scripts, for two guns that differ in their paint and at rest: the game's "17mm kanon", now the leFH 18/40 that it was meant to be.
 `tools/build_mk17.py` is A2 for a seated gunner between two guns that fire in turn: the twin .50 of the PT boats, with its belts.
@@ -507,6 +508,15 @@ Only `fpv_weapon`, its **direct** children and `magazine` are animated: a part b
 - **Look where the missions place the gun** before changing its size or its sights. The bunkers of Burma 1 have a steel shutter in the opening with a slit of 22 by 4 cm, and the real Type 92's
   sights, at the height of the old model's eye, would have looked at steel. The line of sight has to go through the slit at every angle, so the gun is as low as the old one and its trunnion
   is level with the shutter. Take the triangles round each placed gun out of the mission's `scene.4ds` and cast rays from `cameraFPV` over the limits of aim.
+- **A gun in a wall has two places for the player's eye.** Outside, before the opening, the view is free, but gun and `VIEW00` are in the room behind: only OpenHD2 draws that room, for an eye up to
+  `NearPortalDistance` (100 cm) from the portal's polygon, which is in the narrowest part of the opening. Measure that distance at every aim, and look for concrete between the eye and the mask: at the
+  limits the eye comes near the opening's side. Inside, behind the gun, everything is drawn by both engines, but the line of sight has to pass the opening: put the ball about which the gun turns
+  into the narrowest part, and the sights at the height of the opening's middle.
+- **`NO3RD` in the seat's property keeps the camera, not the gunner's body.** The view key still switches the game to third person: the camera stays at `cameraFPV`, but the soldier is drawn
+  (`C_Team::UpdateCameraTarget` in OpenHD2). An eye near his face then sees his arms, one before the gun does not. The model cannot change that.
+- **What moves against something else is painted apart from it.** The shade in the texture is baked: the shoe on a rail leaves a dark patch there when the gun turns. Let such groups stand aside in the
+  source (`ASIDE`), as `turn` and `fixed` do in `tools/tkvz37_source.py`.
+- **If laying out the coarsest level never ends**, Blender's exact packing is the reason: `SHAPES = {3: ('AABB',)}` in `tools/build_breda37.py` packs boxes instead.
 - **A static gun's gunner has six poses** in his animation, the keys 0 to 5: right, middle and left, each with the gun down and up. The game blends them by the aim against the weapon's limits
   (`UpdateStaticWeapon` in `src/game/human_pose_seats.cpp`), so he follows the gun. Measure his reach to the grips with the blended pose: with the middle one alone he seems to let go.
 - **Look at every joint from close by, against a light background.** Two parts that overlap by almost nothing flicker in the game: the Breda M37's handle bar was one strap laid into another,

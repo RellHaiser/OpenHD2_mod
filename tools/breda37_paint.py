@@ -9,6 +9,7 @@ import pak40_paint as base
 GRIME, DUST = (.013, .012, .010), (.150, .128, .090)
 TEXT = ('MITRAGLIATRICE BREDA MOD. 37', 'N\u00b0 17308', 'ROMA 1941-XIX')
 PLACE = (-224.5, -363.0, -46.0, -12.0)       # the engraving: source x from left to right as one reads it, z from below
+FACE = (30, 32)                              # and how far out (y) the side is that has it
 
 
 class Nodes(base.Nodes):
@@ -80,7 +81,7 @@ def black(image, name, dark=(.0125, .0125, .0135), light=(.030, .030, .031), bar
         g.put(at.inputs[1], v)
         letters = g.node('ShaderNodeTexImage', image=engraving(), extension='CLIP')
         g.put(letters.inputs[0], at.outputs[0])
-        on = g.mul(letters.outputs[0], g.step(g.y, 30, 32), g.step(g.ny, .8, .95), g.add(.55, g.mul(mid, .45)))
+        on = g.mul(letters.outputs[0], g.step(g.y, *FACE), g.step(g.ny, .8, .95), g.add(.55, g.mul(mid, .45)))
         colour = g.mix(on, colour, (.215, .205, .185))
     return g.finish(image, colour, .12)
 
