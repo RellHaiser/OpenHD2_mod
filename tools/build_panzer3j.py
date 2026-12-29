@@ -204,6 +204,9 @@ def rebuilt(model):
             f['pos'] = (x, y, muzzle * M - 1.259)
         if name == 'SMOKE_MOTOR':
             f['pos'] = (x, y + RISE, z)
+        if name == 'BARREL02_00':                        # 5 cm guns of its own, not the game's 3.7 cm (tools/add_kwk5cm.py)
+            assert 'itemid51,' in f['params'], f['params']
+            f['params'] = f['params'].replace('itemid51,', 'itemid%d,' % (366 if 'desert' in sys.argv else 365))
 
 
 def zones(a):

@@ -733,6 +733,120 @@ explosion_radius = 3.0
 aim_mode = "iron_sights"
 fov_factor = 1.0471976
 
+# The shell of the 5 cm guns of the Panzer III Ausf. J. Its number is below 256 for network games with the original.
+[items.207]
+record = "ammo"
+components = []
+name = "AMMO 5 cm KwK"
+text = 31207
+model = "w_ammo"
+fpv_model = ""
+image = "ii_tankptrn"
+weight = 4.0
+size = 0
+team = "none"
+category = 0
+shell_sound = 0
+armed_sound = 0
+pouch = 0
+rounds = 1.0
+
+# The short 5 cm gun of the Ausf. J: the game's KwK 36 (Panzer) (51) with that shell and a hit of its own
+[items.365]
+record = "animated"
+components = ["projectile", "scope"]
+name = "5 cm KwK 38 L/42"
+text = 31365
+model = ""
+fpv_model = ""
+image = "wi_tank"
+weight = 1.0
+size = 4
+team = "none"
+category = 0
+shell_sound = 0
+armed_sound = 0
+pouch = 0
+carry_mode = "fixed"
+behaviour = "fixed"
+attachment = "none"
+ammo_item = 207
+
+[items.365.projectile]
+unknown_0c = 1.0
+damage = 99.0
+shot_sound = 38
+attack_delay = 5000.0
+effect = 80
+can_reload = true
+short_name = "kwk5k"
+projectile_type = 2
+reload_sound = 59
+reload_time = 5500.0
+muzzle_velocity = 250.0
+ideal_range = 1000.0
+damage_falloff = 5.0
+aimed_dispersion = 0.5
+unknown_48 = 0.0
+fuse_time = 0
+unknown_50 = 1
+explosion_effect = 43
+explosion_sound = 2
+explosion_damage = 3250.0
+explosion_radius = 6.0
+
+[items.365.scope]
+aim_mode = "iron_sights"
+fov_factor = 1.0471976
+
+# The long 5 cm gun of the Ausf. J in the desert
+[items.366]
+record = "animated"
+components = ["projectile", "scope"]
+name = "5 cm KwK 39 L/60"
+text = 31366
+model = ""
+fpv_model = ""
+image = "wi_tank"
+weight = 1.0
+size = 4
+team = "none"
+category = 0
+shell_sound = 0
+armed_sound = 0
+pouch = 0
+carry_mode = "fixed"
+behaviour = "fixed"
+attachment = "none"
+ammo_item = 207
+
+[items.366.projectile]
+unknown_0c = 1.0
+damage = 99.0
+shot_sound = 38
+attack_delay = 5000.0
+effect = 80
+can_reload = true
+short_name = "kwk5l"
+projectile_type = 2
+reload_sound = 59
+reload_time = 5500.0
+muzzle_velocity = 300.0
+ideal_range = 1000.0
+damage_falloff = 5.0
+aimed_dispersion = 0.5
+unknown_48 = 0.0
+fuse_time = 0
+unknown_50 = 1
+explosion_effect = 43
+explosion_sound = 2
+explosion_damage = 3400.0
+explosion_radius = 6.0
+
+[items.366.scope]
+aim_mode = "iron_sights"
+fov_factor = 1.0471976
+
 
 # --- the new rifles and light machine guns (mods/New_Rifles, mods/New_Light_Machine_Guns) ---
 

@@ -279,6 +279,9 @@ and three people who are all seen.
 - **Look straight from the side at every part that moves.** The mantlet's shield hung free in front of the turret with daylight behind it, which showed in the game but not in the pictures from ahead. The inner mantlet (`Celo_veze01__inner`)
   belongs to the gun and reaches from inside the turret to the shield, so it stays closed from the lowest to the highest elevation (`down` and `up` in the barrel's parameters). Look at all of them, on every level.
 - **A higher hull moves more than itself:** the turret with guns and cameras, the driver's eye, the bow gun, the exhausts and the hit zones (`rebuilt` and `zones`). `CENTRE`, `BODYCOLB`, `SPECCOLL` and the wheels' heights stay, so it drives as before.
+- **Another gun is another item.** `tools/add_kwk5cm.py` copies the game's tank gun (51) twice, with a hit and a speed for the short and for the long 5 cm gun, and its shell once. The number goes into `itemid` of the barrel (`rebuilt`).
+  The shell has to be below 256, where the mods have used up what the game leaves free: 207 is a flamethrower's tank in the game's own table, which no gun shoots and none of its missions holds (all `items.dat` were searched).
+  A vehicle placed from another one's place in a mission keeps that one's shells: change them in `items.dat`, or it has only the one shell its gun starts with.
 
 ## The frames
 
@@ -370,7 +373,7 @@ The material says how much of a hit is lost on a plate; what is left comes off t
 | 17 | armour, over 80 mm | 3,500 | 7.5 cm and more |
 
 - Bullets have 380 to 490 from a rifle, 450 to 480 from a light machine gun, 700 to 800 from a heavy one, less with the distance. **A shell's direct hit has its `explosion_damage`**, not its `damage`: 1,400 for
-  2 cm, 2,200 for 3.7 cm, about 3,600 for 7.5 cm. Its blast adds a tenth.
+  2 cm, 2,200 for 3.7 cm, 3,250 to 3,400 for our 5 cm, about 3,600 for 7.5 cm. Its blast adds a tenth.
 - The game's own vehicles are thicker than the real ones: its half-track has 15 nearly everywhere, its Puma 16. That is a choice for play, not a measure for thickness.
 - `python tools/armour_check.py DMla_x.4ds` shoots at the zones by these rules and prints how many hits it takes from each side. The 222, with 14 in front and 13 elsewhere: a 2 cm shell needs 2 hits from the front, 1
   from the side.
