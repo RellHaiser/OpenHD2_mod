@@ -262,6 +262,17 @@ and three people who are all seen.
 - **The shadow can come from the model:** the farthest level's meshes, each under its frame's name, and a plain belt make a `.6ds` of 60 KB (`shadow` in `build_panzer3.py`).
 - **Blender's packing by outlines (`CONCAVE`) sometimes takes minutes** for the same parts that took seconds before. `j.PACK = 'CONVEX'` does not, for a few percent of the texture.
 
+### Wrecks that stand in a mission: the Panzer III of Africa 2
+
+`tools/build_panzer3_wreck.py` makes `mods/Panzer_III_Wreck` from the Ausf. E's parts. Such a wreck is no vehicle but scenery, and its turret is a static gun ([Weapon_Pipeline.md](Weapon_Pipeline.md)).
+
+- **Look up every place of the model in all missions first.** Missions hide or move single pieces of it by their names (chunk `0x4033` hides), so a piece keeps its name and its place: what is called `STRIPL02` has to be the thrown track.
+- **What one walks on and shoots at is in the mission's `tree.klz`,** not in the model. The outlines have to stay close to the old ones.
+- **Something else may stand on it.** On Africa 2 an MG 42 fires over the cupola of the lying turret: put it into the pictures too.
+- **Light maps in a `scene2.bin` belong to the old meshes.** The engine leaves them out where the number of levels differs from the mesh's, and lights it normally. The game's have two or three levels, ours four.
+- **Bent sheet needs edges to bend at.** Cut it across first, finer where it bends more, and check with rays that its two sides do not cross: where they do, it is black.
+- **A turret as a gun stands where `SEAT00` puts it.** Eye, barrel and sight moved ahead together by 36 cm, so what the gunner sees stayed the same. Look from the seat all round, with the hull in the picture.
+
 ### A later version of a tank: the Panzer III Ausf. J
 
 `tools/build_panzer3j.py` makes `mods/Panzer_III_J`: `build_panzer3.py` with other parts, belt, paint, places and hit zones. It has nearly all of the 60,000 vertices.

@@ -1,0 +1,9 @@
+// For trying the wreck: nothing else of Africa 2 runs, and nobody is there.
+Block
+	{
+	SetObjectiveStatus(1, 0);
+	SetObjectiveStatus(2, 4);
+	SetObjectiveStatus(3, 4);
+	SetObjectiveStatus(4, 4);
+	SetObjectiveStatus(5, 4);
+	}

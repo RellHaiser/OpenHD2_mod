@@ -27,8 +27,9 @@ FPV_H, FPV_FOV, NEAR = 960, 65.0, 0.02
 BACK = (92, 96, 102)
 # Not drawn either: BILLBOARD*, the lamps' glow, which is switched off.
 SKIP = {"flash", "lw", "rw", "blsdum", "shdum", "cardum", "backlink"}
-# The bunker gun's telescope picture and its 3 m case hose swamp a catalog frame.
-SKIP_MODEL = {"la_m_bunkr01": {"view00", "cylinder06"}, "la_m_bunkr02": {"cylinder06"}}
+# The bunker gun's telescope picture and its 3 m case hose swamp a catalog frame; the turret's are its sight.
+SKIP_MODEL = {"la_m_bunkr01": {"view00", "cylinder06"}, "la_m_bunkr02": {"cylinder06"},
+              "la_pancer_vez": {"view00", "zamerovac02"}}
 
 
 def find_ci(folder, name):

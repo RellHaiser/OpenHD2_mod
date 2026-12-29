@@ -19,6 +19,7 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`SdKfz_222`](SdKfz_222) | Light armoured car Sd.Kfz. 222 with a 2 cm KwK 38 and an MG 34, for Europe and for Africa: a new vehicle, for missions to place | 364 |
 | [`Tiger_I`](Tiger_I) | New models for the game's three Tigers, for Africa, Europe and the winter, and their wrecks | |
 | [`Panzer_III_E`](Panzer_III_E) | New model for the game's two Panzer IIIs, as an Ausf. E in grey and for the desert, and their wrecks; a third one under whitewash is a new vehicle, for missions to place | |
+| [`Panzer_III_Wreck`](Panzer_III_Wreck) | New models for the burnt-out Panzer III of Africa 2, whose turret one can man, and for the wrecks round it | 51 |
 | [`Panzer_III_J`](Panzer_III_J) | Panzer III Ausf. J, in grey and under whitewash with the 5 cm gun L/42, for the desert with the long L/60, and their wrecks: three new vehicles, for missions to place | 365, 366 |
 | [`Panzer_IV_G`](Panzer_IV_G) | Panzer IV Ausf. G, in grey, for the desert and under whitewash with the 7.5 cm gun L/43, and a late one with the longer L/48 and plates round hull and turret, and their wrecks: four new vehicles, for missions to place | 367, 368 |
 | [`Opel_Blitz`](Opel_Blitz) | New model for the game's seven Opel Blitz lorries: grey, desert and winter, with canvas, open, and with our Flak 38 on the bed, and their wrecks | |
@@ -58,7 +59,7 @@ the map list is the game's own with ours. `MG42/Tables_ItemMod_NWM/FpvAnims.sav`
 `Panzer_IV_G`'s `items.sav`, which has the items of all of them, and the MG 42's `FpvAnims.sav`. OpenHD2 reads `Tables/OpenHD2/items.toml` instead, where `Panzer_IV_G`'s is the complete one too.
 
 The new pistols and submachine guns are not in the machine guns' tables. For the machine guns and the new pistols together take `items.toml` and `FpvAnims.sav` from
-`New_Pistols/Tables_with_MGs`; for the new submachine guns with either or both, from `New_Submachine_Guns/Tables_with_MGs_and_pistols`. `PaK40`, `leFH18_40`, `PT_Boat_Gun`, `Flak38`, `Flakvierling38`, `Type92`, `TKvz37`, `Pistols`, `Submachine_Guns` and
+`New_Pistols/Tables_with_MGs`; for the new submachine guns with either or both, from `New_Submachine_Guns/Tables_with_MGs_and_pistols`. `PaK40`, `leFH18_40`, `PT_Boat_Gun`, `Flak38`, `Flakvierling38`, `Type92`, `TKvz37`, `Panzer_III_Wreck`, `Pistols`, `Submachine_Guns` and
 `First_Person_Arms` have no tables, nor have `Knives`, `Grenades`, `Explosives` and `Launchers`. `mods/Tables_All` has `items.toml`, `sounds.toml` and `FpvAnims.sav` for all of them together, with the rifles, light machine guns and new grenades.
 `Breda30`'s `items.sav`, `FpvAnims.sav` and `items.toml` have the machine guns' items and its own. It also needs its `sounds.toml` (OpenHD2) or `IngameSounds.def` (the original game).
 
@@ -75,4 +76,4 @@ The new pistols and submachine guns are not in the machine guns' tables. For the
 | `MG34_Tower` | `MG34_Ground` | `Arctic1_obj` |
 
 `mpmaplist.txt` lists these maps. Without them leave it out, or the game offers maps that are not there.
-The folders `Test_Range` in `M1919`, `M2HB`, `BredaM37`, `Type92` and `SdKfz_222` need nothing else: the game takes the rest of its Tutorial from its archives. Those of `Tiger_I`, `Panzer_III_E`, `Panzer_III_J`, `Panzer_IV_G`, `Opel_Blitz` and `Kuebelwagen` are Africa 5 instead. Use one at a time, and remove it after testing.
+The folders `Test_Range` in `M1919`, `M2HB`, `BredaM37`, `Type92` and `SdKfz_222` need nothing else: the game takes the rest of its Tutorial from its archives. Those of `Tiger_I`, `Panzer_III_E`, `Panzer_III_J`, `Panzer_IV_G`, `Opel_Blitz` and `Kuebelwagen` are Africa 5 instead, that of `Panzer_III_Wreck` is Africa 2. Use one at a time, and remove it after testing.

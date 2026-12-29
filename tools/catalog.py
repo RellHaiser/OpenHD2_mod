@@ -69,7 +69,7 @@ META = {
     35: ("mounted", "United States"), 36: ("mounted", "United States"), 37: ("mounted", "Japan"),
     40: ("mounted", "Czechoslovakia"), 41: ("mounted", "Germany"), 42: ("mounted", "Germany"),
     43: ("mounted", "Japan"), 45: ("mounted", "United Kingdom"), 46: ("mounted", "Germany"),
-    47: ("mounted", "Germany"), 49: ("mounted", "Germany"), 55: ("mounted", "Japan"),
+    47: ("mounted", "Germany"), 49: ("mounted", "Germany"), 51: ("mounted", "Germany"), 55: ("mounted", "Japan"),
     259: ("mounted", "Germany"), 361: ("mounted", "Germany"), 363: ("mounted", "Italy"),
 }
 
@@ -123,6 +123,7 @@ MOUNTED_MODELS = {
     47: [("la_flak4x38", "Flakvierling 38, grey socket"), ("la_flak4x38D", "Flakvierling 38, sand"),
          ("la_flak4x38E", "Flakvierling 38, grey"), ("la_flak4x38W", "Flakvierling 38, snow")],
     40: [("la_m_Bunkr01", "TK vz. 37, telescope"), ("la_m_Bunkr02", "TK vz. 37, iron sights")],
+    51: [("la_Pancer_Vez", "Panzer III turret, burnt out")],
     259: [("la_Pak40", "PaK 40")],
     361: [("w_mg34Crouch", "MG 34, Lafette"), ("w_mg34Stand", "MG 34, bipod standing"),
           ("w_mg34Lie", "MG 34, bipod lying"), ("w_mg34MP", "MG 34, anti-aircraft tripod")],

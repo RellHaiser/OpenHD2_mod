@@ -25,6 +25,7 @@ comments are in [OpenHD2_game](https://github.com/RellHaiser/OpenHD2_game).
 | `build_jeep.py`, `jeep_paint.py` | The US Jeep, the SAS Jeep's body (`--jeep sas`) and their wrecks; what is painted where |
 | `citroen_source.py`, `citroen_parts.py`, `citroen_paint.py`, `build_citroen.py` | The Citroën 11: its curves, its parts for Sculta, its paint, and the finished car with its wreck, on `build_jeep.py` |
 | `panzer3_source.py`, `panzer3_parts.py`, `panzer3_tracks.py`, `panzer3_paint.py`, `build_panzer3.py` | The Panzer III Ausf. E, in the same way: `--tank europe`, `desert` or `winter` (a new vehicle, with hit zones and shots of its own) |
+| `panzer3_wreck.py`, `build_panzer3_wreck.py` | The burnt-out Panzer III of Africa 2: the Ausf. E's parts, beaten and burnt, as a turret to man, a hull and a lying turret. Stages `gun`, `gunfar`, `hull`, `mech`, `hullfar` can run beside each other, `model` after them |
 | `panzer3j_source.py`, `panzer3j_parts.py`, `panzer3j_tracks.py`, `panzer3j_paint.py`, `build_panzer3j.py` | The Panzer III Ausf. J, three new vehicles: `build_panzer3.py` with other parts, places and hit zones |
 | `add_kwk5cm.py` | Its 5 cm KwK 38 and KwK 39 and their shell, in `items.sav` |
 | `panzer4g_source.py`, `panzer4g_parts.py`, `panzer4g_tracks.py`, `panzer4g_paint.py`, `build_panzer4g.py` | The Panzer IV Ausf. G, four new vehicles, on `build_panzer3.py`: a rig with eight road wheels a side (`--tank`) |
