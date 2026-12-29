@@ -45,6 +45,8 @@ SOURCE = 'Breda37'
 DISTANCES = (6.0, 15.0, 32.0, 0.0)           # metres up to which each level is drawn
 STRIP_LEVELS = 3
 FAR = {3: 0.5}                               # shares of the source's triangles
+PAGE_SIZES = {}                              # textures that are not as large as the others of their level, by name
+SHAPES = {}                                  # how the islands of a level are packed, if the usual ways take forever
 GUN, MOUNT = ('gun', 'strip'), ('mount', 'arc', 'swivel', 'tripod', 'low', 'column')
 PAGES = {0: (GUN, MOUNT)}
 SIZES = {0: 2048, 1: 1024, 2: 512, 3: 256}
@@ -163,14 +165,14 @@ def paint_level(a, number):
             made.append(o)
         o = b.join(made, 'page%d' % i)
         o['groups'], o['texture'] = ' '.join(groups), NAMES[number][i]
-        for shape in ('CONCAVE', 'CONVEX'):
+        for shape in SHAPES.get(number, ('CONCAVE', 'CONVEX')):
             k.lay_out(o, 0.0012 if size > 1000 else 0.004, shape)
             shared = overlaps(o)
             print('  %s: %d texels shared' % (shape, shared), flush=True)
             if shared < 20:                              # (slivers)
                 break
         print('  laid out %.0f s' % (time.time() - start), flush=True)
-        b.save_bmp(paint.bake([o], size), os.path.join(a.out, 'Maps', NAMES[number][i]))
+        b.save_bmp(paint.bake([o], a.size or PAGE_SIZES.get(NAMES[number][i], size)), os.path.join(a.out, 'Maps', NAMES[number][i]))
         done.append(o)
     for o in list(bpy.data.objects):
         if o not in done:

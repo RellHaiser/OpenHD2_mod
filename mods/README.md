@@ -13,6 +13,7 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`BredaM37`](BredaM37) | Breda M37, the Italian heavy machine gun, on its tripod in three heights, for missions to place | 363 |
 | [`Breda30`](Breda30) | Breda Mod. 30, the Italian light machine gun, carried, with a reload and a reload sound of its own | 438 |
 | [`Type92`](Type92) | New models for the game's Japanese Type 92 (its "Type 97"), on the tripod and in the bunkers of Burma | 30 |
+| [`TKvz37`](TKvz37) | A new model for the Czechoslovak TK vz. 37 in the bunkers of Czech 6, with its telescope or with iron sights | 40 |
 | [`US_Jeep`](US_Jeep) | New model for the game's US Jeep without a gun, and its wreck | |
 | [`Citroen_11`](Citroen_11) | New model for the game's Citroën 11 (Traction Avant), as built before the war, and its wreck | |
 | [`SdKfz_222`](SdKfz_222) | Light armoured car Sd.Kfz. 222 with a 2 cm KwK 38 and an MG 34, for Europe and for Africa: a new vehicle, for missions to place | 364 |
@@ -55,7 +56,7 @@ the map list is the game's own with ours. `MG42/Tables_ItemMod_NWM/FpvAnims.sav`
 `Panzer_IV_G`'s `items.sav`, which has the items of all of them, and the MG 42's `FpvAnims.sav`. OpenHD2 reads `Tables/OpenHD2/items.toml` instead, where `Panzer_IV_G`'s is the complete one too.
 
 The new pistols and submachine guns are not in the machine guns' tables. For the machine guns and the new pistols together take `items.toml` and `FpvAnims.sav` from
-`New_Pistols/Tables_with_MGs`; for the new submachine guns with either or both, from `New_Submachine_Guns/Tables_with_MGs_and_pistols`. `PaK40`, `leFH18_40`, `PT_Boat_Gun`, `Flak38`, `Flakvierling38`, `Type92`, `Pistols`, `Submachine_Guns` and
+`New_Pistols/Tables_with_MGs`; for the new submachine guns with either or both, from `New_Submachine_Guns/Tables_with_MGs_and_pistols`. `PaK40`, `leFH18_40`, `PT_Boat_Gun`, `Flak38`, `Flakvierling38`, `Type92`, `TKvz37`, `Pistols`, `Submachine_Guns` and
 `First_Person_Arms` have no tables, nor have `Knives`, `Grenades`, `Explosives` and `Launchers`. `mods/Tables_All` has `items.toml`, `sounds.toml` and `FpvAnims.sav` for all of them together, with the rifles, light machine guns and new grenades.
 `Breda30`'s `items.sav`, `FpvAnims.sav` and `items.toml` have the machine guns' items and its own. It also needs its `sounds.toml` (OpenHD2) or `IngameSounds.def` (the original game).
 
