@@ -42,6 +42,7 @@ JOBS.update({"br_" + v: ("guns/bren/bren.py", "br_" + v, {"BREN_VARIANT": v}) fo
 JOBS.update({"kn_" + v: ("guns/knives/knives.py", "kn_" + v, {"KNIFE": v}) for v in ("fs", "ger")})
 JOBS["t100"] = ("guns/japan/type100.py", "t100", {})
 JOBS["t99"] = ("guns/japan/type99.py", "t99", {})
+JOBS["b30"] = ("guns/breda30/breda30.py", "b30", {})
 
 
 def shapes(job):
