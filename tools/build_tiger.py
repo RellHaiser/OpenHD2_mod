@@ -152,8 +152,8 @@ def put_tracks(model, world, wheels, solid, keyed):
             f['lods'] = [{'distance': 0.0, 'unk': 0, 'vertices': data, 'groups': groups}]
 
 
-def see_through(model, places, eye='CAMERAFPVDriver', wide=32, high=20):
-    """The driver looks through our armour: faces turned to his eye, straight ahead of it, go. (From outside they are not seen: they are the backs of the plate and of the
+def see_through(model, places, eye='CAMERAFPVDriver', wide=32, high=20, reach=1.5, lean=-0.5):
+    """The driver looks through our armour: faces turned to his eye, straight ahead of it and no further than `reach`, go. (From outside they are not seen: they are the backs of the plate and of the
     visor. The game draws a face from its front only, so the outer plate is no hindrance.)"""
     at = {f['name']: q for f, q in zip(model['frames'], places)}
     eye = np.array(at[eye][1])
@@ -167,7 +167,7 @@ def see_through(model, places, eye='CAMERAFPVDriver', wide=32, high=20):
             t = np.frombuffer(g['faces'], '<u2').reshape(-1, 3)
             a, u, w = q[t[:, 0]], q[t[:, 1]] - q[t[:, 0]], q[t[:, 2]] - q[t[:, 0]]
             n = np.cross(u, w)
-            back = n[:, 2] < -0.5 * np.linalg.norm(n, axis=1)
+            back = n[:, 2] < lean * np.linalg.norm(n, axis=1)
             hit = np.zeros(len(t), bool)
             for k in np.flatnonzero(back & (q[t][:, :, 2].max(1) > eye[2])):
                 d = rays @ n[k]
@@ -176,7 +176,7 @@ def see_through(model, places, eye='CAMERAFPVDriver', wide=32, high=20):
                 uu, uw, ww = u[k] @ u[k], u[k] @ w[k], w[k] @ w[k]
                 pu, pw, m = p @ u[k], p @ w[k], uu * ww - uw * uw
                 b, c = (ww * pu - uw * pw) / m, (uu * pw - uw * pu) / m
-                hit[k] = ((d < 0) & (far > 0) & (far < 1.5) & (b >= 0) & (c >= 0) & (b + c <= 1)).any()
+                hit[k] = ((d < 0) & (far > 0) & (far < reach) & (b >= 0) & (c >= 0) & (b + c <= 1)).any()
             if hit.any():
                 gone[f['name']] = gone.get(f['name'], 0) + int(hit.sum())
                 g['faces'] = t[~hit].astype('<u2').tobytes()
