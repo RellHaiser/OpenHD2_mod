@@ -299,6 +299,29 @@ and three people who are all seen.
   the housing's front, the commander's 0.15 m over the lid, where the frame of his sight hides it.
 - **The layout takes longest** (a minute and more for each of the big textures). `--repaint` keeps it, so another colour takes seconds.
 
+### Seven of a kind: the Opel Blitz
+
+`tools/build_opel.py` makes `mods/Opel_Blitz`: the game's seven lorries, grey, desert and winter, with canvas, open and with a gun on the bed.
+
+- **Model once what they share.** Everything any of the seven has is in one model and one set of textures for each paint: cab, bed, mechanics, far levels. `TRUCKS` says who has which bed, `ELSE` where a part goes on a lorry
+  that has no frame of its name: the seven were not built alike.
+- **An axle's mesh is made for the place the game gives it,** not for the one in the file. Without a `[x y z]` the game puts `AXIS00` at the right wheel's centre and stretches it to the left one's. The game's own Opels have it
+  46 cm further in: ours, made to fit there, would have stood half a metre out of the wheels. `donor_of` moves the frame to where the game will, and what the preview shows is then true. The checker's warning that a mesh does not run
+  from 0 to 1 means this.
+- **The tread's blocks count for the wheel's radius.** They made it 4 mm larger, and with it the speed and the lorry's height.
+- **Thin rods, bolts and springs take a layout pressed flat** (`pressed`): both halves on the same place of the texture and no cut along them. A cut doubles the vertices along it. This and the coarser inner wheels of the twins took
+  the lorry from 76,000 vertices to 50,000. (The laced rope came later and has 17,000 of its own.)
+- **A skin with a sharp turn needs its cuts named.** The shell round the grille, unwrapped in one piece, folded over itself and left a black wedge on the bonnet; with the usual cuts one cheek got 4 dots of texture per metre. Look for
+  both: faces that share a place in the texture, and the dots per metre of each part.
+- **A gun of ours goes on a vehicle as it is.** `opel_flak.py` hangs the tree of `mods/Flak38` under the lorry's frame names, with the donor's words for `HORT02`, `BARREL02_00` and `SEAT02`, and renames its shot. Its textures are shared.
+- **Look at the far levels from close by,** each from the side and at the nose: the game has scopes. On the last level the wheels had lost their discs and the grille its corners, and one saw through both. The test for holes does not
+  find that: where a part is missing, no ray meets the back of a face. The far levels' texture is as large as the others (2048), or the plate and the louvres turn to mush at 17 m, where the second level begins.
+- **Lettering on a texture:** soften its edges to the size of a dot (`softened` in `opel_paint.py`). Read as plain black and white, thin strokes fall between the dots and the words cannot be read.
+- **A rope is a path, not a bar.** `lacing` in `opel_source.py` lays the canvas's rope as it is laced: down behind the hem, round under the hook's stem, up over the hem, over the eyelet's ring and into the hole. Hooks and eyelets are
+  lists there, and the boards, the hem and the paint use the same ones, so they always meet. Sculta's `sweep(..., twist=)` of a section with three lobes makes the strands. Leave out `unwrap()` for it: it takes minutes on such a part, and
+  `pressed` lays it out.
+- **Draft first:** `--draft` makes textures of half the size, less tightly packed, in under a minute. When only one paint or one stage is built again, the others' textures no longer fit the new layout: build all before looking at them.
+
 ## The frames
 
 Capitals do not matter where the game looks for a frame, but they do in `DWHL`, `DWHR`, `BODYCOL`, `SPECCOLL` and in every property. Write everything as here.
@@ -313,7 +336,7 @@ Capitals do not matter where the game looks for a frame, but they do in `DWHL`, 
 | `CENTRE` dummy | The box of the body. The centre of mass is given as a fraction of it (0 to 1), so another box moves it and the vehicle drives differently. People get in and out beside it: three quarters of its width plus 0.5 m from the middle, at the seat's side. If a wall is there, the game tries the other seats' places |
 | `DWHL00`, `DWHR00` dummies | Where the left and right wheel of axle 00 (the front one) are held, at the top of the model. Next axle 01, no gap. The suspension begins here and the wheel hangs below. `[20]` is the wheel's width in cm; without it the mesh's width counts |
 | `WHL00`, `WHR00` meshes | The wheel, below its holder, turning about x. **Half the height of its mesh is the radius**, for driving too. Every frame whose name begins with `WH` is taken as a wheel, so give nothing else such a name |
-| `AXIS00` mesh | An axle, from the right wheel to the left one. The mesh is 1 m long, from 0 to 1 along its own z, and the game stretches it. `AXISL00`, `AXISR00`: half an axle, from its own place to the wheel. `[x y z]` moves it, in cm |
+| `AXIS00` mesh | An axle, from the right wheel to the left one. The mesh is 1 m long, from 0 to 1 along its own z, and the game puts it at the right wheel's centre and stretches it to the left one's, whatever its place in the file. `AXISL00`, `AXISR00`: half an axle, from its own place to the wheel. `[x y z]` moves it, in cm |
 | `STRIPL`, `STRIPR` meshes | Tracks, one level, at the top of the model. The vertices below a wheel's middle and within 5 cm of it along the vehicle follow that wheel, so put a row of vertices under each one ([how](#example-the-tigers-on-tracks)). The texture runs along **u** as the vehicle moves, 1.0 for a metre |
 | `BODYCOLB..`, `BODYCOL..` dummies | What the vehicle hits the world with. A name with B is a box, the others are balls. **The dummies directly below one are the points that touch**, balls with half their own height as radius. Without them it touches nothing |
 | `SPECCOLL..` dummies | Boxes that soldiers, shots and other vehicles meet. Without any it is the `CENTRE` box. Do not turn them: the box stays along the axes of the vehicle, or of the turret it is under. |
