@@ -50,9 +50,9 @@ For a vehicle `la_x`:
 
 | Whole vehicle, nearest level | The game's own | Suggested |
 |---|---|---|
-| Car | 2,200 to 3,000 vertices | up to 20,000 |
-| Lorry, half-track | 3,000 to 5,200 | up to 25,000 |
-| Tank | 3,200 to 6,600 | up to 30,000 |
+| Car | 2,200 to 3,000 vertices | up to 40,000 |
+| Lorry, half-track | 3,000 to 5,200 | up to 50,000 |
+| Tank | 3,200 to 6,600 | up to 60,000 |
 | Each large gun on it | 2,700 to 2,900 (SAS Jeep, Opel with flak) | as a [mounted gun](Weapon_Pipeline.md#limits): up to 25,000, 30,000 at most |
 | Wreck | 1,700 to 5,300 | up to 8,000 without its guns |
 | Hit zones | 100 to 350 | the same: boxes |
