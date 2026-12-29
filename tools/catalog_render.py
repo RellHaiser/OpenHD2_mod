@@ -25,11 +25,40 @@ OUT = C.CATALOG
 FULL, THUMB, SS = 1280, 240, 2
 FPV_H, FPV_FOV, NEAR = 960, 65.0, 0.02
 BACK = (92, 96, 102)
-# Not drawn either: BILLBOARD*, the lamps' glow, which is switched off.
 SKIP = {"flash", "lw", "rw", "blsdum", "shdum", "cardum", "backlink"}
-# The bunker gun's telescope picture and its 3 m case hose swamp a catalog frame; the turret's are its sight.
+# Game helpers, not parts of the thing: light flares, sight reticles, the "stand here" mark.
+SKIP_PREFIX = ("billboard", "zamerovac", "stupacka")
+# Vision-port overlays and the commander's view box of the tanks. The Flak's VIEW00 is its real sight.
+TANK = ("la_panzer", "la_tiger")
+TANK_SKIP = {"view00", "view01", "view02", "view03", "chamferbox03"}
+# The bunker gun's telescope picture and its 3 m case hose swamp a catalog frame; the turret's is its sight.
 SKIP_MODEL = {"la_m_bunkr01": {"view00", "cylinder06"}, "la_m_bunkr02": {"cylinder06"},
-              "la_pancer_vez": {"view00", "zamerovac02"}}
+              "la_pancer_vez": {"view00"}}
+# The bunker gun's case box stands on the floor far under the gun: drop what is below this height.
+FLOOR = {"la_m_bunkr01": 0.5, "la_m_bunkr02": 0.5}
+
+# Side and three-quarter pictures of weapons use the first-person mesh, the most detailed one.
+# Reload parts parked beside the gun, hidden in those two pictures only.
+SPARE = {"ramecek", "ammoframe", "nabojnice", "kulka", "bullet", "bullet01", "bullets", "shells",
+         "speedloader", "tycinka_a01", "tycinka_b01", "tycinka_b02", "tycinka_b03", "tycinka_b04"}
+# "ammo" is the rocket of a launcher and the cylinder load of the Enfield; on these it is a spare clip.
+SPARE_AMMO = {4, 12, 13, 16, 263, 433, 435}
+# Meshes that do not lie muzzle +Z, sights +Y. Proper rotations only, a mirror would move the bolt.
+MUZZLE_BACK = {12, 16, 18, 21, 22, 23, 25, 261, 262, 263, 406, 423, 425, 442}
+MUZZLE_SIDE = {6, 7, 14, 15, 17, 405, 426, 458, 460, 461}
+TURN_BACK = np.array([[-1.0, 0, 0], [0, 1, 0], [0, 0, -1]])
+TURN_SIDE = np.array([[0.0, -1, 0], [0, 0, 1], [-1, 0, 0]])
+VIEWS = {"side": (0, 6), "quarter": (38, 16)}
+# Grenades and explosives whose telling face is not on the gun's side: (yaw, pitch).
+ITEM_VIEWS = {
+    61: {"side": (270, 6), "quarter": (308, 16)},
+    66: {"side": (270, 6), "quarter": (308, 20)},
+    67: {"side": (270, 6), "quarter": (308, 18)},
+    68: {"side": (90, 6), "quarter": (52, 18)},
+    70: {"side": (270, 6), "quarter": (308, 28)},
+    71: {"side": (0, 6), "quarter": (38, 42)},
+    251: {"side": (270, 6), "quarter": (308, 18)},
+}
 
 
 def find_ci(folder, name):
@@ -74,8 +103,12 @@ def load_tex(maps, name, cache):
     return tex
 
 
-def world_meshes(path, pose=None):
+def world_meshes(path, pose=None, hide=()):
     model = h4.load(str(path))
+    stem = Path(path).stem.lower()
+    skip = SKIP | SKIP_MODEL.get(stem, set()) | set(hide)
+    if stem.startswith(TANK):
+        skip |= TANK_SKIP
     frames = model["frames"]
     wm = []
     for frame in frames:
@@ -84,8 +117,8 @@ def world_meshes(path, pose=None):
     parts = []
     texnames = [mat.get("diffuse_map") or "" for mat in model["materials"]]
     for i, frame in enumerate(frames):
-        skip = SKIP | SKIP_MODEL.get(Path(path).stem.lower(), set())
-        if frame["type"] != h4.FRAME_VISUAL or frame["name"].lower() in skip or frame["name"].lower().startswith("billboard"):
+        name = frame["name"].lower()
+        if frame["type"] != h4.FRAME_VISUAL or name in skip or name.startswith(SKIP_PREFIX):
             continue
         src = frames[frame["instance"] - 1] if frame.get("instance") else frame
         lods = src.get("lods") or []
@@ -99,7 +132,7 @@ def world_meshes(path, pose=None):
             if len(f):
                 faces.append(f)
                 mats.append(np.full(len(f), group["material"], int))
-        if not faces:
+        if sum(map(len, faces)) < 2:  # one-triangle markers
             continue
         M = wm[i]
         if pose is not None:
@@ -107,8 +140,24 @@ def world_meshes(path, pose=None):
         placed = verts.copy()
         placed[:, :3] = (np.c_[verts[:, :3], np.ones(len(verts))] @ M)[:, :3]
         placed[:, 3:6] = verts[:, 3:6] @ M[:3, :3]
-        parts.append((placed, np.vstack(faces), np.concatenate(mats), texnames))
+        faces, mats = np.vstack(faces), np.concatenate(mats)
+        if stem in FLOOR:
+            keep = placed[faces, 1].min(1) > FLOOR[stem]
+            faces, mats = faces[keep], mats[keep]
+            used, faces = np.unique(faces, return_inverse=True)
+            placed, faces = placed[used], faces.reshape(-1, 3)
+        parts.append((placed, faces, mats, texnames))
     return parts
+
+
+def turned(parts, turn):
+    out = []
+    for verts, faces, mats, texnames in parts:
+        verts = verts.copy()
+        verts[:, :3] = verts[:, :3] @ turn.T
+        verts[:, 3:6] = verts[:, 3:6] @ turn.T
+        out.append((verts, faces, mats, texnames))
+    return out
 
 
 def sample(tex, u, v):
@@ -292,14 +341,19 @@ def save_pair(image, key, kind):
     thumb.save(OUT / ("%s_%s_sm.jpg" % (key, kind)), quality=90, subsampling=0, optimize=True)
 
 
-def render_model(model_name, key, kinds):
+def render_model(model_name, key, kinds, item=None):
     path = find_model(model_name)
     if not path:
         print("missing", model_name)
         return False
-    parts = world_meshes(path)
+    hide = SPARE | ({"ammo"} if item in SPARE_AMMO else set()) if item is not None else ()
+    parts = world_meshes(path, hide=hide)
+    if item in MUZZLE_BACK:
+        parts = turned(parts, TURN_BACK)
+    elif item in MUZZLE_SIDE:
+        parts = turned(parts, TURN_SIDE)
     maps = find_maps(path)
-    views = {"side": (0, 6), "quarter": (38, 16)}
+    views = ITEM_VIEWS.get(item, VIEWS)
     height = int(FULL * 0.62)
     for kind in kinds:
         yaw, pitch = views[kind]
@@ -415,8 +469,10 @@ def render_hands(item, fpv_name, key):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    # catalog_render.py [ROOT] [--hands] [key...]
-    args = [a for a in sys.argv[1:] if a != "--hands"]
+    # catalog_render.py [ROOT] [--hands | --views] [key...]
+    # --hands: first person only. --views: side and three-quarter only.
+    args = [a for a in sys.argv[1:] if a not in ("--hands", "--views")]
+    views_only = "--views" in sys.argv[1:]
     hands_only = "--hands" in sys.argv[1:]
     keys = set()
     if args and not Path(args[0]).exists():
@@ -432,8 +488,11 @@ def main():
         try:
             if row["kind"] == "weapon":
                 if not hands_only:
-                    render_model(row["model"], key, ("side", "quarter"))
-                if row.get("fpv"):
+                    if row.get("fpv"):
+                        render_model(row["fpv"], key, ("side", "quarter"), row["id"])
+                    else:
+                        render_model(row["model"], key, ("side", "quarter"))
+                if row.get("fpv") and not views_only:
                     render_hands(row["id"], row["fpv"], key)
             elif not hands_only:
                 render_model(row["model"], key, ("side", "quarter"))
