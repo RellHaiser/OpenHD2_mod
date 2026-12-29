@@ -2,4 +2,6 @@
 31423	"Sten Mk VI(S)"		;
 31425	"Type 100"		;
 31428	"Ammunition - Type 100"		;
+31436	"Beretta M1938A"		;
+31437	"Ammunition - Beretta M1938A"		;
 31462	"Thompson M1928A1"		;

@@ -28,6 +28,8 @@ LOOK.update({                       # 2026-12-28, the rest
     "arisaka": (44, 25, 19),        # dark lacquer, nearly black plum
     "type100": (76, 47, 29),        # orange brown, black round the steel; lower board of the butt lighter
     "type99": (66, 43, 28), "type99h": (80, 49, 28),              # warm brown; the carrying handle more orange
+    "carcano": (76, 50, 36),        # rosy beech with short dark flecks
+    "beretta": (66, 41, 28),        # red-brown beech, short pale flecks across the grain
     "mas36": (78, 56, 39),          # light tan, sandy; pale beside all others
 })
 CARRIED = 1.18                      # the carried texture is this much lighter than the first-person one
