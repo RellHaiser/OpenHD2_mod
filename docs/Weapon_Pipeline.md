@@ -28,6 +28,7 @@ what is different about the gun: a second weapon of a kind needs a page of numbe
 `tools/build_lefh18.py` is A2 on the PaK 40's scripts, for two guns that differ in their paint and at rest: the game's "17mm kanon", now the leFH 18/40 that it was meant to be.
 `tools/build_mk17.py` is A2 for a seated gunner between two guns that fire in turn: the twin .50 of the PT boats, with its belts.
 `tools/build_flak38.py` is A2 for a seated gunner beside the gun, who aims through a reflector sight: the 2 cm Flak 38, in three paints.
+`tools/build_flakvierling.py` is A2 on the Flak 38's scripts, for four guns that fire in turn on two kinds of base: the 2 cm Flakvierling 38.
 
 Much of the advice on textures, checks and grips comes from Readher's remakes of the Colt M1911A1, the Parabellum P08 and the Tokarev TT-33. The scripts made
 for them are in `tools/` too, and take a weapon from a description in Python to finished models: [With the scripts](#with-the-scripts). The steps below also say
@@ -406,7 +407,7 @@ Only `fpv_weapon`, its **direct** children and `magazine` are animated: a part b
 | `CARDUM`, `BLSDUM` | dummy | Below the barrel |
 | `VIEWNN` | visual | The gunsight, shown when aiming |
 | `AIMNN` | dummy | The aiming point |
-| `cameraFPV`, `camera3RD` | dummy | The gunner's cameras |
+| `cameraFPV`, `camera3RD` | dummy | The gunner's cameras. **Both below `VERTNN`** |
 | `LWS`, `RWS` | dummy | The hands on the gun |
 
 - **Properties of the seat:** each digit after `SEAT` sets one thing: 0 at the controls, 1 sits, 2 stands, 3 crouches, 4 not drawn, 5 keeps
@@ -469,7 +470,19 @@ Only `fpv_weapon`, its **direct** children and `magazine` are animated: a part b
   opacity picture. No paint may use that opacity picture: it needs materials of its own.
 - **A sight beside the gun** cannot be parallel to it and meet its shots. Turn `cameraFPV` and `VIEWNN` so that their line crosses the shot's at one distance, 80 m for the Flak 38: the shot is
   then 24 cm beside and 20 cm below the cross at 20 m, and as much on the other sides at 140 m.
+- **In third person the player's shots go to what `camera3RD` looks at,** not where the barrel points (`C_SeatWeapon::Fire`). It has to be below `VERTNN` and look along the gun, or the barrel rises and
+  the cross and the shots stay level. The stock Flak 38s have it below `HORT00` and that flaw, and our first ones copied it; `weapon_check.py` now says so. **Test each gun in third person too, aiming up and down.**
+- **The camera of a gun that goes up steeply** would be in the ground. The game slides it towards the frame it hangs on until it is free, which at the trunnions is inside the gun and the gunner. So hang
+  it on a dummy above them, itself below `VERTNN` (`followed` in `tools/build_flak38.py`): slid along that arm, it still looks past his head. Where the ground comes into the way, about 30 degrees up, the arm has to begin
+  inside the box about the gun's meshes: from outside, the game meets that box first, ignores it and looks no further.
 - **`AIMNN` moves nothing during play.** The game sets it only when it loads a saved game, so it cannot make a sight's arm follow the gun.
+- **More than one barrel recoils only if each shot's file has the right name.** The game looks for `<model>_f00_00.5DS` to `_f00_03.5DS`: seat, then barrel. The stock Flakvierling's are `_f01_00` to `_f03_00`,
+  which it never finds, so only its first barrel ever moved.
+- **Several guns of one kind** need the paint of one: `Level` in `tools/build_flakvierling.py` mirrors it to the four places, and turns the triangles around where the number of mirrors is odd. What must not
+  stand on its head, such as a magazine, is moved instead. The brake is above the upper guns and below the lower ones.
+- **Look where the missions put the gun before giving it feet.** The game's only Flakvierling is on the tower of a submarine, a metre from the rail: its triangular carriage would hang over the side. The stock name got
+  a round socket of the same height, and the guns with the feet names of their own.
+- **A second gun on another's scripts:** the module's constants are what differs (`flak.SOURCE`, `FRAME`, `PAGES` and so on in `tools/build_flakvierling.py`), not a copy of the script.
 - **Threads, bolts and nets** cost the most where each has its own seams: one patch of paint for all of them (`tiny` in `tools/build_flak38.py`), and threads shaded as round, need a third of the vertices.
 - **Thin plates** do not survive being thinned out: their two faces come through each other, and the paint shows blotches of bare steel. Leave them out of it (`SHEET` in that script).
 - **A belt that rises from the mount into a gun that tilts:** nothing bends in a model, so the two part at the trunnions. What guides the belt there must hang from the mount and not from the gun, or the

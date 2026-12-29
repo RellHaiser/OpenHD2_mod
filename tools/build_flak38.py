@@ -23,6 +23,7 @@ The frames:
         VIEW00              the sight as the player sees it; the game shows it to nobody else
         BARREL00_00         the gun with its magazine
         cameraFPV           his eye, right of the gun, where the shield is lower
+        Rameno              an arm over the trunnions, which holds camera3RD behind the gun: see `followed`
 
 The real sight sits on an arm that a rod raises with the gun. The game has nothing that would move it so: it stays level for others.
 """
@@ -62,7 +63,14 @@ SMALL = {'base': 1024, 'gun': 1024, 'view': 512}
 SIZES = {0: 2048, 1: 1024, 2: 512, 3: 512, 4: 256}
 FAR = {3: 0.38}
 SHEET = re.compile('plate|shield|wing')                  # too thin to be thinned out: its two faces would cut through each other
+SOURCE, TEXTURE = 'Flak38_%d.glb', 'la_flak38'
+WITH = re.compile('shield_|wing_')                      # these parts of the mount are a group of their own, for their own page
+UNSEEN = 'right'                                         # the group that the gunner does not see
+COAT = {'view': 'e'}                                     # a page that is painted in one coat only
+BOLTS = 42                                               # up to this angle their edges are shaded round
 ALOFT = 3.0                                              # the sight for the player's eye is painted this far up, away from the rest
+AWAY = {'view': (0, 0, ALOFT)}
+ARM, BACK = (0, 1.05, 0), 3.40              # the view from behind: its arm, from the trunnions, and how far behind that the camera is
 FRAMES = 6
 RUN = ((0, 0), (1, .026), (2, .017), (3, .007), (4, 0), (FRAMES, 0))
 SHAKE = ((0, 0.0, 0.0), (1, 0.42, 0.14), (2, -0.24, -0.15), (3, 0.09, 0.08), (5, 0.0, 0.0), (FRAMES, 0.0, 0.0))
@@ -73,16 +81,16 @@ SHAKE = ((0, 0.0, 0.0), (1, 0.42, 0.14), (2, -0.24, -0.15), (3, 0.09, 0.08), (5,
 def load(a, number):
     """[(group, part, object)] of a source level, in metres, places applied."""
     b.reset()
-    bpy.ops.import_scene.gltf(filepath=os.path.join(a.glb, 'Flak38_%d.glb' % number))
+    bpy.ops.import_scene.gltf(filepath=os.path.join(a.glb, SOURCE % number))
     parts = []
     for o in [o for o in bpy.context.scene.objects if o.type == 'MESH']:
         group, name = (re.sub(r'\.\d+$', '', n) for n in (o.parent.name, o.name))
         o.data = o.data.copy()
         o.data.transform(o.matrix_world)
         o.parent, o.matrix_world = None, Matrix()
-        if group == 'view':
-            o.data.transform(Matrix.Translation((0, 0, ALOFT)))
-        parts.append(['shield' if re.match('shield_|wing_', name) else group, name, o])
+        if group in AWAY:
+            o.data.transform(Matrix.Translation(AWAY[group]))
+        parts.append(['shield' if WITH.match(name) else group, name, o])
     for o in [o for o in bpy.context.scene.objects if o.type != 'MESH']:
         bpy.data.objects.remove(o)
     return parts
@@ -128,10 +136,10 @@ def paint_level(a, number):
     pages = PAGES.get(number, (tuple(g for g in FRAME if g != 'view'),))
     pages = [(k, page) for k, page in enumerate(pages) if number or k in a.pages]
     wanted = {g for _, page in pages for g in page}
-    pak.BODIES = (('mount', 'shield', 'right'),)
-    pak.drop_hidden(parts, wanted & {'right'}, rims=number == 0)
-    pak.BODIES = (('base',), ('mount', 'shield'), ('cradle',), ('gun',), ('view',))
-    pak.drop_hidden(parts, wanted - {'right'}, rims=number == 0)
+    pak.BODIES = (('mount', 'shield', UNSEEN),)
+    pak.drop_hidden(parts, wanted & {UNSEEN}, rims=number == 0)
+    pak.BODIES = (('mount', 'shield'), *((g,) for g in FRAME if g not in ('mount', 'shield', UNSEEN)))
+    pak.drop_hidden(parts, wanted - {UNSEEN}, rims=number == 0)
     parts = [p for p in parts if len(p[2].data.polygons)]
     done = []
     for k, page in pages:
@@ -151,7 +159,7 @@ def paint_level(a, number):
                 kind = o.data.materials[0].name
                 if kind not in kinds:
                     kinds.append(kind)
-                b.shade(o, 180 if n.startswith('net_') else 42)
+                b.shade(o, 180 if n.startswith('net_') else BOLTS)
                 mark(o, 'group', page.index(g))
                 bits.append((o, kinds.index(kind)))
         o = b.join(made + [patch(bpy.data.materials[n], i) for i, n in enumerate(kinds)], 'page%d' % k)
@@ -166,9 +174,9 @@ def paint_level(a, number):
                 if number_:
                     where[number_ - 1] = sum((uv.data[i].uv.copy() for i in p.loop_indices), uv.data[0].uv * 0) / 4
         view = page == ('view',)
-        o['texture'] = 'la_flak38%s.bmp' % ('v' if view else '?%d' % (k + 1) if number == 0 else '?' + 'abcd'[number - 1])
+        o['texture'] = TEXTURE + '%s.bmp' % ('v' if view else '?%d' % (k + 1) if number == 0 else '?' + 'abcd'[number - 1])
         own = [s.material for s in o.material_slots]
-        for coat in 'e' if view else a.coats:
+        for coat in COAT.get(page[0], a.coats):
             for s, n in zip(o.material_slots, own):
                 s.material = n
             b.save_bmp(paint.bake([o], size, make=paint.COATS[coat]), os.path.join(a.out, 'Maps', o['texture'].replace('?', coat)))
@@ -249,6 +257,14 @@ def view_mesh(level, glass, number, material):
     return lod
 
 
+def followed(dummy, vert, number, arm, back):
+    """The arm, as frame `number`, and the camera of the third person below the gun's VERT00, frame `vert`.
+
+    There the player's shots go to what this camera looks at, so it has to tilt with the gun and look along it. Raised, it would be in the ground: the game
+    then slides it towards the frame it hangs on. That one is therefore not the trunnions, or he would look through the gun and the gunner."""
+    return [dummy('Rameno', 'camera3RD', vert, arm), dummy('camera3RD', 'camera3RD', number, (0, 0, -back))]
+
+
 def build_gun(a, levels, name, coat):
     model = h.load(os.path.join(a.game, 'la_flak.4ds'))
     old = {f['name']: f for f in model['frames']}
@@ -276,7 +292,6 @@ def build_gun(a, levels, name, coat):
     lie = np.array((0, 0, 1)) - fly * fly[2]
     lie /= np.linalg.norm(lie)
     hanging = lambda p: pak.to_game(p) - PIN                                                   # noqa: E731
-    behind = pak.pitch(-9)
     frames = [visual(like, 'Podstavec', 0, PLACES['Podstavec'], lods('Podstavec')),
               dummy('HORT00', 'HORT00', 0, AXIS),
               visual(like, 'Lafeta', 2, (0, 0, 0), lods('Lafeta')),
@@ -288,8 +303,8 @@ def build_gun(a, levels, name, coat):
               dummy('CARDUM00', 'CARDUM00', 7, hanging(CASES), np.array((np.cross(fly, lie), fly, lie))),
               visual(like, 'VIEW00', 5, EYE_AT - PIN, [view], '', LOOK),
               dummy('cameraFPV', 'cameraFPV', 5, EYE_AT - PIN, LOOK),
-              dummy('SEAT00', 'SEAT00', 2, pak.to_game(SEAT) - AXIS, pak.yaw(YAW)),
-              dummy('CAMERA3RD', 'camera3RD', 2, np.array((0.25, 1.72, -3.30)) - AXIS, behind)]
+              dummy('SEAT00', 'SEAT00', 2, pak.to_game(SEAT) - AXIS, pak.yaw(YAW))]
+    frames += followed(dummy, 5, len(frames) + 1, ARM, BACK)
     for n, (p, q) in GRIPS.items():
         frames.append(dummy(n, n, 2, pak.to_game(p) - AXIS, pak.turning(q)))
     model['frames'] = frames
