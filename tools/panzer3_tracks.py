@@ -21,8 +21,8 @@ BARS, LOWER, EDGE, TEETH = (0.005, 0.300), (0.312, 0.607), (0.622, 0.800), (0.81
 save_keyed = t.save_keyed
 
 
-def path(wheels):
-    """The inner face as rows (z, y), closed, ahead along the ground first; `wheels` {axle: (z, y, r)} of one side. Also the rows right below the road wheels, from behind."""
+def path(wheels, side=1):
+    """The inner face as rows (z, y), closed, ahead along the ground first; `wheels` {axle: (z, y, r)} of one side (here both have the same path). Also the rows right below the road wheels, from behind."""
     hang = {i: (z, y - s.DROP[i], q) for i, (z, y, q) in wheels.items()}
     r = s.WHEEL / 1e3
     front, idler = (*hang[0][:2], SPROCKET), (*hang[LAST][:2], IDLER)

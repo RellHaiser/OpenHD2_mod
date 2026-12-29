@@ -52,6 +52,9 @@ j.TEXELS = {'telo__tub': 0.62, 'telo__drives': 0.7, 'telo__bumps': 0.5, 'telo__d
 j.PACK = 'CONVEX'
 TURNING = ('vez', 'Mesh01', 'Mesh04', 'Box04', 'Box19', 'poklop', 'Celo_veze01', 'BARREL02_00')
 M = 1e-3
+WRECK = 'cla_pz3e'                                        # the burnt tracks' textures
+SMALL = ('pins', 'rearpins', 'brackets', 'rearhooks', 'clamps', 'jackfeet', 'arms', 'bumps', 'dampers', 'candles')      # painted pieces that go to the texture of the small things
+LOST = ('lampglass', 'glass', 'spadehandle', 'axehandle', 'aerial', 'trough', 'troughfar', 'log', 'straps', 'bottle', 'crowbar', 'cancaps')      # what the fire takes
 ZONES = (0.0, 0.015, -0.020)                             # how far the winter tank's hit zones stand from the game's: its hull is a little higher and shorter in front
 
 
@@ -98,12 +101,10 @@ def beaten(o):
 
 
 def wreck(a, donor, world, wheels, old, numbers, work):
-    lost = ('lampglass', 'glass', 'spadehandle', 'axehandle', 'aerial', 'trough', 'troughfar', 'log', 'straps', 'bottle', 'crowbar', 'cancaps')
-
     def parts():
         left = []
         for o in [o for lv in (1, 2, 3) for o in t.parts_of(a, lv, work, 'w')]:
-            if o['part'].split('__')[1] in lost:
+            if o['part'].split('__')[1] in LOST:
                 bpy.data.objects.remove(o)
             else:
                 left.append(o)
@@ -111,7 +112,7 @@ def wreck(a, donor, world, wheels, old, numbers, work):
         return left
     arr = t.laid_out(a, work, j.BURNT, parts, 0.0022, colours.burnt)
     if not a.shape:
-        t.track_maps(a, 'cla_pz3e', None, 0.3, True)
+        t.track_maps(a, WRECK, None, 0.3, True)
     material, solid, keyed = numbers
     out = j.assembled(donor, [(arr, material)], [world[f['name']] for f in donor['frames']], (0, 20.0, 45.0, 0.0), KEPT + tuple(STRIPS), 1.0)
     t.put_tracks(out, world, wheels, solid, keyed)
@@ -136,7 +137,7 @@ def shadow(a, model, world, wheels):
     for f in model['frames']:
         if f['name'] in STRIPS:
             side = STRIPS[f['name']]
-            P, _ = tracks.path(wheels[side])
+            P, _ = tracks.path(wheels[side], side)
             V, F = tracks.t.ribbon(P, *tracks.t.rows(P), tracks.X0, tracks.OUT, tracks.X1, tracks.OUT, 0, 1, (0, 1))
             if side < 0:
                 V, F = V * (-1, 1, 1, -1, 1, 1, 1, 1), F[:, ::-1]
@@ -202,15 +203,15 @@ def main():
     plain = next(m for m in donor['materials'] if m['flags'] == 0x840001)
     holes = next(m for m in donor['materials'] if m['flags'] == 0x20048001)
     n = len(donor['materials'])
-    names = [a.jeep.maps[k] for k in (j.BODY, TURRET, j.MECH, j.FAR, j.BURNT)] + ['la_%sk.bmp' % maps, 'cla_pz3ek.bmp']
-    donor['materials'] += [b.textured(plain, x) for x in names] + [dict(b.textured(holes, x), flags=holes['flags'] | 0x10000000) for x in ('la_%sh.bmp' % maps, 'cla_pz3eh.bmp')]
+    names = [a.jeep.maps[k] for k in (j.BODY, TURRET, j.MECH, j.FAR, j.BURNT)] + ['la_%sk.bmp' % maps, WRECK + 'k.bmp']
+    donor['materials'] += [b.textured(plain, x) for x in names] + [dict(b.textured(holes, x), flags=holes['flags'] | 0x10000000) for x in ('la_%sh.bmp' % maps, WRECK + 'h.bmp')]
     body, turret, mech, far_, burnt, solid, burnt_solid, keyed, burnt_keyed = range(n + 1, n + 10)
 
     def which(o):
         frame, piece = o['part'].split('__')
         if frame in TURNING:
             return TURRET
-        return j.BODY if o['paint'] == 'Paint' and not frame.startswith('Cylinder') and piece not in ('pins', 'rearpins', 'brackets', 'rearhooks', 'clamps', 'jackfeet', 'arms', 'bumps', 'dampers', 'candles') else j.MECH
+        return j.BODY if o['paint'] == 'Paint' and not frame.startswith('Cylinder') and piece not in SMALL else j.MECH
     for tex in (j.BODY, TURRET, j.MECH):
         if tex in a.stage:
             t.laid_out(a, work, tex, lambda: [o for o in t.parts_of(a, 0, work, tex) if which(o) == tex], 0.0014, colours.painted)      # noqa: B023
