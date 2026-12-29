@@ -22,6 +22,7 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`Panzer_III_J`](Panzer_III_J) | Panzer III Ausf. J, in grey and under whitewash with the 5 cm gun L/42, for the desert with the long L/60, and their wrecks: three new vehicles, for missions to place | 365, 366 |
 | [`Panzer_IV_G`](Panzer_IV_G) | Panzer IV Ausf. G, in grey, for the desert and under whitewash with the 7.5 cm gun L/43, and a late one with the longer L/48 and plates round hull and turret, and their wrecks: four new vehicles, for missions to place | 367, 368 |
 | [`Opel_Blitz`](Opel_Blitz) | New model for the game's seven Opel Blitz lorries: grey, desert and winter, with canvas, open, and with our Flak 38 on the bed, and their wrecks | |
+| [`Kuebelwagen`](Kuebelwagen) | New model for the game's six Kübelwagen: grey, desert and winter with the top up, grey, desert and captured by the Red Army with the top folded, and their wrecks | |
 | [`PaK40`](PaK40) | A new model for the game's 7.5 cm PaK 40, with its shot and its wreck | 259 |
 | [`leFH18_40`](leFH18_40) | 10.5 cm leFH 18/40 in place of the game's "17mm kanon", green and in the snow, with their shots and wrecks | 41 |
 | [`PT_Boat_Gun`](PT_Boat_Gun) | The twin .50 Browning on the Mark 17 mount for the PT boats of Arctic 3 and 4, in place of the game's "Browning M1919 Twin" | 35 |
@@ -45,7 +46,7 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`First_Person_Arms`](First_Person_Arms) | New arms and hands in first person, for every soldier | |
 
 They are made with the scripts in `tools` from the models in [`source_models`](../source_models), as `docs/Weapon_Pipeline.md` describes. Our own meshes and textures are on
-the rigs of the game's weapons. The Jeeps', the Citroën's and the Opels' bodies and the Tigers, Panzer IIIs and Panzer IVs are ours too, on the rigs of the game's vehicles. The Sd.Kfz. 222 has a rig of its own.
+the rigs of the game's weapons. The Jeeps', the Citroën's, the Opels' and the Kübelwagen's bodies and the Tigers, Panzer IIIs and Panzer IVs are ours too, on the rigs of the game's vehicles. The Sd.Kfz. 222 has a rig of its own.
 
 ## Installing
 
@@ -74,4 +75,4 @@ The new pistols and submachine guns are not in the machine guns' tables. For the
 | `MG34_Tower` | `MG34_Ground` | `Arctic1_obj` |
 
 `mpmaplist.txt` lists these maps. Without them leave it out, or the game offers maps that are not there.
-The folders `Test_Range` in `M1919`, `M2HB`, `BredaM37`, `Type92` and `SdKfz_222` need nothing else: the game takes the rest of its Tutorial from its archives. Those of `Tiger_I`, `Panzer_III_E`, `Panzer_III_J`, `Panzer_IV_G` and `Opel_Blitz` are Africa 5 instead. Use one at a time, and remove it after testing.
+The folders `Test_Range` in `M1919`, `M2HB`, `BredaM37`, `Type92` and `SdKfz_222` need nothing else: the game takes the rest of its Tutorial from its archives. Those of `Tiger_I`, `Panzer_III_E`, `Panzer_III_J`, `Panzer_IV_G`, `Opel_Blitz` and `Kuebelwagen` are Africa 5 instead. Use one at a time, and remove it after testing.

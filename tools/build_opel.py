@@ -166,6 +166,11 @@ def lugs(name, rows):
                         UV.append((q * 0.028, e * half))
                 faces = [(k, k + 1, k + 3, k + 2), (k + 2, k + 3, k + 5, k + 4), (k, k + 2, k + 4), (k + 1, k + 5, k + 3)]
                 F += faces
+    return solid_blocks(name, V, F, UV)
+
+
+def solid_blocks(name, V, F, UV):
+    """Blocks of six points each around a wheel as an object of rubber, their faces turned outwards."""
     me = bpy.data.meshes.new(name)
     me.from_pydata(V, [], F)
     layer = me.uv_layers.new(name='UVMap')
