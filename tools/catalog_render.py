@@ -1,0 +1,443 @@
+"""catalog_render.py [ROOT] : textured catalog pictures of the models in mods/.
+
+Weapons: side, three-quarter, first person. Static guns and vehicles: side and three-quarter.
+Writes docs/catalog/<key>_{side,quarter,hands}.jpg and the small copies *_sm.jpg.
+ROOT is the repository. Needs numpy and Pillow.
+"""
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE)]
+import catalog as C
+import hands as HD
+import hd2_4ds as h4
+import weapon_kit as wk
+
+ROOT = (Path(sys.argv[1]) if len(sys.argv) > 1 and not sys.argv[1].startswith("-") else HERE.parent).resolve()
+C.ROOT, C.MODS, C.DOCS, C.CATALOG = ROOT, ROOT / "mods", ROOT / "docs", ROOT / "docs" / "catalog"
+MODS = C.MODS
+OUT = C.CATALOG
+FULL, THUMB, SS = 1280, 240, 2
+FPV_H, FPV_FOV, NEAR = 960, 65.0, 0.02
+BACK = (92, 96, 102)
+SKIP = {"flash", "lw", "rw", "blsdum", "shdum", "cardum", "backlink"}
+# The bunker gun's telescope picture and its 3 m case hose swamp a catalog frame.
+SKIP_MODEL = {"la_m_bunkr01": {"view00", "cylinder06"}, "la_m_bunkr02": {"cylinder06"}}
+
+
+def find_ci(folder, name):
+    if not folder or not folder.is_dir():
+        return None
+    low = name.lower()
+    for p in folder.iterdir():
+        if p.name.lower() == low:
+            return p
+    return None
+
+
+def find_model(name):
+    return C.find_model(name)
+
+
+def find_maps(model):
+    local = model.parent.parent / "Maps"
+    extra = [p for p in MODS.glob("*/Maps") if p.resolve() != local.resolve()]
+    return [local] + extra
+
+
+def load_tex(maps, name, cache):
+    key = (name or "").lower()
+    if key in cache:
+        return cache[key]
+    tex = np.full((4, 4, 3), 140.0)
+    if name:
+        stem = Path(name).name
+        alts = [stem, Path(stem).stem + ".bmp", Path(stem).stem + ".BMP",
+                Path(stem).stem + ".tga", Path(stem).stem + ".TGA"]
+        for folder in maps:
+            hit = None
+            for alt in alts:
+                hit = find_ci(folder, alt)
+                if hit:
+                    break
+            if hit:
+                tex = np.asarray(Image.open(hit).convert("RGB"), float)
+                break
+    cache[key] = tex
+    return tex
+
+
+def world_meshes(path, pose=None):
+    model = h4.load(str(path))
+    frames = model["frames"]
+    wm = []
+    for frame in frames:
+        local = wk.trs(np.array(frame["pos"], float), np.array(frame["rot"], float), np.array(frame["scale"], float))
+        wm.append(local @ wm[frame["parent"] - 1] if frame["parent"] else local)
+    parts = []
+    texnames = [mat.get("diffuse_map") or "" for mat in model["materials"]]
+    for i, frame in enumerate(frames):
+        skip = SKIP | SKIP_MODEL.get(Path(path).stem.lower(), set())
+        if frame["type"] != h4.FRAME_VISUAL or frame["name"].lower() in skip:
+            continue
+        src = frames[frame["instance"] - 1] if frame.get("instance") else frame
+        lods = src.get("lods") or []
+        if not lods:
+            continue
+        lod = lods[0]
+        verts = np.frombuffer(lod["vertices"], "<f4").reshape(-1, 8).astype(float)
+        faces, mats = [], []
+        for group in lod["groups"]:
+            f = np.frombuffer(group["faces"], "<u2").reshape(-1, 3).astype(int)
+            if len(f):
+                faces.append(f)
+                mats.append(np.full(len(f), group["material"], int))
+        if not faces:
+            continue
+        M = wm[i]
+        if pose is not None:
+            M = pose.get(frame["name"], pose.get(frame["name"].lower(), M))
+        placed = verts.copy()
+        placed[:, :3] = (np.c_[verts[:, :3], np.ones(len(verts))] @ M)[:, :3]
+        placed[:, 3:6] = verts[:, 3:6] @ M[:3, :3]
+        parts.append((placed, np.vstack(faces), np.concatenate(mats), texnames))
+    return parts
+
+
+def sample(tex, u, v):
+    """Bilinear sample, wrapping, so a 2048 texture stays smooth at catalog size."""
+    th, tw = tex.shape[:2]
+    x = (u % 1.0) * tw - 0.5
+    y = (v % 1.0) * th - 0.5
+    x0 = np.floor(x).astype(int)
+    y0 = np.floor(y).astype(int)
+    fx = (x - x0)[..., None]
+    fy = (y - y0)[..., None]
+    x1 = x0 + 1
+    y1 = y0 + 1
+    x0 %= tw
+    x1 %= tw
+    y0 %= th
+    y1 %= th
+    c00 = tex[y0, x0]
+    c10 = tex[y0, x1]
+    c01 = tex[y1, x0]
+    c11 = tex[y1, x1]
+    return (c00 * (1 - fx) + c10 * fx) * (1 - fy) + (c01 * (1 - fx) + c11 * fx) * fy
+
+
+def paint(parts, maps, yaw, pitch, width, height):
+    cache = {}
+    chunks = []
+    for verts, faces, mats, texnames in parts:
+        chunks.append((verts, faces, mats, [load_tex(maps, n, cache) for n in texnames] or [load_tex(maps, "", cache)]))
+    if not chunks:
+        raise SystemExit("no mesh")
+    pts = np.vstack([c[0][:, :3] for c in chunks])
+    lo, hi = pts.min(0), pts.max(0)
+    centre = (lo + hi) / 2
+    span = float(np.max(hi - lo)) or 1.0
+    yaw, pitch = math.radians(yaw), math.radians(pitch)
+    fwd = np.array([-math.cos(yaw) * math.cos(pitch), -math.sin(pitch), -math.sin(yaw) * math.cos(pitch)])
+    right = np.cross(np.array([0.0, 1.0, 0.0]), fwd)
+    if np.linalg.norm(right) < 1e-6:
+        right = np.array([1.0, 0.0, 0.0])
+    right /= np.linalg.norm(right)
+    up = np.cross(fwd, right)
+    if up[1] < 0:
+        up = -up
+        right = -right
+    light = -fwd * 0.45 + up * 0.8 + right * 0.3
+    light /= np.linalg.norm(light)
+    q_all = pts - centre
+    px, py = q_all @ right, q_all @ up
+    scale = 0.88 * min(width / max(float(px.max() - px.min()), 1e-6),
+                       height / max(float(py.max() - py.min()), 1e-6))
+    cx, cy = (px.max() + px.min()) / 2, (py.max() + py.min()) / 2
+    image = np.full((height, width, 3), BACK, float)
+    depth = np.full((height, width), 1e9)
+    for verts, faces, mats, textures in chunks:
+        q = verts[:, :3] - centre
+        xs = width / 2 + (q @ right - cx) * scale
+        ys = height / 2 - (q @ up - cy) * scale
+        ds = q @ fwd
+        for face, mat in zip(faces, mats):
+            tex = textures[mat - 1] if 1 <= mat <= len(textures) else textures[0]
+            x, y, d = xs[face], ys[face], ds[face]
+            area = (y[1] - y[2]) * (x[0] - x[2]) + (x[2] - x[1]) * (y[0] - y[2])
+            if abs(area) < 1e-8:
+                continue
+            x0, x1 = max(int(np.floor(x.min())), 0), min(int(np.ceil(x.max())) + 1, width)
+            y0, y1 = max(int(np.floor(y.min())), 0), min(int(np.ceil(y.max())) + 1, height)
+            if x0 >= x1 or y0 >= y1:
+                continue
+            gx, gy = np.meshgrid(np.arange(x0, x1), np.arange(y0, y1))
+            w0 = ((y[1] - y[2]) * (gx - x[2]) + (x[2] - x[1]) * (gy - y[2])) / area
+            w1 = ((y[2] - y[0]) * (gx - x[2]) + (x[0] - x[2]) * (gy - y[2])) / area
+            w2 = 1.0 - w0 - w1
+            inside = (w0 >= -1e-4) & (w1 >= -1e-4) & (w2 >= -1e-4)
+            if not inside.any():
+                continue
+            zz = w0 * d[0] + w1 * d[1] + w2 * d[2]
+            nearer = inside & (zz < depth[gy, gx])
+            if not nearer.any():
+                continue
+            n = (w0[..., None] * verts[face[0], 3:6] + w1[..., None] * verts[face[1], 3:6]
+                 + w2[..., None] * verts[face[2], 3:6])
+            n /= np.linalg.norm(n, axis=-1, keepdims=True) + 1e-9
+            u = w0 * verts[face[0], 6] + w1 * verts[face[1], 6] + w2 * verts[face[2], 6]
+            v = w0 * verts[face[0], 7] + w1 * verts[face[1], 7] + w2 * verts[face[2], 7]
+            colour = sample(tex, u, v)
+            shade = 0.42 + 0.62 * np.clip(n @ light, 0, 1)
+            pix = np.clip(colour * shade[..., None], 0, 255)
+            image[gy[nearer], gx[nearer]] = pix[nearer]
+            depth[gy[nearer], gx[nearer]] = zz[nearer]
+    return image.astype("u1")
+
+
+def render_hq(parts, maps, yaw, pitch, width, height):
+    big = paint(parts, maps, yaw, pitch, width * SS, height * SS)
+    return np.asarray(Image.fromarray(big).resize((width, height), Image.Resampling.LANCZOS))
+
+
+def clip_near(tri, near=NEAR):
+    """Clip one triangle against z = near. Vertices are rows of position, normal, uv."""
+    poly = [tri[i] for i in range(3)]
+    out = []
+    prev = poly[-1]
+    prev_in = prev[2] >= near
+    for cur in poly:
+        cur_in = cur[2] >= near
+        if cur_in != prev_in:
+            t = (near - prev[2]) / (cur[2] - prev[2])
+            out.append(prev + t * (cur - prev))
+        if cur_in:
+            out.append(cur)
+        prev, prev_in = cur, cur_in
+    if len(out) < 3:
+        return []
+    return [np.stack([out[0], out[i], out[i + 1]]) for i in range(1, len(out) - 1)]
+
+
+def paint_fpv(parts, maps, width, height, fov=FPV_FOV):
+    """Game first-person camera: eye at the origin, +Z forward, 65 degree field."""
+    cache = {}
+    chunks = []
+    for verts, faces, mats, texnames in parts:
+        chunks.append((verts, faces, mats, [load_tex(maps, n, cache) for n in texnames] or [load_tex(maps, "", cache)]))
+    if not chunks:
+        raise SystemExit("no mesh")
+    light = np.array([-0.35, 0.80, -0.50])
+    light /= np.linalg.norm(light)
+    fo = (width / 2.0) / math.tan(math.radians(fov) / 2.0)
+    image = np.full((height, width, 3), BACK, float)
+    depth = np.full((height, width), 1e9)
+    for verts, faces, mats, textures in chunks:
+        for face, mat in zip(faces, mats):
+            tex = textures[mat - 1] if 1 <= mat <= len(textures) else textures[0]
+            for tri in clip_near(verts[face]):
+                x, y, z = tri[:, 0], tri[:, 1], tri[:, 2]
+                sx = width / 2.0 + x / z * fo
+                sy = height / 2.0 - y / z * fo
+                area = (sy[1] - sy[2]) * (sx[0] - sx[2]) + (sx[2] - sx[1]) * (sy[0] - sy[2])
+                if abs(area) < 1e-8:
+                    continue
+                x0, x1 = max(int(np.floor(sx.min())), 0), min(int(np.ceil(sx.max())) + 1, width)
+                y0, y1 = max(int(np.floor(sy.min())), 0), min(int(np.ceil(sy.max())) + 1, height)
+                if x0 >= x1 or y0 >= y1:
+                    continue
+                gx, gy = np.meshgrid(np.arange(x0, x1), np.arange(y0, y1))
+                w0 = ((sy[1] - sy[2]) * (gx - sx[2]) + (sx[2] - sx[1]) * (gy - sy[2])) / area
+                w1 = ((sy[2] - sy[0]) * (gx - sx[2]) + (sx[0] - sx[2]) * (gy - sy[2])) / area
+                w2 = 1.0 - w0 - w1
+                inside = (w0 >= -1e-4) & (w1 >= -1e-4) & (w2 >= -1e-4)
+                if not inside.any():
+                    continue
+                iw = w0 / z[0] + w1 / z[1] + w2 / z[2]
+                zz = 1.0 / np.maximum(iw, 1e-9)
+                nearer = inside & (zz < depth[gy, gx])
+                if not nearer.any():
+                    continue
+                pw0, pw1, pw2 = (w0 / z[0]) / iw, (w1 / z[1]) / iw, (w2 / z[2]) / iw
+                n = pw0[..., None] * tri[0, 3:6] + pw1[..., None] * tri[1, 3:6] + pw2[..., None] * tri[2, 3:6]
+                n /= np.linalg.norm(n, axis=-1, keepdims=True) + 1e-9
+                u = pw0 * tri[0, 6] + pw1 * tri[1, 6] + pw2 * tri[2, 6]
+                v = pw0 * tri[0, 7] + pw1 * tri[1, 7] + pw2 * tri[2, 7]
+                colour = sample(tex, u, v)
+                shade = 0.42 + 0.62 * np.clip(n @ light, 0, 1)
+                pix = np.clip(colour * shade[..., None], 0, 255)
+                image[gy[nearer], gx[nearer]] = pix[nearer]
+                depth[gy[nearer], gx[nearer]] = zz[nearer]
+    return image.astype("u1")
+
+
+def render_fpv(parts, maps, width, height):
+    big = paint_fpv(parts, maps, width * SS, height * SS)
+    return np.asarray(Image.fromarray(big).resize((width, height), Image.Resampling.LANCZOS))
+
+
+def save_pair(image, key, kind):
+    OUT.mkdir(parents=True, exist_ok=True)
+    pic = Image.fromarray(image)
+    pic.save(OUT / ("%s_%s.jpg" % (key, kind)), quality=93, subsampling=0, optimize=True)
+    thumb = pic.copy()
+    thumb.thumbnail((THUMB, THUMB), Image.Resampling.LANCZOS)
+    thumb.save(OUT / ("%s_%s_sm.jpg" % (key, kind)), quality=90, subsampling=0, optimize=True)
+
+
+def render_model(model_name, key, kinds):
+    path = find_model(model_name)
+    if not path:
+        print("missing", model_name)
+        return False
+    parts = world_meshes(path)
+    maps = find_maps(path)
+    views = {"side": (0, 6), "quarter": (38, 16)}
+    height = int(FULL * 0.62)
+    for kind in kinds:
+        yaw, pitch = views[kind]
+        save_pair(render_hq(parts, maps, yaw, pitch, FULL, height), key, kind)
+    print(key, path.name, flush=True)
+    return True
+
+
+def idle_clip(item):
+    sav = MODS / "Tables_All" / "FpvAnims.sav"
+    data = sav.read_bytes()
+    size = struct_size = __import__("struct").unpack_from("<HI", data, 0)[1]
+    pos = 6
+    while pos + 6 <= size:
+        cid, clen = __import__("struct").unpack_from("<HI", data, pos)
+        if cid == 100 + item:
+            return idle_in(data, pos + 6, pos + clen)
+        pos += clen
+    return None
+
+
+def idle_in(data, start, end):
+    import struct
+    pos = start
+    while pos + 6 <= end:
+        cid, clen = struct.unpack_from("<HI", data, pos)
+        if cid == 2000:
+            return name_in(data, pos + 6, pos + clen)
+        pos += clen
+    return None
+
+
+def name_in(data, start, end):
+    import struct
+    pos = start
+    while pos + 6 <= end:
+        cid, clen = struct.unpack_from("<HI", data, pos)
+        if cid == 3000:
+            q = pos + 6
+            while q + 6 <= pos + clen:
+                nid, nlen = struct.unpack_from("<HI", data, q)
+                if nid == 1000:
+                    raw = data[q + 6:q + nlen]
+                    return raw.split(b"\0", 1)[0].decode("latin-1").split(".")[0]
+                q += nlen
+        pos += clen
+    return None
+
+
+CLIP_ALIAS = {"#fpvtt33idle1": "#FPVTokIdle1"}
+
+
+def clip_folders():
+    folders = list(MODS.glob("*/Models"))
+    env = __import__("os").environ.get("HD2_MODELS_DIR")
+    guesses = [
+        ROOT / "unpacked" / "Models",
+        ROOT.parent.parent.parent / "research" / "out" / "HD2_Unpacked" / "MODELS",
+        ROOT.parent / "research" / "out" / "HD2_Unpacked" / "MODELS",
+        ROOT.parent.parent.parent / "research" / "out" / "SS_Unpacked" / "MODELS",
+        ROOT.parent.parent.parent / "research" / "weapons" / "reference" / "unpacked" / "MODELS",
+    ]
+    if env:
+        guesses.insert(0, Path(env))
+    for folder in guesses:
+        if folder.is_dir() and folder not in folders:
+            folders.append(folder)
+    return folders
+
+
+def find_clip(stem):
+    stem = CLIP_ALIAS.get(stem.lower(), stem)
+    names = [stem, stem[2:] if stem.lower().startswith("d_") else stem,
+             "d_" + stem if not stem.lower().startswith("d_") else stem]
+    for folder in clip_folders():
+        for name in names:
+            hit = find_ci(folder, name + ".4ds")
+            anim = find_ci(folder, name + ".5DS") or find_ci(folder, name + ".5ds")
+            if hit and anim:
+                return folder, hit.stem
+    return None, None
+
+
+def render_hands(item, fpv_name, key):
+    model = find_model(fpv_name)
+    stem = idle_clip(item)
+    folder, clip = find_clip(stem) if stem else (None, None)
+    arms = MODS / "First_Person_Arms"
+    hands_path = find_ci(arms / "Models", "FPV_hands.4ds") or find_ci(arms / "Models", "FPV_hands_r.4ds")
+    if not model or not folder or not hands_path:
+        print("no hands", key, fpv_name, stem, flush=True)
+        return False
+    pose, _ = wk.pose_clip(clip, 0, models_dir=folder)
+    if "fpv_weapon" not in pose:
+        print("no fpv_weapon", key, clip, flush=True)
+        return False
+    # Keep the idle clip in camera space. Rebasing onto fpv_weapon and orbiting
+    # the mesh makes a side view of the hands, not the first-person camera.
+    posed = dict(pose)
+    posed.update({k.lower(): v for k, v in pose.items()})
+    parts = world_meshes(model, pose=posed)
+    maps = find_maps(model) + [arms / "Maps"]
+    hv, hf, hmt, htex = HD.points(posed, path=str(hands_path))
+    hm = np.zeros((len(hv), 8))
+    hm[:, :3] = hv[:, :3]
+    hm[:, 3:6] = hv[:, 3:6]
+    hm[:, 6:8] = hv[:, 6:8]
+    parts.append((hm, hf, np.asarray(hmt, int), list(htex)))
+    save_pair(render_fpv(parts, maps, FULL, FPV_H), key, "hands")
+    print(key, "hands", clip, flush=True)
+    return True
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    # catalog_render.py [ROOT] [--hands] [key...]
+    args = [a for a in sys.argv[1:] if a != "--hands"]
+    hands_only = "--hands" in sys.argv[1:]
+    keys = set()
+    if args and not Path(args[0]).exists():
+        keys = set(args)
+    elif len(args) > 1:
+        keys = set(args[1:])
+    for row in C.rows():
+        if not row.get("model"):
+            continue
+        if keys and row["key"] not in keys:
+            continue
+        key = row["key"]
+        try:
+            if row["kind"] == "weapon":
+                if not hands_only:
+                    render_model(row["model"], key, ("side", "quarter"))
+                if row.get("fpv"):
+                    render_hands(row["id"], row["fpv"], key)
+            elif not hands_only:
+                render_model(row["model"], key, ("side", "quarter"))
+        except Exception as exc:
+            print("FAIL", key, type(exc).__name__, exc, flush=True)
+
+
+if __name__ == "__main__":
+    main()

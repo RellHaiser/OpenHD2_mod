@@ -10,6 +10,7 @@ comments are in [OpenHD2_game](https://github.com/RellHaiser/OpenHD2_game).
 |---|---|
 | `hd2_4ds.py`, `hd2_5ds.py` | Read and write the game's models and animations. The other scripts use them |
 | `dump4ds.py`, `render4ds.py` | List a model's parts; draw it |
+| `catalog.py`, `catalog_render.py` | The combat catalog in `docs/Combat_Catalog.md` and its pictures in `docs/catalog` |
 | `weapon_check.py` | Checks a weapon's model for the frames, names and limits the game needs, and a static gun's wreck against the gun |
 | `vehicle_check.py` | Checks a vehicle with its hit zones, wreck and shadow, also against the vehicle it was made from |
 | `armour_check.py` | Shoots at a vehicle's hit zones by the game's rules: how many hits destroy it from the front, the side and the rear |

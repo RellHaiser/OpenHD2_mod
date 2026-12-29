@@ -15,3 +15,7 @@
 *.BIN binary
 *.ver binary
 *.VER binary
+*.jpg binary
+*.JPG binary
+*.jpeg binary
+*.JPEG binary
