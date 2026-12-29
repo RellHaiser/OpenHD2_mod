@@ -345,6 +345,16 @@ and three people who are all seen.
   windscreen's glass.
 - **A long soft roll wants a layout of its own.** `unwrap()` folded the rolled-up canvas over itself. `unrolled` lays it out by the way round the car and the angle about its middle.
 
+### Armour on tracks with open benches: the Sd.Kfz. 251
+
+`tools/build_sdkfz251.py` makes `mods/SdKfz_251`: the grey and the desert half-track, one body on two rigs that have the same parts under other names (`CALLED`).
+
+- **Make armour from its corners.** `sdkfz251_source.py` has a table of the hull's corners, and every plate is a flat shape between some of them, with a thickness. Neighbours then meet on one edge, and everything that lies on a
+  plate (visors, bolts, crosses) gets its place from the plate itself (`Plate.at`).
+- **The crew's height decides the furniture's.** The desert car's soldiers sit 13 cm higher than the grey one's. Measure the seats first; `HIGHER` moves floor, benches and backs for one car, and the hull stays the same.
+- **Tracks between overlapping wheels** follow the wheels' places, which the suspension moves: `sdkfz251_tracks.py` makes the belt for each car from its own frames. The game lets a tracked wheel hang 10 cm further down than its ray says.
+  The belt's thickness below the wheel has to fill that, or the vehicle floats.
+
 ## The frames
 
 Capitals do not matter where the game looks for a frame, but they do in `DWHL`, `DWHR`, `BODYCOL`, `SPECCOLL` and in every property. Write everything as here.
