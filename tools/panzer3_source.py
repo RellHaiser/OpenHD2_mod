@@ -64,17 +64,15 @@ def hull_of(P):
     P = [a_(p, float) for p in P]
     mid = sum(P) / len(P)
     faces = {}
-    for i, k, l in itertools.combinations(range(len(P)), 3):
-        n = np.cross(P[k] - P[i], P[l] - P[i])
-        size = np.linalg.norm(n)
-        if size < 1:
-            continue
-        n /= size
-        if n @ (mid - P[i]) > 0:
-            n = -n
-        d = a_([n @ (p - P[i]) for p in P])
-        if d.max() < 0.6:
-            faces[tuple(np.flatnonzero(d > -0.6))] = n
+    Q = a_(P)
+    T = a_(list(itertools.combinations(range(len(P)), 3)))
+    n = np.cross(Q[T[:, 1]] - Q[T[:, 0]], Q[T[:, 2]] - Q[T[:, 0]])
+    size = np.linalg.norm(n, axis=1)
+    n, T = n[size >= 1] / size[size >= 1, None], T[size >= 1]
+    n = np.where(((mid - Q[T[:, 0]]) * n).sum(1)[:, None] > 0, -n, n)
+    d = n @ Q.T - (n * Q[T[:, 0]]).sum(1)[:, None]
+    for i in np.flatnonzero(d.max(1) < 0.6):
+        faces[tuple(np.flatnonzero(d[i] > -0.6))] = n[i]
     whole = [k for k in faces if not any(set(k) < set(o) for o in faces)]
     out = []
     for k in whole:

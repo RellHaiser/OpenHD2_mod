@@ -78,6 +78,7 @@ LAST = {0: 'Box02__bolts WHEEL__lugs WHEEL__nuts telo__ribs telo__gauges telo__d
            'Line40__flange Line43__flange SWHEEL__column Box02__horns Line44__pan Loft12__pan'}
 LAST = {p: k for k, names in LAST.items() for p in names.split()}
 PACK = 'CONCAVE'                         # 'CONVEX' uses a little less of the texture, but never takes minutes
+SHARP = 38                               # degrees between two faces that make a sharp edge
 ROUND = ('WHEEL__lugs',)                  # no sharp edges: vertices that share their normal are shared
 # Texels for a metre, against the others'
 TEXELS = {'telo__gauges': 2.4, 'telo__compass': 2.4, 'telo__plates': 2.4, 'telo__dash': 1.5, 'telo__grille': 1.25, 'Object03__bonnet': 1.2, 'SWHEEL__rim': 1.4,
@@ -150,7 +151,7 @@ def seen_only(parts, rays=40):
             bm.to_mesh(o.data)
             bm.free()
             if o['part'] in LAYOUTS and len(o.data.polygons):
-                away = Matrix.Translation((AWAY * (1 + MOVING.index(o['part'].split('__')[0])), AWAY * o['level'], 0))
+                away = Matrix.Translation((AWAY * (1 + MOVING.index(o['part'].split('__')[0]) if o['part'].split('__')[0] in MOVING else 0), AWAY * o['level'], 0))
                 o.data.transform(away.inverted())
                 LAYOUTS[o['part']](o)
                 o.data.transform(away)
@@ -171,7 +172,7 @@ def together(parts, name):
     o = b.join(parts, name)
     me = o.data
     me.shade_smooth()
-    me.set_sharp_from_angle(angle=math.radians(38))
+    me.set_sharp_from_angle(angle=math.radians(SHARP))
     round_ = {i for i, x in enumerate(names) if x[0] in ROUND}
     part = [v.value for v in me.attributes['part'].data]
     for p in me.polygons:
