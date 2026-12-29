@@ -1,3 +1,5 @@
 31424	"Bren Mk III"		;
 31427	"Type 99"		;
 31429	"Ammunition - Type 99"		;
+31440	"FM 24/29"		;
+31441	"Ammunition - FM 24/29"		;

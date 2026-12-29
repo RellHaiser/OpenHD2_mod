@@ -1,4 +1,4 @@
-# New items for OpenHD2: Bren Mk 3 (424), Type 99 (427), the Type 99's 30 rounds (429).
+# New items for OpenHD2: Bren Mk 3 (424), Type 99 (427), the Type 99's 30 rounds (429), FM 24/29 (440), the FM's 25 rounds (441).
 #
 # This file belongs at Tables\OpenHD2\items.toml. The original game and OpenHD2 up to 1.13.1 do not read it and need Tables\items.sav. If there is an items.toml
 # in that folder already, put these entries into it. In a mod of its own in OpenHD2's Mods folder it only adds to the others.
@@ -115,3 +115,67 @@ shell_sound = 0
 armed_sound = 0
 pouch = 1
 rounds = 30.0
+
+[items.440]
+record = "animated"
+components = ["firearm", "scope"]
+name = "FM 24/29"
+text = 31440
+model = "w_fm2429"
+fpv_model = "w_fm2429fpv"
+image = "wi_fr-fm2429"
+weight = 8.9
+size = 2
+team = "allied"
+category = 7
+shell_sound = 0
+armed_sound = 40
+pouch = 0
+carry_mode = "lmg"
+behaviour = "lmg"
+attachment = "none"
+ammo_item = 441
+holster_slot = 5                # as the long guns of the original; without it, items after 238 are worn nowhere
+
+[items.440.firearm]
+unknown_0c = 1.0
+damage = 480.0
+shot_sound = 39
+attack_delay = 100.0
+effect = 65
+can_reload = true
+unknown_24 = 0
+projectile_type = 2
+reload_sound = 61
+reload_time = 2400.0
+muzzle_velocity = 830.0
+ideal_range = 80.0
+damage_falloff = 2.0
+aimed_dispersion = 2.0
+unknown_44 = 0.004
+last_shot_sound = -1
+bolt_sound = -1
+short_name = "FM24/29"
+unknown_58 = 1.0
+
+[items.440.scope]
+aim_mode = "iron_sights"
+fov_factor = 1.0471976
+front_sight = 0.925             # metres from the eye to the front sight's tip, aimed (the option "Aimed weapon tilt")
+
+[items.441]
+record = "ammo"
+components = []
+name = "AMMO FM 24/29"
+text = 31441
+model = "w_ammo"
+fpv_model = ""
+image = "ii_fr-fm2429-m"
+weight = 0.95
+size = 0
+team = "allied"
+category = 9
+shell_sound = 0
+armed_sound = 0
+pouch = 1
+rounds = 25.0

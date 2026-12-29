@@ -30,6 +30,8 @@ LOOK.update({                       # 2026-12-28, the rest
     "type99": (66, 43, 28), "type99h": (80, 49, 28),              # warm brown; the carrying handle more orange
     "carcano": (76, 50, 36),        # rosy beech with short dark flecks
     "beretta": (66, 41, 28),        # red-brown beech, short pale flecks across the grain
+    "fm2429": (60, 35, 25),         # dark mahogany red-brown with darker streaks
+    "mas38": (72, 48, 27), "mas38g": (62, 36, 23),                     # golden walnut with dark figure; the grip redder
     "mas36": (78, 56, 39),          # light tan, sandy; pale beside all others
 })
 CARRIED = 1.18                      # the carried texture is this much lighter than the first-person one
