@@ -283,6 +283,22 @@ and three people who are all seen.
   The shell has to be below 256, where the mods have used up what the game leaves free: 207 is a flamethrower's tank in the game's own table, which no gun shoots and none of its missions holds (all `items.dat` were searched).
   A vehicle placed from another one's place in a mission keeps that one's shells: change them in `items.dat`, or it has only the one shell its gun starts with.
 
+### A vehicle the game has none of: the Panzer IV Ausf. G
+
+`tools/build_panzer4g.py` makes `mods/Panzer_IV_G` on the frames of the game's Panzer III, by the Ausf. J's steps. There are four tanks: grey, desert, winter, and a late one with plates round hull and turret.
+
+- **More wheels are more frames, and more driving values.** The tank has eight road wheels on each side, not six. `rebuilt` copies `DWHL06`/`WHL06` to 07 and 08, moves the idler to 09, and does the same on the right. The mission's
+  block has the values of each axle, and those behind a Panzer III's eighth are left over from other vehicles: with them the last wheels are as hard as stone. `place_vehicle.py --axles 10` shares the road wheels' values out anew
+  ([Placing it in a mission](#placing-it-in-a-mission)).
+- **How deep the wheels hang follows from mass and springs,** and the belt is laid round the wheels as they hang: 23,500 kg on 16 road wheels with 130 kN per metre give 0.11 m of the 0.25. `DROP` in `panzer4g_source.py` has it.
+- **Look for holes with rays, not with the eye.** From everywhere round the tank, does a ray meet the back of a face first? Then one sees into it there. On this tank it was a wedge 12 mm wide, where the engine's sides stand out over
+  the crew's room. A few hits in 200,000 are the clefts between bolts and plates.
+- **Measure bent sheet from a drawing seen from above, and one from the front.** The plates round the turret first ran straight back and turned like a box. They are an egg: folded in before the turret's front corners, their top sloping down there,
+  widest beside the doors, then one long curve round the bin (`APRON`, `BEHIND` in `panzer4g_source.py`).
+- **Look through every seat's camera with its `VIEW` mesh drawn.** The gun's housing covered a third of the gunner's sight, and the commander looked into the cleft between the two halves of his lid. The gunner's camera is now beside
+  the housing's front, the commander's 0.15 m over the lid, where the frame of his sight hides it.
+- **The layout takes longest** (a minute and more for each of the big textures). `--repaint` keeps it, so another colour takes seconds.
+
 ## The frames
 
 Capitals do not matter where the game looks for a frame, but they do in `DWHL`, `DWHR`, `BODYCOL`, `SPECCOLL` and in every property. Write everything as here.
@@ -435,6 +451,7 @@ What the game's have (each has one to five variants in the missions):
 | Half-track | 7,000 to 8,500 | 0.50, 0.20, 0.50 to 0.60 | 4 to 5 |
 | Puma | 11,500 | 0.50, 0.15, 0.50 | 5 |
 | Panzer III | 19,500 | 0.50, 0.15, 0.53 | 3 |
+| our Panzer IV | 23,500 | 0.50, 0.15, 0.51 | 3 |
 | Sherman | 25,000 | 0.50, 0.20, 0.55 | 3 |
 | Tiger | 60,000 | 0.50, 0.25, 0.40 | 4 |
 
@@ -484,9 +501,10 @@ python tools/place_vehicle.py actors.bin
 python tools/place_vehicle.py actors.bin OUT/actors.bin --car Jeep --model la_new --at 22 -0.25 15.6 --turn 90
 python tools/place_vehicle.py actors.bin OUT/actors.bin --car Jeep --model la_new --like AFRICA1/actors.bin:la_Jeepsas_01
 python tools/place_vehicle.py actors.bin OUT/actors.bin --car Jeep --like AFRICA1/actors.bin:la_OpelFuj --set mass=4800 power=120 driven0=1
+python tools/place_vehicle.py actors.bin OUT/actors.bin --car panzer01 --model la_Panzer4G_A --axles 10 --set mass=23500 power=300 centre_z=0.51 inertia_yaw=57000 inertia_roll=36000 inertia_pitch=35000 spring1=130 spring2=130 spring3=130 spring4=130 spring5=130 spring6=130 spring7=130 spring8=130
 ```
 
-The first line lists the vehicles. The second gives one of them another model and place, the third also the driving values of a vehicle in another mission. `--copy NAME` adds a second one instead.
+The first line lists the vehicles. The second gives one of them another model and place, the third also the driving values of a vehicle in another mission. The last makes a Panzer III a Panzer IV, whose wheels are more (`--axles`). `--copy NAME` adds a second one instead.
 Unpack `actors.bin` from the archive it is last in.
 
 - A mission's scripts and `items.dat` (what lies in the vehicle) know it **by its name in the mission**. A changed vehicle keeps both; a copied one has neither.

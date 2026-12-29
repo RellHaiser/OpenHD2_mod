@@ -26,6 +26,8 @@ comments are in [OpenHD2_game](https://github.com/RellHaiser/OpenHD2_game).
 | `panzer3_source.py`, `panzer3_parts.py`, `panzer3_tracks.py`, `panzer3_paint.py`, `build_panzer3.py` | The Panzer III Ausf. E, in the same way: `--tank europe`, `desert` or `winter` (a new vehicle, with hit zones and shots of its own) |
 | `panzer3j_source.py`, `panzer3j_parts.py`, `panzer3j_tracks.py`, `panzer3j_paint.py`, `build_panzer3j.py` | The Panzer III Ausf. J, three new vehicles: `build_panzer3.py` with other parts, places and hit zones |
 | `add_kwk5cm.py` | Its 5 cm KwK 38 and KwK 39 and their shell, in `items.sav` |
+| `panzer4g_source.py`, `panzer4g_parts.py`, `panzer4g_tracks.py`, `panzer4g_paint.py`, `build_panzer4g.py` | The Panzer IV Ausf. G, four new vehicles, on `build_panzer3.py`: a rig with eight road wheels a side (`--tank`) |
+| `add_kwk40.py` | Its 7.5 cm KwK 40 L/43 and L/48 and their shell, in `items.sav` |
 | `tiger_source.py`, `tiger_parts.py`, `tiger_tracks.py`, `tiger_paint.py`, `build_tiger.py` | The Tiger I: measures, parts, tracks, three paints, and the finished tanks on the game's rigs with their wrecks, hit zones and shadows (`--tank africa`, `europe` or `winter`) |
 | `sdkfz222_source.py`, `sdkfz222_parts.py`, `sdkfz222_paint.py`, `build_sdkfz222.py` | The Sd.Kfz. 222: its plates as planes, its parts, its paint, and the finished car with rig, wreck, hit zones, shadow and shots (`--car europe` or `africa`) |
 | `mk17_source.py`, `mk17_paint.py`, `build_mk17.py` | The twin .50 of the PT boats: its shape for Sculta, its paint and the icy tub, and the gun with its two shots and shadow, on the PaK 40's scripts |
