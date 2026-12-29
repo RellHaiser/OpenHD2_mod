@@ -588,6 +588,20 @@ one without an animator:
 - read the hits off the reload's sound (its loudest frames, 25 a second) and put the movements there;
 - start and end in the idle pose, and keep the length of the reload it replaces.
 
+**A reload like no other gun's** (`tools/guns/breda30`: a box that swings open on its hinge, a charger pushed in and drawn out empty, a handle pulled back) can still be written by a script:
+
+- Fit each hold of the hands once, with the gun at rest: the grip, the box, the charger's loop, the cocking handle. Begin with a finished hand of another gun or with one of the 250 finger poses in
+  the game's own clips. A free search spreads the fingers. Then a clip is a list of holds and times, with curves for the gun and its moving parts, and a hand that holds a part goes where the part goes.
+- A rig can have more moving parts than the donor's: copy a frame of the donor's kind below `fpv_weapon`, with another name. The game puts back only `fpv_weapon` and `magazine` by itself, so **every
+  clip needs a track for every moving part**, or one stays as the reload left it.
+- **Things vanish with a scale track:** the cartridges after the last shot and the charger outside the reload have a scale of 0.001. The table has clips of their own for the empty gun, idle, last
+  shot and put away, so a window in the magazine can show whether it is loaded.
+- **Test the hands against moving boxes as full blocks.** A magazine is thin sheet: a finger through its wall is never deep in anything, and the check stays silent. That goes for the hand that only
+  holds the gun too: the left fingers lay where the open magazine came. It has a second hold (`under`) while the magazine is open. The way of a hand to and from a box goes past its outer end.
+- Look at every frame through the player's eye, at 80 degrees too: with the gun turned far to show something, the arms' cut ends come into the picture. Bring the gun nearer or move the shoulder.
+- **A longer reload needs a longer sound,** and `reload_time` in the item, or the gun fires while the hand is still on the magazine. In OpenHD2 a new sound is a few lines in `sounds.toml`; the
+  original game needs it as the next number in `IngameSounds.def` (`tools/add_breda30.py`).
+
 ## Textures
 
 The game's 45 first-person weapon textures in `Maps.dta` and Sabre Squadron, measured (0 black, 1 white):

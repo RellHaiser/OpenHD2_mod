@@ -71,6 +71,8 @@ script: `TH_VARIANT` (`m1a1`, `m1928`) and `ST_VARIANT` (`mk2`, `mk2s`, `mk5`, `
 The build scripts of the last three paint too: after `bake_all.py mk2 f1` comes `build_new_grenades.py mk2 f1 --paint-only`, after `bake_all.py clam` only `build_explosives.py clam`.
 
 The `holds.json` and `way.json` of the rifles are where the left hand holds them, and how the right one gets round the stock. `japan/borrow.py` lays a finished hand of one gun on another.
+`breda30` has the way for a gun whose reload is like no other's: `breda30_solid.py` (in Blender) measures the gun's parts, `breda30_hands.py` closes the hands round them, `breda30_clips.py` writes
+every animation from a few holds and curves, `breda30_check.py` looks how deep the hands lie in the gun, and `breda30_sound.py` lays the reload's sound on its moments.
 
 The M1911A1, TT-33 and P08 do all of it in their build script. `close.py` and the pictures of the arms need `fastnoise/raster.dll`, which `fastnoise/build.sh` makes with clang. The other
 library there makes `paint.py` many times faster, with the same result.

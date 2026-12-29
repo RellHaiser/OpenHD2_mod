@@ -11,6 +11,7 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`M1919`](M1919) | Browning M1919A4: the game's on its tripod and on the SAS Jeep, and two more for missions to place | 34 |
 | [`M2HB`](M2HB) | Browning M2HB: three on the M3 tripod, one on the US Jeep (needs the maps of `US_Jeep`), one on the SAS Jeep beside the M1919A4; for missions to place | 36 |
 | [`BredaM37`](BredaM37) | Breda M37, the Italian heavy machine gun, on its tripod in three heights, for missions to place | 363 |
+| [`Breda30`](Breda30) | Breda Mod. 30, the Italian light machine gun, carried, with a reload and a reload sound of its own | 438 |
 | [`Type92`](Type92) | New models for the game's Japanese Type 92 (its "Type 97"), on the tripod and in the bunkers of Burma | 30 |
 | [`US_Jeep`](US_Jeep) | New model for the game's US Jeep without a gun, and its wreck | |
 | [`Citroen_11`](Citroen_11) | New model for the game's Citroën 11 (Traction Avant), as built before the war, and its wreck | |
@@ -54,7 +55,8 @@ the map list is the game's own with ours. `MG42/Tables_ItemMod_NWM/FpvAnims.sav`
 
 The new pistols and submachine guns are not in the machine guns' tables. For the machine guns and the new pistols together take `items.toml` and `FpvAnims.sav` from
 `New_Pistols/Tables_with_MGs`; for the new submachine guns with either or both, from `New_Submachine_Guns/Tables_with_MGs_and_pistols`. `PaK40`, `leFH18_40`, `PT_Boat_Gun`, `Flak38`, `Flakvierling38`, `Type92`, `Pistols`, `Submachine_Guns` and
-`First_Person_Arms` have no tables, nor have `Knives`, `Grenades`, `Explosives` and `Launchers`. `mods/Tables_All` has `items.toml` and `FpvAnims.sav` for all of them together, with the rifles, light machine guns and new grenades.
+`First_Person_Arms` have no tables, nor have `Knives`, `Grenades`, `Explosives` and `Launchers`. `mods/Tables_All` has `items.toml`, `sounds.toml` and `FpvAnims.sav` for all of them together, with the rifles, light machine guns and new grenades.
+`Breda30`'s `items.sav`, `FpvAnims.sav` and `items.toml` have the machine guns' items and its own. It also needs its `sounds.toml` (OpenHD2) or `IngameSounds.def` (the original game).
 
 ## The test maps
 

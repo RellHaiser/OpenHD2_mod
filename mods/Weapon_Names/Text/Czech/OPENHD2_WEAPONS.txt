@@ -90,6 +90,8 @@
 31430	"Granát Mk 2"		;
 31431	"Granát F1"		;
 31432	"Eihandgranate 39"		;
+31438	"Breda Mod. 30"		;
+31439	"Munice - Breda 30"		;
 31458	"SMLE No.1 Mk III"		;
 31460	"Springfield M1903A3"		;
 31461	"Springfield M1903A4"		;

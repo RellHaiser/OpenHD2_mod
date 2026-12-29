@@ -14,6 +14,7 @@ The models the weapons in [`mods`](../mods) are made from, at full detail.
 | `M31` | The Jeep's M31 pedestal, and the fork of the gun on it | `M2HB` |
 | `JeepMB`, `JeepMB_moving` | Willys MB; its wheel, steering wheel and axle, each about its own middle | `US_Jeep`, `M2HB` |
 | `Breda37_0` to `Breda37_3` | Breda M37 on its tripod, laid flat and on a mast, at four levels of detail | `BredaM37` |
+| `Breda30` | Breda Mod. 30 | `Breda30` |
 | `Type92_0` to `Type92_3` | Type 92 on its tripod and on a pillar, at four levels of detail | `Type92` |
 | `PaK40_0` to `PaK40_3` | 7.5 cm PaK 40 at four levels of detail | `PaK40` |
 | `LeFH18_0` to `LeFH18_3` | 10.5 cm leFH 18/40 at four levels of detail | `leFH18_40` |
