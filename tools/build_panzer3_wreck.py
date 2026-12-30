@@ -1,6 +1,6 @@
 """Builds the burnt-out Panzer III Ausf. E of Africa 2: its turret as a gun that one can still man, the wreck it stands on, and the turret that lies beside another wreck.
 
-    SCULTA_EXE=.../sculta blender -b --factory-startup -P tools/build_panzer3_wreck.py -- --game MODELS --out DIR [--stage gun,gunfar,hull,mech,hullfar,model] [--draft] [--shape] [--repaint]
+    SCULTA_EXE=.../sculta blender -b --factory-startup -P tools/build_panzer3_wreck.py -- --game MODELS --out DIR [--stage gun,gunfar,hull,mech,hullfar,model] [--draft] [--shape] [--repaint] [--maps]
 
 --game    the unpacked game's models: la_Pancer_Vez (.4ds, _f00_00.5DS), la_PanzRoz, la_PanzRoz03, la_Panzer IIIAf
 --out     gets Models/la_Pancer_Vez.4ds       the gun: seat, names, limits and sight stay the game's
@@ -8,6 +8,7 @@
                Models/la_PanzRoz.4ds          the wreck without its turret
                Models/la_PanzRoz03.4ds        the turret on the ground
                Maps/la_pz3wt.bmp (turret), ..tl.bmp (its levels 1 to 3), ..b.bmp (hull), ..m.bmp (wheels, small things), ..l.bmp (levels 1 to 3), ..k.bmp and ..h.bmp (the tracks: solid, with holes)
+--maps   also the turret's normal and specular maps for OpenHD2 (Maps/la_pz3wt_normal.dds, la_pz3wt_specular.dds, la_pz3wtl_specular.dds), beside the same pictures. The hull has none.
 All stages but the last can run at the same time; --shape, --draft and --repaint are those of build_panzer3.py.
 
 The shape is that of the tank (panzer3_source.py, panzer3_parts.py) with panzer3_wreck.py's changes.
@@ -29,6 +30,7 @@ import build_panzer3 as tank        # noqa: E402  (first: it sets up the tables 
 import build_tiger as t             # noqa: E402
 import build_jeep as j              # noqa: E402
 import build_mg34 as b              # noqa: E402
+import hand_maps                    # noqa: E402
 import hd2_4ds as h                 # noqa: E402
 import hd2_5ds as h5                # noqa: E402
 import paint                        # noqa: E402
@@ -36,6 +38,7 @@ import panzer3_source as shape      # noqa: E402
 import panzer3_tracks as tracks     # noqa: E402
 import panzer3_wreck as plan        # noqa: E402
 import surf                         # noqa: E402
+import surface_maps                 # noqa: E402
 import vehicle_check                # noqa: E402
 
 GUN, WRECK, LYING = 'la_Pancer_Vez', 'la_PanzRoz', 'la_PanzRoz03'
@@ -43,6 +46,7 @@ TURRET, HULL, MECH, FAR, TURRET_FAR = 'gun', 'hull', 'mech', j.FAR, j.BURNT     
 MAPS = {TURRET: 'la_pz3wt.bmp', TURRET_FAR: 'la_pz3wtl.bmp', HULL: 'la_pz3wb.bmp', MECH: 'la_pz3wm.bmp', FAR: 'la_pz3wl.bmp'}
 TRACKS = 'la_pz3w'
 M = 1e-3
+ROUND = 0.0035                                           # the edges in the normal map
 DROP = 0.1146                                            # the wreck's and the gun's zero is so much above the tank's
 SEAT = shape.AXIS * M                                    # the turret stands so far ahead of the wreck's middle; the game's stood on it
 KEPT = ('VIEW00', 'Zamerovac02')
@@ -119,6 +123,34 @@ def track_maps(a):
         return np.clip(px * (1.40, 1.55, 1.60) * (1 - sand) + np.array((150.0, 124, 88)) * sand, 0, 255)
     b.save_bmp(sandy(solid)[::-1] / 255, os.path.join(a.out, 'Maps', TRACKS + 'k.bmp'))
     tracks.save_keyed(sandy(keyed), full, os.path.join(a.out, 'Maps', TRACKS + 'h.bmp'), (52, 41, 32))
+
+
+def with_maps(a, work, tex, *more):
+    """t.laid_out, and from the same paint the picture's normal map (the near level only) and specular map."""
+    if not a.maps or a.shape:
+        return t.laid_out(a, work, tex, *more, plan.painted)
+    keep = {}
+    t.laid_out(a, work, tex, *more, lambda *q: plan.painted(*q, keep=keep))
+    o, k = bpy.data.objects[tex], 2 if tex == TURRET_FAR else 1
+    size = j.SIZES[tex] * k
+    used = j.maps(o, size)[2] >= 0
+    q = np.zeros((size, size, 3), 'f4')
+    q[used] = np.stack([keep[x] for x in ('light', 'gloss', 'relief')], 1)
+    bent = None
+    if k > 1:                                            # painted at twice its size
+        n = size // k
+        weight = used.reshape(n, k, n, k).sum((1, 3))
+        q = q.reshape(n, k, n, k, 3).sum((1, 3)) / np.maximum(weight, 1)[..., None]
+        used = weight > 0
+    else:
+        normals, there = hand_maps.rounded(o, size, ROUND)
+        there &= used
+        bent = surface_maps.bend(o, normals, b.bled(q[..., 2:], used, 4)[..., 0]) * there[..., None]
+        print('%s: %.0f%% of the texels bent by more than 5 degrees' % (tex, 100 * (np.hypot(*bent[there].T) > 0.087).mean()))
+        bent = b.bled(bent, there, 12)
+    print('%s: highlight %.3f, gloss %.2f' % (tex, *q[used][:, :2].mean(0)))
+    q = np.clip(b.bled(q, used, 12), 0, 1)
+    surface_maps.save(os.path.join(a.out, 'Maps', os.path.splitext(MAPS[tex])[0]), bent, np.repeat(q[..., :1], 3, 2), q[..., 1])
 
 
 def merged(arr):
@@ -289,6 +321,7 @@ def main():
     p.add_argument('--draft', action='store_true', help='textures of half the size')
     p.add_argument('--shape', action='store_true', help='no textures')
     p.add_argument('--repaint', action='store_true', help='only the textures again, on the last layout')
+    p.add_argument('--maps', action='store_true', help="the turret's normal and specular maps too")
     a = p.parse_args(sys.argv[sys.argv.index('--') + 1:])
     a.stage = a.stage.split(',')
     if a.shape:
@@ -310,9 +343,9 @@ def main():
         frame, piece = o['part'].split('__')
         return o['paint'] != 'Paint' or frame.startswith('Cylinder') or piece in SMALL
     if TURRET in a.stage:
-        t.laid_out(a, work, TURRET, lambda: parts(a, 'turret', (0,), work, 'gun'), 0.0014, plan.painted)
+        with_maps(a, work, TURRET, lambda: parts(a, 'turret', (0,), work, 'gun'), 0.0014)
     if 'gunfar' in a.stage:
-        t.laid_out(a, work, TURRET_FAR, lambda: parts(a, 'turret', (1, 2, 3), work, 'gunfar'), 0.0022, plan.painted)
+        with_maps(a, work, TURRET_FAR, lambda: parts(a, 'turret', (1, 2, 3), work, 'gunfar'), 0.0022)
     if HULL in a.stage:
         t.laid_out(a, work, HULL, lambda: parts(a, 'hull', (0,), work, 'hull', lambda o: not small(o)), 0.0014, plan.painted)
     if 'tracks' in a.stage:

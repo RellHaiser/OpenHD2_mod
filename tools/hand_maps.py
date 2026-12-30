@@ -107,4 +107,5 @@ def main():
                                                              shown['gloss'][shown['used']].mean(), how), flush=True)
 
 
-main()
+if __name__ == '__main__':
+    main()
