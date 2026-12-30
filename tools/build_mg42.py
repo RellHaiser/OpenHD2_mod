@@ -1,6 +1,6 @@
 """Builds the MG 42s: the carried one, a new weapon, and the stationary ones, which take the places of the game's own.
 
-    blender -b --factory-startup -P tools/build_mg42.py -- --glb DIR --game MODELS --out DIR [--stage STAGES] [--size N]
+    blender -b --factory-startup -P tools/build_mg42.py -- --glb DIR --game MODELS --out DIR [--stage STAGES] [--size N] [--maps]
 
     fpv, world, picture     w_mg42FPV, w_mg42 and the inventory's picture: light, on its bipod, with the Gurttrommel 34 (tools/build_mg34.py)
     reload                  #FPVmg42Reload.5DS (tools/build_mg34_reload.py)
@@ -10,6 +10,7 @@
 --glb   holds MG42, Lafette42, Gurttrommel34 and Gurt34 (_textured.glb, _BaseColor / _ORM / _Normal .png)
 --game  the unpacked game's models: the rigs, as for the MG 34
 --out   gets Models/ and Maps/
+--maps  also writes the textures' normal and specular maps for OpenHD2 (the far levels': the specular map only)
 
 The MG 34's scripts do the work; here is only what is different about this gun. The stationary guns keep the names of the game's
 models, so that every mission has them, and with those the item (33), its limits and the gunner's poses.
