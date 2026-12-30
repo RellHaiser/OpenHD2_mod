@@ -31,6 +31,9 @@ SKIP_PREFIX = ("billboard", "zamerovac", "stupacka")
 # Vision-port overlays and the commander's view box of the tanks and half-tracks. The Flak's VIEW00 is its real sight.
 TANK = ("la_panzer", "la_tiger", "la_hakl", "la_sherman")
 TANK_SKIP = {"view00", "view01", "view02", "view03", "chamferbox01", "chamferbox03"}
+# How far the game lets the motorcycle's wheels down on their springs: in the file they are pushed right up. The front one slides along the fork.
+HANGS = {"la_bmwr75": {"DWHL00": (0.0, -0.0788, 0.0455), "DWHL01": (0.0, -0.084, 0.0), "DWHR01": (0.0, -0.093, 0.0)}}
+HANGS["la_bmwr75m"] = HANGS["la_bmwr75"]
 # The bunker gun's telescope picture and its 3 m case hose swamp a catalog frame; the turret's is its sight.
 SKIP_MODEL = {"la_m_bunkr01": {"view00", "cylinder06"}, "la_m_bunkr02": {"cylinder06"},
               "la_pancer_vez": {"view00"}}
@@ -136,6 +139,24 @@ def settle(frames, wm):
                 wm[i][3, 1] -= down
 
 
+def let_down(frames, wm, hangs):
+    """Lowers wheels, with all that hangs on them, and stretches the struts (AXISL0a, AXISL0b) to the front one as the game does."""
+    index = {f["name"]: i for i, f in enumerate(frames)}
+    for i in range(len(frames)):
+        k = i
+        while frames[k]["name"] not in hangs and frames[k]["parent"]:
+            k = frames[k]["parent"] - 1
+        if frames[k]["name"] in hangs:
+            wm[i] = wm[i].copy()
+            wm[i][3, :3] += hangs[frames[k]["name"]]
+    for name in ("AXISL0a", "AXISL0b"):
+        i = index[name]
+        end = np.array([float(q) for q in frames[i]["params"].strip("[]").split()]) / 100              # from the wheel's middle, in the handlebar's directions
+        to = wm[index["WHL00"]][3, :3] + end @ wm[index["SWHEEL"]][:3, :3]
+        wm[i] = wm[i].copy()
+        wm[i][2, :3] *= np.linalg.norm(to - wm[i][3, :3]) / np.linalg.norm(wm[i][2, :3])
+
+
 def world_meshes(path, pose=None, hide=()):
     model = h4.load(str(path))
     stem = Path(path).stem.lower()
@@ -149,6 +170,8 @@ def world_meshes(path, pose=None, hide=()):
         wm.append(local @ wm[frame["parent"] - 1] if frame["parent"] else local)
     if pose is None and any(frame["name"].startswith("STRIP") for frame in frames):
         settle(frames, wm)
+    if pose is None and stem in HANGS:
+        let_down(frames, wm, HANGS[stem])
     parts = []
     texnames = [mat.get("diffuse_map") or "" for mat in model["materials"]]
     for i, frame in enumerate(frames):

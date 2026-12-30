@@ -205,7 +205,8 @@ use the idle clip of that item: the mod's own when it ships one, otherwise a loc
 | la_kubelEvbez | Yes | Kübelwagen, Europe, open | Axis | Germany | 4 seats; Driving values sit in each mission, not in the model. | [![side](catalog/la_kubelevbez_side_sm.jpg)](catalog/la_kubelevbez_side.jpg) | [![quarter](catalog/la_kubelevbez_quarter_sm.jpg)](catalog/la_kubelevbez_quarter.jpg) |
 | la_kubelW | Yes | Kübelwagen, winter | Axis | Germany | 4 seats; Driving values sit in each mission, not in the model. | [![side](catalog/la_kubelw_side_sm.jpg)](catalog/la_kubelw_side.jpg) | [![quarter](catalog/la_kubelw_quarter_sm.jpg)](catalog/la_kubelw_quarter.jpg) |
 | la_Kubel_rus | Yes | Kübelwagen, Red Army, open | Allies | Soviet Union | 4 seats; Driving values sit in each mission, not in the model. | [![side](catalog/la_kubel_rus_side_sm.jpg)](catalog/la_kubel_rus_side.jpg) | [![quarter](catalog/la_kubel_rus_quarter_sm.jpg)](catalog/la_kubel_rus_quarter.jpg) |
-| la_BmwR75 | Yes | BMW R75 | Axis | Germany | Driving values sit in each mission, not in the model. | — | — |
+| la_BmwR75 | Yes | BMW R75 | Axis | Germany | 3 seats; Driving values sit in each mission, not in the model. | [![side](catalog/la_bmwr75_side_sm.jpg)](catalog/la_bmwr75_side.jpg) | [![quarter](catalog/la_bmwr75_quarter_sm.jpg)](catalog/la_bmwr75_quarter.jpg) |
+| la_BmwR75M | No | BMW R75, MG 34 | Axis | Germany | 3 seats; 1 guns; Driving values sit in each mission, not in the model. | [![side](catalog/la_bmwr75m_side_sm.jpg)](catalog/la_bmwr75m_side.jpg) | [![quarter](catalog/la_bmwr75m_quarter_sm.jpg)](catalog/la_bmwr75m_quarter.jpg) |
 | la_Bedford | Yes | Bedford | Allies | United Kingdom | Driving values sit in each mission, not in the model. | — | — |
 | la_krupp | Yes | Krupp | Axis | Germany | Driving values sit in each mission, not in the model. | — | — |
 | la_tatra_c | Yes | Tatra | Axis | Germany | Driving values sit in each mission, not in the model. | — | — |
