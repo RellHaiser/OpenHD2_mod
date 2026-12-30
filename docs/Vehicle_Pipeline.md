@@ -69,7 +69,7 @@ For a vehicle `la_x`:
   1024×1024 for the inside, a small one for the far levels, and one with holes or glass. Mean brightness of the game's: 0.23, most between 0.13 and 0.44. As for the weapons, light and dirt are
   painted in. Glass and lamps' glow have an opacity map (`alpha_map`); no vehicle uses the material's own opacity.
 - **Normal and specular maps** work in OpenHD2 as for the weapons, and [the same rules](Weapon_Pipeline.md#normal-and-specular-maps) hold: an option that is off by default, two `.dds` files beside the picture, a picture that looks right without
-  them. No vehicle of ours has any yet. What is different here:
+  them. The [Bedford](#within-the-limits-and-with-surface-maps-the-bedford-oyd) was the first vehicle of ours with them. What is different here:
   - **They go by the picture's name, so each paint needs its own.** The four of `mods/Flak36` have nine or so pictures each: the same normal map would be there four times, on the disk and, for paints that meet in a mission, on the graphics card.
     A picture that all paints share, such as the wheels', needs one.
   - **Begin with the body's nearest texture,** where rivets, welds, hinges and louvres are seen up close, then the inside of an open car. Leave out the far levels and the wreck.
@@ -367,6 +367,24 @@ The Tigers were built twice, the second time with 110,000 to 120,000 vertices ne
   `pressed` lays it out.
 - **Draft first:** `--draft` makes textures of half the size, less tightly packed, in under a minute. When only one paint or one stage is built again, the others' textures no longer fit the new layout: build all before looking at them.
 
+### Within the limits and with surface maps: the Bedford OYD
+
+`tools/build_bedford.py` makes `mods/Bedford_OYD`: the game's one Bedford, on `build_opel.py` and `build_jeep.py`. It has 50,000 vertices with canvas, rope and spare wheel; the Opel with canvas has 76,500.
+
+- **A rope for 3,000 vertices instead of 17,000.** It is a plain rod of six sides, and its three strands are paint and relief. For that its layout has to run along the rope (`strands`): the length on one axis, the way round on the other,
+  worked out for each corner from the rope's own path. Laid out face by face, every bend doubled its vertices.
+- **What is painted instead of built:** the joints of the boards, the seams and eyelets' creases of the canvas, the pressed ribs of doors and floor, the grille's woven wire, the slots' insides, the lettering of the tyres. `painted` gets a dictionary
+  `keep` and leaves the relief in metres, the highlight and the gloss of every texel there: a `groove` or a head of a rivet is dark or light in the picture and deep or high in the normal map by the same line of the script, so the two never disagree.
+- **`surface_maps.bend` gets the mesh's own normals here,** not baked ones: everything with a shape of its own is still modelled, only the relief is added. Let relief and colours run past the edges of the layout's pieces before
+  the slopes are taken (`bled`), or every seam gets a ridge.
+- **A pattern needs five texels for each wire or thread.** The grille's real mesh, 12 mm, came out in broad bands. At 19 mm it is right.
+- **Read the lettering in the picture with the maps,** from outside, on both sides. The words on the tyres were mirrored, and only the relief showed it.
+- **What cost vertices without being seen:** small things without a layout of their own (the springs' shackles 264, pressed flat 60), a second skin inside the door's opening on the fine grid of the first, both sides of a tyre alike.
+- **The far levels need inner sides too.** With them taken away one looked through the wings from below, and through the farthest cab, which has no lining. `one_side` leaves the farthest skin alone now.
+- **A cab that is really higher takes its people along.** Seats, the driver's eyes, the steering wheel, `SPECCOLL` and the hit zones moved up by the same 17 cm, the places on the bed with its floor. Wheels, `CENTRE` and the driving values did not.
+  What hangs on a tilted frame (the headlamps on `PROJECTOR00`) must be moved in that frame's axes.
+- **The wreck is put together from two levels:** the big sheets of the second and the rest of the third, without the small things. It stays under 8,000 so, and does not look like a far level.
+
 ### Six of a kind: the Kübelwagen
 
 `tools/build_kuebel.py` makes `mods/Kuebelwagen`: the game's six cars, grey, desert and winter with the top up, grey, desert and Russian with it folded. It goes by the Opel's steps.
@@ -491,7 +509,7 @@ Texts for `name`: 7100 driver, 7101 and 7102 gunners, 7103 co-driver, 7104 to 71
 | `EXHAUST` | Place of the exhaust smoke, which leaves along its z |
 | `SMOKE_MOTOR` dummy | Smoke of a damaged engine |
 | `LIGHTIN00`, `LIGHTBI00`, `LIGHTBR00`, `LIGHTBA00` | Indicator in front; rear lamp that is indicator and brake light; brake light; reversing lamp. The side comes from its x. The mesh `BILLBOARD..` below is the glow, shown while it is lit |
-| `LIGHTRE00` | Headlight. **Nothing in the game's code switches headlights on**, so its glow and its `PROJECTOR` (two lamps below it, three textures in the property) are never seen. Keep them as the donor has them |
+| `LIGHTRE00`, `LIGHTRE01` | Headlights. In OpenHD2 the driver switches them with a key, L at first (the original never does). Their `BILLBOARD` shows the glow. The beam comes from the dummy `PROJECTOR00` (three textures in the property), and **only when exactly two `LIGHT..` frames hang below it**: with any other parent they glow and light nothing. Keep each lamp's own x too, left below 0: when one is broken it says which half goes dark. The models in `Patch.dta` are not always right here (`la_citroen`), and `vehicle_check.py` warns about it |
 | `DOOR0`, `DOOR1` ... meshes | Seat 0 has the first door, and so on. **Nothing in the code opens a door**: people pass through a closed one. It dents and falls off. Its inside is seen all the same |
 
 ### What breaks
@@ -685,7 +703,7 @@ Try it in the original game **and** in OpenHD2.
 
 ## What is not known yet
 
-- Normal and specular maps on a vehicle of ours. The engine has been tried with generated ones, on a jeep, trucks, a tank and the Flak 38.
+- What the normal and specular maps of many different vehicles in one mission cost. The Bedford is the only one of ours that has them (two files of 5.6 MB for each of three pictures, 34 MB).
 - How many vertices and textures a mission with many new vehicles bears in the original game. Tried so far: a Jeep of 32,000 and one of 60,000, both on the same map.
 - What `AI00` and `AI01` are for, and `HEAD` and `BALLAST`, which the code knows and no vehicle has.
 - The meaning of the other driving values.

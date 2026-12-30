@@ -17,6 +17,9 @@ smooth wheel covers, as on cars from after the war.
 The game's own and unchanged: driving, seats, doors, hit zones (DMla_citroen) and the glass of the windows.
 Moved: the glow of the rear lamps, to where the new lamps are, and the two axles, to where the game itself puts them. The second mirror and the indicators of the game's car are gone.
 
+Headlamps  In OpenHD2 the driver switches them with a key, L at first. The first version of this mod had only the glow: the car in the game's Patch.dta,
+           which it was made from, has the lamps in a place where they make no beam.
+
 Shadow     With OpenHD2's option Detailed shadows the sun shadow comes from the car itself, not from the file. An OpenHD2 without its
            pull request 154 leaves parts of it out; it is whole with that option off.
 
