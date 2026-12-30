@@ -370,6 +370,21 @@ and three people who are all seen.
 - **A large face can be hidden at every point that is tested and still show between them.** `seen_only` tests large ones on a grid now; two holes in the side of the far levels came from that.
 - **Turn the turret once round.** The jerry cans on the engine's deck stood 6 cm higher than the gun's underside. They lie on their sides now.
 
+### On two wheels and a third: the BMW R 75
+
+`tools/build_bmw.py` makes `mods/BMW_R75`, the game's motorcycle with its sidecar. `tools/build_bmw_mg34.py` makes a second one from it, with our MG 34 on the sidecar.
+
+- **In the file the wheels are pushed right up into their springs.** The game lets them down by 8 to 9 cm. Model everything as it stands in the game at rest, and take that way off again when the meshes go into their frames (`REST` in `bmw_source.py`).
+- **The game stretches two struts between handlebar and front wheel** (`AXISL0a`, `AXISL0b`). Here they are the fork's rubber gaiters, the one part of a fork that does get longer and shorter.
+- **Keep the game's size where people hold on.** Its motorcycle is about 8 % larger than a real one, and the rider's hands and feet have fixed places. A true one would leave them in the air.
+- **Turn the handlebar right round** and look for what it meets: tank, knees, sidecar, and the gun.
+- **A gun on a finished vehicle needs no second vehicle.** `build_bmw_mg34.py` opens the motorcycle's model, takes the bare post out of the sidecar's mesh (`without_post` finds its connected pieces by their place), adds the mount to the same mesh, and hangs
+  the gunner's tree below `SEAT02`. The plain one stays as it is, and a change to it reaches the other by building that again.
+- **Begin with where the gunner is, not with the mount.** Draw him on his seat with his hands on the gun: the pivot had to go 9 cm to the right and the seat 5 cm to the left before the butt met his shoulder instead of his chin. Then turn the gun to all its
+  limits, look again, and test there what it touches, with the handlebar turned as well. Try the test on wider limits first: it has to find something there.
+- **A mesh of many thin shells cannot be decimated far.** The drum in 480 triangles was red spikes. The far levels take the coarse drum of the carried gun.
+- **The mission's block with the driving values is packed** (it begins with `COMP`). `place_vehicle.py` has `packed` and `unpacked`; with the bare values the game shows no vehicle at all, and no error.
+
 ## The frames
 
 Capitals do not matter where the game looks for a frame, but they do in `DWHL`, `DWHR`, `BODYCOL`, `SPECCOLL` and in every property. Write everything as here.
