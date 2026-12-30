@@ -32,7 +32,7 @@ ORIGINAL = {
 OURS = {
     309, 361, 362, 363, 364, 365, 366, 367, 368,
     405, 406, 407, 409, 410, 411, 413, 415, 421, 423, 424, 425, 426, 427,
-    430, 431, 432, 433, 435, 436, 438, 440, 442, 447, 458, 460, 461, 462,
+    430, 431, 432, 433, 435, 436, 438, 440, 442, 444, 447, 458, 460, 461, 462,
 }
 
 # Group, country. Faction comes from the table's team, with a note where the gun is mounted.
@@ -61,7 +61,7 @@ META = {
     38: ("at", "Germany"), 39: ("at", "United States"), 264: ("at", "Germany"),
     60: ("grenades", "United Kingdom"), 61: ("grenades", "Germany"), 62: ("grenades", "United Kingdom"),
     63: ("grenades", "Japan"), 410: ("grenades", "Italy"), 430: ("grenades", "United States"),
-    431: ("grenades", "France"), 432: ("grenades", "Germany"),
+    431: ("grenades", "France"), 432: ("grenades", "Germany"), 444: ("grenades", "United Kingdom"),
     66: ("mines", "United Kingdom"), 67: ("mines", "United Kingdom"), 68: ("mines", "United Kingdom"),
     70: ("mines", "Germany"), 71: ("mines", "Germany"), 251: ("mines", "United Kingdom"),
     56: ("knives", "Germany"), 57: ("knives", "United Kingdom"),
@@ -101,7 +101,7 @@ CARRIED = {
     38: ("w_panzer", "w_panzerFPV"), 39: ("w_bazooka", "w_bazookFPV"), 264: ("w_panschr", "w_pschrek_fpv"),
     60: ("w_No69", "w_No69FPV"), 61: ("w_sthndgr", "w_sthndgrFPV"), 62: ("w_No36b", "w_No36bFPV"),
     63: ("w_97type", "w_97typeFPV"), 410: ("w_srcm35", "w_srcm35fpv"), 430: ("w_m1gran", "w_m1granfpv"),
-    431: ("w_f1gran", "w_f1granfpv"), 432: ("w_m39egg", "w_m39eggfpv"),
+    431: ("w_f1gran", "w_f1granfpv"), 432: ("w_m39egg", "w_m39eggfpv"), 444: ("w_gammon82", "w_gammon82FPV"),
     66: ("w_charge", "w_chargeFPV"), 67: ("d_explbag", "d_explbagFPV"), 68: ("w_dynamite", "w_dynamitefpv"),
     70: ("w_antiman", "w_antimanfpv"), 71: ("w_antitank", "w_antitankfpv"),
     251: ("d_magmine", "d_magmineFPV"),

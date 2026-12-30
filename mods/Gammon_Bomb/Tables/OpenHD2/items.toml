@@ -1,0 +1,49 @@
+# A new item for OpenHD2: the No. 82 Gammon bomb (444), made from the game's No. 69.
+#
+# This file belongs at Tables\OpenHD2\items.toml. The original game and OpenHD2 up to 1.13.1 do not read it and need Tables\items.sav. If there is an items.toml
+# in that folder already, put this entry into it. In a mod of its own in OpenHD2's Mods folder it only adds to the others.
+#
+# Still needed beside it: Tables\FpvAnims.sav (the first-person animations) and Text (the name).
+
+[items.444]
+record = "animated"
+components = ["projectile"]
+name = "No. 82 Gammon"
+text = 31444
+model = "w_gammon82"
+fpv_model = "w_gammon82FPV"
+image = "wi_br-gammon82"
+weight = 1.0
+size = 0
+team = "allied"
+category = 12
+shell_sound = 12
+armed_sound = 56
+pouch = 0
+carry_mode = "equipment"
+behaviour = "thrown"
+attachment = "none"
+ammo_item = -1
+
+[items.444.projectile]
+unknown_0c = 1.0
+damage = 7.0
+shot_sound = 49
+attack_delay = 1600.0
+effect = 0
+can_reload = true
+short_name = "No.82"
+projectile_type = 2
+reload_sound = 0
+reload_time = 0.0
+muzzle_velocity = 14.0
+ideal_range = 30.0
+damage_falloff = 5.0
+aimed_dispersion = 0.0
+unknown_48 = 0.0
+fuse_time = 0
+unknown_50 = 1
+explosion_effect = 43
+explosion_sound = 2
+explosion_damage = 4000.0
+explosion_radius = 8.0

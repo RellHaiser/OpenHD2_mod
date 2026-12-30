@@ -621,6 +621,15 @@ one without an animator:
 - **A longer reload needs a longer sound,** and `reload_time` in the item, or the gun fires while the hand is still on the magazine. In OpenHD2 a new sound is a few lines in `sounds.toml`; the
   original game needs it as the next number in `IngameSounds.def` (`tools/add_breda30.py`).
 
+**A grenade** (`tools/guns/gammon82`) has the first-person clips `Idle1`, `Shot`, `ShotLST` (the last one), `Arm` and `Disarm`, at the places of `FpvAnims.sav` where the No. 69 (item 60) has them.
+
+- **Its item is laid out differently from a gun's:** in `items.sav` a grenade's short name is at 172, the speed of the throw at 192, the blast's effect, sound, damage and radius at 220, 224, 228 and 232. Copy a
+  grenade's item, never a gun's. With `fuse_time` 0 it goes off when it hits.
+- **What it does to vehicles** is `explosion_damage` times one less the part of the radius that lies between, less what the plate takes off (50 to 3500, by its material). Below about 1,500 it does nothing to tanks.
+- **A soldier's hand is a fixed fist round the frame `HW1`,** made for the No. 69, 58 mm thick, and the carried model hangs there by its own middle. A thicker grenade comes out through the back of the
+  hand. Move its mesh into the palm (`IN_PALM` in `build_gammon82.py`), and look at it in the hand of a soldier's model (`EN01.4ds`).
+- **A part that leaves for good** (the cap) shrinks to 0.001 where the hand has gone out of the picture, and stays so in `ShotLST`.
+
 ## Textures
 
 The game's 45 first-person weapon textures in `Maps.dta` and Sabre Squadron, measured (0 black, 1 white):
