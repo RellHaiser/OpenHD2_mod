@@ -14,18 +14,24 @@ def winter(share):
         brush = g.noise((.050, .050, .0055), 4, .6, 91)
         left = g.add(g.mul(big, .52), g.mul(mid, .30), g.mul(brush, .26), g.mul(fine, .12), g.mul(edge, -.85), g.mul(corner, .10))
         wash = g.step(left, .70 - .40 * share, 1.02 - .40 * share)
-        colour = g.mix(g.mul(wash, .90), colour, g.mix(g.add(g.mul(fine, .5), g.mul(brush, .5)), WASH, WASH_LIGHT))
+        wash = g.mul(wash, .90)
+        colour = g.mix(wash, colour, g.mix(g.add(g.mul(fine, .5), g.mul(brush, .5)), WASH, WASH_LIGHT))
         colour = g.mix(g.mul(g.step(g.noise((.06, .06, .0035), 3, .6, 53), .62, .88), g.step(g.op('ABSOLUTE', g.nz), .75, .35), .35), colour, (.10, .085, .060))
         lying = g.mul(g.step(g.nz, .50, .86), g.step(g.add(g.mul(big, .55), g.mul(mid, .45), g.mul(corner, .30)), .40, .60))
         low = g.mul(g.step(g.add(g.z, g.mul(mid, 260), g.mul(fine, 60)), 420, 150), g.step(g.add(mid, g.mul(corner, .6)), .42, .70))
-        return g.mix(g.op('MAXIMUM', lying, low), colour, g.mix(g.add(g.mul(mid, .6), g.mul(fine, .4)), SNOW_SHADE, SNOW))
+        lies = g.op('MAXIMUM', lying, low)
+        if g.wanted != 'colour':
+            g.note(wash=wash, snow=lies, relief=g.add(g.mul(wash, .12), g.mul(lies, g.add(2.0, g.mul(mid, 1.5), g.mul(fine, .25)))))
+        return g.mix(lies, colour, g.mix(g.add(g.mul(mid, .6), g.mul(fine, .4)), SNOW_SHADE, SNOW))
     return cover
 
 
 def frost(g, colour, edge, corner):
     """Snow in the tyres' groove and in patches."""
     mid, fine = g.noise(.011, 4, .66, off=87), g.noise(.16, 3, .6, off=89)
-    return g.mix(g.mul(g.step(g.add(mid, g.mul(corner, .75), g.mul(fine, .2)), .78, 1.10), .85), colour, g.mix(fine, SNOW_SHADE, SNOW))
+    lies = g.mul(g.step(g.add(mid, g.mul(corner, .75), g.mul(fine, .2)), .78, 1.10), .85)
+    g.note(snow=lies)
+    return g.mix(lies, colour, g.mix(fine, SNOW_SHADE, SNOW))
 
 
 def make(cover=None, low=None, tyre=None):

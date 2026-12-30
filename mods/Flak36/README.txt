@@ -12,6 +12,10 @@ Models/la_flak88*_f00_00.5DS  the shot: the barrel runs back 88 cm, the breech o
 Models/cla_flak88*.4ds        the wrecks: burnt out
 Models/sla_flak88*.6ds        what throws the shadow
 Maps/la_flak88*, cla_flak88*  the paint: d sand yellow, e grey, w snow, y dark yellow; r, ro the lines on the sight's glass and how solid they are
+Maps/la_flak88*_normal.dds, *_specular.dds
+                              relief and shine for OpenHD2, with its option "Normal and specular maps" (off by default) and the SDL_GPU or OpenGL renderer;
+                              the far levels have the specular map only, the wrecks none. Nothing else needs them (142 MB). Sand, grey and dark yellow have the same
+                              files under three names, as the game goes by the picture's name
 Tables/items.sav              for the original game: the game's own table (PatchX01.dta) with item 49 finished (tools/add_flak88.py)
 Tables/OpenHD2/items.toml     the same for OpenHD2
 Test_Range                    a Tutorial with the three guns and a wreck in the yard ahead of the start, its scripts off and the range's doors open. For testing only
@@ -31,4 +35,4 @@ In the game:
   is 16 cm shorter.
 
 To go back to the game's scenery, delete la_flak88.4ds: the game's is in SabreSquadron.dta.
-Built by tools/build_flak88.py from source_models/Flak88_0 to 3.
+Built by tools/build_flak88.py (the relief and shine with --maps) from source_models/Flak88_0 to 3.

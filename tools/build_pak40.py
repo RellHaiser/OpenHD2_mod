@@ -40,6 +40,7 @@ import build_mg34 as b           # noqa: E402
 import hd2_4ds as h              # noqa: E402
 import hd2_5ds as h5             # noqa: E402
 import pak40_paint as paint      # noqa: E402
+import surface_maps              # noqa: E402
 
 AXLE = -0.289                                # where the stock gun's axle stands, ahead of the model's origin
 TRUNNION = (-0.310, 0.930)                   # source x, z
@@ -64,6 +65,7 @@ def options():
     p.add_argument('--out', required=True)
     p.add_argument('--size', type=int, default=0, help='all textures this large, for a quick look')
     p.add_argument('--stage', default='paint,gun')
+    p.add_argument('--maps', action='store_true', help='with the stage paint: also the normal and specular maps for OpenHD2')
     p.add_argument('--levels', default='0,1,2,3,4')
     p.add_argument('--pages', default='0,1,2,3', help='of level 0: each can be painted by a run of its own, side by side')
     a = p.parse_args(sys.argv[sys.argv.index('--') + 1:])
@@ -190,6 +192,25 @@ def lay_out(o, margin, shape):
     bpy.ops.uv.average_islands_scale()
     bpy.ops.uv.pack_islands(rotate=True, margin_method='FRACTION', margin=margin, shape_method=shape)
     bpy.ops.object.mode_set(mode='OBJECT')
+
+
+def surface(o, size, path, make=None, relief=True, plain=()):
+    """PATH_normal.dds and PATH_specular.dds of a page, by its picture's own materials; without `relief` the specular map alone. That one is half as large: what
+    it shows is soft. `plain`: boxes of the layout, two corners (u, v) each, with one colour for things without a layout of their own. A relief there would tilt all of them."""
+    q = paint.bake_surface([o], size, make, relief)
+    used, bent, how = q['used'], None, 'no normal map'
+    every = b.bled(np.concatenate((q['light'], q['gloss'][..., None]), 2), used, 12)
+    if relief:
+        height = b.bled(q['height'][..., None], used, 4)[..., 0]            # (a step at a piece's end would be a slope)
+        bent = surface_maps.bend(o, q['normal'], height) * used[..., None]
+        for lo, hi in plain:
+            (u0, v0), (u1, v1) = np.maximum(np.floor(np.array(lo) * size).astype(int) - 3, 0), np.ceil(np.array(hi) * size).astype(int) + 3
+            bent[v0:v1, u0:u1] = 0
+        how = 'bent %.0f%% of the texels by more than 5 degrees' % (100 * (np.hypot(*bent[used].T) > .087).mean())
+        bent = b.bled(bent, used, 12)
+    surface_maps.save(path, bent, every[..., :3], every[..., 3], 1 if relief else 0)
+    print('%s: highlight %.2f (p95 %.2f), gloss %.2f, %s' % (os.path.basename(path), q['light'][used].mean(), np.percentile(q['light'][used].mean(1), 95),
+                                                             q['gloss'][used].mean(), how), flush=True)
 
 
 def paint_level(a, number):

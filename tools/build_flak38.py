@@ -5,11 +5,12 @@
     cla_flak, cla_flakE, cla_flakW  the wrecks (the game has none)
     sla_flak.6ds and so on          the shapes that throw the shadow
 
-    blender -b --factory-startup -P tools/build_flak38.py -- --glb DIR --game DIR --out DIR [--size N] [--stage paint,gun] [--coats d,e,w]
+    blender -b --factory-startup -P tools/build_flak38.py -- --glb DIR --game DIR --out DIR [--size N] [--stage paint,gun] [--coats d,e,w] [--maps]
 
 --glb   holds Flak38_0.glb to Flak38_3.glb: levels of detail from tools/flak38_source.py and Sculta
 --game  the stock la_flak.4ds (models.dta)
 --out   gets Models/, Maps/la_flak38*.bmp, and the painted levels as paint_*.blend, which the stage "gun" reads
+--maps  also writes the pictures' normal and specular maps for OpenHD2 (the far levels': the specular map only; the wrecks': none)
 
 The frames:
 
@@ -30,6 +31,7 @@ The real sight sits on an arm that a rod raises with the gun. The game has nothi
 import math
 import os
 import re
+import shutil
 import struct
 import sys
 import time
@@ -167,19 +169,32 @@ def paint_level(a, number):
         size = min(a.size or SIZES[number], SMALL.get(page[0], 4096))
         pak.lay_out(o, 0.0012 if size > 1000 else 0.004, 'CONVEX' if 'shield' in page else 'CONCAVE')
         uv = o.data.uv_layers.active
-        where = {}
+        where, plain_ = {}, []
         if kinds:
             for f, p in enumerate(o.data.polygons):
                 number_ = o.data.attributes['patch'].data[f].value
                 if number_:
                     where[number_ - 1] = sum((uv.data[i].uv.copy() for i in p.loop_indices), uv.data[0].uv * 0) / 4
+                    corners = np.array([uv.data[i].uv[:] for i in p.loop_indices])
+                    plain_.append((corners.min(0), corners.max(0)))
         view = page == ('view',)
         o['texture'] = TEXTURE + '%s.bmp' % ('v' if view else '?%d' % (k + 1) if number == 0 else '?' + 'abcd'[number - 1])
-        own = [s.material for s in o.material_slots]
+        own, done_maps = [s.material for s in o.material_slots], {}
         for coat in COAT.get(page[0], a.coats):
             for s, n in zip(o.material_slots, own):
                 s.material = n
-            b.save_bmp(paint.bake([o], size, make=paint.COATS[coat]), os.path.join(a.out, 'Maps', o['texture'].replace('?', coat)))
+            picture = os.path.join(a.out, 'Maps', o['texture'].replace('?', coat))
+            b.save_bmp(paint.bake([o], size, make=paint.COATS[coat]), picture)
+            if a.maps:                                      # the coats differ in colour alone, but for the snow's: the same files under each name
+                path, like = picture[:-4], 'w' if coat == 'w' else 'all'
+                for s, n in zip(o.material_slots, own):
+                    s.material = n
+                if like not in done_maps:
+                    pak.surface(o, size, path, paint.COATS[coat], number == 0, plain_)
+                    done_maps[like] = path
+                else:
+                    for ending in ('_normal.dds', '_specular.dds')[number > 0:]:
+                        shutil.copyfile(done_maps[like] + ending, path + ending)
         for c, kind in bits:
             layer = c.data.uv_layers[0] if c.data.uv_layers else c.data.uv_layers.new()
             layer.name = uv.name
