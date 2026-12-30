@@ -7,7 +7,7 @@
     la_JeepsM2      the SAS Jeep with the same, and our M1919A4 at the front passenger (tools/build_m1919.py)
     c.., DM.., s..  the wreck, the damage model and the shadow of both Jeeps
 
-    blender -b --factory-startup -P tools/build_m2hb.py -- --glb DIR --game MODELS --out DIR [--size N] [--stage ground,jeep]
+    blender -b --factory-startup -P tools/build_m2hb.py -- --glb DIR --game MODELS --out DIR [--size N] [--stage ground,jeep] [--maps]
 
 --glb   holds M2HB and M31 (_textured.glb, _BaseColor / _ORM / _Normal .png)
 --game  the game's w_1919Crouch.4ds and w_1919Crouch_f00_00.5DS; DMla_ and sla_jeepuvj.4ds; DMla_Jeepsas.4ds and sla_jeepsas.4ds
@@ -15,6 +15,7 @@
         and mods/US_Jeep's la_ and cla_jeepuvj.4ds
 --out   gets Models/ and Maps/w_m2hbgun.bmp, w_m2hbmnt.bmp (tripod, pedestal, ammunition box), w_m2hbbelt.bmp, w_m2hblod.bmp (far levels),
         w_m2hbsan.bmp and w_m2hbsal.bmp (the pedestal in the SAS Jeep's sand paint, near and far), w_m2hbbur.bmp and w_m2hbbul.bmp (burnt)
+--maps  also writes the textures' normal and specular maps for OpenHD2 (the far levels': the specular map only; the burnt ones: none)
 
 What moves the parts, NN the seat (00 on the ground, 03 in the Jeeps):
     lafeta / m2column   stand still: the tripod; the pedestal
@@ -316,8 +317,7 @@ def make_levels(a, groups):
         b.unwrap(o, 0.002, angle=76)
         sources = [s for n in members for s in groups[n].values()]
         size, mean = TEXTURES[kind]
-        px = b.painted(b.bake(o, sources, a.size or size, 0.0020, 0.0055), sources, mean, name, nicks=0.3, wear=WEAR)
-        b.save_bmp(px, os.path.join(a.out, 'Maps', name + '.bmp'))
+        px = b.texture(a, o, b.bake(o, sources, a.size or size, 0.0020, 0.0055), sources, mean, name, nicks=0.3, wear=WEAR)
         if kind == 'gun':
             b.save_bmp(m.burnt(px, 2), os.path.join(a.out, 'Maps', 'w_%sbur.bmp' % b.MODEL))
         for n in members:
@@ -346,8 +346,7 @@ def make_levels(a, groups):
     both = b.join(far, 'far')
     b.unwrap(both, 0.004)
     sources = everything + [b.black_core()]
-    px = b.painted(b.bake(both, sources, 2 * (a.size or 512), 0.020, 0.050), sources, 0.185, 'w_%slod' % b.MODEL, halved=True)
-    b.save_bmp(px, os.path.join(a.out, 'Maps', 'w_%slod.bmp' % b.MODEL))
+    px = b.texture(a, both, b.bake(both, sources, 2 * (a.size or 512), 0.020, 0.050), sources, 0.185, 'w_%slod' % b.MODEL, halved=True)
     b.save_bmp(m.burnt(px, 1), os.path.join(a.out, 'Maps', 'w_%sbul.bmp' % b.MODEL))
     for k, (i, n) in enumerate(order):
         levels[n].append(l.part_of(both, k))
@@ -370,8 +369,7 @@ def build_belt(a, belt):
     b.shade(o, 62)
     b.unwrap(o, 0.008, angle=80)
     name = 'w_%sbelt' % b.MODEL
-    px = b.painted(b.bake(o, parts, a.size or 512, 0.0010, 0.0030), parts, 0.34, name, shade=0.6, nicks=0.3)
-    b.save_bmp(px, os.path.join(a.out, 'Maps', name + '.bmp'))
+    b.texture(a, o, b.bake(o, parts, a.size or 512, 0.0010, 0.0030), parts, 0.34, name, shade=0.6, nicks=0.3)
     near = l.part_of(o, 0)
     far = b.duplicate(near)
     b.decimate(far, 0.45)

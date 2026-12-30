@@ -708,7 +708,7 @@ donor's.
 ### Normal and specular maps
 
 OpenHD2 lights a texture for each pixel with two more files beside it, when the player has switched on "Normal and specular maps" (`[Render] SurfaceMaps`, with the OpenGL or SDL_GPU renderer).
-The original game never looks at them. `mods/MG34`, `mods/MG34_Lafette`, `mods/MG34_Ground` and `mods/MG42` have them, tried in the game (December 2026).
+The original game never looks at them. `mods/MG34`, `mods/MG34_Lafette`, `mods/MG34_Ground`, `mods/MG42`, `mods/M1919` and `mods/M2HB` have them, tried in the game (December 2026).
 
 | The picture | Its normal map | Its specular map |
 |---|---|---|
@@ -731,11 +731,14 @@ The model stays as it is, and either map can be there alone. The formats and the
 
 The scripts:
 
-- **`build_mg34.py`, `build_mg34_lafette.py`, `build_mg34_ground.py` and `build_mg42.py` write them with `--maps`**, beside the same pictures and models as without it. `texture` does it in place of `painted` and `save_bmp`: a build script that calls it needs nothing
+- **The `build_*.py` of the MG 34s, the MG 42s, the M1919A4 and the M2HB write them with `--maps`**, beside the same pictures and models as without it. `texture` does it in place of `painted` and `save_bmp`: a build script that calls it needs nothing
   more. The relief comes from the source's shape and its own normal map, with the painted scratches as shallow grooves. The highlight (`shine`) goes by what `surf.metal` painted where: blued steel about 80 of 255,
   bare steel 140, worn edges 150, paint, wood and bakelite 33, less in gaps, dirt and rust; brass colours it. The gloss comes from the source's roughness.
 - **Parts that a script makes have flat sides**, which the picture hides and a normal map does not: a tube then shines in strips. `texture` takes a function (`relief`) that bakes the normals again from smoothed parts, as the
   tripod in `build_mg34_ground.py` does.
+- **Paint is dull, but not every source says so.** The Brownings' ORM calls their olive drab metal, and it shone like bare steel. `build_mg34.PAINT` tells it by its colour (`drab` in `build_m1919.py`).
+- **A picture in another paint needs maps of its own name,** even on the same layout. The Brownings' mounts on the SAS Jeep have copies of the olive drab ones' (`save_sand` in `build_m1919.py`): both paints are as dull.
+  The burnt pictures of the wrecks have none, soot and rust do not shine.
 - **Far levels get a specular map alone,** so that the shine does not go out where the level changes.
 - **`surface_maps.py`** writes the files (numpy only) and says what is in one: `python tools/surface_maps.py FILE.dds`. Where bumps grow too small for a smaller copy, its highlight gets broader and weaker, or a far gun would glitter.
   Another way is Microsoft's texconv: `texconv -dx9 -f BC5_UNORM` (`BC3_UNORM` for the specular map).

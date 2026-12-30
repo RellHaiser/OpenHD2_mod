@@ -475,9 +475,14 @@ def painted(baked, sources, mean, name, sharp=0.35, shade=0.0, halved=False, nic
     return px
 
 
+PAINT = None                                 # tells dull paint from the source's colours (0 to 255), where its ORM calls that metal too
+
+
 def shine(base, rough, steel, covered, masks):
     """The specular map of texels painted by surf.metal: colour (0 to 1) and gloss (0 to 1). Dark, as the picture has a highlight of its own."""
     m = masks
+    if PAINT:
+        steel = steel & ~PAINT(base)
     bright = base.mean(1)
     bare = surf.ss(85, 150, bright) * steel              # the source's own bare steel or brass, the rest is blued
     light = np.where(steel, 0.32 + 0.24 * bare, 0.13)
@@ -516,14 +521,16 @@ def save_maps(low, baked, kept, path, halved=False):
 def texture(a, low, baked, sources, mean, name, halved=False, relief=None, **paint_):
     """Paints and saves the texture `name` of `low` from `bake`'s maps, and with --maps its normal and specular maps. It is done
     on the layout as it is now: before anything changes `low`'s normals or takes faces from it. `relief`: a function that bakes other
-    normals for the normal map than the picture was painted with."""
+    normals for the normal map than the picture was painted with. Returns the picture."""
     kept = {} if a.maps else None
     path = os.path.join(a.out, 'Maps', name)
-    save_bmp(painted(baked, sources, mean, name, halved=halved, keep=kept, **paint_), path + '.bmp')
+    px = painted(baked, sources, mean, name, halved=halved, keep=kept, **paint_)
+    save_bmp(px, path + '.bmp')
     if a.maps:
         if relief:
             baked = dict(baked[0], normal=relief()), baked[1]
         save_maps(low, baked, kept, path, halved)
+    return px
 
 
 def bled(px, used, steps):
