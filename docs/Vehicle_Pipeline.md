@@ -58,7 +58,7 @@ For a vehicle `la_x`:
 | Hit zones | 100 to 350 | the same: boxes |
 
 - The suggestions are ours, not the engine's. Heavier has worked: the game's SAS Jeep with two new guns had 59,700 vertices, 9,000 of them the Jeep's; with our body it has 90,000. Our US Jeep has 32,900,
-  9,300 of them its five wheels, and our Citroën 38,600. But a mission can have ten
+  9,300 of them its five wheels, and our first Citroën had 38,600. Built again, the Citroën has 144,000, the Sd.Kfz. 222s and Tigers 110,000 to 128,000, and they run well. But a mission can have ten
   vehicles, so spend the vertices where the driver and passengers look (dashboard, steering wheel, bonnet, windscreen frame) and on the outline: wheels, wings, bows.
 - One level of one mesh can have at most 65,535 vertices.
 - **Levels.** The game's have three or four. Cars change at about 8 to 16 m and 16 to 33 m, lorries at 15 to 25, 40 to 50 and 70 m, tanks at 11 to 16, 22 to 35 and 34 to 45 m. With a fine
@@ -168,6 +168,15 @@ parts. In V2 that list has to be empty, except for what you meant to change. The
 - **Look at the car with its doors open, and with a crew in it and one side taken away:** heads against the roof, hands on the steering wheel, backs on the seats.
 - **Check the year.** Many photos show cars of the fifties. Before the war the car had flaps instead of louvres in the bonnet, the spare wheel outside and no boot, and yellow lamps from 1937.
 - The panes keep the game's glass and need no levels.
+
+**The second time, with 144,000 vertices**
+
+- **Spend them on what the light runs along:** a finer skin with rolled edges on the wings, round bumper blades and handles, pleated seats, piping round the doors. The outline hardly changed.
+- **Doors meet the body at every level, but the gap between them does not have to.** Near it is 3 mm. Far away it showed as a line of daylight, so there the door overlaps its opening by 2 to 3 mm.
+- **Look at each far level by itself, from both sides.** A lamp without its glass, a bumper's dark end or a missing grille frame is easy to miss from 30 m, and then it jumps when the level changes.
+- **The step that removes hidden faces needs exceptions.** Strips that close a gap (`telo__seams`, the lip behind the doors) are seen only through that gap, and without them light lines came back. `whole` in
+  `seen_only` keeps them. For thin sheets, `one_side` takes the side away that nothing sees; too strict a limit left scraps along the roof lining.
+- **The axles in the file stand where the game puts them,** `AXIS00` and `AXIS01` at the right wheels. Then pictures show what the game will.
 
 ## Example: the Sd.Kfz. 222, a new vehicle
 
@@ -567,7 +576,11 @@ Burnt textures: the game's have a mean brightness of 0.09, most between 0.05 and
 ## The shadow
 
 **Only `sla_x.6ds` is read.** The game asks for `s` and the model's name, and the engine puts `.6ds` after it. The many `sla_x.4ds` among the game's models are left over: they throw no shadow, and nor did those we made for our first
-vehicles. `shadow` in `tools/build_panzer3.py` writes a `.6ds` from the farthest level: closed meshes, each under the name of the frame that it moves with.
+vehicles. `shadow` in `tools/build_panzer3.py` writes a `.6ds` from the farthest level: closed meshes, each under the name of the frame that it moves with. `tools/own_shadow.py` does the same for any vehicle.
+
+**With OpenHD2's option Detailed shadows** the `.6ds` only says that there is a shadow. Its shape comes from the model as it is drawn, and one shadow holds 65,536 vertices. Without OpenHD2's
+[pull request 154](https://github.com/RellHaiser/OpenHD2_game/pull/154) a bigger model loses whole parts of its shadow; with it, such a model throws the shadow of a simpler level. So every part needs a
+second level that keeps its outline.
 
 ## Driving values
 
