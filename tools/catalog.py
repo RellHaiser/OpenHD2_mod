@@ -185,6 +185,7 @@ VEHICLES = [
     ("la_Isu152", "ISU-152", True, "Allies", "Soviet Union", None),
     ("la_PTBoat", "PT boat", True, "Allies", "United States", None),
     ("la_PT_boat", "PT boat", True, "Allies", "United States", None),
+    ("la_minipon", "Chariot Mk I, mini-submarine", True, "Allies", "United Kingdom", "la_minipon"),
     ("la_Ju52", "Junkers Ju 52", True, "Axis", "Germany", None),
     ("la_Ju52Af", "Junkers Ju 52, Africa", True, "Axis", "Germany", None),
     ("la_Ju88", "Junkers Ju 88", True, "Axis", "Germany", None),
