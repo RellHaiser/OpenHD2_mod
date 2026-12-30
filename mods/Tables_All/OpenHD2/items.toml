@@ -2028,3 +2028,12 @@ front_sight = 0.942
 # DP-28
 [items.31.scope]
 front_sight = 0.736
+
+# The 8.8 cm Flak 36: the game's item, which was never finished. Its flash was a flak shell's burst (9), its hit was blood (1), and it scattered
+# ten times as much as the Tiger's gun, which is the same one.
+[items.49.projectile]
+effect = 80
+reload_sound = 80
+muzzle_velocity = 820.0
+aimed_dispersion = 0.5
+explosion_effect = 43

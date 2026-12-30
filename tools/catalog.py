@@ -123,6 +123,8 @@ MOUNTED_MODELS = {
     47: [("la_flak4x38", "Flakvierling 38, grey socket"), ("la_flak4x38D", "Flakvierling 38, sand"),
          ("la_flak4x38E", "Flakvierling 38, grey"), ("la_flak4x38W", "Flakvierling 38, snow")],
     40: [("la_m_Bunkr01", "TK vz. 37, telescope"), ("la_m_Bunkr02", "TK vz. 37, iron sights")],
+    49: [("la_flak88D", "8.8 cm Flak 36, sand"), ("la_flak88E", "8.8 cm Flak 36, grey"),
+         ("la_flak88W", "8.8 cm Flak 36, snow")],
     51: [("la_Pancer_Vez", "Panzer III turret, burnt out")],
     259: [("la_Pak40", "PaK 40")],
     361: [("w_mg34Crouch", "MG 34, Lafette"), ("w_mg34Stand", "MG 34, bipod standing"),
@@ -252,7 +254,8 @@ def parse_items(data):
 
 
 def merge_tables():
-    files = sorted(MODS.glob("*/Tables/items.sav"), key=lambda p: p.stat().st_size)
+    # The newest table, with the others' items and the game's corrected 8.8 cm Flak, counts last.
+    files = sorted(MODS.glob("*/Tables/items.sav"), key=lambda p: (p.parts[-3] == "Flak36", p.stat().st_size))
     merged = {}
     for path in files:
         for slot, item in parse_items(path.read_bytes()).items():
