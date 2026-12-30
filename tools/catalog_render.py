@@ -29,7 +29,7 @@ SKIP = {"flash", "lw", "rw", "blsdum", "shdum", "cardum", "backlink"}
 # Game helpers, not parts of the thing: light flares, sight reticles, the "stand here" mark.
 SKIP_PREFIX = ("billboard", "zamerovac", "stupacka")
 # Vision-port overlays and the commander's view box of the tanks and half-tracks. The Flak's VIEW00 is its real sight.
-TANK = ("la_panzer", "la_tiger", "la_hakl", "la_sherman")
+TANK = ("la_panzer", "la_panther", "la_tiger", "la_hakl", "la_sherman")
 TANK_SKIP = {"view00", "view01", "view02", "view03", "chamferbox01", "chamferbox03"}
 # How far the game lets the motorcycle's wheels down on their springs: in the file they are pushed right up. The front one slides along the fork.
 HANGS = {"la_bmwr75": {"DWHL00": (0.0, -0.0788, 0.0455), "DWHL01": (0.0, -0.084, 0.0), "DWHR01": (0.0, -0.093, 0.0)}}

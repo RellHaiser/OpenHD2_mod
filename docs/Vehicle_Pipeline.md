@@ -370,6 +370,20 @@ and three people who are all seen.
 - **A large face can be hidden at every point that is tested and still show between them.** `seen_only` tests large ones on a grid now; two holes in the side of the far levels came from that.
 - **Turn the turret once round.** The jerry cans on the engine's deck stood 6 cm higher than the gun's underside. They lie on their sides now.
 
+### A big tank with overlapping wheels: the Panther
+
+`tools/build_panther.py` makes `mods/Panther_A`: the game's Panther as an Ausf. A on `build_panzer3.py`'s steps.
+
+- **Without return rollers the belt lies on the wheels.** They hang on their springs in the game, so the upper run follows the place where they hang (`DROP_ABOVE`), not where the model has them.
+- **The last wheel sets the speed.** The game takes the wheel's radius from half the height of its mesh and keeps the last one's, the idler's. Ours differs by 3 mm, so the tank drives as before, whatever the road wheels measure.
+- **The driver looks out through the bow.** From his place he sees through a small window in the game's inside view, and the glacis and everything on it stand in the way. `seen` takes away only the faces on the glacis within that window;
+  taking all that is in the way cut into a sprocket and the final drive.
+- **Zimmerit is a pattern on the plate, not on the piece.** Measured along each face's own slope it smears on anything round. The round pieces take the coordinates of the plate they sit on.
+- **A shot sets the barrel's whole place, its turn too.** The game's Panther has a barrel frame that is itself turned by 90°. A shot written for one that is not left the gun pointing at the sky. `shots` takes the turn from the model now, and
+  `vehicle_check.py` compares the shot's first and last moment with it.
+- **A letter needs the whole plate.** Check numbers and crosses from straight aside: the turret's front edge leans back and cut the first figure.
+- **A check can overflow too.** More than 65,535 vertices in a level do not fit the 16-bit numbers of the file's faces, once a script adds up all parts. A test for holes then reported some that were not there.
+
 ### On two wheels and a third: the BMW R 75
 
 `tools/build_bmw.py` makes `mods/BMW_R75`, the game's motorcycle with its sidecar. `tools/build_bmw_mg34.py` makes a second one from it, with our MG 34 on the sidecar.
@@ -550,6 +564,7 @@ What the game's have (each has one to five variants in the missions):
 | Panzer III | 19,500 | 0.50, 0.15, 0.53 | 3 |
 | our Panzer IV | 23,500 | 0.50, 0.15, 0.51 | 3 |
 | Sherman | 25,000 | 0.50, 0.20, 0.55 | 3 |
+| Panther | 44,800 | 0.50, 0.28, 0.43 | 4 |
 | Tiger | 60,000 | 0.50, 0.25, 0.40 | 4 |
 
 Some vehicles in the missions have a block that fits something else: `Jeep2` of the Tutorial has 1,400 kg and no engine sound, and one Panzer III has the same. Copy from one whose mass is as in the table.

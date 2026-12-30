@@ -177,7 +177,7 @@ VEHICLES = [
     ("la_Panzer4G_A", "Panzer IV Ausf. G, Africa", False, "Axis", "Germany", "la_Panzer4G_A"),
     ("la_Panzer4G_W", "Panzer IV Ausf. G, winter", False, "Axis", "Germany", "la_Panzer4G_W"),
     ("la_Panzer4G_S", "Panzer IV Ausf. G, late", False, "Axis", "Germany", "la_Panzer4G_S"),
-    ("la_panther", "Panther", True, "Axis", "Germany", None),
+    ("la_panther", "Panther Ausf. A", True, "Axis", "Germany", "la_panther"),
     ("la_tiger", "Tiger I, Africa", True, "Axis", "Germany", "La_tiger"),
     ("la_tigerEv", "Tiger I, Europe", True, "Axis", "Germany", "La_tigerEv"),
     ("la_tigerW", "Tiger I, winter", True, "Axis", "Germany", "la_tigerW"),

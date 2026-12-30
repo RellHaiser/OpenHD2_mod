@@ -159,11 +159,10 @@ def shadow(a, model, world, wheels):
 
 def shots(a, model):
     """The guns jump back, as the game's do."""
-    at = {f['name']: f['pos'] for f in model['frames']}
-    still = (0.0, 0.0, 0.0, 1.0)
+    at = {f['name']: (f['pos'], tuple(f['rot'])) for f in model['frames']}
     stamp = h5.load(os.path.join(a.game, a.like + '_f02_00.5DS'))['raw'][6:14]
     for file, name, last, steps in (('_f02_00', 'BARREL02_00', 20, ((0, 0.0), (1, 0.16), (3, 0.13), (12, 0.02), (20, 0.0))), ('_f01_00', 'BARREL01_00', 5, ((0, 0.0), (1, 0.012), (3, 0.0), (5, 0.0)))):
-        x, y, z = at[name]
+        (x, y, z), still = at[name]                       # (the Panther's barrel is a frame that is itself turned: the shot must keep that)
         keys = {'rot': [(0, still), (last, still)], 'pos': [(k, (x, y, z - d)) for k, d in steps]}
         with open(os.path.join(a.out, 'Models', a.model + file + '.5DS'), 'wb') as f:
             f.write(h5.build(last, [(name, keys)], stamp))
