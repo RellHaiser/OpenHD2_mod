@@ -78,6 +78,7 @@ LAST = {0: 'Box02__bolts WHEEL__lugs WHEEL__nuts telo__ribs telo__gauges telo__d
            'Line40__flange Line43__flange SWHEEL__column Box02__horns Line44__pan Loft12__pan'}
 LAST = {p: k for k, names in LAST.items() for p in names.split()}
 PACK = 'CONCAVE'                         # 'CONVEX' uses a little less of the texture, but never takes minutes
+MARGIN = 'FRACTION'                      # Blender's way to keep the pieces apart; with many round ones that search can take forever: then 'SCALED'
 SHARP = 38                               # degrees between two faces that make a sharp edge
 ROUND = ('WHEEL__lugs',)                  # no sharp edges: vertices that share their normal are shared
 # Texels for a metre, against the others'
@@ -142,6 +143,9 @@ def seen_only(parts, rays=40):
             for f in bm.faces:
                 c, n = f.calc_center_median(), f.normal
                 q = [c] + [c.lerp(v.co, t) for v in f.verts for t in (0.55, 0.93)]
+                if f.calc_area() > 0.01:                   # (a large one can be covered at all of these and show between them)
+                    v0 = f.verts[0].co
+                    q += [c.lerp(v0 + (v1.co - v0) * (i / 9) + (v2.co - v1.co) * (k / 9), 0.97) for v1, v2 in zip(f.verts[1:], f.verts[2:]) for i in range(10) for k in range(i + 1)]
                 if not any(d.dot(n) > 0.05 and any(tree.ray_cast(x + n * 1e-4, d)[0] is None for x in q) for d in dirs):
                     hidden.append(f)
             gone += len(hidden)
@@ -238,7 +242,13 @@ def layout(o, margin):
     for p, t in zip(o.data.polygons, [v.value for v in o.data.attributes['texels'].data]):
         for l in p.loop_indices:
             uv[l].uv *= t
-    edit(lambda: bpy.ops.uv.pack_islands(rotate=True, margin_method='FRACTION', margin=margin, shape_method=PACK))
+    if MARGIN == 'SCALED':                               # (one pass, not a search; its margin is in the layout's own measure, before all is made to fit)
+        q = np.empty(len(uv) * 2, np.float32)
+        uv.foreach_get('uv', q)
+        q = q.reshape(-1, 2)
+        margin *= math.sqrt(sum(abs((q[p.loop_start + 1, 0] - q[p.loop_start, 0]) * (q[p.loop_start + 2, 1] - q[p.loop_start, 1])
+                                    - (q[p.loop_start + 1, 1] - q[p.loop_start, 1]) * (q[p.loop_start + 2, 0] - q[p.loop_start, 0])) / 2 for p in o.data.polygons) / 0.6)
+    edit(lambda: bpy.ops.uv.pack_islands(rotate=True, margin_method=MARGIN, margin=margin, shape_method=PACK))
 
 
 def round_about(o, axis, ring=0.0):

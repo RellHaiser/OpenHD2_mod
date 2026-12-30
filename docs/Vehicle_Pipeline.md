@@ -355,6 +355,21 @@ and three people who are all seen.
 - **Tracks between overlapping wheels** follow the wheels' places, which the suspension moves: `sdkfz251_tracks.py` makes the belt for each car from its own frames. The game lets a tracked wheel hang 10 cm further down than its ray says.
   The belt's thickness below the wheel has to fill that, or the vehicle floats.
 
+### Cast armour: the Sherman
+
+`tools/build_sherman.py` makes `mods/Sherman`: the game's three Shermans as one M4A1 on `build_panzer3.py`'s steps.
+
+- **A casting is a formula, not a row of plates.** `sherman_source.py` describes hull and turret as "inside or outside" (`hull_at`, `turret_at`): a few planes and rounds joined with a radius each. Rays from within find the skin (`hull_net`), finer
+  for the near level and coarser for the far ones, and everything that stands on it (lamps, hatches, lifting eyes) is seated by a ray of its own, with the way the skin looks there.
+- **Compare with photographs through their own cameras.** Find the camera of each photograph from a few points that are known, and render the model through it. Six of them showed a turret too high and a stern too round, which no side view did.
+- **Lay a casting out from six sides, and put the seam on a bend.** `cast` presses each face onto the side it looks to. With the limit at the slope of the glacis the seam ran through the middle of it in shreds; well below that it lies on the rounded shoulder.
+  Go by the face's own direction where the corners' normals point elsewhere, or an upright triangle at a sharp edge is pressed to a line and turns black. Count the faces that have next to no room on their texture; looking at each level
+  from both sides shows the rest.
+- **`pack_islands` can take forever.** With the turret's pieces its search for the right margin did not end. `MARGIN = 'SCALED'` packs in one pass; it wastes texture where a part has many small pieces, so it is for the castings only.
+- **When the game's vehicle has the wrong size,** move the frames, the boxes that meet the world and the hit zones too (`rebuilt`, `zones`), and make the wheels of the donor as large as yours before anything is measured on them.
+- **A large face can be hidden at every point that is tested and still show between them.** `seen_only` tests large ones on a grid now; two holes in the side of the far levels came from that.
+- **Turn the turret once round.** The jerry cans on the engine's deck stood 6 cm higher than the gun's underside. They lie on their sides now.
+
 ## The frames
 
 Capitals do not matter where the game looks for a frame, but they do in `DWHL`, `DWHR`, `BODYCOL`, `SPECCOLL` and in every property. Write everything as here.
