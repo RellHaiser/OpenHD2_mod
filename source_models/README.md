@@ -22,6 +22,7 @@ The models the weapons in [`mods`](../mods) are made from, at full detail.
 | `Mk17_0` to `Mk17_3` | Twin .50 aircraft Brownings on the US Navy's Mark 17 ring mount, at four levels of detail | `PT_Boat_Gun` |
 | `Flak38_0` to `Flak38_3` | 2 cm Flak 38 on its platform, with shield and sight, at four levels of detail | `Flak38` |
 | `Flakvierling_0` to `Flakvierling_3` | 2 cm Flakvierling 38 with shields and sight, on three feet and on a ship's socket, at four levels of detail. One of its four guns: the script mirrors it | `Flakvierling38` |
+| `Flak88_0` to `Flak88_3` | 8.8 cm Flak 36 on its platform, with shield, dials and sight, at four levels of detail | `Flak36` |
 | `M1911A1`, `TT33`, `P08`, `P08_silenced`, `EnfieldNo2`, `NambuType14`, `WebleyNo1Mk3` | Pistols | `Pistols` |
 | `BerettaM1934`, `P38`, `HiPower`, `Modele1935A` | Pistols | `New_Pistols` |
 | `MP40`, `ThompsonM1A1`, `StenMk2`, `StenMk2S`, `PPSh41`, `PPS43` | Submachine guns | `Submachine_Guns` |

@@ -1,0 +1,30 @@
+// For trying guns: the doors of the firing range open, and nothing else of the Tutorial runs. One gun is shown as a wreck.
+Block
+	{
+	SetObjectiveStatus(1, 0);
+	SetObjectiveStatus(2, 0);
+	SetObjectiveStatus(3, 0);
+	SetObjectiveStatus(4, 0);
+	SetObjectiveStatus(5, 0);
+	SetObjectiveStatus(6, 0);
+	SetObjectiveStatus(7, 0);
+	Frame door1;	FRM_FindFrame(door1, "box12");
+	Frame door2;	FRM_FindFrame(door2, "box45");
+	Frame door3;	FRM_FindFrame(door3, "box47");
+	Frame door4;	FRM_FindFrame(door4, "box231");
+	Frame door5;	FRM_FindFrame(door5, "box232");
+	Frame wreck;	FRM_FindFrame(wreck, "Flak88_wreck");
+	}
+Delay(1000);
+DOOR_Lock(door1, 0);
+DOOR_Lock(door2, 0);
+DOOR_Lock(door3, 0);
+DOOR_Lock(door4, 0);
+DOOR_Lock(door5, 0);
+Delay(500);
+SetActorState(door1, 1);
+SetActorState(door2, 1);
+SetActorState(door3, 1);
+SetActorState(door4, 1);
+SetActorState(door5, 1);
+SetActorState(wreck, 2);

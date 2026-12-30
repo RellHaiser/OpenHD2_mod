@@ -30,6 +30,7 @@ what is different about the gun: a second weapon of a kind needs a page of numbe
 `tools/build_mk17.py` is A2 for a seated gunner between two guns that fire in turn: the twin .50 of the PT boats, with its belts.
 `tools/build_flak38.py` is A2 for a seated gunner beside the gun, who aims through a reflector sight: the 2 cm Flak 38, in three paints.
 `tools/build_flakvierling.py` is A2 on the Flak 38's scripts, for four guns that fire in turn on two kinds of base: the 2 cm Flakvierling 38.
+`tools/build_flak88.py` is A2 for scenery and B2 for a gun with a gunner, from one shape: the 8.8 cm Flak 36.
 
 Much of the advice on textures, checks and grips comes from Readher's remakes of the Colt M1911A1, the Parabellum P08 and the Tokarev TT-33. The scripts made
 for them are in `tools/` too, and take a weapon from a description in Python to finished models: [With the scripts](#with-the-scripts). The steps below also say
@@ -463,6 +464,11 @@ Only `fpv_weapon`, its **direct** children and `magazine` are animated: a part b
   and the rate of fire are the first one's.
 - **A seated gunner does not follow the gun.** With `SEAT18` his body keeps the pose of a passenger (`!spol.5DS`), and only the hands go to `LWS` and `RWS`. His arms reach 50 cm from the shoulders, which are
   53 cm over the seat: check the grips at both ends of the tilt, his toes, and his thighs under the gun.
+- **How `LWS` and `RWS` are turned:** the fingers point along -X of the left hand and +X of the right, and the back of both hands is +Y. Hands on the rim of a wheel: `on_rim` in `tools/build_flak88.py`.
+- **An item of the game may be unfinished.** The game has the 8.8 cm Flak as scenery only, and its item "flak 88" has a flak burst as its flash, blood as its blast and ten times the Tiger's scatter. Compare a gun's item with a similar
+  gun's before the first test. Its effects are places in `Tables/effects.def`, where the names tell what they are.
+- **A gun that stands about as scenery** is no item: its collision is in the mission's `tree.klz` under the names of its frames. A new model needs the same frames at the same places, and about the same size.
+- **What moves in a shot is painted standing aside,** or it carries the shade of what it leaves (`ASIDE` in `tools/build_flak88.py`).
 - **Parts around the gunner's head.** The player's eye tilts with the gun (`cameraFPV` below `VERTNN`), so it passes through what stands still beside him: the Flak 38's sight arm and his own shield
   plate. Put these into a visual of their own whose first level shows nothing, up to about 0.55 m: a face without a width, across the same box, as the game measures to the middle of a level's
   box. He sees nothing of them, and everybody else all of them (`nothing` in `tools/build_flak38.py`). Measure the distance over the whole tilt: 0.14 to 0.30 m there. The shadow is a file of its own and
@@ -497,6 +503,9 @@ Only `fpv_weapon`, its **direct** children and `magazine` are animated: a part b
   none. Out of a box that goes down to the ground they walk freely. One that ends above it presses a lying soldier into the ground, and they are stuck. The stock Browning's
   feet stand on a wall 40 cm up, and only its `stupacka01`, a triangle of a few centimetres on the ground, brings the box down: keep it. `weapon_check.py` warns. The same
   happens to a sound model that a mission puts on something with the soldier on the floor below: try a lying gun on the ground, not on a counter.
+- **A gun with wide feet or a long barrel needs a box of its own.** The box is about everything, so the 8.8 cm Flak's was 5 by 7 m and nobody could step over its arms. There all meshes have the flag
+  `VISUAL_NOT_IN_BOX`, and three visuals without a width (`solid` in `tools/build_flak88.py`) span shield, breech and gunner. The box has to hold the gunner, as a bullet looks for him only
+  after it has met the box. It must not meet the line from `camera3RD` along the gun, or the original game shoots at the box in third person.
 - **A lying gun's box must be low**, at most 31 cm. The game sweeps the head and feet of a soldier who lies and turns (`C_HumanSpecialMoves::CanTurn`), and beside a higher box
   they cannot turn until they crouch. The MG 34 and MG 42 are 27 cm high, the M1919A4 with its sight up 37. A visual with the flag 0x1000 is left out of the box
   (`VISUAL_NOT_IN_BOX`), so the lying M1919A4's `BARREL00_00` has it. `weapon_check.py` warns.

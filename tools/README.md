@@ -40,6 +40,8 @@ comments are in [OpenHD2_game](https://github.com/RellHaiser/OpenHD2_game).
 | `lefh18_source.py`, `lefh18_paint.py`, `build_lefh18.py` | The leFH 18/40: its shape for Sculta, its green and its winter paint, and both guns with their shots, wrecks and shadows, on the PaK 40's scripts |
 | `flak38_source.py`, `flak38_paint.py`, `build_flak38.py` | The 2 cm Flak 38: its shape for Sculta, its three paints, and the guns with their shots, wrecks and shadows, on the PaK 40's scripts |
 | `flakvierling_source.py`, `build_flakvierling.py` | The 2 cm Flakvierling 38: its shape for Sculta, and the four guns, their shots, wrecks and shadows, on the Flak 38's scripts and with its paint |
+| `flak88_source.py`, `flak88_paint.py`, `build_flak88.py` | The 8.8 cm Flak 36: its shape for Sculta, its four paints, and the gun as scenery and for a gunner with its shots, wrecks and shadows, on the Flak 38's scripts |
+| `add_flak88.py` | Finishes the game's own item for it in an `items.sav`: flash, blast, scatter, speed and loading sound |
 | `type92_source.py`, `type92_paint.py`, `build_type92.py` | The Japanese Type 92: its shape for Sculta, its paint, and the two guns with their shots, on the Breda's scripts |
 | `tkvz37_source.py`, `tkvz37_paint.py`, `build_tkvz37.py` | The TK vz. 37 in a bunker's opening: its shape for Sculta, its paint, and the gun with a telescope or with iron sights, on the Breda's scripts |
 | `add_mounted_mg34.py`, `add_carried_mg42.py` | Add those guns to the game's item tables, and place the MG 34 in a mission |
