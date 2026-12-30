@@ -5,6 +5,8 @@ arms' pose are those of the game's Degtyarev. No mesh, texture or picture comes 
 
 Models     w_mg34FPV.4ds 23,889 vertices; w_mg34.4ds 2,863 / 828 / 389 / 248 (levels change at 5, 12 and 25 m)
 Maps       w_mg34gun.bmp 2048, w_mg34drum.bmp 1024, w_mg34lod.bmp 1024, wi_ge-mg34.bmp (inventory)
+           w_mg34gun, w_mg34drum _normal.dds and _specular.dds, w_mg34lod_specular.dds: relief and shine for OpenHD2, with its
+           option "Normal and specular maps" (off by default) and the SDL_GPU or OpenGL renderer. Nothing else needs them (15 MB)
 Tables     OpenHD2\items.toml   items 201, 309 and 361 for OpenHD2
            items.sav             for the original game: its own table (PatchX01.dta) with item 309 added, and its MG 34 belt (201) as the drum of 50 rounds
            FpvAnims.sav          the game's own table with the gun's animations added. Everybody needs it

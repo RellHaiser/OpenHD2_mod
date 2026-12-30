@@ -1,12 +1,13 @@
 """Builds the carried MG 34 with its Gurttrommel 34 belt drum: first-person model, carried model and textures.
 
-    blender -b --factory-startup -P tools/build_mg34.py -- --glb DIR --game MODELS --out DIR [--stage fpv,world,picture]
+    blender -b --factory-startup -P tools/build_mg34.py -- --glb DIR --game MODELS --out DIR [--stage fpv,world,picture] [--maps]
 
 --glb   holds MG34_textured.glb and Gurttrommel34_textured.glb with their _BaseColor / _ORM / _Normal .png
 --game  the unpacked game's models: the rig comes from the Degtyarev (w_degFPV, w_deg), whose first-person
         animations the MG 34 uses, and the right hand's grip from the Bren (the same carry mode, a pistol grip)
 --out   gets Models/w_mg34FPV.4ds, Models/w_mg34.4ds and Maps/w_mg34gun.bmp, w_mg34drum.bmp, w_mg34lod.bmp,
         wi_ge-mg34.bmp (the inventory's picture)
+--maps  also writes the normal and specular maps for OpenHD2, Maps/<texture>_normal.dds and _specular.dds
 
 The source has +X to the muzzle, +Y up, +Z to the gun's right (glTF), in metres; the bore is at y 0.06.
 docs/Weapon_Pipeline.md explains the steps.
@@ -28,6 +29,7 @@ import hd2_4ds as h      # noqa: E402
 import hd2_5ds as h5     # noqa: E402
 import paint             # noqa: E402
 import surf              # noqa: E402
+import surface_maps      # noqa: E402
 
 # ---- which gun (tools/build_mg42.py sets its own values over these) ----
 SOURCE, MODEL = 'MG34', 'mg34'      # the source's files, and what the game's files are named after
@@ -86,6 +88,7 @@ def parse_args(stages='fpv,world,picture'):
     ap.add_argument('--out', required=True)
     ap.add_argument('--stage', default=stages)
     ap.add_argument('--size', type=int, help='sides of the textures, smaller for a quick look')
+    ap.add_argument('--maps', action='store_true', help='also the normal and specular maps for OpenHD2')
     return ap.parse_args(sys.argv[sys.argv.index('--') + 1:])
 
 
@@ -410,11 +413,12 @@ def grown(mask):
     return mask
 
 
-def painted(baked, sources, mean, name, sharp=0.35, shade=0.0, halved=False, nicks=1.0, wear=1.0):
+def painted(baked, sources, mean, name, sharp=0.35, shade=0.0, halved=False, nicks=1.0, wear=1.0, keep=None):
     """The game's one texture from the sources' maps (docs/Weapon_Pipeline.md, "What to paint in"): the source's own colours,
     with uneven steel, broken wear, light from above and dark gaps. `mean`: how bright. `shade`: the darkest the covered
     places get, for what a reload shows. `halved`: baked at twice the size, for a texture whose texels are wider than the wear
-    on the edges, which would come out as dots. `nicks`, `wear`: surf.metal's."""
+    on the edges, which would come out as dots. `nicks`, `wear`: surf.metal's.
+    `keep`: a dictionary that gets what `save_maps` needs."""
     maps, mask = baked
     size = mask.shape[0]
     used = grown(mask)
@@ -429,7 +433,7 @@ def painted(baked, sources, mean, name, sharp=0.35, shade=0.0, halved=False, nic
     noise = surf.par(paint.noise)
     d = np.asarray(surf.edges(None, [Edges(o) for o in sources], p), float)
     steel = metal > 0.5
-    colour = surf.metal(base, p, n, covered, d, noise, steel, nicks=0.0 if halved else nicks, wear=wear)
+    colour = surf.metal(base, p, n, covered, d, noise, steel, nicks=0.0 if halved else nicks, wear=wear, keep=keep)
     # Wood and bakelite: their own grain, rubbed lighter at the edges, a dull shine.
     other = base * (0.88 + 0.24 * noise(p, 60, 3))[:, None]
     rubbed = surf.ss(1.2, 0.1, d * 1e3) * surf.ss(0.28, 0.72, noise(p, 200, 1)) * 0.30
@@ -438,6 +442,12 @@ def painted(baked, sources, mean, name, sharp=0.35, shade=0.0, halved=False, nic
     other += (surf._studio_spec(n, rough) * covered * 18)[:, None] * (1.05, 0.95, 0.80)
     colour = np.where(steel[:, None], colour, other)
     colour[black] = 0
+    if keep is not None:
+        light, gloss = shine(base, rough, steel, covered, keep)
+        light[black] = 0
+        scratched = keep['scratched']
+        keep.clear()
+        keep.update(used=used.copy(), light=light, gloss=gloss, scratched=scratched, missed=missed)
     px = np.zeros((size, size, 3))
     px[used] = np.clip(colour / 255, 0, 1)
     used[used] = ~missed
@@ -463,6 +473,54 @@ def painted(baked, sources, mean, name, sharp=0.35, shade=0.0, halved=False, nic
     print('%s: mean %.2f (was %.2f) p5 %.2f p95 %.2f colour %.2f (%.0f%% of the texture used)' % (
         name, lum.mean(), first, *np.percentile(lum, (5, 95)), chroma.mean(), 100 * mask.mean()))
     return px
+
+
+def shine(base, rough, steel, covered, masks):
+    """The specular map of texels painted by surf.metal: colour (0 to 1) and gloss (0 to 1). Dark, as the picture has a highlight of its own."""
+    m = masks
+    bright = base.mean(1)
+    bare = surf.ss(85, 150, bright) * steel              # the source's own bare steel or brass, the rest is blued
+    light = np.where(steel, 0.32 + 0.24 * bare, 0.13)
+    light = light * (0.80 + 0.40 * m['macro']) + 0.07 * m['rubbed']
+    light += (0.62 - light) * 0.80 * m['worn']
+    light += (0.45 - light) * 0.45 * m['scratched']
+    light *= (1 - 0.55 * m['rusty']) * (1 - 0.65 * m['dirty']) * np.clip(covered, 0, 1) ** 0.8
+    # Bare metal colours its highlight (brass), blued steel and paint do not.
+    tint = base / np.maximum(base.max(1), 1)[:, None]
+    tint = 1 + (tint - 1) * (0.75 * bare * (1 - m['worn']))[:, None]
+    uneven = 0.5 * m['macro'] + 0.3 * m['brush'] + 0.2 * m['grit'] - 0.5
+    r = rough + 0.22 * uneven * np.where(steel, 1, 0.5) + 0.20 * m['dirty'] + 0.15 * m['rusty'] - 0.10 * m['worn']
+    return light[:, None] * tint, np.clip(-0.4 * np.log2(np.clip(r, 0.16, 1)), 0, 1)      # the guide's gloss for a roughness
+
+
+def save_maps(low, baked, kept, path, halved=False):
+    """PATH_normal.dds and PATH_specular.dds for the texture of `low`, from `bake`'s and what `painted` kept (its `keep`). `halved`:
+    painted so: a far level's texture, which gets no normal map."""
+    maps, mask = baked
+    size = mask.shape[0]
+    used = kept['used']
+    light, gloss, relief = np.zeros((size, size, 3), 'f4'), np.zeros((size, size), 'f4'), np.zeros((size, size), 'f4')
+    light[used], gloss[used], relief[used] = kept['light'], kept['gloss'], kept['scratched'] * -3e-5
+    found = used.copy()
+    found[used] = ~kept['missed']
+    bent = surface_maps.bend(low, maps['normal'], relief) * found[..., None] if not halved else np.zeros((size, size, 2), 'f4')
+    every = bled(np.concatenate((light * found[..., None], (gloss * found)[..., None], bent), 2), found, 60 if halved else 12)
+    if halved:
+        every = surface_maps.halved(every)
+    surface_maps.save(path, None if halved else every[..., 4:], every[..., :3], every[..., 3])
+    lum = light[mask].mean(1)
+    print('%s: highlight %.2f (p95 %.2f), gloss %.2f, bent %.0f%% of the texels by more than 5 degrees' % (
+        os.path.basename(path), lum.mean(), np.percentile(lum, 95), gloss[mask].mean(), 100 * (np.hypot(*bent[mask].T) > 0.087).mean()))
+
+
+def texture(a, low, baked, sources, mean, name, halved=False, **paint_):
+    """Paints and saves the texture `name` of `low` from `bake`'s maps, and with --maps its normal and specular maps. It is done
+    on the layout as it is now: before anything changes `low`'s normals or takes faces from it."""
+    kept = {} if a.maps else None
+    path = os.path.join(a.out, 'Maps', name)
+    save_bmp(painted(baked, sources, mean, name, halved=halved, keep=kept, **paint_), path + '.bmp')
+    if a.maps:
+        save_maps(low, baked, kept, path, halved)
 
 
 def bled(px, used, steps):
@@ -576,8 +634,7 @@ def build_fpv(a):
             (drum_low, a.size or DRUM_TEXTURE, 'w_%sdrum' % MODEL, 0.155, 0.35, list(drum.values()))):
         shade(o)
         unwrap(o, 0.0015)
-        px = painted(bake(o, sources, size, 0.0015, 0.00375), sources, mean, name, shade=dark)
-        save_bmp(px, os.path.join(a.out, 'Maps', name + '.bmp'))
+        texture(a, o, bake(o, sources, size, 0.0015, 0.00375), sources, mean, name, shade=dark)
     flags = [d.value for d in body.data.attributes['is_cock'].data]
     cock = duplicate(body)
     for o, want in ((body, 0), (cock, 1)):
@@ -782,8 +839,7 @@ def build_world(a):
     (maps, mask), (far_maps, far_mask) = baked
     near = grown(mask)
     maps = {k: np.where(near[..., None], v, far_maps[k]) for k, v in maps.items()}
-    px = painted((maps, mask | far_mask), sources, 0.185, 'w_%slod' % MODEL, halved=True)
-    save_bmp(px, os.path.join(a.out, 'Maps', 'w_%slod.bmp' % MODEL))
+    texture(a, both, (maps, mask | far_mask), sources, 0.185, 'w_%slod' % MODEL, halved=True)
 
     rig = h.load(os.path.join(a.game, 'w_deg.4ds'))
     bren = h.load(os.path.join(a.game, 'w_bren.4ds'))

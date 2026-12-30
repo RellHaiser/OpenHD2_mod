@@ -708,7 +708,7 @@ donor's.
 ### Normal and specular maps
 
 OpenHD2 lights a texture for each pixel with two more files beside it, when the player has switched on "Normal and specular maps" (`[Render] SurfaceMaps`, with the OpenGL or SDL_GPU renderer).
-The original game never looks at them. **None of our packages has any yet:** the rules below come from the engine and from trial maps, not from a finished gun.
+The original game never looks at them. `mods/MG34` and `mods/MG34_Lafette` are the first with them, tried in the game (December 2026).
 
 | The picture | Its normal map | Its specular map |
 |---|---|---|
@@ -718,16 +718,28 @@ The model stays as it is, and either map can be there alone. The formats and the
 
 - **The picture must look right without them.** Most players do not have the option on. Maps add to the picture, they are not a reason for a flat base colour.
 - **The painted light counts twice.** With maps the lamps make real highlights and shade over the painted ones. Leave form, dark gaps and worn edges in the picture, and give the maps what is small or moves with
-  the light: serrations, checkering, stamps, screws, the shine of bare steel. How much weaker points 4 and 5 [above](#what-to-paint-in) should be painted then is not known yet.
+  the light: serrations, checkering, stamps, screws, the shine of bare steel. The MG 34s keep their picture as it was, painted light and all, with highlights dark enough to go with it, and that looks right in the game.
 - **The normal map is relative to the surface** (tangent space), x in red, y in green and *down* in the picture. Blender's bakes and the `_Normal.png` of a `.glb` have green up: turn it over, or set the bake's green
-  to -Y. The normals that `bake.py` and the `build_*.py` scripts keep for the paint are those of the whole gun and cannot be used as they are.
+  to -Y. The normals that `bake.py` and the `build_*.py` scripts keep for the paint are those of the whole gun: `surface_maps.bend` turns them into the surface's, by the same rule as the game's shader.
+- **It belongs to one layout and one set of vertex normals.** Make it in the build, on the mesh that is written to the file, not from the source's own `_Normal.png`: that one has another layout.
 - **The specular map is not a roughness map.** Its colour is the strength of the highlight, black for none, its alpha the gloss, 0 dull to 255 sharp. Begin dark: about 150 for bare metal, 40 for cloth, blued steel and wood between
   them or below. From a roughness *r*, an alpha of `-102 * log2(r)`, at most 255, is a place to start (0.7: 52, 0.5: 102, 0.25: 204).
 - **Format:** BC5 (`ATI2`, not a `DX10` file) for the normal map, BC3 (DXT5) for the specular map with its gloss. With their smaller copies each takes about 5.3 MB at 2048×2048; 32 bits, which also work, take 21 MB.
 - **Save all the smaller copies in the file.** `tools/mips.py` switches them on for the picture only.
 - **Spend them on the first-person model.** At a carried gun's distance little of them is left.
-- **No script here makes, writes or checks them yet.** `weapon_check.py` does not mention one that is missing or misnamed; the game's `log.txt` says when it cannot use one, and why. They have no
-  [cache](#6-tables-texts-pack-test) to delete.
+- **They have no [cache](#6-tables-texts-pack-test) to delete.** The game's `log.txt` says when it cannot use one, and why.
+
+The scripts:
+
+- **`build_mg34.py` and `build_mg34_lafette.py` write them with `--maps`**, beside the same pictures and models as without it. `texture` does it in place of `painted` and `save_bmp`: a build script that calls it needs nothing
+  more. The relief comes from the source's shape and its own normal map, with the painted scratches as shallow grooves. The highlight (`shine`) goes by what `surf.metal` painted where: blued steel about 80 of 255,
+  bare steel 140, worn edges 150, paint, wood and bakelite 33, less in gaps, dirt and rust; brass colours it. The gloss comes from the source's roughness.
+- **Far levels get a specular map alone,** so that the shine does not go out where the level changes.
+- **`surface_maps.py`** writes the files (numpy only) and says what is in one: `python tools/surface_maps.py FILE.dds`. Where bumps grow too small for a smaller copy, its highlight gets broader and weaker, or a far gun would glitter.
+  Another way is Microsoft's texconv: `texconv -dx9 -f BC5_UNORM` (`BC3_UNORM` for the specular map).
+- **`surface_view.py MODEL.4ds OUT.bmp --maps DIR`** draws the finished files without and with the maps, by the shader's own rules. `--look check` shows the bent surface alone, brighter where it faces up: a bump lit from below
+  has its green upside down.
+- **`weapon_check.py --maps DIR`** finds a map that the game would refuse, one without its smaller copies and one with a wrong name.
 
 ## The tables
 
@@ -802,7 +814,7 @@ Begin with the meshes on a donor (A1), before any table is changed: if that look
 
 ## What is not known yet
 
-- Normal and specular maps on a weapon of ours: how much of the light to take out of the picture, and what the maps of a whole package cost. The engine has been tried with generated maps, also on the rifle in the hands.
+- Normal and specular maps: the MG 34s' strengths are right in the game, on a picture that keeps its painted light. Whether less painted light would be better still has not been tried, nor have maps on a weapon of other materials.
 - Tried so far: 23,000 to 28,000 vertices with textures of 2048×2048 (the MG 34s and MG 42s) in the original game; the M1919A4 too, on its tripod and on the Jeep, and about 11,000 with 2048×2048 (Readher's
   pistols) in OpenHD2. The PaK 40 with 52,000 vertices and the leFH 18/40 with 58,000, each with four textures of 2048×2048 on its nearest level.
 - Hullyeah's lower levels were made for three models, but none has been textured and seen in the game.
