@@ -12,7 +12,7 @@ Models/*_f01_00.5DS, *_f02_00.5DS
 Maps/la_pz3je.bmp            hull (2048); t: turret (2048); m: wheels and small things (2048); l: the far levels; k, h: the tracks, the solid belt and its bars and horns
                              the same with ja for the desert and jw for the winter
 Maps/cla_pz3j*.bmp           the wrecks; k and h, their tracks, are shared
-Tables/items.sav             the table of mods/SdKfz_222 with items 365 and 366, the guns, and 207, their shell
+Tables/items.sav             the game's own table (PatchX01.dta) with items 365 and 366, the guns, and 207, their shell
 Tables/OpenHD2/items.toml    the same for OpenHD2
 Text/<language>/TEXTY_KWK5CM.txt    their names
 Test_Range                   Africa 5 as a driving range, see below. For testing only.
@@ -28,8 +28,7 @@ The guns
     365  5 cm KwK 38 L/42, on the grey and the winter tank    a hit of 3250, 250 m/s
     366  5 cm KwK 39 L/60, on the desert tank                 a hit of 3400, 300 m/s
     207  the shell of both
-    They are the game's tank gun (item 51, a hit of 2900 in HD2_ItemMod_NWM and 3250 in the original) with a hit and a speed of their own. Sounds, flash, blast and the 5.5 seconds between two shots are the same.
-    HD2_ItemMod_NWM's 4.7 cm guns hit with 2400 and 2500, its 7.5 cm KwK 40 with 3600.
+    They are the game's tank gun (item 51, a hit of 3250) with a hit and a speed of their own. Sounds, flash, blast and the 5.5 seconds between two shots are the same.
     Without the tables the tanks have no gun: take the ones here, or put the three items into the ones you have (tools/add_kwk5cm.py for an items.sav). In a multiplayer game everyone needs the same.
 
 What the game gets from it

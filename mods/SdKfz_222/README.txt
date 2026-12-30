@@ -10,7 +10,7 @@ Maps/la_kfz222.bmp         plates and everything painted (2048); la_kfz222m: ins
                            la_kfz222l: the three far levels; cla_kfz222: the wreck; the same with "af" for Africa
 Maps/la_kfz222g.bmp        the machine gun of both: our MG 34's (mod MG34_Lafette), at half its size
 
-Tables/items.sav           the Breda M37 mod's table with items 364, the gun, and 255, a magazine of 10 rounds
+Tables/items.sav           the game's own table (PatchX01.dta) with items 364, the gun, and 255, a magazine of 10 rounds
 Tables/OpenHD2/items.toml  the same for OpenHD2
 Text/<language>/TEXTY_KWK38.txt    their names
 

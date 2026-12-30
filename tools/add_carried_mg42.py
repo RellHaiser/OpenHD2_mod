@@ -2,58 +2,47 @@
 
     python tools/add_carried_mg42.py FROM/Tables TO/Tables
 
-Reads items.sav and FpvAnims.sav of a game that has the carried MG 34 (item 309, tools/build_mg34.py) and writes both with item ITEM
-added: the MG 34 with the MG 42's name, picture, text, sound, weight and ammunition, and its first-person animations with a
-reload of its own. The game's MG 42 belt (216) becomes one a soldier has room for, as the MG 34's (201) is. All else stays.
+Adds item ITEM to items.sav and its first-person animations to FpvAnims.sav: the carried MG 34 (tools/add_carried_mg34.py) with the MG 42's own name, picture, text,
+sound, speed and weight, and a reload of its own. Item DRUM is its ammunition, the game's MG 42 belt (216) as a drum of 50 rounds. The belt itself, which the
+stationary MG 42s and the aircraft's guns use, stays, and so does all else. The MG 34 does not have to be there.
 """
 import os
 import struct
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from add_mounted_mg34 import AMMO, CARRIED_MG34, FULL, IMAGE, MG34_BELT, MG42, MG42_BELT, NAME, NAME_SIZE, SHOT_SOUND, TEXT, WEIGHT, read_slots  # noqa: E402
+import add_carried_mg34 as mg34  # noqa: E402
+from add_carried_mg34 import ANIMATIONS, FIRST, FPV_MODEL, MODEL, SHORT_NAME, TEAM, VELOCITY, WORDS  # noqa: E402,F401 (others take them from here)
+from add_mounted_mg34 import AMMO, IMAGE, MG42, MG42_BELT, NAME, NAME_SIZE, SHOT_SOUND, TEXT, WEIGHT, drum, joined, read_slots  # noqa: E402
 
-ITEM = 362
-FPV_MODEL, MODEL, POUCH, TEAM, VELOCITY, SHORT_NAME = 8, 48, 68, 132, 188, 216      # in a slot, as those of add_mounted_mg34.py
+ITEM, DRUM = 362, 446
+POUCH = 68                                           # in a slot, of ammunition
 GUN_AND_DRUM, MUZZLE_VELOCITY = 13.83, 755.0
-ANIMATIONS, FIRST = 0x3039, 100                      # FpvAnims.sav: its chunk, and the number of item 0's
 
 
 def add_item(data):
     slots, filler = read_slots(data)
-    assert len(slots[CARRIED_MG34]) == FULL and slots[CARRIED_MG34][MODEL:MODEL + 7] == b'w_mg34\0', 'no carried MG 34'
-    assert len(slots[ITEM]) == 4 or slots[ITEM][MODEL:MODEL + 7] == b'w_mg42\0', 'slot %d is taken' % ITEM
-    assert len(filler) >= FULL - len(slots[ITEM]) and len(set(filler)) <= 1, 'no room behind the slots'
-    new = bytearray(slots[CARRIED_MG34])
+    for item, name in ((ITEM, b'MG 42\0'), (DRUM, b'AMMO MG 42 drum\0')):
+        assert len(slots[item]) == 4 or slots[item][NAME:].startswith(name), 'slot %d is taken' % item
+    new = bytearray(read_slots(mg34.add_item(data))[0][mg34.ITEM])
     for offset, size in ((IMAGE, 20), (TEXT, 4), (SHOT_SOUND, 4)):
         new[offset:offset + size] = slots[MG42][offset:offset + size]
-    for offset, size, text in ((NAME, NAME_SIZE, b'MG 42'), (MODEL, 20, b'w_mg42'), (FPV_MODEL, 20, b'w_mg42FPV'), (SHORT_NAME, 8, b'mg42')):
-        new[offset:offset + size] = text.ljust(size, b'\0')
+    for offset, text in ((NAME, b'MG 42'), (MODEL, b'w_mg42'), (FPV_MODEL, b'w_mg42FPV'), (SHORT_NAME, b'mg42')):
+        new[offset:offset + WORDS[offset]] = text.ljust(WORDS[offset], b'\0')
     for offset, value in ((WEIGHT, GUN_AND_DRUM), (VELOCITY, MUZZLE_VELOCITY)):
         struct.pack_into('<f', new, offset, value)
-    struct.pack_into('<I', new, AMMO, MG42_BELT)
+    struct.pack_into('<I', new, AMMO, DRUM)
     slots[ITEM] = bytes(new)
-    belt = bytearray(slots[MG42_BELT])
-    for offset in (WEIGHT, POUCH, TEAM):
-        belt[offset:offset + 4] = slots[MG34_BELT][offset:offset + 4]
-    slots[MG42_BELT] = bytes(belt)
-    body = b''.join(slots)
-    return body + (filler[:1] or b'\xcd') * (len(data) - len(body))
+    full = bytearray(drum(slots[MG42_BELT]))
+    full[NAME:NAME + NAME_SIZE] = b'AMMO MG 42 drum'.ljust(NAME_SIZE, b'\0')
+    struct.pack_into('<I', full, TEXT, 31000 + DRUM)
+    struct.pack_into('<I', full, POUCH, 1)           # as the MG 34's: a soldier has room for it
+    slots[DRUM] = bytes(full)
+    return joined(slots, filler, len(data))
 
 
 def add_animations(data):
-    number, size = struct.unpack_from('<HI', data)
-    assert (number, size) == (ANIMATIONS, len(data)), 'not an FpvAnims.sav'
-    chunks, at = {}, 6
-    while at < size:
-        number, length = struct.unpack_from('<HI', data, at)
-        chunks[number] = data[at:at + length]
-        at += length
-    copy = chunks[FIRST + CARRIED_MG34]
-    assert copy.count(b'#FPVmg34Reload') == 1
-    chunks[FIRST + ITEM] = struct.pack('<H', FIRST + ITEM) + copy[2:].replace(b'#FPVmg34Reload', b'#FPVmg42Reload')
-    body = b''.join(chunks[n] for n in sorted(chunks))
-    return struct.pack('<HI', ANIMATIONS, 6 + len(body)) + body
+    return mg34.add_animations(data, ITEM, b'#FPVmg42Reload.I3D\0')
 
 
 def main():

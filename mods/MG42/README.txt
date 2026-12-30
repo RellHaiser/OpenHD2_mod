@@ -10,11 +10,11 @@ Maps/w_mg42laf, w_mg42lafm, w_mg42laflod (Lafette), w_mg42gnd, w_mg42tri, w_mg42
 Carried, new: item 362
 Models/w_mg42FPV.4ds, w_mg42.4ds, #FPVmg42Reload.5DS
 Maps/w_mg42gun, w_mg42drum, w_mg42lod, wi_ge-mg42.bmp (the picture; the game's own MG 42 item uses that name too)
-Tables/items.sav                   the installed table with item 362 added. The MG 42 belt (216) gets the weight, side and pouch of the MG 34's (201)
-Tables/FpvAnims.sav                the GOG folder's table with the entry for 362
-Tables_ItemMod_NWM/FpvAnims.sav    the same for HD2_ItemMod_NWM, whose table is a different one (its items.sav is the same as the GOG folder's)
-Tables/OpenHD2/items.toml          201, 216, 309, 361 and 362 for OpenHD2, in place of the MG 34's file
-mpmaplist.txt                      the installed list with item 362 allowed on Africa1, Africa3 and Arctic1, deathmatch and objectives; for testing
+Tables/items.sav                   the game's own table (PatchX01.dta) with items 362, the gun, and 446, its drum of 50 rounds, added. The game's MG 42 belt (216) stays as it is
+Tables/FpvAnims.sav                the game's own table with the entry for 362. With more than one of these mods take mods/Tables_All.
+Tables/OpenHD2/items.toml          201, 309, 361, 362 and 446 for OpenHD2, in place of the MG 34's file
+Text/<language>/TEXTY_MG42.txt     31309 and 31446, the names of the MG 34 and of the drum. Also in mods/Weapon_Names
+mpmaplist.txt                      the game's own list with the test maps, and with item 362 allowed on Africa1, Africa3 and Arctic1, deathmatch and objectives; for testing
                                    Stationary guns: Africa1 objectives (Lafette, standing), Africa3 deathmatch (Lafette, lying), Arctic1 objectives (tower)
 
 Must go    in Maps: wi_ge-mg42_1.565 (the game's copy of its old picture)

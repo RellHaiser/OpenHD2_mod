@@ -1,6 +1,6 @@
 # The sound of the Breda Mod. 30's reload (mods/Breda30). This file belongs at Tables\OpenHD2\sounds.toml; only one is read: put this into the one there is, if there is one.
 
-[weapon_manipulation.120]
+[weapon_manipulation.85]
 name = "I Breda 30 Reload"
 files = ["breda30_r.wav"]
 near = 1.0

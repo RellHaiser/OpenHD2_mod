@@ -1,7 +1,6 @@
 """catalog.py [ROOT] : write docs/Combat_Catalog.md from the item tables and models in mods/.
 
-Reads every mods/*/Tables/items.sav (numbers only; the .sav files are not committed here as a
-game table of their own). Names come from mods/Weapon_Names, then from a local English TEXTY.txt
+Reads mods/Tables_All/items.sav (tools/make_tables.py), the original game's table with our items. Names come from mods/Weapon_Names, then from a local English TEXTY.txt
 of the game if one is found. Pictures are those that tools/catalog_render.py wrote.
 ROOT is the repository.
 """
@@ -22,7 +21,7 @@ SUB_SIZE = {0: 0x24, 1: 0x28, 2: 0x88, 3: 0x80, 4: 0x10, 5: 0x0C, 6: 0x0C, 7: 0x
 KIND_DWORDS = {0: 1, 1: 4, 2: 5}
 CD = 0xCDCDCDCD
 
-# Combat items of Hidden & Dangerous 2 and Sabre Squadron. ItemMod slots 285-347 are not this repository's.
+# Combat items of Hidden & Dangerous 2 and Sabre Squadron.
 ORIGINAL = {
     0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26,
     28, 29, 30, 31, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 45, 46, 47, 48, 49, 50, 51, 52, 55,
@@ -256,14 +255,8 @@ def parse_items(data):
 
 
 def merge_tables():
-    # The newest table, with the others' items and the game's corrected 8.8 cm Flak, counts last.
-    files = sorted(MODS.glob("*/Tables/items.sav"), key=lambda p: (p.parts[-3] == "Flak36", p.stat().st_size))
-    merged = {}
-    for path in files:
-        for slot, item in parse_items(path.read_bytes()).items():
-            if item:
-                merged[slot] = item
-    return merged
+    # The original game's table with every item of ours: tools/make_tables.py builds it.
+    return {slot: item for slot, item in parse_items((MODS / "Tables_All" / "items.sav").read_bytes()).items() if item}
 
 
 def load_texts():

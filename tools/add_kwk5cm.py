@@ -4,7 +4,7 @@ and the shell of both.
     python tools/add_kwk5cm.py FROM/Tables/items.sav TO/Tables/items.sav
 
 The guns are the game's tank gun "KwK 36 (Panzer)" (51) with a name, a shell, a hit and a speed of their own: they reload and sound the same. Their hits lie between
-the 4.7 cm guns (2400 and 2500) and the 7.5 cm ones (3450 to 3600) of HD2_ItemMod_NWM; the short gun's is what the original game gives the Panzer III's.
+the 4.7 cm guns (2400 and 2500) and the 7.5 cm ones (3450 to 3600) of the older HD2_ItemMod_NWM; the short gun's is what the original game gives the Panzer III's.
 The shell is the Panzer III's (214) under a number of its own. That is below 256, because the original sends a vehicle's store to other players with 8 bits for an item
 (docs/Weapon_Pipeline.md). The game's own table has "AMMO Flammewer" there, which no gun shoots and no mission holds; HD2_ItemMod_NWM's has nothing. The table
 keeps its size.

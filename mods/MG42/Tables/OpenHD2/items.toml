@@ -6,7 +6,7 @@
 #
 # Still needed beside it: Tables\FpvAnims.sav, for the carried gun's first-person animations (items 309 and 362).
 
-# The belt of the MG 34: 50 rounds in the drum. (The tank's MG 34, item 48, uses the same.)
+# The belt of the MG 34: 50 rounds in the drum. (None of the game's own guns uses it; the tanks' MG 34 has item 211.)
 [items.201]
 weight = 2.26
 team = "axis"
@@ -17,7 +17,7 @@ rounds = 50.0
 record = "animated"
 components = ["firearm", "scope"]
 name = "MG 34"
-text = 525
+text = 31309
 model = "w_mg34"
 fpv_model = "w_mg34FPV"
 image = "wi_ge-mg34"
@@ -37,18 +37,18 @@ holster_slot = 5                # as the original's machine guns; without it, it
 [items.309.firearm]
 unknown_0c = 1.0
 damage = 480.0
-shot_sound = 76
+shot_sound = 34
 attack_delay = 100.0
 effect = 11
 can_reload = true
 unknown_24 = 0
 projectile_type = 2
-reload_sound = 116
+reload_sound = 38
 reload_time = 2640.0
 muzzle_velocity = 765.0
 ideal_range = 84.0
 damage_falloff = 2.0
-aimed_dispersion = 0.27
+aimed_dispersion = 1.45
 unknown_44 = 0.0045
 last_shot_sound = -1
 bolt_sound = -1
@@ -65,7 +65,7 @@ front_sight = 0.768             # metres from the eye to the front sight's tip, 
 record = "animated"
 components = ["firearm", "scope"]
 name = "MG 34 Lafette"
-text = 525
+text = 31309
 model = ""
 fpv_model = ""
 image = "wi_ge-mg34"
@@ -106,11 +106,23 @@ unknown_58 = 1.0
 aim_mode = "iron_sights"
 fov_factor = 1.0471976
 
-# The belt of the MG 42: 50 rounds, in the drum for the carried gun. The stationary MG 42s use the same.
-[items.216]
+# The drum of the carried MG 42: 50 rounds, an item of its own. The game's MG 42 belt (216) stays as it is: the stationary guns and the aircraft's use it.
+[items.446]
+record = "ammo"
+components = []
+name = "AMMO MG 42 drum"
+text = 31446
+model = "w_ammo"
+fpv_model = ""
+image = "ii_ge-mg42-m"
 weight = 2.26
+size = 0
 team = "axis"
+category = 9
+shell_sound = 0
+armed_sound = 0
 pouch = 1
+rounds = 50.0
 
 # Carried
 [items.362]
@@ -131,7 +143,7 @@ pouch = 0
 carry_mode = "lmg"
 behaviour = "lmg"
 attachment = "none"
-ammo_item = 216
+ammo_item = 446
 holster_slot = 5                # as the MG 34's
 
 [items.362.firearm]
@@ -143,12 +155,12 @@ effect = 11
 can_reload = true
 unknown_24 = 0
 projectile_type = 2
-reload_sound = 116
+reload_sound = 38
 reload_time = 2640.0
 muzzle_velocity = 755.0
 ideal_range = 84.0
 damage_falloff = 2.0
-aimed_dispersion = 0.27
+aimed_dispersion = 1.45
 unknown_44 = 0.0045
 last_shot_sound = -1
 bolt_sound = -1

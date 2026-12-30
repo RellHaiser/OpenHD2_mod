@@ -54,35 +54,7 @@
                 <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
                 <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
                 <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
-				<ITEM  item_id="285"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="286"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="287"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="288"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="289"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="290"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="291"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="292"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="293"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="294"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="295"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="296"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="297"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="298"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="299"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="300"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="301"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="302"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="303"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="304"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="305"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="306"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="307"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="308"  item_num="1"  ammo_num="10" />
 <ITEM  item_id="309"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="310"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="311"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="312"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="313"  item_num="1"  ammo_num="10" />
             </ALLOWEDITEMS>
             <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
         </MAP>
@@ -140,35 +112,7 @@
                 <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
                 <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
                 <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
-				<ITEM  item_id="285"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="286"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="287"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="288"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="289"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="290"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="291"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="292"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="293"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="294"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="295"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="296"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="297"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="298"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="299"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="300"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="301"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="302"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="303"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="304"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="305"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="306"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="307"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="308"  item_num="1"  ammo_num="10" />
 <ITEM  item_id="309"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="310"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="311"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="312"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="313"  item_num="1"  ammo_num="10" />
             </ALLOWEDITEMS>
             <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
         </MAP>
@@ -344,35 +288,7 @@
                 <ITEM  item_id="260"  item_num="1"  ammo_num="15"/>
                 <ITEM  item_id="262"  item_num="1"  ammo_num="15"/>
                 <ITEM  item_id="263"  item_num="1"  ammo_num="15"/>
-<ITEM  item_id="285"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="286"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="287"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="288"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="289"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="290"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="291"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="292"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="293"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="294"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="295"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="296"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="297"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="298"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="299"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="300"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="301"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="302"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="303"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="304"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="305"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="306"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="307"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="308"  item_num="1"  ammo_num="10" />
 <ITEM  item_id="309"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="310"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="311"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="312"  item_num="1"  ammo_num="10" />
-<ITEM  item_id="313"  item_num="1"  ammo_num="10" />
             </ALLOWEDITEMS>
             <ALLOWEDPRESETS>"Allied gunner" "Axis gunner" "Allied sniper" "Axis sniper" "Allied rifleman" "Axis rifleman" "Allied heavy gunner" "Axis heavy gunner" "Allied assault gunner" "Axis assault gunner"</ALLOWEDPRESETS>
         </MAP>
