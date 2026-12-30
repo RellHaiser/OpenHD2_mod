@@ -1,8 +1,9 @@
 """The shape of the light armoured car Sd.Kfz. 222, for Sculta (https://github.com/wrong-nebula/sculta).
 
-    python tools/sdkfz222_source.py LEVEL DIR [desert]        writes DIR/SdKfz222_LEVEL.sculta
+    python tools/sdkfz222_source.py LEVEL DIR [europe|africa|grey]        writes DIR/SdKfz222_LEVEL.sculta
 
-LEVEL is 0 (near) to 3 (far); `desert` adds what the car in Africa carries. tools/build_sdkfz222.py calls text(LEVEL, DESERT) and does the rest.
+LEVEL is 0 (near) to 3 (far); the three cars carry different things. tools/build_sdkfz222.py calls text(LEVEL, KIND) and does the rest.
+The parts are in sdkfz222_parts.py (hull, turret, guns) and sdkfz222_outside.py (wings, lamps, stowage, wheels); sdkfz222_kit.py has the small fittings.
 
 An armoured car is flat plates, so it is written down as its PLANES: each corner is where three of them meet, and a plate is the polygon
 between its corners, cut out of sheet as in the works (class Plate). The planes were measured from photographs of cars that still exist:
@@ -20,8 +21,18 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import citroen_source as c              # noqa: E402
 
-f, pt, pts = c.f, c.pt, c.pts
+f, pt, pts, rod = c.f, c.pt, c.pts, c.rod
 a_ = np.array
+
+def turned(P, at, to=(0, 0, 1), n=16, exactly=0):
+    return c.turned(P, at, to, n, exactly)
+
+
+def hull_of(P):
+    """The convex solid round some points."""
+    from panzer4g_source import hull_of as solid        # (here, because the tanks take their Plate from this file)
+    return solid(P)
+
 
 # ---- the planes: n . (X, Y, Z) = d, for the right hand side ---------------------------------------------------
 DECK, CREASE, FLOOR, TAIL = 1655.0, 1450.0, 500.0, 770.0
@@ -172,29 +183,32 @@ def turret():
 
 MATS = {**c.MATS, 'Paint': (0.16, 0.17, 0.17), 'Inside': (0.3, 0.3, 0.26), 'Steel': (0.12, 0.12, 0.13), 'Canvas': (0.3, 0.27, 0.18), 'Wood': (0.3, 0.2, 0.1),
         'Leather': (0.08, 0.06, 0.05), 'Dark': (0.01, 0.01, 0.01), 'Can': (0.2, 0.2, 0.15), 'Mount': (0.13, 0.14, 0.15), 'White': (0.7, 0.7, 0.66),
-        'Rust': (0.3, 0.17, 0.1)}
+        'Rust': (0.3, 0.17, 0.1), 'Rope': (0.3, 0.25, 0.16), 'Brass': (0.45, 0.33, 0.12), 'Blanket': (0.2, 0.18, 0.17), 'Lamp': (0.3, 0.02, 0.02)}
 
 
-def text(lv, desert=False):
+def text(lv, kind='europe'):
     """The whole car at a level as Sculta's text."""
     L = c._STATE['L'] = lv
     c._STATE['corner'] = (4, 2, 1, 1)[L]
-    out = ['# Written by tools/sdkfz222_source.py, level %d%s' % (L, ', Africa' if desert else ''), 'units("mm")', 'smooth(40)',
+    out = ['# Written by tools/sdkfz222_source.py, level %d%s' % (L, ', ' + kind), 'units("mm")', 'smooth(40)',
            'def side(p,y0,y1) = extrude2d(p,-y1,-y0) | rot(90,0,0)', 'def yz(p,x0,x1) = extrude2d(p,x0,x1) | rot(90,0,90)']
+
+    def flat(e):
+        return [y for x in e if x is not None for y in (flat(x) if isinstance(x, (list, tuple)) else [x])]
 
     def part(name, mat, *e, last=3, first=0):
         """A part of all the expressions e, for the levels first to last."""
         if not first <= L <= last:
             return
-        for i, x in enumerate(e):                       # (each solid by itself: plates that touch along an edge are not to be joined)
+        for i, x in enumerate(flat(e)):                 # (each solid by itself: plates that touch along an edge are not to be joined)
             out.append('%s_%d = (%s) | unwrap() | mat("%s",color=%s,roughness=0.7)' % (name, i, x, mat, MATS[mat]))
 
     from sdkfz222_parts import parts
-    parts(sys.modules[__name__], c, L, part, desert)
+    parts(sys.modules[__name__], c, L, part, kind)
     return '\n'.join(out) + '\n'
 
 
 if __name__ == '__main__':
     sys.modules['sdkfz222_source'] = sys.modules['__main__']
     with open(os.path.join(sys.argv[2], 'SdKfz222_%s.sculta' % sys.argv[1]), 'w', newline='\n', encoding='utf-8') as fp:
-        fp.write(text(int(sys.argv[1]), 'desert' in sys.argv[3:]))
+        fp.write(text(int(sys.argv[1]), *sys.argv[3:]))

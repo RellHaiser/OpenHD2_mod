@@ -165,7 +165,7 @@ parts. In V2 that list has to be empty, except for what you meant to change. The
 
 ## Example: the Sd.Kfz. 222, a new vehicle
 
-`tools/build_sdkfz222.py` makes `mods/SdKfz_222`: a light armoured car that the game does not have, for Europe and for Africa (`--car`), with an open turret, a 2 cm gun, a machine gun
+`tools/build_sdkfz222.py` makes `mods/SdKfz_222`: a light armoured car that the game does not have, for Europe, for Africa and in grey (`--car`), with an open turret, a 2 cm gun, a machine gun
 and three people who are all seen.
 
 **The shape**
@@ -176,6 +176,17 @@ and three people who are all seen.
   report's plate angles, looked up afterwards, agreed within one to four degrees.
 - **Do not unite plates that only touch along an edge.** The union fails or leaves slivers. Export each plate as a closed piece of its own, and let the step that takes hidden faces away clean up.
 - **Plates need the normals of their own faces.** Joining rounds every edge below 38 degrees, and most of this car's are: it looked inflated. `flat_normals` gives each face its own.
+
+**The second time, with 120,000 vertices**
+
+- **One shape, three cars.** What differs is what lies on them (net, tarpaulin, rope, cans, covers): `kind` chooses it in `sdkfz222_outside.py`. The rest is the same mesh, so one check covers three.
+- **Cloth is a skin through rings of points** (`skin` in `sdkfz222_kit.py`): the roll, the case bag and the spare wheel's cover. Sweeps and unions of soft shapes cut themselves.
+- **Pack a texture's islands twice.** Blender's margin "scaled" is measured before the islands are made smaller, so a first packing used 7 to 26 percent of the picture. The second one, on the islands'
+  final size, used 63 to 75.
+- **Smooth normals make a tread block look like a pebble.** Small blocks need sharp edges, although that doubles their vertices.
+- **A half axle's `[x y z]` points inwards, to the hull, for a plus x,** on both sides: the game mirrors it for `AXISR`. With `[-6 -9]` the arms went to 6 cm outside the wheel's middle and came through its disc;
+  `[6 -9]` ends them behind it. The file alone does not show it: `catalog_render.py` now places half axles as the game does.
+- **The shadow is a file of its own, for any vehicle:** `python tools/own_shadow.py la_x.4ds --out DIR` writes `sla_x.6ds` from the simplest level of each part.
 
 **The rig**
 
