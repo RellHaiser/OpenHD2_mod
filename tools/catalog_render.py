@@ -29,8 +29,8 @@ SKIP = {"flash", "lw", "rw", "blsdum", "shdum", "cardum", "backlink"}
 # Game helpers, not parts of the thing: light flares, sight reticles, the "stand here" mark.
 SKIP_PREFIX = ("billboard", "zamerovac", "stupacka")
 # Vision-port overlays and the commander's view box of the tanks and half-tracks. The Flak's VIEW00 is its real sight.
-TANK = ("la_panzer", "la_tiger", "la_hakl")
-TANK_SKIP = {"view00", "view01", "view02", "view03", "chamferbox03"}
+TANK = ("la_panzer", "la_tiger", "la_hakl", "la_sherman")
+TANK_SKIP = {"view00", "view01", "view02", "view03", "chamferbox01", "chamferbox03"}
 # The bunker gun's telescope picture and its 3 m case hose swamp a catalog frame; the turret's is its sight.
 SKIP_MODEL = {"la_m_bunkr01": {"view00", "cylinder06"}, "la_m_bunkr02": {"cylinder06"},
               "la_pancer_vez": {"view00"}}
@@ -87,7 +87,8 @@ def load_tex(maps, name, cache):
         return cache[key]
     tex = np.full((4, 4, 3), 140.0)
     if name:
-        stem = Path(name).name
+        keyed = name.startswith("*")                                      # a belt's horns: the colour of the palette's first entry is a hole
+        stem = Path(name.lstrip("*")).name
         alts = [stem, Path(stem).stem + ".bmp", Path(stem).stem + ".BMP",
                 Path(stem).stem + ".tga", Path(stem).stem + ".TGA"]
         for folder in maps:
@@ -98,6 +99,10 @@ def load_tex(maps, name, cache):
                     break
             if hit:
                 tex = np.asarray(Image.open(hit).convert("RGB"), float)
+                if keyed:
+                    head = Path(hit).read_bytes()[54:57]
+                    solid = (np.abs(tex - (head[2], head[1], head[0])) > 1).any(2)
+                    tex = np.dstack([tex, solid * 255.0])
                 break
     cache[key] = tex
     return tex
@@ -105,6 +110,7 @@ def load_tex(maps, name, cache):
 
 def settle(frames, wm):
     """Lowers the wheels of a tracked vehicle into its belts, as the game's suspension does. In the file they stand higher."""
+    from mathutils.bvhtree import BVHTree
     def placed(i):
         v = np.frombuffer(frames[i]["lods"][0]["vertices"], "<f4").reshape(-1, 8)[:, :3]
         return (np.c_[v, np.ones(len(v))] @ wm[i])[:, :3]
@@ -114,11 +120,16 @@ def settle(frames, wm):
         wheels = [i for i, f in enumerate(frames) if f["name"][:3] == "WH" + side and f["name"][3:].isdigit() and f.get("lods")]
         if not belt:
             continue
+        i = next(i for i, f in enumerate(frames) if f["name"] == "STRIP%s00" % side and f.get("lods"))
+        belt.append(BVHTree.FromPolygons(belt[0].tolist(), np.vstack([np.frombuffer(g["faces"], "<u2").reshape(-1, 3) for g in frames[i]["lods"][0]["groups"]]).tolist()))
         for i in wheels:
-            y, z = placed(i)[:, 1], wm[i][3, 2]
+            wheel, z = placed(i), wm[i][3, 2]
+            y = wheel[:, 1]
             mid = (y.min() + y.max()) / 2
-            below = belt[0][(np.abs(belt[0][:, 2] - z) < 0.05) & (belt[0][:, 1] < mid), 1]
-            on = below.max() if len(below) else belt[0][:, 1].min()       # the front wheels of a half-track stand on the ground beside it
+            tread = wheel[y < y.min() + 0.01, 0]                          # (right under the tyres: the belt's horns beside or between them are no floor)
+            hits = [belt[1].ray_cast((x, mid, z + dz), (0, -1, 0))[0] for x in np.unique(np.round(tread, 3)) for dz in (-0.04, 0.0, 0.04)]
+            below = [q[1] for q in hits if q is not None]
+            on = max(below) if below else belt[0][:, 1].min()             # the front wheels of a half-track stand on the ground beside it
             down = y.min() - on
             if 0 < down < 0.25 and int(frames[i]["name"][3:]) != max(int(frames[k]["name"][3:]) for k in wheels):       # (the last one tightens the belt)
                 wm[i] = wm[i].copy()
@@ -170,7 +181,8 @@ def world_meshes(path, pose=None, hide=()):
             faces, mats = faces[keep], mats[keep]
             used, faces = np.unique(faces, return_inverse=True)
             placed, faces = placed[used], faces.reshape(-1, 3)
-        parts.append((placed, faces, mats, texnames))
+        keyed = name.startswith("strip")
+        parts.append((placed, faces, mats, ["*" * bool(keyed and t and m["flags"] & 0x20000000) + t for t, m in zip(texnames, model["materials"])]))
     return parts
 
 
@@ -268,6 +280,9 @@ def paint(parts, maps, yaw, pitch, width, height):
             u = w0 * verts[face[0], 6] + w1 * verts[face[1], 6] + w2 * verts[face[2], 6]
             v = w0 * verts[face[0], 7] + w1 * verts[face[1], 7] + w2 * verts[face[2], 7]
             colour = sample(tex, u, v)
+            if colour.shape[-1] == 4:
+                nearer &= colour[..., 3] > 127
+                colour = colour[..., :3]
             shade = 0.42 + 0.62 * np.clip(n @ light, 0, 1)
             pix = np.clip(colour * shade[..., None], 0, 255)
             image[gy[nearer], gx[nearer]] = pix[nearer]
