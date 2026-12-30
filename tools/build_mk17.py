@@ -4,11 +4,13 @@
     la_BoatGun_f00_00.5DS, _01  a shot of the left gun and one of the right: the game fires them in turn
     sla_BoatGun.6ds             the shadow
 
-    blender -b --factory-startup -P tools/build_mk17.py -- --glb DIR --game DIR --out DIR [--size N] [--stage paint,gun]
+    blender -b --factory-startup -P tools/build_mk17.py -- --glb DIR --game DIR --out DIR [--size N] [--stage paint,gun] [--maps]
 
 --glb   holds Mk17_0.glb to Mk17_3.glb: levels of detail from tools/mk17_source.py and Sculta
 --game  the stock la_BoatGun.4ds (models.dta)
 --out   gets Models/, Maps/la_mk17*.bmp, and the painted levels as paint_*.blend, which the stage "gun" reads
+--maps  also writes the pictures' normal and specular maps for OpenHD2 (the far levels': the specular map only; none for the round's
+        picture, which the model does not use: the belts have the next level's)
 
 The stock gun, a "Browning M1919 Twin", stands on the lid of a closed tub of the boat, and so does this one: it brings the tub's upper end with it.
 
@@ -58,6 +60,7 @@ PAGES = {0: (('gun',), ('cradle', 'cradle_s', 'swivel_s'), ('mount', 'mount_s'),
 GROUPS = ('gun', 'cradle', 'cradle_s', 'swivel_s', 'mount', 'mount_s', 'tub_s', 'round')
 BOTH = ('gun', 'cradle_s', 'swivel_s', 'mount_s', 'tub_s')           # one side's: mirrored for the other
 BODIES = (('gun',), ('cradle', 'cradle_s'), ('swivel_s',), ('mount', 'mount_s'), ('tub_s',), ('round',))
+ROUNDED = {'gun': 1.5, 'cradle': 2.5}                                # the edges' radius in the normal maps, millimetres, by the page's first group
 FRAMES = 6
 RECOIL = 0.011
 SHAKE = ((0, 0.0, 0.0), (1, 0.45, 0.16), (2, -0.22, -0.16), (3, 0.08, 0.08), (5, 0.0, 0.0), (FRAMES, 0.0, 0.0))
@@ -78,6 +81,7 @@ def options():
     p.add_argument('--stage', default='paint,gun')
     p.add_argument('--levels', default='0,1,2,3')
     p.add_argument('--pages', default='0,1,2,3,4', help='of level 0: each can be painted by a run of its own, side by side')
+    p.add_argument('--maps', action='store_true', help='with the stage paint: also the normal and specular maps for OpenHD2')
     a = p.parse_args(sys.argv[sys.argv.index('--') + 1:])
     a.levels, a.pages = ([int(v) for v in s.split(',')] for s in (a.levels, a.pages))
     for d in ('Models', 'Maps'):
@@ -175,7 +179,12 @@ def paint_level(a, number):
         else:
             pak.lay_out(o, 0.0014 if size > 1000 else 0.004, 'CONCAVE')
         o['texture'] = 'la_mk17%s.bmp' % ('%d' % (k + 1) if number == 0 else 'abc'[number - 1])
-        b.save_bmp(paint.bake([o], size), os.path.join(a.out, 'Maps', o['texture']))
+        picture, own = os.path.join(a.out, 'Maps', o['texture']), [s.material for s in o.material_slots]
+        b.save_bmp(paint.bake([o], size), picture)
+        if a.maps and page != ('round',):
+            for s, n in zip(o.material_slots, own):
+                s.material = n
+            pak.surface(o, size, picture[:-4], paint.MAKE, number == 0, rounded=ROUNDED.get(page[0], pak.paint.ROUNDED))
         done.append(o)
     for o in list(bpy.data.objects):
         if o not in done:

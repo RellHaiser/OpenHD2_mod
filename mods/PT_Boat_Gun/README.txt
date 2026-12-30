@@ -9,6 +9,8 @@ Models/la_BoatGun_f00_00.5DS, _01     a shot of the left gun and one of the righ
 Models/sla_BoatGun.6ds                what throws the shadow. The game's gun had none
 Maps/la_mk171 to 175                  the nearest level: guns, cradle, mount (2048), tub (1024), cartridge (256)
 Maps/la_mk17a to c                    the other levels (1024, 512, 256)
+Maps/la_mk17*_normal.dds, *_specular.dds  relief and shine for OpenHD2, with its option "Normal and specular maps" (off by default) and the SDL_GPU or OpenGL
+                                      renderer; the far levels have the specular map only. Nothing else needs them (25 MB)
 Text/<language>/PTBOATGUN.txt         the name: "Browning .50 Twin". The game takes the first text it finds for a number, and reads this file before its
                                       own TEXTY.txt
 
@@ -21,4 +23,4 @@ Not as the real gun: the gunner sits low inside the ring instead of standing in 
 25 mm lower, for the 30 degrees down.
 
 To go back to the game's gun, delete these files: it is in models.dta.
-Built by tools/build_mk17.py from source_models/Mk17_0 to 3.
+Built by tools/build_mk17.py (the relief and shine with --maps) from source_models/Mk17_0 to 3.
