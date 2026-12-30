@@ -40,7 +40,7 @@ For a vehicle `la_x`:
 | `la_x.4ds` | the vehicle | |
 | `DMla_x.4ds` | the hit zones, never drawn | the original crashes when the mission starts; in OpenHD2 nothing can hurt the vehicle |
 | `cla_x.4ds` | the wreck's meshes | the original crashes when it blows up; OpenHD2 leaves it looking whole |
-| `sla_x.4ds` | the shadow | no shadow (three of the game's have none) |
+| `sla_x.6ds` | the shadow | no shadow (most of the game's vehicles have none) |
 | `la_x_fSS_BB.5DS` | the shot of the gun at seat SS, barrel BB | the gun does not move |
 
 **Take the files that the game loads.** A vehicle can be in more than one archive, and the last one wins (`Patch.dta` changes files of most vehicles).
@@ -218,7 +218,7 @@ and three people who are all seen.
 
 ## Example: the Tigers, on tracks
 
-`tools/build_tiger.py` makes `mods/Tiger_I`: new meshes for the game's three Tigers (`--tank africa`, `europe`, `winter`), one early and two of the middle series, from one set of measures
+`tools/build_tiger_e.py` makes `mods/Tiger_I`: new meshes for the game's three Tigers (`--tank africa`, `europe`, `winter`), one early and two of the middle series, from one set of measures
 (`tiger_source.py`). `--stage` builds the hull, the turret, the running gear, the far levels and the wreck separately, so that they can run at the same time, and `--repaint` keeps the layouts of the last run.
 
 - **The turret sat half a metre too far back** on the game's Tiger. Moving a turret means moving its seat (`SEAT02`, and the commander's `SEAT03`) in the model **and in the hit zones and the shadow**, or shots
@@ -246,6 +246,14 @@ and three people who are all seen.
   face from its front only, so the outside is no hindrance. `see_through` in `build_tiger.py` takes them out. In Blender the slit's glass (`LA_P20`, `LA_P21`) is opaque and hides the mistake: make it
   clear for these pictures.
 - **Far levels need the outline, not the parts.** Between sprocket and first road wheel one sees through a tank, and a level without the inner wheels has a bright hole there.
+
+The Tigers were built twice, the second time with 110,000 to 120,000 vertices near instead of 45,000. `build_tiger.py` made the first ones and now has only the steps that all tanks share.
+
+- **Two faces in one plane flicker (Z-fighting).** The first Tigers had it above the tow ropes, where the side plate's top and the roof lay at the same height. No still picture shows it. Look for pairs of faces that face the
+  same way, less than a millimetre apart and overlapping, at every level: a level can have it where the others do not. End one plate below the other, or let it stand 2 mm out, more at the far levels.
+- **Many small vanes waste a texture.** Laid out plane by plane, the engine's gratings alone made thousands of islands, and only a quarter of the hull's texture was used. `face_on` lays vanes out as one picture seen from above.
+- **Lay a bent wall out along its bend.** The turret's side in single planes smeared the number across them. `unrolled` in `build_tiger_e.py` puts it in one strip round the turret's axis.
+- **More detail means more to bump into.** Turn the turret once round again after each new part on the deck: the aerial's foot and the hoses' ends both stood in the storage bin's way.
 
 ### A second tank: the Panzer III
 
@@ -541,8 +549,8 @@ Burnt textures: the game's have a mean brightness of 0.09, most between 0.05 and
 
 ## The shadow
 
-`sla_x.4ds` is a model of a few closed boxes and hulls, 200 to 800 vertices, one level, standing where the vehicle does. A tall new part (a gun, bows, a roof) needs a box there:
-`build_shadow` in `tools/build_m2hb.py` adds one.
+**Only `sla_x.6ds` is read.** The game asks for `s` and the model's name, and the engine puts `.6ds` after it. The many `sla_x.4ds` among the game's models are left over: they throw no shadow, and nor did those we made for our first
+vehicles. `shadow` in `tools/build_panzer3.py` writes a `.6ds` from the farthest level: closed meshes, each under the name of the frame that it moves with.
 
 ## Driving values
 

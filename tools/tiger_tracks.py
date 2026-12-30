@@ -1,4 +1,4 @@
-"""The Tiger's tracks: one mesh for each side, and the two textures of their links (tools/build_tiger.py).
+"""The Tiger's tracks: one mesh for each side, and the two textures of their links (tools/build_tiger_e.py).
 
 The game moves a track by its TEXTURE: it adds the way driven to u, so u has to grow by exactly 1 for each metre, towards the front along the ground. The mesh stands
 still, and so nothing of a single link can be mesh. What is here instead is a closed belt round the wheels, solid all over: outer face, inner face, both edges. Only what
@@ -15,11 +15,14 @@ vertex at a wheel makes that wheel's way to the ground 10 cm shorter.
 Metres, the game's axes; heights are from the face the wheels run on, outwards.
 """
 import struct
+import sys
 
 import numpy as np
 
 import tiger_source as s
 from surf import ss
+
+t = sys.modules[__name__]                                # (build_panzer3.shadow finds `rows` and `ribbon` under this name: other tanks have them from here)
 
 LINKS = 8                                                # to a metre of the texture (125 mm; the real ones have 130)
 OUT, BAR, HORN, FOOT = 0.062, 0.100, -0.082, 0.040        # the belt's outer face, the bars' tops, the horns' tips and how deep their feet go into the belt
@@ -50,12 +53,12 @@ def crossing(P, z, below, back, ahead):
     return out
 
 
-def path(wheels):
+def path(wheels, side=1):
     """The inner face as rows (z, y), closed, ahead along the ground first; `wheels` {axle: (z, y, r)} as the model has them. Also: which rows are right below a wheel."""
     hang = {i: (z, y - s.DROP[i], q) for i, (z, y, q) in wheels.items()}
     r = s.WHEEL / 1e3
     front, idler = (*hang[0][:2], SPROCKET), (*hang[8][:2], IDLER)
-    road = [(s.LAST[1] / 1e3, s.LAST[0] / 1e3, r)] + [(*hang[i][:2], r) for i in range(7, 0, -1)]
+    road = [(s.EIGHTH[1] / 1e3, s.EIGHTH[0] / 1e3, r)] + [(*hang[i][:2], r) for i in range(7, 0, -1)]
 
     def tangent(a, b):
         """The line under two circles, a behind b: the angle at which it touches both."""
@@ -132,8 +135,9 @@ def joined(parts):
 
 
 def mesh(wheels, side):
-    """[(vertices, triangles)] for the solid texture and for the one with holes; `wheels` {axle: (z, y, r)}, side 1 right, -1 left."""
-    P, under = path(wheels)
+    """[(vertices, triangles)] for the solid texture and for the one with holes; `wheels` {side: {axle: (z, y, r)}}, side 1 right, -1 left."""
+    wheels = wheels[side]
+    P, under = path(wheels, side)
     way, out = rows(P)
     solid = [ribbon(P, way, out, X0, OUT, X1, OUT, *FACE, (0, 1)), ribbon(P, way, out, X0, 0.0, X1, 0.0, *INSIDE, (0, -1))]
     solid += [ribbon(P, way, out, x, OUT, x, 0.0, *SIDE, (f, 0)) for x, f in ((X0, -1), (X1, 1))]
@@ -200,13 +204,14 @@ def heights(u, x):
     return np.maximum(h, step * (bar - notch)), step > 0.5
 
 
-def lit(h, mm, noise_, base, shine):
-    """A height field's colours: light from above and ahead, dark in the holes. h in mm, `mm` for a texel."""
+def lit(h, mm, noise_, base, shine, fine=1):
+    """A height field's colours: light from above and ahead, dark in the holes. h in mm, `mm` for a texel; `fine`: how many times more texels than 512 to a metre."""
     gy, gx = np.gradient(h, mm)
     k = np.sqrt(1 + gx ** 2 + gy ** 2)
     light = 0.62 + 0.38 * np.clip((1 + 0.55 * gx + 0.35 * gy) / k, 0, 1.6)
     wide = h.copy()
     for ax, n in ((0, 9), (1, 9), (0, 5), (1, 5)):
+        n *= fine
         wide = sum(np.roll(wide, d, ax) for d in range(-n, n + 1)) / (2 * n + 1)
     hole = np.clip(1 - (wide - h) / 34, 0.18, 1.12)
     c = np.asarray(base, float)[None, None] * (0.80 + 0.36 * noise_)[..., None]
@@ -217,7 +222,7 @@ def lit(h, mm, noise_, base, shine):
 
 def textures(noise, dust=(122, 102, 72), dusty=0.4, burnt=False):
     """The solid texture and the one with holes, as arrays 0 to 255 from the top (rows v, columns u), and where the second is solid."""
-    W, H = 512, 1024
+    W, H = 1024, 2048
 
     def grid(v0, v1, height, size):
         rows_ = np.arange(int(round(v0 * height)), int(round(v1 * height)))
@@ -250,7 +255,7 @@ def textures(noise, dust=(122, 102, 72), dusty=0.4, burnt=False):
     h, bar = heights(u % 125, x)
     n1, n2, n3 = wavy(u, x, 60, 1), wavy(u, x, 14, 2), wavy(u, x, 220, 3)
     h = h + 3.0 * (n1 - 0.5) + 1.5 * (n3 - 0.5)
-    c = lit(h, 1.6, n1, rust, k * bar * (0.35 + 0.5 * ss(0.35, 0.7, n3)))
+    c = lit(h, 0.8, n1, rust, k * bar * (0.35 + 0.5 * ss(0.35, 0.7, n3)), 2)
     dirt = dusty * ss(70, 28, h) * ss(0.25, 0.7, 0.5 * n2 + 0.5 * n1)
     solid[r_] = c * (1 - dirt[..., None]) + mud * (0.55 + 0.4 * n3[..., None]) * dirt[..., None]
     r_, u, x = grid(*INSIDE, H, 725.0)
@@ -264,7 +269,7 @@ def textures(noise, dust=(122, 102, 72), dusty=0.4, burnt=False):
     foot = ((np.abs(x - 147) < 15) | (np.abs(x - 373) < 15)) * ss(20, 28, w) * ss(98, 90, w)
     run = ((np.abs(x - 82) < 47) | (np.abs(x - 212) < 47) | (np.abs(x - 307) < 47) | (np.abs(x - 437) < 47) | (np.abs(x - 642) < 42))
     n1, n3 = wavy(u, x, 60, 4), wavy(u, x, 220, 5)
-    c = lit(h + 14 * foot + 2 * n1, 1.9, n1, rust, k * run * 0.45 * ss(0.3, 0.7, n3) * (h > 30))
+    c = lit(h + 14 * foot + 2 * n1, 0.95, n1, rust, k * run * 0.45 * ss(0.3, 0.7, n3) * (h > 30), 2)
     solid[r_] = c * 0.86 + mud * 0.14 * dusty
     r_, u, t = grid(*SIDE, H, OUT * 1e3)                 # the belt's edge: the links' outline over the dark between them
     c, shape = edge(u % 125, OUT * 1e3 - t, wavy(u, t, 90, 6))

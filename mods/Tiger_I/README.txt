@@ -1,15 +1,17 @@
 Panzerkampfwagen VI Tiger, Ausf. E: new models for the game's three Tigers
 
 Models/La_tiger.4ds        Africa, an early one of 1942/43: brown sand, drum cupola, smoke dischargers, air filters with their hoses at the rear
-Models/La_tigerEv.4ds      Europe, of late 1943: dark yellow, red-brown and green over Zimmerit, cast cupola with a ring for a machine gun
+Models/La_tigerEv.4ds      Europe, of late 1943: dark yellow, red-brown and green over Zimmerit, cast cupola, spare track links on the turret
 Models/la_tigerW.4ds       the same tank with worn whitewash
-                           45,000 to 47,000 vertices near (12,900 of them the tracks), then three coarser levels (from 15, 31 and 62 m)
-Models/cla_, DMla_, sla_*  their wrecks (tracks slack, gun hanging), hit zones and shadows
+                           110,000 to 120,000 vertices near, then three coarser levels (from 15, 31 and 62 m) of about 26,000, 7,000 and 4,000
+Models/cla_, DMla_         their wrecks (tracks slack, gun hanging) and hit zones
+Models/sla_*.6ds           their shadows
 Maps/la_tigeraf.bmp        hull (2048); t: turret (2048); m: wheels and gun (2048); l: the far levels; k, h: the tracks, the solid belt and its bars and horns
                            the same with ev for Europe and wi for the winter
 Maps/cla_tiger*.bmp        the wrecks; k and h, their tracks, are shared
 Test_Range                 Africa 5 as a driving range, see below. For testing only.
 
+They need OpenHD2, whose limits for vertices are higher than the original's.
 They replace the game's under the same names, so every mission with a Tiger has them. Views from the seats, the way the guns fire, and the driving are the game's.
 
 What changed besides the looks
@@ -32,4 +34,6 @@ Test_Range
 
 The numbers on the turrets are made up.
 
-Built by tools/build_tiger.py (measures in tools/tiger_source.py, parts in tiger_parts.py and tiger_tracks.py, paint in tiger_paint.py).
+An older version of this mod had its shadows in Models/sla_tiger.4ds, sla_tigerEv.4ds and sla_tigerW.4ds. The game does not read them; they can be deleted.
+
+Built by tools/build_tiger_e.py (measures in tools/tiger_source.py, parts in tiger_parts.py and tiger_tracks.py, paint in tiger_paint.py).

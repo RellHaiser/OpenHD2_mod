@@ -1,8 +1,9 @@
 """The shape of the Panzerkampfwagen VI Tiger, for Sculta (https://github.com/wrong-nebula/sculta).
 
-    python tools/tiger_source.py LEVEL DIR [early]        writes DIR/Tiger_LEVEL.sculta
+    python tools/tiger_source.py LEVEL DIR [early|winter]        writes DIR/Tiger_LEVEL.sculta
 
-LEVEL is 0 (near) to 3 (far); `early` is the tank of Tunisia, without it that of late 1943. tools/build_tiger.py calls text(LEVEL, EARLY) and does the rest.
+LEVEL is 0 (near) to 3 (far); `early` is the tank of Tunisia, `winter` that of late 1943 with spare links across its nose, without a word more it has none. tools/build_tiger_e.py calls
+text(LEVEL, KIND) and does the rest.
 
 Millimetres; here X is to the tank's right, Y up, Z ahead, as in the game. The helpers are those of citroen_source.py.
 A part is named <frame of the game>__<part>. The wheels are written about their axles, X from the tank's middle.
@@ -45,7 +46,7 @@ front_z = lambda y: FOOT[0] - (y - FOOT[1]) * tan(9)     # noqa: E731  (the driv
 rear_z = lambda y: TAIL[0] - (y - TAIL[1]) * tan(9)      # noqa: E731
 glacis_y = lambda z: FOOT[1] - (z - FOOT[0]) * tan(10)   # noqa: E731
 # ---- the turret ------------------------------------------------------------------------------------------------
-AXIS = -756.0                                            # it turns here (500 mm ahead of the game's old one: see build_tiger.py)
+AXIS = -756.0                                            # it turns here (500 mm ahead of the game's old one: see build_tiger_e.py)
 R = 1062.0
 LOW, TOP = 1882.0, 2565.0
 GUN = (0.0, 2163.0, 526.0)                               # the trunnions
@@ -54,7 +55,8 @@ MG = (641.0, 1557.0, 1622.0)
 # ---- the running gear: X from the middle -------------------------------------------------------------------------
 WHEEL, SPROCKET, IDLER = 446.0, 444.0, 300.0
 TRACK = 1061.0, 1786.0
-LAST = (490.0, -3021.0)                                  # the eighth road wheel, which the game's rig does not have: it stands still, half hidden by the idler
+EIGHTH = (490.0, -3021.0)                                # Y, Z of the eighth road wheel, which the game's rig does not have: it stands still, half hidden by the idler
+LAST = 8                                                 # the idler's number
 # How far the wheels hang below their places in the model once the tank stands on its springs. The first and the last hang at the end of their travel, 5 cm in every
 # mission; the road wheels between 3 and 17 cm, as each mission has its own springs: this is the middle. The track is modelled round the wheels as they hang.
 DROP = {0: 0.050, 1: 0.120, 2: 0.120, 3: 0.115, 4: 0.110, 5: 0.105, 6: 0.100, 7: 0.095, 8: 0.050}
@@ -103,32 +105,51 @@ def side_wall(ahead):
     return a_(((R - ahead * SIDEWAY[2]) / SIDEWAY[0], 0.0, AXIS + ahead))
 
 
+def flat(o, n):
+    """The upright Plate through the place o that looks along n: u to the right as one stands before it, v up, both from o."""
+    o, n = a_(o, float), a_(n, float)
+    return Plate([o, o + 100 * np.cross((0, 1, 0), n), o + (0, 100, 0)], o + 1000 * n)
+
+
+_across = lambda *P: Plate([(-900, *P[0]), (900, *P[0]), (0, *P[1])], P[2])      # noqa: E731  (Y, Z of its lower and its upper edge, a point outside)
+GLACIS = _across((TIP[1], TIP[0]), (FOOT[1], FOOT[0]), (0, 4000, 3000))
+FRONT = _across((1421.0, front_z(1421.0)), (1855.0, front_z(1855.0)), (0, 1600, 5000))
+NOSE = _across((CHIN[1], CHIN[0]), (TIP[1], TIP[0]), (0, 900, 5000))
+REAR = _across((669.0, rear_z(669.0)), (1825.0, rear_z(1825.0)), (0, 1200, -7000))
+
 MATS = {**c.MATS, 'Paint': (0.45, 0.36, 0.2), 'Wheel': (0.45, 0.36, 0.2), 'Steel': (0.12, 0.12, 0.13), 'Canvas': (0.3, 0.27, 0.18), 'Wood': (0.3, 0.2, 0.1),
         'Dark': (0.01, 0.01, 0.01), 'Track': (0.12, 0.09, 0.07), 'Muffler': (0.3, 0.17, 0.1), 'Lens': (0.6, 0.6, 0.55), 'Rubber': (0.03, 0.03, 0.03)}
 
 
-def text(lv, early=False):
+# their surfaces are cut open at every bend: a piece over several of them would be stretched
+PLATES = ('upper', 'sides', 'tub', 'frontplate', 'rearplate', 'cheeks', 'guards', 'skirt', 'flap', 'walls', 'bin', 'binlids', 'gridframes', 'vanes', 'block', 'plate', 'enginehatch', 'box')
+WHEELS = ('WHO', 'WHI', 'SPR', 'IDL')
+
+
+def text(lv, kind=''):
     """The whole tank at a level as Sculta's text."""
     L = c._STATE['L'] = lv
     c._STATE['corner'] = (3, 2, 1, 1)[L]
-    out = ['# Written by tools/tiger_source.py, level %d%s' % (L, ', Tunisia' if early else ''), 'units("mm")', 'smooth(40)']
-
+    out = ['# Written by tools/tiger_source.py, level %d%s' % (L, ', ' + kind if kind else ''), 'units("mm")', 'smooth(40)']
     count = {}
 
     def part(name, mat, *e, last=3, first=0):
         if not first <= L <= last:
             return
+        piece = name.split('__')[1]
         for x in e:                                      # (each solid by itself: plates that touch along an edge are not to be joined)
             i = count[name] = count.get(name, -1) + 1
-            out.append('%s_%d = (%s) | unwrap() | mat("%s",color=%s,roughness=0.7)' % (name, i, x, mat, MATS[mat]))
+            out.append('%s_%d = (%s) | unwrap(angle=%d) | mat("%s",color=%s,roughness=0.7)' % (name, i, x, 40 if piece in PLATES else 61, mat, MATS[mat]))
 
-    from tiger_parts import hull, turret, gear
-    for how in (hull, turret, gear):
-        how(sys.modules[__name__], L, part, early)
+    import tiger_parts as p                              # (it needs the later tanks' helpers, and those need this file)
+    me = sys.modules[__name__]
+    me.hull_of = p.hull_of
+    for how in (p.hull, p.front, p.deck, p.rear, p.turret, p.gear):
+        how(me, L, part, kind)
     return '\n'.join(out) + '\n'
 
 
 if __name__ == '__main__':
     sys.modules['tiger_source'] = sys.modules['__main__']
     with open(os.path.join(sys.argv[2], 'Tiger_%s.sculta' % sys.argv[1]), 'w', newline='\n', encoding='utf-8') as fp:
-        fp.write(text(int(sys.argv[1]), 'early' in sys.argv[3:]))
+        fp.write(text(int(sys.argv[1]), *sys.argv[3:]))
