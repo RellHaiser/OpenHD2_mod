@@ -6,7 +6,7 @@
     la_Jeepsas      the SAS Jeep, on the body from tools/build_jeep.py; its bracket and fork have the Jeep's sand paint
     cla_jeepsas     the Jeep's wreck, with the burnt gun
 
-    blender -b --factory-startup -P tools/build_m1919.py -- --glb DIR --game MODELS --out DIR [--size N]
+    blender -b --factory-startup -P tools/build_m1919.py -- --glb DIR --game MODELS --out DIR [--size N] [--stage ground,jeep] [--maps]
 
 --glb   holds M1919A4, M1919Mounts and Belt1917 (_textured.glb, _BaseColor / _ORM / _Normal .png)
 --game  the unpacked game's w_1919Crouch.4ds, w_1919Crouch_f00_00.5DS and la_Jeepsas_f01_00.5DS; la_Jeepsas.4ds and cla_Jeepsas.4ds
@@ -14,6 +14,7 @@
 --out   gets Models/ (the five models and a shot for each gun) and Maps/w_m1919gun.bmp, w_m1919mnt.bmp (all mounts),
         w_m1919belt.bmp, w_m1919lod.bmp (far levels), w_m1919san.bmp and w_m1919sal.bmp (the Jeep's mount in sand paint, near and far),
         w_m1919bur.bmp and w_m1919bul.bmp (burnt)
+--maps  also writes the textures' normal and specular maps for OpenHD2 (the far levels': the specular map only; the burnt ones: none)
 
 What moves the parts, NN the seat (00 on the ground, 01 in the Jeep):
     lafeta / Box04      stand still: the tripod; the bracket on the Jeep's cowl
@@ -32,6 +33,7 @@ w_1919Lie needs a table whose slot 7 (type 1 + 3 x stance 2) names the MG 42's, 
 import json
 import math
 import os
+import shutil
 import struct
 import sys
 import tempfile
@@ -47,6 +49,7 @@ import build_mg34_ground as g    # noqa: E402
 import build_mg34_lafette as l   # noqa: E402
 import hd2_4ds as h              # noqa: E402
 import hd2_5ds as h5             # noqa: E402
+import surface_maps              # noqa: E402
 
 ITEM = 34
 PIVOT = (0.3495, 0.026)                      # the pin the gun turns about (source x, y)
@@ -253,8 +256,7 @@ def make_levels(a, groups):
         b.unwrap(o, 0.002, angle=76)
         sources = [s for n in members for s in groups[n].values()]
         size, mean = TEXTURES[kind]
-        px = b.painted(b.bake(o, sources, a.size or size, 0.0020, 0.0055), sources, mean, name, nicks=0.3, wear=WEAR)
-        b.save_bmp(px, os.path.join(a.out, 'Maps', name + '.bmp'))
+        px = b.texture(a, o, b.bake(o, sources, a.size or size, 0.0020, 0.0055), sources, mean, name, nicks=0.3, wear=WEAR)
         if kind == 'gun':
             b.save_bmp(burnt(px, 2), os.path.join(a.out, 'Maps', 'w_%sbur.bmp' % b.MODEL))
         for n in members:
@@ -281,8 +283,7 @@ def make_levels(a, groups):
     both = b.join(far, 'far')
     b.unwrap(both, 0.004)
     sources = everything + [b.black_core()]
-    px = b.painted(b.bake(both, sources, 2 * (a.size or 512), 0.020, 0.050), sources, 0.185, 'w_%slod' % b.MODEL, halved=True)
-    b.save_bmp(px, os.path.join(a.out, 'Maps', 'w_%slod.bmp' % b.MODEL))
+    px = b.texture(a, both, b.bake(both, sources, 2 * (a.size or 512), 0.020, 0.050), sources, 0.185, 'w_%slod' % b.MODEL, halved=True)
     b.save_bmp(burnt(px, 1), os.path.join(a.out, 'Maps', 'w_%sbul.bmp' % b.MODEL))
     for k, (i, n) in enumerate(order):
         levels[n].append(l.part_of(both, k))
@@ -311,12 +312,25 @@ def burnt(px, smaller):
     return black * (1 - rust) + (0.35 + grey) * np.array((0.27, 0.155, 0.085)) * rust
 
 
+def olive(px):
+    """Where the texture has the olive drab, 0 to 1."""
+    return np.clip(((px[..., 1] - px[..., 2]) / np.maximum(px[..., 1], 0.02) - 0.08) / 0.10, 0, 1)[..., None]
+
+
+def drab(base):
+    """Texels of the sources' olive drab. Brass is as yellow, but redder."""
+    return (olive(base / 255)[:, 0] > 0.5) & (base[:, 1] > 0.93 * base[:, 0])
+
+
+b.PAINT = drab
+
+
 def sand(px, objects, lighter=None, whole=False):
     """The texture with sand paint in place of the olive drab, and black where none of `objects` has a face. Steel stays as it is, or with
     `whole` gets the paint as well: a few faces around everything show a dark part of the mount across all of it."""
     n = px.shape[0]
     grey = px @ (0.299, 0.587, 0.114)
-    paint = np.clip(((px[..., 1] - px[..., 2]) / np.maximum(px[..., 1], 0.02) - 0.08) / 0.10, 0, 1)[..., None]
+    paint = olive(px)
     tone = np.clip(grey * (lighter or LIGHTER), 0, 1)[..., None] * SAND
     if whole:
         usual = np.median(grey[paint[..., 0] > 0.9])
@@ -335,7 +349,21 @@ def sand(px, objects, lighter=None, whole=False):
 
 
 def save_sand(a, px, objects, ending, lighter=None, whole=False):
-    b.save_bmp(sand(px, objects, lighter, whole), os.path.join(a.out, 'Maps', 'w_%s%s.bmp' % (b.MODEL, ending)))
+    path = os.path.join(a.out, 'Maps', 'w_%s%s' % (b.MODEL, ending))
+    b.save_bmp(sand(px, objects, lighter, whole), path + '.bmp')
+    if not a.maps:
+        return
+    # The same layout, relief and shine: sand paint is as dull as olive drab. The game finds maps by the picture's name, so they are there twice.
+    like = os.path.join(a.out, 'Maps', 'w_%s%s' % (b.MODEL, {'san': 'mnt', 'sal': 'lod'}[ending]))
+    if ending == 'san':
+        shutil.copyfile(like + '_normal.dds', path + '_normal.dds')
+    if not whole:
+        shutil.copyfile(like + '_specular.dds', path + '_specular.dds')
+        return
+    shining = surface_maps.read(like + '_specular.dds')[0][::-1] / 255        # (row 0 at the bottom, as `px`)
+    paint = olive(px)
+    shining = shining * paint + np.median(shining[paint[..., 0] > 0.9], 0) * (1 - paint)
+    surface_maps.save(path, None, shining[..., :3], shining[..., 3])
 
 
 def build_belt(a):
@@ -350,8 +378,7 @@ def build_belt(a):
     b.unwrap(o, 0.008)
     sources = list(parts.values())
     name = 'w_%sbelt' % b.MODEL
-    px = b.painted(b.bake(o, sources, a.size or 512, 0.0010, 0.0030), sources, 0.36, name, shade=0.6, nicks=0.3)
-    b.save_bmp(px, os.path.join(a.out, 'Maps', name + '.bmp'))
+    b.texture(a, o, b.bake(o, sources, a.size or 512, 0.0010, 0.0030), sources, 0.36, name, shade=0.6, nicks=0.3)
     made = []
     for part, near, share in ((0, 0.62, 0.45), (1, 1.0, 1.0)):
         first = l.part_of(o, part)

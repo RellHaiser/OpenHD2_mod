@@ -16,6 +16,10 @@ Maps/w_m1919gun, w_m1919mnt (2048), w_m1919belt (512), w_m1919lod (far levels), 
 Maps/w_m1919san, w_m1919sal        the gun's bracket on the Jeep in the Jeep's sand paint, near and far
 Maps/la_sasjeep, la_sasjeepm (2048), la_sasjeepl (far levels), cla_sasjeep (the wreck)
                                    all new names: no texture of the game is replaced
+Maps/w_m1919*_normal.dds, *_specular.dds
+                                   relief and shine of the gun and its mounts for OpenHD2, with its option "Normal and specular maps" (off
+                                   by default) and the SDL_GPU or OpenGL renderer; the far levels have the specular map only, the wreck and
+                                   the Jeep's body none. Nothing else needs them (35 MB)
 
 Where to see them   tripod: Tutorial, Sicily 2, Normandy 3 (multiplayer)
                     Jeep: Africa 1 to 3, Libya 1 to 3, Burgundy 3
@@ -26,5 +30,5 @@ The game's own and unchanged: frames, driving, seats, hit zones (DMla_Jeepsas).
 overview_SAS_Jeep.jpg shows its new body; overview.png still has the old one.
 Tried in the game.
 
-Built by tools/build_m1919.py; the Jeep's body by tools/build_jeep.py --jeep sas, from source_models/JeepMB.sculta, JeepMB_moving.sculta
+Built by tools/build_m1919.py (the relief and shine with --maps); the Jeep's body by tools/build_jeep.py --jeep sas, from source_models/JeepMB.sculta, JeepMB_moving.sculta
 and JeepSAS.sculta.

@@ -20,6 +20,10 @@ Tables/OpenHD2/items.toml          the same for OpenHD2
 
 Maps/w_m2hbgun, w_m2hbmnt (2048), w_m2hbbelt, w_m2hblod (far levels), w_m2hbbur, w_m2hbbul (the wrecks')
 Maps/w_m2hbsan, w_m2hbsal          the pedestal in the SAS Jeep's sand paint, near and far
+Maps/w_m2hb*_normal.dds, *_specular.dds
+                                   relief and shine of the gun and its mounts for OpenHD2, with its option "Normal and specular maps" (off
+                                   by default) and the SDL_GPU or OpenGL renderer; the far levels have the specular map only, the wrecks
+                                   none. Nothing else needs them (35 MB)
 Needed from the mod M1919          Maps/w_m1919*.bmp, *sasjeep*.bmp, for la_JeepsM2 and its wreck
 Needed from the mod US_Jeep        Maps/*.bmp, for la_jeepM2H and its wreck
 
@@ -32,4 +36,4 @@ Test_Range      a Tutorial with all five in the yard ahead of the start, its scr
 overview_US_Jeep.jpg and overview_SAS_Jeep.jpg show the Jeeps' new bodies; overview.jpg still has the old ones.
 Both Jeeps were tried in the game's Tutorial.
 
-Built by tools/build_m2hb.py.
+Built by tools/build_m2hb.py (the relief and shine with --maps).
