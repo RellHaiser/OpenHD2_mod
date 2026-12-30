@@ -1,9 +1,10 @@
 """hand_maps.py : the normal and the specular map of a gun that bake.py laid out and `paint.py ... --maps` painted (docs/Weapon_Pipeline.md, "Normal and specular maps").
 
-    blender -b --factory-startup -t 4 -P tools/hand_maps.py -- <gun>_fpv.npz <gun>_fpv_shown.npz <OUT without ending> [--rounded MM] [--specular-only]
+    blender -b --factory-startup -t 4 -P tools/hand_maps.py -- <gun>_fpv.npz <gun>_fpv_shown.npz <OUT without ending> [--rounded MM] [--apart] [--specular-only]
 
 The mesh is the finished one: bake.py's first file, which the models are put together from. Its edges are rounded by --rounded millimetres (1), and what
-the paint said about grooves, stamps and scratches comes on top. --specular-only is for the carried model. Give full paths: Blender does not look in the current folder.
+the paint said about grooves, stamps and scratches comes on top. --apart: no moving part rounds the edges of another that it sits close to (a cap on its
+thread). --specular-only is for the carried model. Give full paths: Blender does not look in the current folder.
 """
 import os
 import sys
@@ -18,12 +19,12 @@ import surface_maps
 SWAP = [0, 2, 1]                                         # the game has y up
 
 
-def mesh(z):
-    """All parts of the first-person model as one object, with the normals and the layout that are in the file."""
+def mesh(z, apart=False):
+    """All parts of the first-person model as one object, with the normals and the layout that are in the file. `apart`: 2 m from each other."""
     v, f, n = [], [], 0
     for key in z.files:
         if key.startswith('v|'):
-            v.append(z[key])
+            v.append(z[key] + np.r_[2.0 * apart * len(v), np.zeros(7)])
             f.append(z['f' + key[1:]][:, ::-1] + n)
             n += len(v[-1])
     v, f = np.concatenate(v), np.concatenate(f)
@@ -93,7 +94,7 @@ def main():
     look = bled(np.concatenate((shown['light'], shown['gloss'][..., None]), 2)[::-1], used, 12)
     if not alone:
         bpy.ops.wm.read_factory_settings(use_empty=True)
-        o = mesh(z)
+        o = mesh(z, '--apart' in a)
         normals, there = rounded(o, size, radius)
         there &= used
         height = bled(shown['height'][::-1][..., None], used, 4)[..., 0]                # (a step at a piece's end would be a slope)

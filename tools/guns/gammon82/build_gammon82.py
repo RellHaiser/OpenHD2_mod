@@ -3,6 +3,7 @@
     python build_gammon82.py                 all, from the shape on
     python build_gammon82.py --hands         lays the hands anew as well (hold_*.json are in the repository, so this is only for a changed shape)
     python build_gammon82.py --paint-only    repaints and writes the files, from the last bake
+    python build_gammon82.py --paint-only --maps    ... with the normal and specular maps for OpenHD2
 """
 import os
 import shutil
@@ -45,11 +46,14 @@ def shape():
 
 def main():
     py, bl = sys.executable, [config.BLENDER_EXE, "-b", "--factory-startup"]
+    shown = lambda w: ["--maps", WORK / (w + "_shown.npz")] if "--maps" in sys.argv else []
     if "--paint-only" not in sys.argv:
         shape(); run(*[[*bl, "-t", "8", "-P", config.PIPELINE_DIR / "bake.py", "--", GUN, WORK / (w + ".npz"), WORK / (w + "_maps.npz"), n, w] for w, n in (("fpv", 2048), ("world", 1024))])
     if "--hands" in sys.argv:
         run([*bl, "-P", HERE / "gammon82_hands.py", "--", "solid"]); run([py, HERE / "gammon82_hands.py", "lib"]); run([py, HERE / "gammon82_hands.py", "fit"])
-    run([py, config.PIPELINE_DIR / "paint.py", GUN, WORK / "fpv_maps.npz", MAPS / TEX_FPV], [py, config.PIPELINE_DIR / "paint.py", GUN, WORK / "world_maps.npz", MAPS / TEX_WORLD], [py, HERE / "gammon82_clips.py", MODELS])
+    run([py, config.PIPELINE_DIR / "paint.py", GUN, WORK / "fpv_maps.npz", MAPS / TEX_FPV, *shown("fpv")], [py, config.PIPELINE_DIR / "paint.py", GUN, WORK / "world_maps.npz", MAPS / TEX_WORLD, *shown("world")], [py, HERE / "gammon82_clips.py", MODELS])
+    if "--maps" in sys.argv:
+        run(*[[*bl, "-t", "5", "-P", config.PIPELINE_DIR / "hand_maps.py", "--", WORK / (w + ".npz"), WORK / (w + "_shown.npz"), MAPS / t[:-4], how] for w, t, how in (("fpv", TEX_FPV, "--apart"), ("world", TEX_WORLD, "--specular-only"))])
     n = wk.graft_fpv(config.UNPACKED_MODELS_DIR / "w_No69FPV.4ds", WORK / "fpv.npz", TEX_FPV, MODELS / FPV, "#FPVGammon82Idle1", models_dir=MODELS); print(FPV, n, sum(v for v, _ in n.values()), "vertices")
     z = np.load(WORK / "world.npz")
     n = wk.graft_world(config.UNPACKED_MODELS_DIR / "w_No69.4ds", [(z["v|w_gammon82|%d" % k].astype(float) + np.r_[IN_PALM, np.zeros(5)], z["f|w_gammon82|%d" % k].astype(int)) for k in range(4)], TEX_WORLD, MODELS / WORLD, np.eye(4), (25.0, 144.0, 625.0, 0.0), dummies={"RW": GRIP})

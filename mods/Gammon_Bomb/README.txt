@@ -10,6 +10,8 @@ It is thrown about 20 metres and hurts within 8: throw it from behind something.
 Models     w_gammon82, w_gammon82FPV   carried, four levels from 1,807 vertices; first person, 18,585
            #FPVGammon82*               its first-person animations
 Maps       first person 2048, carried 1024; wi_br-gammon82 the picture for the inventory, 256 x 128
+           W_GAMMON82*_normal.dds, *_specular.dds   relief and shine for OpenHD2, with its option "Normal and specular maps" (off by default) and
+                                     the SDL_GPU or OpenGL renderer; the carried one has the specular map only. Nothing else needs them (12 MB)
 Tables     OpenHD2\items.toml   the item for OpenHD2
            items.sav             the same for the original game and OpenHD2 up to 1.13.1: the game's own table with this item added
            FpvAnims.sav          the game's own table with its animations added. Everybody needs it
@@ -25,5 +27,5 @@ Real, and not
   In the throw the left hand unscrews the cap and takes it away, and the fuze with its linen tape is seen. With the No.69 the hand only makes the movement
   The tape does not unwind in flight
 
-Made by tools/guns/gammon82 from photographs and a drawing. Tried in the game in single player, thrown at a half-track.
+Made by tools/guns/gammon82 (the relief and shine with --maps) from photographs and a drawing. Tried in the game in single player, thrown at a half-track.
 The other vehicles are reckoned from the tables, and multiplayer has not been tried.

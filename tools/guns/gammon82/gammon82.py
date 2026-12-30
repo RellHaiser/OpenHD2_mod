@@ -144,6 +144,8 @@ FACE = -48.0                                              # degrees: where the m
 
 def paint(p, n, ids, names, AO, edge, noise):
     import surf as SF
+    import surface_maps as SM
+    tell = SM.teller(globals().get("SHOWN"))                                                             # for the normal and the specular map (tools/hand_maps.py)
     noise = SF.par(noise); has = lambda *q: np.isin(ids, [names.index(s) for s in q if s in names]); x, y, z = (p[..., i] * 1e3 for i in range(3)); c = np.zeros(p.shape); r = np.hypot(x, z); ang = np.arctan2(x, -z)
     P = [type("P", (), {"v": v, "f": f})() for _, v, f in pieces()]; AO = np.where(has("fuze", "tape", "lead") & (y > 32), np.maximum(AO, .80 + .20 * AO), AO)          # the shade was baked with the cap on: without it these lie in the light
     d = SF.edges(str(HERE), P, p, deg=24, reach=.0014); ss = SF.ss
@@ -164,6 +166,7 @@ def paint(p, n, ids, names, AO, edge, noise):
         sew = (yy < -64.6); loop = .5 + .5 * np.cos(t * 150 + 2.2 * np.sin(yy * 2.4)); s = sew * ss(.25, .6, loop); base = base * (1 - .85 * s[:, None]) + np.array([150., 124, 66]) * ((.55 + .45 * a) * .85 * s)[:, None]        # the yellow overlock seam round the hem
         elastic = np.exp(-((yy + 60.6) / .5) ** 2) * (np.cos(t * 95) > -.2); base *= (1 - .35 * elastic)[:, None]
         put = np.array([124., 104, 66]) * (.72 + .5 * noise(q, 210, 9))[:, None] * (.40 + .60 * a)[:, None]; base[inside] = put[inside]                                           # the plastic explosive shows in the opening
+        tell(m, np.where(inside, .13, .07 * (1 + .5 * stain)) * a ** .8, np.where(inside, .50, .84 - .12 * stain), np.where(inside, .25 * noise(q, 210, 9), (1 - s) * (.05 * (1 - knit) + .025 * (1 - row) + .12 * elastic) - .22 * s))
         c[m] = base
 
     m = has("cup", "rivet")
@@ -182,6 +185,7 @@ def paint(p, n, ids, names, AO, edge, noise):
         e = e * (1 - .88 * text[:, None]) + np.array([22., 20, 18]) * .88 * text[:, None]; e = e * (1 - chip[:, None]) + steel * chip[:, None]
         # what is left of the adhesive tape that kept the cap from turning
         ta = t - math.radians(FACE + 62); ink = ((np.abs(ta * 28 + (yy - 20) * .35) < 4.6 + 1.2 * (noise(q, 300, 24) - .5)) & (yy > 14.2 + 3 * noise(q, 200, 25)) & (yy < 29.0)); k = ink * ss(.34, .40, noise(q, 230, 26)); e = e * (1 - .85 * k[:, None]) + np.array([176., 160, 122]) * (.80 + .3 * fine)[:, None] * .85 * k[:, None]
+        bare = chip * (1 - .7 * rust[:, 0]); lit = .15 * (1 - .35 * ss(.55, .8, rub)) * (1 - chip) + .42 * bare; tell(m, (lit * (1 - .5 * k) + .02 * k) * a ** .8, (.46 + .14 * (mid - .5) + .10 * chip + .25 * chip * rust[:, 0]) * (1 - k) + .78 * k, .05 * chip - .14 * k)
         spec = SF._studio_spec(nn, .30 + .25 * mid) * 34 * np.clip(a, 0, 1); dirt = ss(.62, .30, a); e = (e + spec[:, None]) * (.38 + .62 * a)[:, None]; c[m] = e * (1 - .3 * dirt[:, None]) + np.array([52., 44, 34]) * .3 * dirt[:, None]
 
     m = has("cap", "fuze")
@@ -194,11 +198,13 @@ def paint(p, n, ids, names, AO, edge, noise):
         red = np.array([116., 33, 24]) * (.80 + .36 * mid)[:, None] * (.45 + .55 * a)[:, None] + spec[:, None] * .45; ring = ((np.abs(rr - 6.4) < .32) | (np.abs(rr - 14.6) < .30)) & top; b = b * (1 - paint_[:, None]) + red * paint_[:, None]; b *= np.where(ring, .74, 1)[:, None]
         dirt = ss(.60, .28, a); b = b * (1 - .32 * dirt[:, None]) + np.array([46., 40, 31]) * .32 * dirt[:, None]
         white = cap & (np.abs(ang[m] - math.radians(FACE + 24)) < .055 + .02 * fine) & (yy > 50 + 2 * mid) & (yy < 59.5); b[white] = b[white] * .3 + np.array([170., 162, 140]) * .7 * (.5 + .5 * a[white])[:, None]          # the painted stroke that stands over the cup's when it is screwed home
+        cut = np.maximum(np.exp(-((rr - 6.4) / .30) ** 2), np.exp(-((rr - 14.6) / .30) ** 2)) * top; tell(m, .17 * (1 - .35 * paint_) * (1 - .35 * np.clip(wear, 0, 1)) * (1 - .5 * dirt) * a ** .8, .30 + .20 * noise(q, 60, 34) + .12 * paint_ + .15 * np.clip(wear, 0, 1) + .2 * dirt, .16 * cut - .04 * paint_ - .04 * white)
         c[m] = b
 
     m = has("tape")
     if m.any():
         q, a, yy = p[m], AO[m], y[m]; w = .90 + .07 * np.cos(ang[m] * 14.9 * 2 * math.pi / .75) + .06 * np.cos(yy * 2 * math.pi / .75) + .16 * (noise(q, 260, 41) - .5); c[m] = np.array([214., 194, 150]) * w[:, None] * (.42 + .58 * a)[:, None]
+        tell(m, .06 * a ** .8, .85, .03 * (2 - np.cos(ang[m] * 14.9 * 2 * math.pi / .75) - np.cos(yy * 2 * math.pi / .75)))
     m = has("lead")
-    if m.any(): q = p[m]; c[m] = np.array([104., 104, 108]) * (.75 + .45 * noise(q, 260, 42))[:, None] * (.42 + .58 * AO[m])[:, None] + np.exp(-d[m] / .0006)[:, None] * 34
+    if m.any(): q = p[m]; tell(m, (.34 + .14 * np.exp(-d[m] / .0006)) * (.75 + .45 * noise(q, 260, 42)) * AO[m] ** .8, .46, .05 * noise(q, 260, 42)); c[m] = np.array([104., 104, 108]) * (.75 + .45 * noise(q, 260, 42))[:, None] * (.42 + .58 * AO[m])[:, None] + np.exp(-d[m] / .0006)[:, None] * 34
     return np.clip(c, 0, 255)

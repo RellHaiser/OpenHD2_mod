@@ -9,7 +9,7 @@ Usage:
 
 `--maps` also writes what `tools/hand_maps.py` makes the normal and the specular map from. The script's `paint` tells it in `SHOWN`
 (None without --maps), three arrays for the same points: `SHOWN["light"]` the highlight's colour, `["gloss"]`, both 0 to 1, and
-`["height"]` the relief in metres. guns/breda30/breda30.py does.
+`["height"]` the relief in metres. guns/breda30/breda30.py does; `surface_maps.teller` is a short way.
 """
 import math
 import os

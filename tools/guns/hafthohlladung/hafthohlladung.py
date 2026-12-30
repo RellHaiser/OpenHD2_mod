@@ -136,6 +136,8 @@ def build(level): return [Part(n, v, f) for n, v, f in pieces(level)]           
 
 def paint(p, n, ids, names, AO, edge, noise):
     import surf as SF
+    import surface_maps as SM
+    tell = SM.teller(globals().get("SHOWN"))                                                             # for the normal and the specular map (tools/hand_maps.py)
     noise = SF.par(noise); has = lambda *q: np.isin(ids, [names.index(s) for s in q if s in names]); x, y, z = (p[..., i] * 1e3 for i in range(3)); c = np.zeros(p.shape); r = np.hypot(x, z); ss = SF.ss
     P = [type("P", (), {"v": v, "f": f})() for _, v, f in pieces()]; d = SF.edges(str(HERE), P, p, deg=24, reach=.0016)
 
@@ -159,7 +161,9 @@ def paint(p, n, ids, names, AO, edge, noise):
         for ys in (174.0, 182.0, 249.2): e *= (1 - .32 * np.exp(-((yy - ys) / .55) ** 2) * (rr > 17))[:, None]              # dirt in the joints
         spec = SF._studio_spec(nn, .30 + .22 * mid - .10 * held) * (26 + 34 * chip + 22 * held) * np.clip(a, 0, 1); dirt = ss(.66, .30, a); e = (e + spec[:, None]) * (.36 + .64 * a)[:, None]; e = e * (1 - .3 * dirt[:, None]) + np.array([48., 42, 34]) * .3 * dirt[:, None]
         u = under; t = ss(.40, .66, .6 * mid + .4 * fine[...])[:, None]; inner = (np.array([74., 68, 60]) * (1 - .6 * t) + rusty(q, fine) * .6 * t) * (.90 + .10 * np.cos(yy * 2 * math.pi / 1.3))[:, None] * (.42 + .58 * a)[:, None]; e[u] = inner[u]
-        c[m] = e
+        c[m] = e; f = k[:, 0]; joint = np.maximum.reduce([np.exp(-((yy - ys) / .40) ** 2) for ys in (174.0, 182.0, 249.2)]) * (rr > 17)
+        lit = (.13 + .05 * held) * (1 - .4 * halo) * (1 - chip) + np.where(hexa, .36, .44 * (1 - .75 * f)) * chip; rough = (.52 - .12 * held + .10 * (mid - .5)) * (1 - chip) + (.44 + np.where(hexa, 0, .30 * f)) * chip
+        tell(m, np.where(u, .34 * (1 - .7 * t[:, 0]), lit * (1 - .5 * dirt)) * a ** .8, np.where(u, .48 + .28 * t[:, 0], rough + .15 * dirt), np.where(u, .012 * (1 - np.cos(yy * 2 * math.pi / 1.3)), (.06 * chip + .02 * chip * f * n3) * ~hexa + .20 * joint))
 
     m = has("plate")
     if m.any():
@@ -174,6 +178,7 @@ def paint(p, n, ids, names, AO, edge, noise):
         dent = ss(.70, .86, noise(q, 260, 30)); w *= (1 - .10 * dent)[:, None]; spec = SF._studio_spec(nn, .42) * 12 * a
         hole = np.minimum.reduce([np.hypot(x[m] - b, z[m] - e_) for b, e_ in _screws()]); w *= (1 - .38 * np.exp(-np.clip(hole - 3.9, 0, 9) / 1.3) * (nn[:, 1] > .5))[:, None]
         c[m] = (w + spec[:, None]) * (.36 + .64 * a)[:, None]
+        tell(m, (.07 + .05 * oil * ~side + .04 * green) * a ** .8, .74 - .16 * oil * ~side - .10 * green, np.where(side, .10 * glue + .06 * ply[:, 0] * end, (.05 * (1 - g) + .03 * (1 - g2)) * (1 - .6 * green)) + .14 * dent)
 
     m = has("magnet")
     if m.any():
@@ -184,19 +189,20 @@ def paint(p, n, ids, names, AO, edge, noise):
         g *= (1 - .20 * ss(.60, .85, pit) - .08 * ss(.60, .80, fine))[:, None]; wear = np.exp(-dd / .9) * ss(.32, .62, noise(q, 210, 47)); g += np.array([62., 60, 56]) * (wear * .75)[:, None]
         pole = (yy < 1.2) & (nn[:, 1] < -.6); line = noise(q * (1, 1, .06), 900, 48); g[pole] = (np.array([128., 126, 122]) * (.66 + .30 * line + .22 * mid)[:, None])[pole]                                                                # ground flat
         spec = SF._studio_spec(nn, .34 + .2 * mid) * (24 + 34 * wear) * a; c[m] = (g + spec[:, None]) * (.34 + .66 * a)[:, None]
+        tell(m, np.where(pole, .50 * (.8 + .35 * line), .34 * (1 - .55 * paint_) * (1 - .65 * k) + .16 * wear) * a ** .8, np.where(pole, .36 + .10 * mid, .52 + .10 * paint_ + .22 * k - .10 * wear), np.where(pole, .008 * (1 - line), .10 * ss(.60, .85, pit) + .05 * ss(.60, .80, fine) + .05 * k * fine))
     m = has("block")
     if m.any():
         q, a, nn = p[m], AO[m], n[m]; mid, fine = noise(q, 110, 51), noise(q, 520, 52); g = np.array([56., 57, 58]) * (.78 + .30 * mid + .16 * fine)[:, None]; g += np.array([34., 32, 28]) * (np.exp(-d[m] * 1e3 / .8) * noise(q, 230, 53))[:, None]
-        k = ss(.60, .78, .6 * noise(q, 90, 54) + .4 * fine)[:, None] * .6; g = g * (1 - k) + rusty(q, fine) * .8 * k; c[m] = (g + (SF._studio_spec(nn, .4) * 16 * a)[:, None]) * (.36 + .64 * a)[:, None]
+        k = ss(.60, .78, .6 * noise(q, 90, 54) + .4 * fine)[:, None] * .6; g = g * (1 - k) + rusty(q, fine) * .8 * k; c[m] = (g + (SF._studio_spec(nn, .4) * 16 * a)[:, None]) * (.36 + .64 * a)[:, None]; tell(m, .30 * (1 - 1.1 * k[:, 0]) * a ** .8, .46 + .40 * k[:, 0], .05 * k[:, 0] * fine)
     m = has("bolt", "nut")
     if m.any():
         q, a, nn = p[m], AO[m], n[m]; mid, fine = noise(q, 260, 55), noise(q, 700, 56); g = np.array([104., 98, 88]) * (.70 + .36 * mid + .16 * fine)[:, None]; k = ss(.42, .66, noise(q, 170, 57))[:, None] * .75; g = g * (1 - k) + rusty(q, fine) * k
-        g += (np.exp(-d[m] * 1e3 / .5) * 34 * mid)[:, None]; c[m] = (g + (SF._studio_spec(nn, .28) * 40 * a)[:, None]) * (.38 + .62 * a)[:, None]
+        g += (np.exp(-d[m] * 1e3 / .5) * 34 * mid)[:, None]; c[m] = (g + (SF._studio_spec(nn, .28) * 40 * a)[:, None]) * (.38 + .62 * a)[:, None]; tell(m, .42 * (1 - .85 * k[:, 0]) * a ** .8, .40 + .42 * k[:, 0], .05 * k[:, 0] * fine)
     m = has("knob")
     if m.any():
         q, a, nn, dd = p[m], AO[m], n[m], d[m] * 1e3; mid, fine = noise(q, 210, 58), noise(q, 700, 59); g = np.array([186., 146, 38]) * (.84 + .20 * mid + .08 * fine)[:, None]                                                    # yellow: seven seconds
         chip = np.maximum(ss(.62, .67, .5 * noise(q, 260, 60) + .5 * fine), ss(.52, .60, np.exp(-dd / .8) * (.35 + .7 * mid))); g = g * (1 - chip[:, None]) + np.array([92., 88, 80]) * (.7 + .5 * fine)[:, None] * chip[:, None]
-        c[m] = (g + (SF._studio_spec(nn, .20) * 46 * a)[:, None]) * (.40 + .60 * a)[:, None]
+        c[m] = (g + (SF._studio_spec(nn, .20) * 46 * a)[:, None]) * (.40 + .60 * a)[:, None]; tell(m, (.16 * (1 - chip) + .42 * chip) * a ** .8, .34 + .12 * chip + .08 * (mid - .5), .05 * chip)
     return np.clip(c, 0, 255)
 
 

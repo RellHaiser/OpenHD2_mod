@@ -88,7 +88,7 @@ python tools/guns/taisho14/build_nambu.py
 python tools/mips.py build/pack
 ```
 
-Normal and specular maps for a gun whose `paint` fills `SHOWN` (`breda30`), the carried one with `--specular-only` at the end:
+Normal and specular maps for a gun whose `paint` fills `SHOWN` (`breda30`; `gammon82` and `hafthohlladung` with `--maps` of their build scripts), the carried one with `--specular-only` at the end:
 
 ```
 python tools/paint.py tools/guns/breda30/breda30.py tools/guns/breda30/work/b30_fpv_maps.npz tools/guns/breda30/work/b30_fpv.bmp --maps tools/guns/breda30/work/b30_fpv_shown.npz
