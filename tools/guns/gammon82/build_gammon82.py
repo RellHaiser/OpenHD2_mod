@@ -23,6 +23,7 @@ WORK, MODELS, MAPS = HERE / "work", config.BUILD_PACK_DIR / "Models", config.BUI
 FPV, WORLD, TEX_FPV, TEX_WORLD = "w_gammon82FPV.4ds", "w_gammon82.4ds", "W_GAMMON82FPV.BMP", "W_GAMMON82W.BMP"
 GUN = str(HERE / "gammon82.py")
 IN_PALM = (-.024, .010, .027)       # metres. The soldiers' hands are made for the slim No. 69 at the frame's middle: the wide bag would come out through the back of the hand there
+GRIP = (-.005, 0.0, .051)            # the dummy RW, which the game puts into the fist after it has turned the model's +z towards the fingertips
 
 
 def run(*jobs):
@@ -51,7 +52,7 @@ def main():
     run([py, config.PIPELINE_DIR / "paint.py", GUN, WORK / "fpv_maps.npz", MAPS / TEX_FPV], [py, config.PIPELINE_DIR / "paint.py", GUN, WORK / "world_maps.npz", MAPS / TEX_WORLD], [py, HERE / "gammon82_clips.py", MODELS])
     n = wk.graft_fpv(config.UNPACKED_MODELS_DIR / "w_No69FPV.4ds", WORK / "fpv.npz", TEX_FPV, MODELS / FPV, "#FPVGammon82Idle1", models_dir=MODELS); print(FPV, n, sum(v for v, _ in n.values()), "vertices")
     z = np.load(WORK / "world.npz")
-    n = wk.graft_world(config.UNPACKED_MODELS_DIR / "w_No69.4ds", [(z["v|w_gammon82|%d" % k].astype(float) + np.r_[IN_PALM, np.zeros(5)], z["f|w_gammon82|%d" % k].astype(int)) for k in range(4)], TEX_WORLD, MODELS / WORLD, np.eye(4), (25.0, 144.0, 625.0, 0.0))
+    n = wk.graft_world(config.UNPACKED_MODELS_DIR / "w_No69.4ds", [(z["v|w_gammon82|%d" % k].astype(float) + np.r_[IN_PALM, np.zeros(5)], z["f|w_gammon82|%d" % k].astype(int)) for k in range(4)], TEX_WORLD, MODELS / WORLD, np.eye(4), (25.0, 144.0, 625.0, 0.0), dummies={"RW": GRIP})
     m = h4.load(str(MODELS / WORLD)); m["frames"][0]["name"] = "w_gammon82"; h4.save(m, str(MODELS / WORLD)); print(WORLD, n)
 
 

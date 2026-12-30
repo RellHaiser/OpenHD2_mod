@@ -102,6 +102,7 @@
 31442	"MAS-38"		;
 31443	"Munice - MAS-38"		;
 31444	"Granát No.82 Gammon"		;
+31445	"Hafthohlladung"		;
 31447	"Carcano M91"		;
 31458	"SMLE No.1 Mk III"		;
 31460	"Springfield M1903A3"		;

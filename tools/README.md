@@ -87,6 +87,7 @@ The `holds.json` and `way.json` of the rifles are where the left hand holds them
 `breda30` has the way for a gun whose reload is like no other's: `breda30_solid.py` (in Blender) measures the gun's parts, `breda30_hands.py` closes the hands round them, `breda30_clips.py` writes
 every animation from a few holds and curves, `breda30_check.py` looks how deep the hands lie in the gun, and `breda30_sound.py` lays the reload's sound on its moments.
 `gammon82` uses that way for a grenade: `build_gammon82.py` makes everything, `--hands` lays the hands anew, and `gammon82_picture.py` draws the inventory picture. `add_gammon82.py` in `tools` puts it into the original game's tables.
+`hafthohlladung` does the same for a charge that is placed by hand, with `build_hafthohlladung.py`, `hafthohlladung_picture.py` and `add_hafthohlladung.py`.
 
 The M1911A1, TT-33 and P08 do all of it in their build script. `close.py` and the pictures of the arms need `fastnoise/raster.dll`, which `fastnoise/build.sh` makes with clang. The other
 library there makes `paint.py` many times faster, with the same result.

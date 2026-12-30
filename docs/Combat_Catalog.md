@@ -135,6 +135,7 @@ use the idle clip of that item: the mod's own when it ships one, otherwise a loc
 | 70 | Yes | S-Mine | Both | Germany | damage 2500; radius 5.0 m; weight 4.10 kg | [![side](catalog/70_w_antiman_side_sm.jpg)](catalog/70_w_antiman_side.jpg) | [![quarter](catalog/70_w_antiman_quarter_sm.jpg)](catalog/70_w_antiman_quarter.jpg) | [![hands](catalog/70_w_antiman_hands_sm.jpg)](catalog/70_w_antiman_hands.jpg) |
 | 71 | Yes | Tellermine 42 | Both | Germany | damage 25000; radius 8.0 m; weight 9.10 kg | [![side](catalog/71_w_antitank_side_sm.jpg)](catalog/71_w_antitank_side.jpg) | [![quarter](catalog/71_w_antitank_quarter_sm.jpg)](catalog/71_w_antitank_quarter.jpg) | [![hands](catalog/71_w_antitank_hands_sm.jpg)](catalog/71_w_antitank_hands.jpg) |
 | 251 | Yes | Limpet mine | Allies | United Kingdom | mission charge; weight 4.00 kg | [![side](catalog/251_d_magmine_side_sm.jpg)](catalog/251_d_magmine_side.jpg) | [![quarter](catalog/251_d_magmine_quarter_sm.jpg)](catalog/251_d_magmine_quarter.jpg) | [![hands](catalog/251_d_magmine_hands_sm.jpg)](catalog/251_d_magmine_hands.jpg) |
+| 445 | No | Hafthohlladung | Axis | Germany | damage 9000; radius 7.0 m; weight 3.00 kg | [![side](catalog/445_w_hafthohl_side_sm.jpg)](catalog/445_w_hafthohl_side.jpg) | [![quarter](catalog/445_w_hafthohl_quarter_sm.jpg)](catalog/445_w_hafthohl_quarter.jpg) | [![hands](catalog/445_w_hafthohl_hands_sm.jpg)](catalog/445_w_hafthohl_hands.jpg) |
 
 ## Knives
 

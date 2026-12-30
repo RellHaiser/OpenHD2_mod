@@ -2055,6 +2055,39 @@ explosion_sound = 2
 explosion_damage = 4000.0
 explosion_radius = 8.0
 
+# --- the Hafthohlladung (mods/Hafthohlladung) ---
+
+[items.445]
+record = "animated"
+components = ["mine"]
+name = "Hafthohlladung"
+text = 31445
+model = "w_hafthohl"
+fpv_model = "w_hafthohlFPV"
+image = "wi_ge-hafthohl"
+weight = 3.0
+size = 1
+team = "axis"
+category = 9
+shell_sound = 0
+armed_sound = 67
+pouch = 0
+carry_mode = "equipment"
+behaviour = "sticky_charge"
+attachment = "none"
+ammo_item = -1
+holster_slot = 10                # where the Clam is worn
+
+[items.445.mine]
+unknown_0c = 1.0
+damage = 9000.0
+shot_sound = 2
+attack_delay = 3000.0
+effect = 0
+can_reload = true
+unknown_24 = -1
+explosion_radius = 7.0
+
 # --- front sights of the guns made again (mods/Rifles, mods/Light_Machine_Guns) ---
 
 # Karabiner 98k
