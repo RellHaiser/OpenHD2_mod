@@ -1105,6 +1105,70 @@ armed_sound = 0
 pouch = 1
 rounds = 32.0
 
+[items.450]
+record = "animated"
+components = ["firearm", "scope"]
+name = "M3 Grease Gun"
+text = 31450
+model = "w_m3"
+fpv_model = "w_m3fpv"
+image = "wi_us-m3"
+weight = 3.7
+size = 2
+team = "allied"
+category = 7
+shell_sound = 0
+armed_sound = 50
+pouch = 0
+carry_mode = "smg"
+behaviour = "smg"
+attachment = "none"
+ammo_item = 451
+holster_slot = 5                # as the long guns of the original; without it, items after 238 are worn nowhere
+
+[items.450.firearm]
+unknown_0c = 0.8
+damage = 380.0
+shot_sound = 3
+attack_delay = 133.0
+effect = 11
+can_reload = true
+unknown_24 = 0
+projectile_type = 2
+reload_sound = 20
+reload_time = 2400.0
+muzzle_velocity = 274.0
+ideal_range = 25.0
+damage_falloff = 5.6
+aimed_dispersion = 3.0
+unknown_44 = 0.003
+last_shot_sound = -1
+bolt_sound = -1
+short_name = "M3"
+unknown_58 = 1.0
+
+[items.450.scope]
+aim_mode = "iron_sights"
+fov_factor = 0.9599311
+front_sight = 0.498             # metres from the eye to the front sight's tip, aimed (the option "Aimed weapon tilt")
+
+[items.451]
+record = "ammo"
+components = []
+name = "AMMO M3"
+text = 31451
+model = "w_ammo"
+fpv_model = ""
+image = "ii_us-m3-m"
+weight = 0.75
+size = 0
+team = "allied"
+category = 9
+shell_sound = 0
+armed_sound = 0
+pouch = 1
+rounds = 30.0
+
 
 # --- the new rifles and light machine guns (mods/New_Rifles, mods/New_Light_Machine_Guns) ---
 
@@ -1784,6 +1848,70 @@ aim_mode = "iron_sights"
 fov_factor = 0.83775806
 front_sight = 1.060             # metres from the eye to the front sight's tip, aimed (the option "Aimed weapon tilt")
 
+[items.448]
+record = "animated"
+components = ["firearm", "scope"]
+name = "Tokarev SVT-40"
+text = 31448
+model = "w_svt40"
+fpv_model = "w_svt40fpv"
+image = "wi_ru-svt40"
+weight = 3.85
+size = 2
+team = "allied"
+category = 6
+shell_sound = 0
+armed_sound = 45
+pouch = 0
+carry_mode = "rifle"
+behaviour = "rifle"
+attachment = "none"
+ammo_item = 449
+holster_slot = 5                # as the long guns of the original; without it, items after 238 are worn nowhere
+
+[items.448.firearm]
+unknown_0c = 1.0
+damage = 405.0
+shot_sound = 16
+attack_delay = 200.0
+effect = 12
+can_reload = true
+unknown_24 = 0
+projectile_type = 2
+reload_sound = 11
+reload_time = 2640.0
+muzzle_velocity = 713.7572
+ideal_range = 72.0
+damage_falloff = 1.6
+aimed_dispersion = 0.55
+unknown_44 = 0.0
+last_shot_sound = -1
+bolt_sound = -1
+short_name = "SVT-40"
+unknown_58 = 1.0
+
+[items.448.scope]
+aim_mode = "iron_sights"
+fov_factor = 0.87266463
+front_sight = 0.875             # metres from the eye to the front sight's tip, aimed (the option "Aimed weapon tilt")
+
+[items.449]
+record = "ammo"
+components = []
+name = "AMMO SVT-40"
+text = 31449
+model = "w_ammo"
+fpv_model = ""
+image = "ii_ru-svt40-m"
+weight = 0.5
+size = 0
+team = "allied"
+category = 9
+shell_sound = 0
+armed_sound = 0
+pouch = 0
+rounds = 10.0
+
 
 # --- the carried Breda Mod. 30 and its chargers of 20 (mods/Breda30) ---
 
@@ -2019,6 +2147,135 @@ damage_falloff = 5.0
 aimed_dispersion = 0.0
 unknown_48 = 0.0
 fuse_time = 4500
+unknown_50 = 1
+explosion_effect = 41
+explosion_sound = 0
+explosion_damage = 1999.0
+explosion_radius = 10.0
+
+[items.452]
+record = "animated"
+components = ["projectile"]
+name = "French F1 grenade"
+text = 31452
+model = "w_f1fr"
+fpv_model = "w_f1frfpv"
+image = "wi_fr-gren-f1"
+weight = 0.63
+size = 0
+team = "allied"
+category = 12
+shell_sound = 12
+armed_sound = 56
+pouch = 0
+carry_mode = "equipment"
+behaviour = "thrown"
+attachment = "none"
+ammo_item = -1
+
+[items.452.projectile]
+unknown_0c = 1.0
+damage = 7.0
+shot_sound = 42
+attack_delay = 1600.0
+effect = 0
+can_reload = true
+short_name = "F1 GR"
+projectile_type = 2
+reload_sound = 0
+reload_time = 0.0
+muzzle_velocity = 18.0
+ideal_range = 45.0
+damage_falloff = 5.0
+aimed_dispersion = 0.0
+unknown_48 = 0.0
+fuse_time = 5000
+unknown_50 = 1
+explosion_effect = 41
+explosion_sound = 0
+explosion_damage = 1999.0
+explosion_radius = 10.0
+
+[items.453]
+record = "animated"
+components = ["projectile"]
+name = "RGD-33"
+text = 31453
+model = "w_rgd33"
+fpv_model = "w_rgd33fpv"
+image = "wi_ru-gren-rgd33"
+weight = 0.5
+size = 0
+team = "allied"
+category = 12
+shell_sound = 12
+armed_sound = 56
+pouch = 0
+carry_mode = "equipment"
+behaviour = "thrown"
+attachment = "none"
+ammo_item = -1
+
+[items.453.projectile]
+unknown_0c = 1.0
+damage = 7.0
+shot_sound = 42
+attack_delay = 1600.0
+effect = 0
+can_reload = true
+short_name = "RGD-33"
+projectile_type = 2
+reload_sound = 0
+reload_time = 0.0
+muzzle_velocity = 18.0
+ideal_range = 45.0
+damage_falloff = 5.0
+aimed_dispersion = 0.0
+unknown_48 = 0.0
+fuse_time = 3500
+unknown_50 = 1
+explosion_effect = 41
+explosion_sound = 0
+explosion_damage = 1999.0
+explosion_radius = 10.0
+
+[items.454]
+record = "animated"
+components = ["projectile"]
+name = "RGD-33 with jacket"
+text = 31454
+model = "w_rgd33j"
+fpv_model = "w_rgd33jfpv"
+image = "wi_ru-gren-rgd33j"
+weight = 0.75
+size = 0
+team = "allied"
+category = 12
+shell_sound = 12
+armed_sound = 56
+pouch = 0
+carry_mode = "equipment"
+behaviour = "thrown"
+attachment = "none"
+ammo_item = -1
+
+[items.454.projectile]
+unknown_0c = 1.0
+damage = 7.0
+shot_sound = 42
+attack_delay = 1600.0
+effect = 0
+can_reload = true
+short_name = "RGD-33"
+projectile_type = 2
+reload_sound = 0
+reload_time = 0.0
+muzzle_velocity = 18.0
+ideal_range = 45.0
+damage_falloff = 5.0
+aimed_dispersion = 0.0
+unknown_48 = 0.0
+fuse_time = 3500
 unknown_50 = 1
 explosion_effect = 41
 explosion_sound = 0

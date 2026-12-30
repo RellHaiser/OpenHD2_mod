@@ -89,7 +89,7 @@
 31428	"Munición: Tipo 100"		;
 31429	"Munición: Tipo 99"		;
 31430	"Granada Mk 2"		;
-31431	"Granada F1"		;
+31431	"Granada F1 soviética"		;
 31432	"Eihandgranate 39"		;
 31433	"Carcano M91/38"		;
 31434	"Munición: Carcano"		;
@@ -106,6 +106,13 @@
 31445	"Hafthohlladung"		;
 31446	"Munición: MG 42"		;
 31447	"Carcano M91"		;
+31448	"Tokarev SVT-40"		;
+31449	"Munición: SVT-40"		;
+31450	"M3 Grease Gun"		;
+31451	"Munición: M3 Grease Gun"		;
+31452	"Granada F1 francesa"		;
+31453	"Granada RGD-33"		;
+31454	"RGD-33 con camisa"		;
 31458	"SMLE No.1 Mk III"		;
 31460	"Springfield M1903A3"		;
 31461	"Springfield M1903A4"		;

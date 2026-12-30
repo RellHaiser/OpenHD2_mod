@@ -87,7 +87,7 @@ python tools/mips.py build/pack
 ```
 
 The guns with a `left.json` have a fitted left hand too; `<gun>_clips.py left fit` fits both again after the shape has changed. `thompson` and `sten` make several guns from one
-script: `TH_VARIANT` (`m1a1`, `m1928`) and `ST_VARIANT` (`mk2`, `mk2s`, `mk5`, `mk6s`) in the environment choose one for `paint.py`. So do `K98_VARIANT`, `LE_VARIANT`, `SP_VARIANT`, `MOS_VARIANT`, `AR_VARIANT`, `CB_VARIANT`, `BREN_VARIANT`, `CAR_VARIANT` (`m38`, `amigues`, `m91`, `m91sn`) and `KNIFE`, and for grenades, explosives and launchers `MILLS_VARIANT`, `GREN_VARIANT`, `EXPL_VARIANT` and `LAUNCH_VARIANT`; the names are in `bake_all.py`.
+script: `TH_VARIANT` (`m1a1`, `m1928`) and `ST_VARIANT` (`mk2`, `mk2s`, `mk5`, `mk6s`) in the environment choose one for `paint.py`. So do `K98_VARIANT`, `LE_VARIANT`, `SP_VARIANT`, `MOS_VARIANT`, `AR_VARIANT`, `CB_VARIANT`, `BREN_VARIANT`, `CAR_VARIANT` (`m38`, `amigues`, `m91`, `m91sn`) and `KNIFE`, and for grenades, explosives and launchers `MILLS_VARIANT`, `GREN_VARIANT`, `GREN2_VARIANT` (`f1fr`, `rgd33`, `rgd33j`), `EXPL_VARIANT` and `LAUNCH_VARIANT`; the names are in `bake_all.py`.
 The build scripts of the last three paint too: after `bake_all.py mk2 f1` comes `build_new_grenades.py mk2 f1 --paint-only`, after `bake_all.py clam` only `build_explosives.py clam`.
 
 The `holds.json` and `way.json` of the rifles are where the left hand holds them, and how the right one gets round the stock. `japan/borrow.py` lays a finished hand of one gun on another.

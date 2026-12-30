@@ -6,4 +6,6 @@
 31437	"Ammunition - Beretta M1938A"		;
 31442	"MAS-38"		;
 31443	"Ammunition - MAS-38"		;
+31450	"M3 Grease Gun"		;
+31451	"Ammunition - M3 Grease Gun"		;
 31462	"Thompson M1928A1"		;

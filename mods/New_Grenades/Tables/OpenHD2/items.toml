@@ -1,4 +1,4 @@
-# New items for OpenHD2: Grenade SRCM 35 (410), Grenade Mk 2 (430), Grenade F1 (431), Eihandgranate 39 (432).
+# New items for OpenHD2: Grenade SRCM 35 (410), Grenade Mk 2 (430), Soviet F1 grenade (431), Eihandgranate 39 (432), French F1 grenade (452), RGD-33 (453), RGD-33 with jacket (454).
 #
 # This file belongs at Tables\OpenHD2\items.toml. The original game and OpenHD2 up to 1.13.1 do not read it and need Tables\items.sav. If there is an items.toml
 # in that folder already, put these entries into it. In a mod of its own in OpenHD2's Mods folder it only adds to the others.
@@ -171,6 +171,135 @@ damage_falloff = 5.0
 aimed_dispersion = 0.0
 unknown_48 = 0.0
 fuse_time = 4500
+unknown_50 = 1
+explosion_effect = 41
+explosion_sound = 0
+explosion_damage = 1999.0
+explosion_radius = 10.0
+
+[items.452]
+record = "animated"
+components = ["projectile"]
+name = "French F1 grenade"
+text = 31452
+model = "w_f1fr"
+fpv_model = "w_f1frfpv"
+image = "wi_fr-gren-f1"
+weight = 0.63
+size = 0
+team = "allied"
+category = 12
+shell_sound = 12
+armed_sound = 56
+pouch = 0
+carry_mode = "equipment"
+behaviour = "thrown"
+attachment = "none"
+ammo_item = -1
+
+[items.452.projectile]
+unknown_0c = 1.0
+damage = 7.0
+shot_sound = 42
+attack_delay = 1600.0
+effect = 0
+can_reload = true
+short_name = "F1 GR"
+projectile_type = 2
+reload_sound = 0
+reload_time = 0.0
+muzzle_velocity = 18.0
+ideal_range = 45.0
+damage_falloff = 5.0
+aimed_dispersion = 0.0
+unknown_48 = 0.0
+fuse_time = 5000
+unknown_50 = 1
+explosion_effect = 41
+explosion_sound = 0
+explosion_damage = 1999.0
+explosion_radius = 10.0
+
+[items.453]
+record = "animated"
+components = ["projectile"]
+name = "RGD-33"
+text = 31453
+model = "w_rgd33"
+fpv_model = "w_rgd33fpv"
+image = "wi_ru-gren-rgd33"
+weight = 0.5
+size = 0
+team = "allied"
+category = 12
+shell_sound = 12
+armed_sound = 56
+pouch = 0
+carry_mode = "equipment"
+behaviour = "thrown"
+attachment = "none"
+ammo_item = -1
+
+[items.453.projectile]
+unknown_0c = 1.0
+damage = 7.0
+shot_sound = 42
+attack_delay = 1600.0
+effect = 0
+can_reload = true
+short_name = "RGD-33"
+projectile_type = 2
+reload_sound = 0
+reload_time = 0.0
+muzzle_velocity = 18.0
+ideal_range = 45.0
+damage_falloff = 5.0
+aimed_dispersion = 0.0
+unknown_48 = 0.0
+fuse_time = 3500
+unknown_50 = 1
+explosion_effect = 41
+explosion_sound = 0
+explosion_damage = 1999.0
+explosion_radius = 10.0
+
+[items.454]
+record = "animated"
+components = ["projectile"]
+name = "RGD-33 with jacket"
+text = 31454
+model = "w_rgd33j"
+fpv_model = "w_rgd33jfpv"
+image = "wi_ru-gren-rgd33j"
+weight = 0.75
+size = 0
+team = "allied"
+category = 12
+shell_sound = 12
+armed_sound = 56
+pouch = 0
+carry_mode = "equipment"
+behaviour = "thrown"
+attachment = "none"
+ammo_item = -1
+
+[items.454.projectile]
+unknown_0c = 1.0
+damage = 7.0
+shot_sound = 42
+attack_delay = 1600.0
+effect = 0
+can_reload = true
+short_name = "RGD-33"
+projectile_type = 2
+reload_sound = 0
+reload_time = 0.0
+muzzle_velocity = 18.0
+ideal_range = 45.0
+damage_falloff = 5.0
+aimed_dispersion = 0.0
+unknown_48 = 0.0
+fuse_time = 3500
 unknown_50 = 1
 explosion_effect = 41
 explosion_sound = 0

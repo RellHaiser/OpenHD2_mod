@@ -7,6 +7,8 @@
 31434	"Ammunition - Carcano"		;
 31435	"Carcano M91 sniper"		;
 31447	"Carcano M91"		;
+31448	"Tokarev SVT-40"		;
+31449	"Ammunition - SVT-40"		;
 31458	"SMLE No.1 Mk III"		;
 31460	"Springfield M1903A3"		;
 31461	"Springfield M1903A4"		;

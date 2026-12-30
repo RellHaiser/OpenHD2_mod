@@ -89,7 +89,7 @@
 31428	"Munice - Type 100"		;
 31429	"Munice - Type 99"		;
 31430	"Granát Mk 2"		;
-31431	"Granát F1"		;
+31431	"Sovìtský granát F1"		;
 31432	"Eihandgranate 39"		;
 31433	"Carcano M91/38"		;
 31434	"Munice - Carcano"		;
@@ -106,6 +106,13 @@
 31445	"Hafthohlladung"		;
 31446	"Munice - MG 42"		;
 31447	"Carcano M91"		;
+31448	"Tokarev SVT-40"		;
+31449	"Munice - SVT-40"		;
+31450	"M3 Grease Gun"		;
+31451	"Munice - M3 Grease Gun"		;
+31452	"Francouzský gran. F1"		;
+31453	"Granát RGD-33"		;
+31454	"RGD-33 s pláštìm"		;
 31458	"SMLE No.1 Mk III"		;
 31460	"Springfield M1903A3"		;
 31461	"Springfield M1903A4"		;
