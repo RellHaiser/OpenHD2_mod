@@ -6,11 +6,12 @@
     cla_flak4x38 and so on       the wrecks (the game has none)
     sla_flak4x38.6ds and so on   the shapes that throw the shadow
 
-    blender -b --factory-startup -P tools/build_flakvierling.py -- --glb DIR --game DIR --out DIR [--size N] [--stage paint,gun] [--coats d,e,w]
+    blender -b --factory-startup -P tools/build_flakvierling.py -- --glb DIR --game DIR --out DIR [--size N] [--stage paint,gun] [--coats d,e,w] [--maps]
 
 --glb   holds Flakvierling_0.glb to _3.glb: levels of detail from tools/flakvierling_source.py and Sculta
 --game  the stock la_flak4x38.4ds (models.dta)
 --out   gets Models/, Maps/la_flak4x38*.bmp, and the painted levels as paint_*.blend, which the stage "gun" reads
+--maps  also writes the pictures' normal and specular maps for OpenHD2 (the far levels': the specular map only; the wreck's: none)
 
 It is build_flak38.py's way, with its paint. The frames:
 

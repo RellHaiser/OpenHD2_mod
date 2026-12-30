@@ -708,7 +708,7 @@ donor's.
 ### Normal and specular maps
 
 OpenHD2 lights a texture for each pixel with two more files beside it, when the player has switched on "Normal and specular maps" (`[Render] SurfaceMaps`, with the OpenGL or SDL_GPU renderer).
-The original game never looks at them. `mods/MG34`, `mods/MG34_Lafette`, `mods/MG34_Ground`, `mods/MG42`, `mods/M1919` and `mods/M2HB` have them, tried in the game (December 2026).
+The original game never looks at them. `mods/MG34`, `mods/MG34_Lafette`, `mods/MG34_Ground`, `mods/MG42`, `mods/M1919`, `mods/M2HB`, `mods/Flak36`, `mods/Flak38`, `mods/Flakvierling38` and `mods/PaK40` have them, tried in the game (December 2026).
 
 | The picture | Its normal map | Its specular map |
 |---|---|---|
@@ -736,6 +736,13 @@ The scripts:
   bare steel 140, worn edges 150, paint, wood and bakelite 33, less in gaps, dirt and rust; brass colours it. The gloss comes from the source's roughness.
 - **Parts that a script makes have flat sides**, which the picture hides and a normal map does not: a tube then shines in strips. `texture` takes a function (`relief`) that bakes the normals again from smoothed parts, as the
   tripod in `build_mg34_ground.py` does.
+- **A gun without a detailed source** has them from its paint, where scripts make that: `--maps` of `build_flak88.py`, `build_flak38.py`, `build_flakvierling.py` and `build_pak40.py`. In `pak40_paint.py` a material
+  tells with `note` where it shows bare steel, primer, dirt, whitewash or snow, and how deep, by the same nodes that colour the picture. `bake_surface` bakes that and the normals, with Blender's *Bevel* node for edges
+  3.5 mm round. `SURFACE` has each material's highlight and gloss. The effect is weaker than on a gun of blued steel: nearly all is dull paint.
+  - **Paints that differ in colour alone** get the same files under each name. On the disk they are there three times, in git once. Snow has its own.
+  - **The specular map is half as large as the picture** (`smaller` in `surface_maps.save`): the game takes any size.
+  - **Bolts coloured from one patch** (`tiny` in `build_flak38.py`) need the normal map flat there (`plain` in `build_pak40.surface`), or all of them tilt.
+  - **Maps for a finished gun** need the old layout. Painted again, the Flak 36 had the same to the last digit: compare the texture's places of the new `paint_*.blend` with those in the model before putting them together.
 - **Paint is dull, but not every source says so.** The Brownings' ORM calls their olive drab metal, and it shone like bare steel. `build_mg34.PAINT` tells it by its colour (`drab` in `build_m1919.py`).
 - **A picture in another paint needs maps of its own name,** even on the same layout. The Brownings' mounts on the SAS Jeep have copies of the olive drab ones' (`save_sand` in `build_m1919.py`): both paints are as dull.
   The burnt pictures of the wrecks have none, soot and rust do not shine.

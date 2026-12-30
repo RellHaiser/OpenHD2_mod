@@ -15,6 +15,10 @@ Maps/la_flak38d1 to d5        the nearest level in sand yellow: mount, shield, s
 Maps/la_flak38da to dd        the other levels (1024, 512, 512, 256), and so on
 Maps/la_flak38v               the sight as the gunner sees it; la_flak38r, ro the lines on its glass and how solid they are
 Maps/cla_flak38a, b, d        the wrecks'
+Maps/la_flak38*_normal.dds, *_specular.dds
+                              relief and shine for OpenHD2, with its option "Normal and specular maps" (off by default) and the SDL_GPU or OpenGL renderer;
+                              the far levels have the specular map only, the wrecks none. Nothing else needs them (80 MB). Sand and grey have the
+                              same files under two names, as the game goes by the picture's name
 Test_Range                    a Tutorial with all three and a wreck in the yard ahead of the start, its scripts off and the range's doors open. For testing only
 
 What is different in the game:
@@ -28,4 +32,4 @@ it. The elevation wheel sits 10 cm higher, within reach of the game's seated sol
 The gun on the Opel truck and the four-barrelled Flakvierling are other models and stay as they are.
 
 To go back to the game's guns, delete these files: they are in models.dta.
-Built by tools/build_flak38.py from source_models/Flak38_0 to 3.
+Built by tools/build_flak38.py (the relief and shine with --maps) from source_models/Flak38_0 to 3.

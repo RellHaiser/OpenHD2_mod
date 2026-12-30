@@ -70,7 +70,7 @@ For a vehicle `la_x`:
   painted in. Glass and lamps' glow have an opacity map (`alpha_map`); no vehicle uses the material's own opacity.
 - **Normal and specular maps** work in OpenHD2 as for the weapons, and [the same rules](Weapon_Pipeline.md#normal-and-specular-maps) hold: an option that is off by default, two `.dds` files beside the picture, a picture that looks right without
   them. The [Bedford](#within-the-limits-and-with-surface-maps-the-bedford-oyd) was the first vehicle of ours with them. What is different here:
-  - **They go by the picture's name, so each paint needs its own.** The four of `mods/Flak36` have nine or so pictures each: the same normal map would be there four times, on the disk and, for paints that meet in a mission, on the graphics card.
+  - **They go by the picture's name, so each paint needs its own.** The four of `mods/Flak36` have nine or so pictures each: the same normal map is there three times, on the disk and, for paints that meet in a mission, on the graphics card (git keeps equal files once).
     A picture that all paints share, such as the wheels', needs one.
   - **Begin with the body's nearest texture,** where rivets, welds, hinges and louvres are seen up close, then the inside of an open car. Leave out the far levels and the wreck.
   - **Paint is dull, bare metal is not.** Keep the body's highlight weak, dust and whitewash weaker still, and leave the shine to worn edges, tools and tracks.

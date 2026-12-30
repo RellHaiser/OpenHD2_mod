@@ -1,17 +1,29 @@
 """The PaK 40's paint: procedural materials by place (millimetres, x to the muzzle, z up), with their own dirt, wear and shade in the colour, as the game
-shows nothing else. Used by build_pak40.py; lefh18_paint.py takes its parts for another gun."""
+shows nothing else. Used by build_pak40.py; lefh18_paint.py takes its parts for another gun.
+
+`bake_surface` makes OpenHD2's normal and specular maps from the same materials: they note where they show bare steel, dirt, chips or snow."""
 import math
 
 import bpy
 import numpy as np
 
 GRIME, DUST, MUD = (.021, .018, .013), (.185, .160, .115), (.105, .080, .052)
+ROUNDED = 3.5                                                # the radius the normal map gives to sharp edges, millimetres
+# The highlight of a clean place (0 to 1: 150 of 255 is bare metal) and its gloss, by material; the others are PAINTED.
+PAINTED, BARE = (.13, .24), (.55, .42)
+SURFACE = {'GunSteel': (.30, .34), 'BareSteel': (.50, .42), 'Rails': (.42, .46), 'DarkSteel': (.30, .36), 'Dial': (.24, .66), 'Glass': (.45, .90), 'Brass': (.46, .46),
+           'Rubber': (.06, .10), 'Pad': (.12, .24), 'Wood': (.13, .28), 'WoodGrip': (.13, .28), 'Inside': (.15, .40), 'Net': (.03, .05)}
+TINT = {'Brass': (1, .78, .42)}
+DEEP = 20.0                                                  # millimetres that a relief can span
 
 
 class Nodes:
     """A small language for shader nodes: values are sockets, numbers or colours."""
 
+    wanted = 'colour'                                        # or what `bake_surface` asks for: 'normal', 'light', 'relief'
+
     def __init__(self, name):
+        self.kind, self.seen = name[1:], {}
         self.m = bpy.data.materials.new(name)
         self.m.use_nodes = True
         self.t = self.m.node_tree
@@ -107,13 +119,42 @@ class Nodes:
         n.inputs['Distance'].default_value = mm / 1000
         return n.outputs['AO']
 
+    def note(self, **seen):
+        """For `bake_surface`, 0 to 1 each: `bare` steel, `primer`, `dull` dirt, white`wash`, `snow`; and `relief`, in millimetres."""
+        for k, v in seen.items():
+            self.seen.setdefault(k, []).append(v)
+
+    def surface(self):
+        """What `wanted` asks for, as a colour: the normal with rounded edges; the highlight; gloss and relief."""
+        join = self.node('ShaderNodeCombineXYZ')
+        if self.wanted == 'normal':
+            n = self.node('ShaderNodeBevel', samples=16)
+            n.inputs['Radius'].default_value = ROUNDED / 1000
+            return self.vector('ADD', self.vector('SCALE', n.outputs[0], scale=.5), (.5, .5, .5))
+        if self.wanted == 'relief':
+            self.put(join.inputs[0], self.add(.5, self.mul(self.add(0.0, *self.seen.get('relief', ())), 1 / DEEP)))
+            return join.outputs[0]
+        most = lambda k: self.op('MINIMUM', self.add(0.0, *self.seen.get(k, ())), 1.0)       # noqa: E731
+        light, gloss = SURFACE.get(self.kind, PAINTED)
+        for k, (to, sharp), share in (('primer', (.08, .14), 1.0), ('bare', BARE, 1.0), ('dull', (.03, .08), .75), ('wash', (.05, .10), 1.0), ('snow', (.09, .16), 1.0)):
+            m = self.mul(most(k), share)
+            light, gloss = (self.add(self.mul(v, self.less(m)), self.mul(m, w)) for v, w in ((light, to), (gloss, sharp)))
+        light = self.mul(light, self.add(.25, self.mul(self.op('POWER', self.open(120), 1.25), .75)))
+        self.put(join.inputs[0], light)
+        self.put(join.inputs[1], gloss)
+        self.put(join.inputs[2], 1.0 if self.kind in TINT else 0.0)
+        return join.outputs[0]
+
     def finish(self, image, colour, shine=.10, dark=.30):
         """Shade in the gaps, light from above, a dull shine on what looks up."""
-        shade = self.add(dark, self.mul(self.op('POWER', self.open(260), 1.25), 1.0 - dark))
-        light = self.add(.86, self.mul(self.nz, .13), self.mul(self.step(self.nz, .1, .8), shine))
         out, glow = self.node('ShaderNodeOutputMaterial'), self.node('ShaderNodeEmission')
-        self.put(glow.inputs[0], colour)
-        self.put(glow.inputs[1], self.mul(shade, light))
+        if self.wanted == 'colour':
+            shade = self.add(dark, self.mul(self.op('POWER', self.open(260), 1.25), 1.0 - dark))
+            light = self.add(.86, self.mul(self.nz, .13), self.mul(self.step(self.nz, .1, .8), shine))
+            self.put(glow.inputs[0], colour)
+            self.put(glow.inputs[1], self.mul(shade, light))
+        else:
+            self.put(glow.inputs[0], self.surface())
         self.t.links.new(glow.outputs[0], out.inputs[0])
         self.t.nodes.active = self.node('ShaderNodeTexImage', image=image)
         return self.m
@@ -132,18 +173,28 @@ def paint(image, name, dark, light, bare=(.225, .215, .195), primer=(.085, .050,
     chips = g.mul(g.step(g.noise(.055, 3, .62, 41), .80, .86), g.step(g.noise(.006, 2, .5, 43), .48, .70))
     worn = g.most(g.step(rubbed, .47, .60), chips)
     colour = g.mix(g.mul(worn, .85), colour, g.mix(g.step(fine, .35, .65), primer, tuple(.45 * v for v in bare)))
-    colour = g.mix(g.mul(g.step(rubbed, .60, .74), .85), colour, g.mix(fine, tuple(.7 * v for v in bare), bare))
+    steel_ = g.mul(g.step(rubbed, .60, .74), .85)
+    colour = g.mix(steel_, colour, g.mix(fine, tuple(.7 * v for v in bare), bare))
+    if g.wanted != 'colour':                                 # chips go through the paint; sheets and castings are never quite flat
+        g.note(primer=worn, bare=steel_, relief=g.add(g.mul(chips, -.22), g.mul(mid, .45), g.mul(fine, .05)))
     upright = g.step(g.op('ABSOLUTE', g.nz), .75, .35)
     streaks = g.mul(g.step(g.noise((.045, .045, .0028), 3, .6, 53), .58, .86), g.step(g.noise(.006, 2, .5, 57), .40, .65), upright)
     colour = g.mix(g.mul(streaks, .42), colour, (.040, .028, .018))
     pale = g.mul(g.step(g.noise((.06, .06, .0035), 3, .6, 71), .66, .9), g.step(g.noise(.005, 2, .5, 73), .45, .7), upright)
     colour = g.mix(g.mul(pale, .22), colour, DUST)
-    colour = g.mix(g.mul(g.step(g.nz, .35, .95), g.step(g.add(mid, g.mul(big, .6)), .55, 1.35), .42), colour, DUST)
-    colour = g.mix(g.mul(g.step(g.add(corner, g.about(mid, .5)), .34, .85), .68), colour, GRIME)
+    dust = g.mul(g.step(g.nz, .35, .95), g.step(g.add(mid, g.mul(big, .6)), .55, 1.35), .42)
+    colour = g.mix(dust, colour, DUST)
+    grime = g.mul(g.step(g.add(corner, g.about(mid, .5)), .34, .85), .68)
+    colour = g.mix(grime, colour, GRIME)
+    g.note(dull=dust)
+    g.note(dull=grime)
     if soot:                                                 # what the brake's blast leaves
-        colour = g.mix(g.mul(g.step(g.add(g.x, g.mul(mid, 60)), *soot), .62), colour, (.017, .015, .013))
+        black = g.mul(g.step(g.add(g.x, g.mul(mid, 60)), *soot), .62)
+        colour = g.mix(black, colour, (.017, .015, .013))
+        g.note(dull=black)
     if mud:
         low = g.step(g.add(g.z, g.mul(mid, 210), g.mul(fine, 60)), *mud)
+        g.note(dull=low)
         colour = g.mix(g.mul(low, .72), colour, g.mix(fine, tuple(.6 * v for v in MUD), tuple(1.25 * v for v in MUD)))
     if cover:
         colour = cover(g, colour, edge, corner)
@@ -155,8 +206,12 @@ def steel(image, name, dark, light, oil, shine=.16):
     mid, fine = g.noise(.03, 4, off=7), g.noise(.2, 3, .6, off=3)
     edge, corner = g.less(g.open(5, inside=True)), g.less(g.open(26))
     colour = g.mix(g.add(g.mul(mid, .6), g.mul(fine, .4)), dark, light)
-    colour = g.mix(g.mul(g.step(edge, .15, .5), .6), colour, tuple(min(1, 1.9 * v) for v in light))
-    colour = g.mix(g.mul(g.step(g.add(corner, g.about(mid, .7)), .25, .75), .75), colour, oil)
+    rubbed, dirt = g.mul(g.step(edge, .15, .5), .6), g.mul(g.step(g.add(corner, g.about(mid, .7)), .25, .75), .75)
+    colour = g.mix(rubbed, colour, tuple(min(1, 1.9 * v) for v in light))
+    colour = g.mix(dirt, colour, oil)
+    g.note(dull=dirt)
+    if g.kind in ('GunSteel', 'BareSteel', 'Rails', 'DarkSteel'):
+        g.note(bare=rubbed)
     return g.finish(image, colour, shine)
 
 
@@ -165,7 +220,9 @@ def rubber(image, name, cover=None):
     mid, fine = g.noise(.02, 4, off=7), g.noise(.12, 3, .6, off=3)
     corner = g.less(g.open(16))
     colour = g.mix(g.add(g.mul(mid, .6), g.mul(fine, .4)), (.017, .0165, .0155), (.036, .034, .031))
-    colour = g.mix(g.mul(g.step(g.add(corner, g.about(mid, .8)), .15, .7), .65), colour, tuple(.75 * v for v in MUD))
+    dirt = g.mul(g.step(g.add(corner, g.about(mid, .8)), .15, .7), .65)
+    colour = g.mix(dirt, colour, tuple(.75 * v for v in MUD))
+    g.note(dull=dirt)
     colour = g.mix(g.mul(g.step(g.add(mid, g.mul(fine, .4)), .72, 1.1), .5), colour, MUD)
     if cover:
         colour = cover(g, colour, g.less(g.open(3.8, inside=True)), corner)
@@ -249,6 +306,9 @@ def bake(objects, size, samples=16, make=None):
     px = np.empty(size * size * 4, 'f4')
     image.pixels.foreach_get(px)
     px = px.reshape(size, size, 4)[..., :3].astype(float)
+    if Nodes.wanted != 'colour':
+        bpy.data.images.remove(image)
+        return px
     used = px[..., 0] > -.5
     px = np.where(px <= .0031308, px * 12.92, 1.055 * np.maximum(px, 1e-8) ** (1 / 2.4) - .055)
     px[~used] = 0
@@ -265,3 +325,29 @@ def bake(objects, size, samples=16, make=None):
     print('paint %d: %.0f%% used, mean %s' % (size, 100 * used.mean(), (mean * 255).round()), flush=True)
     bpy.data.images.remove(image)
     return px
+
+
+def bake_surface(objects, size, make=None, relief=True):
+    """What the picture's materials say about the surface, on the same layout: `light` (size x size x 3) and `gloss` for the specular map, 0 to 1; with `relief`
+    also `normal`, the direction of the surface with its sharp edges rounded, and `height`, in metres; and `used`, the texels that a face has."""
+    own, out = [[s.material for s in o.material_slots] for o in objects], {}
+    try:
+        for wanted, samples in (('light', 16), ('normal', 64), ('relief', 4))[:3 if relief else 1]:
+            for o, materials in zip(objects, own):
+                for s, m in zip(o.material_slots, materials):
+                    s.material = m
+            Nodes.wanted = wanted
+            out[wanted] = bake(objects, size, samples, make)
+    finally:
+        Nodes.wanted = 'colour'
+        for o, materials in zip(objects, own):
+            for s, m in zip(o.material_slots, materials):
+                s.material = m
+    q = out['light']
+    used = q[..., 0] > -.5
+    light = np.where(q[..., 2:] > .5, TINT['Brass'], 1.0) * q[..., :1]
+    made = {'used': used, 'light': np.clip(light, 0, 1) * used[..., None], 'gloss': np.clip(q[..., 1], 0, 1) * used}
+    if relief:
+        made['normal'] = (out['normal'] * 2 - 1) * used[..., None]
+        made['height'] = (out['relief'][..., 0] - .5) * DEEP / 1000 * used
+    return made

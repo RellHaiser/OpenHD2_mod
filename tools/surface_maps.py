@@ -178,10 +178,10 @@ def write_dds(path, kind, levels):
             f.write(data.tobytes())
 
 
-def save(path, bent, colour, gloss):
+def save(path, bent, colour, gloss, smaller=0):
     """PATH_normal.dds and PATH_specular.dds. `bent`: x and y, or None for a texture that gets no normal map; `colour`: 0 to 1, three
     channels; `gloss`: 0 to 1. Where a smaller copy's texel takes in normals that point apart, its highlight is broader and as much
-    weaker: far bumps would glitter otherwise."""
+    weaker: far bumps would glitter otherwise. `smaller`: how many times the specular map is half as large as the arrays."""
     size = gloss.shape[0]
     assert size & (size - 1) == 0 and gloss.shape == (size, size)
     bent = np.zeros((size, size, 2), 'f4') if bent is None else bent
@@ -205,7 +205,7 @@ def save(path, bent, colour, gloss):
         n, c, g = halved(n), halved(c), halved(g)
     if has_normal:
         write_dds(path + '_normal.dds', b'ATI2', normals)
-    write_dds(path + '_specular.dds', b'DXT5', speculars)
+    write_dds(path + '_specular.dds', b'DXT5', speculars[smaller:])
 
 
 def refused(data):

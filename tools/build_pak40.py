@@ -4,11 +4,12 @@
     la_Pak40_f00_00.5DS   a shot: the barrel runs back in its cradle and out again, the breech opens and throws the case out
     Cla_Pak40             the wreck
 
-    blender -b --factory-startup -P tools/build_pak40.py -- --glb DIR --game DIR --out DIR [--size N] [--stage paint,gun]
+    blender -b --factory-startup -P tools/build_pak40.py -- --glb DIR --game DIR --out DIR [--size N] [--stage paint,gun] [--maps]
 
 --glb   holds PaK40_0.glb, PaK40_1.glb, PaK40_2.glb, PaK40_3.glb: levels of detail from tools/pak40_source.py and Sculta
 --game  the stock la_Pak40.4ds, la_Pak40_f00_00.5DS and .4ds, Cla_Pak40.4ds (SabreSquadron.dta)
 --out   gets Models/, Maps/la_pak40n*.bmp, and the painted levels as paint_*.blend, which the stage "gun" reads
+--maps  also writes the pictures' normal and specular maps for OpenHD2 (the far levels': the specular map only; the wreck's: none)
 
 The sources stand on the ground, x ahead from the axle, y to the left, millimetres, the gun level. The game's frames:
 
@@ -40,6 +41,7 @@ import build_mg34 as b           # noqa: E402
 import hd2_4ds as h              # noqa: E402
 import hd2_5ds as h5             # noqa: E402
 import pak40_paint as paint      # noqa: E402
+import surface_maps              # noqa: E402
 
 AXLE = -0.289                                # where the stock gun's axle stands, ahead of the model's origin
 TRUNNION = (-0.310, 0.930)                   # source x, z
@@ -64,6 +66,7 @@ def options():
     p.add_argument('--out', required=True)
     p.add_argument('--size', type=int, default=0, help='all textures this large, for a quick look')
     p.add_argument('--stage', default='paint,gun')
+    p.add_argument('--maps', action='store_true', help='with the stage paint: also the normal and specular maps for OpenHD2')
     p.add_argument('--levels', default='0,1,2,3,4')
     p.add_argument('--pages', default='0,1,2,3', help='of level 0: each can be painted by a run of its own, side by side')
     a = p.parse_args(sys.argv[sys.argv.index('--') + 1:])
@@ -192,6 +195,25 @@ def lay_out(o, margin, shape):
     bpy.ops.object.mode_set(mode='OBJECT')
 
 
+def surface(o, size, path, make=None, relief=True, plain=()):
+    """PATH_normal.dds and PATH_specular.dds of a page, by its picture's own materials; without `relief` the specular map alone. That one is half as large: what
+    it shows is soft. `plain`: boxes of the layout, two corners (u, v) each, with one colour for things without a layout of their own. A relief there would tilt all of them."""
+    q = paint.bake_surface([o], size, make, relief)
+    used, bent, how = q['used'], None, 'no normal map'
+    every = b.bled(np.concatenate((q['light'], q['gloss'][..., None]), 2), used, 12)
+    if relief:
+        height = b.bled(q['height'][..., None], used, 4)[..., 0]            # (a step at a piece's end would be a slope)
+        bent = surface_maps.bend(o, q['normal'], height) * used[..., None]
+        for lo, hi in plain:
+            (u0, v0), (u1, v1) = np.maximum(np.floor(np.array(lo) * size).astype(int) - 3, 0), np.ceil(np.array(hi) * size).astype(int) + 3
+            bent[v0:v1, u0:u1] = 0
+        how = 'bent %.0f%% of the texels by more than 5 degrees' % (100 * (np.hypot(*bent[used].T) > .087).mean())
+        bent = b.bled(bent, used, 12)
+    surface_maps.save(path, bent, every[..., :3], every[..., 3], 1 if relief else 0)
+    print('%s: highlight %.2f (p95 %.2f), gloss %.2f, %s' % (os.path.basename(path), q['light'][used].mean(), np.percentile(q['light'][used].mean(1), 95),
+                                                             q['gloss'][used].mean(), how), flush=True)
+
+
 def paint_level(a, number):
     """One level as a file of its own: an object for each frame and page, laid out and painted."""
     start = time.time()
@@ -223,7 +245,12 @@ def paint_level(a, number):
         print('  laid out %.0f s' % (time.time() - start), flush=True)
         name = 'la_pak40n%s.bmp' % ('%d' % (k + 1) if number == 0 else 'abcd'[number - 1])
         o['texture'] = name
+        own = [s.material for s in o.material_slots]
         b.save_bmp(paint.bake([o], size), os.path.join(a.out, 'Maps', name))
+        if a.maps:
+            for s, n in zip(o.material_slots, own):
+                s.material = n
+            surface(o, size, os.path.join(a.out, 'Maps', name[:-4]), relief=number == 0)
         print('  painted %.0f s' % (time.time() - start), flush=True)
         done.append(o)
     for o in list(bpy.data.objects):

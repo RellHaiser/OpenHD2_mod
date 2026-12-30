@@ -14,6 +14,10 @@ Models/cla_flak4x38*.4ds      the wrecks: burnt out. The game had none
 Models/sla_flak4x38*.6ds      what throws the shadow
 Maps/la_flak4x38*, cla_flak4x38*   the paint: d sand yellow, e grey, w snow
 Maps/la_flak38r, ro           the lines on the sight's glass and how solid they are, the same files as the Flak 38's
+Maps/la_flak4x38*_normal.dds, *_specular.dds
+                              relief and shine for OpenHD2, with its option "Normal and specular maps" (off by default) and the SDL_GPU or OpenGL renderer;
+                              the far levels have the specular map only, the wrecks none. Nothing else needs them (82 MB). Sand and grey have the
+                              same files under two names, as the game goes by the picture's name
 Test_Range                    a Tutorial with the three on their feet and a wreck in the yard ahead of the start, its scripts off and the range's doors open. For
                               testing only
 
@@ -27,4 +31,4 @@ Not as the real gun: the sight's arm stays level for others when the guns are ra
 them. The gunner does the loaders' work too. On the submarine there is no room for the three feet, so the gun stands on a plain socket there.
 
 To go back to the game's gun, delete these files: it is in models.dta.
-Built by tools/build_flakvierling.py from source_models/Flakvierling_0 to 3.
+Built by tools/build_flakvierling.py (the relief and shine with --maps) from source_models/Flakvierling_0 to 3.

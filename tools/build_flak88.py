@@ -6,11 +6,12 @@
     cla_flak88D and so on                 the wrecks
     sla_flak88D.6ds and so on             the shapes that throw the shadow
 
-    blender -b --factory-startup -P tools/build_flak88.py -- --glb DIR --game DIR --out DIR [--size N] [--stage paint,gun] [--coats d,e,w,y]
+    blender -b --factory-startup -P tools/build_flak88.py -- --glb DIR --game DIR --out DIR [--size N] [--stage paint,gun] [--coats d,e,w,y] [--maps]
 
 --glb   holds Flak88_0.glb to Flak88_3.glb: levels of detail from tools/flak88_source.py and Sculta
 --game  the stock la_flak88.4ds (SabreSquadron.dta) and la_flak.4ds (models.dta), whose dummies and whose sight's material the new gun is made after
 --out   gets Models/, Maps/la_flak88n*.bmp, and the painted levels as paint_*.blend, which the stage "gun" reads
+--maps  also writes the pictures' normal and specular maps for OpenHD2 (the far levels': the specular map only; the wrecks': none)
 
 The frames of the gun to fire:
 

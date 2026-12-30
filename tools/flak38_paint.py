@@ -36,8 +36,12 @@ def floor(image, name, dark, light, cover=None):
     cell = lambda a: g.op('ABSOLUTE', g.op('SUBTRACT', g.op('FRACT', g.add(a, 400.0)), .5))      # noqa: E731
     knob = g.mul(g.step(g.op('MAXIMUM', cell(u), cell(v)), .37, .27), g.step(g.nz, .6, .9))
     colour = g.mix(g.add(g.mul(mid, .6), g.mul(fine, .4)), tuple(.55 * c for c in dark), tuple(.62 * c for c in light))
-    colour = g.mix(g.mul(knob, .85), colour, g.mix(g.step(g.add(mid, g.about(fine, .5)), .42, .70), light, (.21, .20, .18)))
-    colour = g.mix(g.mul(g.step(g.add(mid, g.mul(corner, .7)), .50, .95), .60), colour, p.MUD)
+    trodden = g.step(g.add(mid, g.about(fine, .5)), .42, .70)
+    colour = g.mix(g.mul(knob, .85), colour, g.mix(trodden, light, (.21, .20, .18)))
+    dirt = g.mul(g.step(g.add(mid, g.mul(corner, .7)), .50, .95), .60)
+    colour = g.mix(dirt, colour, p.MUD)
+    if g.wanted != 'colour':
+        g.note(bare=g.mul(knob, trodden, .6), dull=dirt, relief=g.mul(knob, .9))
     if cover:
         colour = cover(g, colour, 0.0, corner)
     return g.finish(image, colour, .08)
