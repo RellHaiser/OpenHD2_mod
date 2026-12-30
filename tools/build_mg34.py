@@ -480,22 +480,9 @@ PAINT = None                                 # tells dull paint from the source'
 
 def shine(base, rough, steel, covered, masks):
     """The specular map of texels painted by surf.metal: colour (0 to 1) and gloss (0 to 1). Dark, as the picture has a highlight of its own."""
-    m = masks
     if PAINT:
         steel = steel & ~PAINT(base)
-    bright = base.mean(1)
-    bare = surf.ss(85, 150, bright) * steel              # the source's own bare steel or brass, the rest is blued
-    light = np.where(steel, 0.32 + 0.24 * bare, 0.13)
-    light = light * (0.80 + 0.40 * m['macro']) + 0.07 * m['rubbed']
-    light += (0.62 - light) * 0.80 * m['worn']
-    light += (0.45 - light) * 0.45 * m['scratched']
-    light *= (1 - 0.55 * m['rusty']) * (1 - 0.65 * m['dirty']) * np.clip(covered, 0, 1) ** 0.8
-    # Bare metal colours its highlight (brass), blued steel and paint do not.
-    tint = base / np.maximum(base.max(1), 1)[:, None]
-    tint = 1 + (tint - 1) * (0.75 * bare * (1 - m['worn']))[:, None]
-    uneven = 0.5 * m['macro'] + 0.3 * m['brush'] + 0.2 * m['grit'] - 0.5
-    r = rough + 0.22 * uneven * np.where(steel, 1, 0.5) + 0.20 * m['dirty'] + 0.15 * m['rusty'] - 0.10 * m['worn']
-    return light[:, None] * tint, np.clip(-0.4 * np.log2(np.clip(r, 0.16, 1)), 0, 1)      # the guide's gloss for a roughness
+    return surface_maps.shine(base, rough, steel, covered, masks)
 
 
 def save_maps(low, baked, kept, path, halved=False):

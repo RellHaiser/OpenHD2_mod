@@ -422,16 +422,28 @@ def paint(p, n, ids, names, AO, edge, noise):
     rd = is_("barrel", "leg", "bipod", "tube", "cap", "front", "hider"); d = np.where(rd & (np.abs(n[:, 2]) < .25), np.maximum(d, .0011), d)
     if fpv: d = np.where(is_("fins"), np.where(np.hypot(x, y - AX) > 15.7, .0004, .003), d)
     metal = ~(wood | rnd | dark | wrap)
-    c[metal] = SF.metal(c[metal], p[metal], n[metal], AO[metal], d[metal], noise, np.ones(int(metal.sum()), bool), sheen=1.15, nicks=.5, wear=.62, halo=.6)
+    S = globals().get("SHOWN"); kept = None if S is None else {}                   # for the normal and the specular map (tools/hand_maps.py)
+
+    def deep(on, mm):
+        """So far below the surface there, in millimetres."""
+        if S is not None: S["height"][on] -= np.asarray(mm) * 1e-3
+    blank = c[metal]
+    c[metal] = SF.metal(blank.copy(), p[metal], n[metal], AO[metal], d[metal], noise, np.ones(int(metal.sum()), bool), sheen=1.15, nicks=.5, wear=.62, halo=.6, keep=kept)
+    if S is not None:
+        import surface_maps as SM
+        kept["worn"] = kept["worn"] * .62; rough = np.full(len(p), .42)
+        for q, v in {"slide": .34, "handle": .36, "trigger": .36, "pin": .36, "mpin": .36, "mag": .46, "leg": .48, "hider": .58, "fins": .50, "jacket": .50, "jin": .60, "foot": .54}.items(): rough[is_(q)] = v
+        S["light"][metal], S["gloss"][metal] = SM.shine(blank, rough[metal], np.ones(len(blank), bool), AO[metal], kept)
+        deep(metal, kept["scratched"] * .03)
     if fpv:
         # fine cross grooves on the cover's top against glare, crossing lines on the slide, dots on the thumb lever
-        q = is_("cover") & (n[:, 1] > .9) & (y > AX + 44.8) & (np.abs(x) < WC - 6) & (z > Z(293)) & (z < Z(374)); w = np.abs((z[q] / 1.7) % 1 - .5) * 2; k = np.clip((noise(p[q], 60, 21) - .22) * 3, 0, 1); c[q] *= (1 - .34 * k * (w > .52))[:, None]
-        q = is_("slide") & (n[:, 0] > .8) & (z < HZ - 13); a, b = (z[q] + y[q] * 1.6) / 2.3 % 1, (z[q] - y[q] * 1.6) / 2.3 % 1; c[q] += (22 * ((a < .24) | (b < .24)))[:, None]
-        q = is_("latch") & (y < MY - 7) & (z < M0 - 2); a, b = (x[q] / 1.5) % 1, ((y[q] + z[q] * .4) / 1.5) % 1; c[q] *= (1 - .4 * ((a < .4) & (b < .4)))[:, None]
+        q = is_("cover") & (n[:, 1] > .9) & (y > AX + 44.8) & (np.abs(x) < WC - 6) & (z > Z(293)) & (z < Z(374)); w = np.abs((z[q] / 1.7) % 1 - .5) * 2; k = np.clip((noise(p[q], 60, 21) - .22) * 3, 0, 1); c[q] *= (1 - .34 * k * (w > .52))[:, None]; deep(q, .14 * k * SF.ss(.40, .64, w))
+        q = is_("slide") & (n[:, 0] > .8) & (z < HZ - 13); a, b = (z[q] + y[q] * 1.6) / 2.3 % 1, (z[q] - y[q] * 1.6) / 2.3 % 1; c[q] += (22 * ((a < .24) | (b < .24)))[:, None]; deep(q, .16 * np.maximum(*(SF.ss(.20, .0, np.abs(t - .12)) for t in (a, b))))
+        q = is_("latch") & (y < MY - 7) & (z < M0 - 2); a, b = (x[q] / 1.5) % 1, ((y[q] + z[q] * .4) / 1.5) % 1; c[q] *= (1 - .4 * ((a < .4) & (b < .4)))[:, None]; deep(q, .16 * SF.ss(.30, .10, np.hypot(a - .2, b - .2)))
 
         def mark(s, U_, V, ratio, where, k_=.7, col=(150, 150, 146)):
             i = where & (U_ > 0) & (U_ < 1) & (V > 0) & (V < 1)
-            if i.any(): t = SF.stamp(s, U_[i], V[i], ratio) * k_ * np.clip(.5 + .8 * noise(p[i], 300, 60), 0, 1); c[i] = mix(c[i], np.array(col, float) * np.ones((int(i.sum()), 1)) * (.45 + .55 * AO[i])[:, None], t)
+            if i.any(): t = SF.stamp(s, U_[i], V[i], ratio) * k_ * np.clip(.5 + .8 * noise(p[i], 300, 60), 0, 1); c[i] = mix(c[i], np.array(col, float) * np.ones((int(i.sum()), 1)) * (.45 + .55 * AO[i])[:, None], t); deep(i, .12 * t)
         mark("52", (z - HZ + 3) / 7, (AX - 9 - y) / 5.6, 1.25, is_("handle") & (n[:, 0] > .7), .8)
         mark("BREDA", (Z(330) - z) / 34, (AX + 40 - y) / 6.4, 5.3, is_("cover") & (n[:, 0] < -.7), .6)
         q = is_("hider") & ((x * n[:, 0] + (y - AX) * n[:, 1]) < 0) & (z > Z(561)); c[q] *= .5
@@ -440,21 +452,28 @@ def paint(p, n, ids, names, AO, edge, noise):
     # cartridges: brass, the bullet jacketed in cupro-nickel
     if rnd.any():
         k = rnd; b = np.where((z[k] > M0 + 1.6 + 52.6)[:, None], np.array([128.0, 124.0, 114.0]), np.array([146.0, 116.0, 62.0])); c[k] = b * (.78 + .34 * noise(p[k], 130, 3))[:, None] * (.40 + .60 * AO[k])[:, None] + (SF._studio_spec(n[k], np.full(int(k.sum()), .3)) * 62 * AO[k])[:, None]
+        if S is not None: S["light"][k] = b / b.max(1)[:, None] * (.52 * (.75 + .4 * noise(p[k], 130, 3)) * AO[k] ** .8)[:, None]; S["gloss"][k] = SM.gloss_of(.36 + .16 * (noise(p[k], 210, 4) - .5))
         if not fpv:                                                            # carried: one sheet under the magazine's window stands for the upper row
             t = np.abs((x[k] - FIRST - PITCH / 2 + PITCH / 2) % PITCH - PITCH / 2) / (PITCH / 2); c[k] *= np.where(t < .92, .92 * np.sqrt(np.clip(1 - .85 * t * t, 0, 1)), .22)[:, None]
     # cord round the carrying handle, dark with grease
     if wrap.any():
         k = wrap; g = noise(p[k] * (1, 1, 1), 900, 5) * .5 + noise(p[k], 260, 6) * .5; c[k] = np.array((74.0, 60.0, 44.0)) * (.55 + .75 * g)[:, None] * (.45 + .55 * AO[k])[:, None]
+        if S is not None: S["light"][k] = (.09 * AO[k])[:, None]; S["gloss"][k] = SM.gloss_of(.72); deep(k, .22 * (1 - g))
     for w_, tone, grain, sc in ((is_("wood_butt") & ~neck, (.96, .60, .44), 0, 17), (is_("wood_grip"), (.92, .56, .42), 1, 17)):
         if w_.any():
             P, Q, a, e = p[w_], n[w_], AO[w_], d[w_]; P2, Q2 = (P[:, [0, 2, 1]], Q[:, [0, 2, 1]]) if grain else (P, Q)
             B = P2 + np.stack([noise(P2, 24, 60 + i) - .5 for i in range(3)], -1) * (.016, .016, .05)
             s = SF.walnut(B, Q2, a, e, noise, (0, .22, .97), (0, .10), sc, .9) * tone
+            told, cut = None if S is None else {}, 0.0
             if grain:                                                          # grooves across the grip's sides, down to the rear, not at its rims
                 zz, yy = z[w_], y[w_]; f = np.array([(float(GF(v)), float(GR(v))) for v in np.linspace(100, 143, 44)]); r_ = np.array([A((196, v))[1] for v in np.linspace(100, 143, 44)])[::-1]
                 F_, R_ = np.interp(yy, r_, f[::-1, 0]), np.interp(yy, r_, f[::-1, 1]); side_ = (np.abs(Q[:, 0]) > .55) & (zz < F_ - 4.5) & (zz > R_ + 4.5) & (yy > r_[0] + 6) & (yy < r_[-1] - 8)
-                g = ((zz * .45 + yy * .9) / 2.1) % 1; s *= np.where(side_ & (g < .36), .5 if fpv else .72, 1.0)[:, None]
-            c[w_] = np.clip(WD.worn(s, "zb26", not fpv, GAIN[not fpv], P, Q, a, e, noise, 40, steel=p[metal][::9], hands=np.zeros(len(P)) + .25, used=.7), 0, 235)
+                g = ((zz * .45 + yy * .9) / 2.1) % 1; s *= np.where(side_ & (g < .36), .5 if fpv else .72, 1.0)[:, None]; cut = .32 * side_ * SF.ss(.24, .04, np.abs(g - .18))
+            c[w_] = np.clip(WD.worn(s, "zb26", not fpv, GAIN[not fpv], P, Q, a, e, noise, 40, steel=p[metal][::9], hands=np.zeros(len(P)) + .25, used=.7, keep=told), 0, 235)
+            if S is not None:                                                  # oiled: dull where it is dirty or worn through; pores along the grain, dents and scratches
+                pore = SF.ss(.62, .80, noise(P2 * (1, 1, .05), 1500, 47))
+                S["light"][w_] = (.14 * (.75 + .5 * told["cloud"]) * (1 - .45 * told["dirty"]) * (1 - .5 * told["bare"]) * (1 - .5 * pore) * a ** .8)[:, None]
+                S["gloss"][w_] = SM.gloss_of(.50 + .18 * (told["cloud"] - .5) + .14 * told["bare"] + .10 * told["dirty"]); deep(w_, cut + .02 * pore + .05 * told["scratched"] + .10 * told["dented"])
     c[dark] = (12, 12, 13)
     return np.clip(c, 0, 255)
 

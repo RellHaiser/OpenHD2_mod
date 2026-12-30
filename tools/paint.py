@@ -5,7 +5,11 @@ produced by `tools/bake.py`, bleeds colours 10 px across UV seams, downsamples 2
 uncompressed 24-bit BMP.
 
 Usage:
-    python tools/paint.py <gun.py> <maps.npz> <out.bmp>
+    python tools/paint.py <gun.py> <maps.npz> <out.bmp> [--maps <shown.npz>]
+
+`--maps` also writes what `tools/hand_maps.py` makes the normal and the specular map from. The script's `paint` tells it in `SHOWN`
+(None without --maps), three arrays for the same points: `SHOWN["light"]` the highlight's colour, `["gloss"]`, both 0 to 1, and
+`["height"]` the relief in metres. guns/breda30/breda30.py does.
 """
 import math
 import os
@@ -58,7 +62,7 @@ def noise(p, s, seed=0):
 
 def main():
     if len(sys.argv) < 4:
-        sys.exit("Usage: python tools/paint.py <gun.py> <maps.npz> <out.bmp>")
+        sys.exit("Usage: python tools/paint.py <gun.py> <maps.npz> <out.bmp> [--maps <shown.npz>]")
     gun_py, maps_npz, out_bmp = sys.argv[1:4]
     gun_py = os.path.abspath(gun_py)
     z = np.load(maps_npz)
@@ -69,6 +73,10 @@ def main():
         NS[k] = lambda *q, **w: None
     with open(gun_py, encoding="utf-8") as fp:
         exec(compile(fp.read(), gun_py, "exec"), NS)
+
+    shown = sys.argv[sys.argv.index("--maps") + 1] if "--maps" in sys.argv else None
+    points = len(z["ids"])
+    NS["SHOWN"] = dict(light=np.zeros((points, 3), "f4"), gloss=np.zeros(points, "f4"), height=np.zeros(points, "f4")) if shown else None
 
     m = z["mask"].copy()
     col = np.zeros((*m.shape, 3))
@@ -81,6 +89,19 @@ def main():
         z["edge"].astype(float),
         noise,
     )
+
+    if shown:
+        if not NS["SHOWN"]["light"].any():
+            sys.exit("%s: its paint() tells nothing in SHOWN" % gun_py)
+        half = m.shape[0] // 2
+        share = m.reshape(half, 2, half, 2).mean((1, 3))
+        less = {}
+        for key, a in NS["SHOWN"].items():
+            full = np.zeros((*m.shape, *a.shape[1:]), "f4")
+            full[m] = a
+            full = full.reshape(half, 2, half, 2, *a.shape[1:]).mean((1, 3))
+            less[key] = full / np.maximum(share, .25).reshape(half, half, *[1] * (a.ndim - 1))
+        np.savez(shown, used=share > 0, **less)
 
     # `GAIN = (first person, carried)` in the gun file brings the whole texture into the guide's brightness range
     if "GAIN" in NS:

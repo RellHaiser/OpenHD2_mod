@@ -708,7 +708,7 @@ donor's.
 ### Normal and specular maps
 
 OpenHD2 lights a texture for each pixel with two more files beside it, when the player has switched on "Normal and specular maps" (`[Render] SurfaceMaps`, with the OpenGL or SDL_GPU renderer).
-The original game never looks at them. `mods/MG34`, `mods/MG34_Lafette`, `mods/MG34_Ground`, `mods/MG42`, `mods/M1919`, `mods/M2HB`, `mods/Flak36`, `mods/Flak38`, `mods/Flakvierling38`, `mods/PaK40`, `mods/leFH18_40`, `mods/PT_Boat_Gun`, `mods/BredaM37`, `mods/Type92` and `mods/TKvz37` have them, tried in the game (December 2026).
+The original game never looks at them. `mods/MG34`, `mods/MG34_Lafette`, `mods/MG34_Ground`, `mods/MG42`, `mods/M1919`, `mods/M2HB`, `mods/Flak36`, `mods/Flak38`, `mods/Flakvierling38`, `mods/PaK40`, `mods/leFH18_40`, `mods/PT_Boat_Gun`, `mods/BredaM37`, `mods/Type92`, `mods/TKvz37` and `mods/Breda30` have them, tried in the game (December 2026).
 
 | The picture | Its normal map | Its specular map |
 |---|---|---|
@@ -746,6 +746,9 @@ The scripts:
   - **Bolts coloured from one patch** (`tiny` in `build_flak38.py`) need the normal map flat there (`plain` in `build_pak40.surface`), or all of them tilt.
   - **Maps for a finished gun** need the old layout. Painted again, the Flak 36 had the same to the last digit: compare the texture's places of the new `paint_*.blend` with those in the model before putting them together. The TK vz. 37 had not: its
     points came in another order, and the pieces were packed anew. So keep the `paint_*.blend` of a gun until it has its maps: they were baked on the old meshes.
+- **A gun from `bake.py` and `paint.py`** gets them in two steps, beside the same picture: `paint.py ... --maps SHOWN.npz`, then `hand_maps.py` in Blender with the gun's first file from `bake.py`
+  ([the lines](../tools/README.md#the-guns-scripts)). The gun's `paint` has to say what it paints, in `SHOWN`: highlight, gloss, and how deep its grooves, stamps and scratches are. So far only `guns/breda30/breda30.py` does.
+  `surface_maps.shine` gives the steel from what `surf.metal` keeps, `keep` of `surf.used_wood` the wood. Edges are 1 mm round. A gun's `work` folder is needed as it was: its layout is packed anew by every bake.
 - **Paint is dull, but not every source says so.** The Brownings' ORM calls their olive drab metal, and it shone like bare steel. `build_mg34.PAINT` tells it by its colour (`drab` in `build_m1919.py`).
 - **A picture in another paint needs maps of its own name,** even on the same layout. The Brownings' mounts on the SAS Jeep have copies of the olive drab ones' (`save_sand` in `build_m1919.py`): both paints are as dull.
   The burnt pictures of the wrecks have none, soot and rust do not shine.
