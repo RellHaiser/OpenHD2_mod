@@ -15,7 +15,7 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`Type92`](Type92) | New models for the game's Japanese Type 92 (its "Type 97"), on the tripod and in the bunkers of Burma | 30 |
 | [`TKvz37`](TKvz37) | A new model for the Czechoslovak TK vz. 37 in the bunkers of Czech 6, with its telescope or with iron sights | 40 |
 | [`US_Jeep`](US_Jeep) | New model for the game's US Jeep without a gun, and its wreck | |
-| [`Citroen_11`](Citroen_11) | New model for the game's Citroën 11 (Traction Avant), as built before the war, and its wreck | |
+| [`Citroen_11`](Citroen_11) | New model for the game's Citroën 11 (Traction Avant), as built before the war, its wreck and a shadow | |
 | [`SdKfz_222`](SdKfz_222) | Light armoured car Sd.Kfz. 222 with a 2 cm KwK 38 and an MG 34, for Europe, for Africa and in grey: three new vehicles, for missions to place | 364 |
 | [`Tiger_I`](Tiger_I) | New models for the game's three Tigers, for Africa, Europe and the winter, and their wrecks | |
 | [`Panzer_III_E`](Panzer_III_E) | New model for the game's two Panzer IIIs, as an Ausf. E in grey and for the desert, and their wrecks; a third one under whitewash is a new vehicle, for missions to place | |

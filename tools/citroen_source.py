@@ -5,8 +5,9 @@
 LEVEL is 0 (near) to 3 (far). tools/build_citroen.py calls text(LEVEL) and does the rest.
 
 A car like this is all curves, so its panels are not written down as solids: the body is one skin through a row of cross-sections (BODY),
-each wing a net of points (FRONT, REAR). The doors, the windows and their panes are then cut out of that one skin by their outlines seen from the side,
+each wing a net of points (FRONT, REAR). The doors, the windows and their panes, and the gaps round bonnet, flaps and lid are then cut out of that one skin by their outlines seen from the side,
 which is why they follow it exactly. The parts of the skin come out of here as Sculta `sheet`s, the rest as ordinary solids.
+The outside is listed in citroen_parts.py, cabin, underside and wheels in citroen_inside.py.
 
 Millimetres; here X is to the car's right, Y up, Z ahead, as in the game. The Sculta text has x ahead, y to the left and z up.
 Fitted to the frames of the game's la_citroen: its wheels, doors, seats, lamps and controls are where the game wants them.
@@ -279,6 +280,17 @@ def outline(o, grow=0.0):
     return rounded(P, [max(r + grow, 4) for r in o[1]], _STATE['corner'])
 
 
+# The gaps between panels, from the side: the bonnet's rear edge down to the wing, its two flaps; from behind (X, Y): the luggage lid; from above (X, Z): the vent
+BONNET = [(612, 1060), (612, 1000), (616, 930), (630, 850), (654, 775), (690, 690), (742, 602), (795, 540), (850, 503), (905, 490), (985, 500), (1100, 542), (1250, 588), (1400, 612)]
+FLAPS = [([(1640, 850), (1346, 824), (1352, 716), (1500, 735), (1602, 768)], (36, 26, 26, 200, 50)), ([(1120, 814), (826, 800), (868, 590), (1166, 684)], (30, 30, 34, 40))]
+LID = [(0, 945), (180, 943), (300, 932), (372, 906), (424, 850), (450, 770), (456, 670), (447, 560), (428, 460), (408, 372)]
+VENT = [(-112, 588), (112, 588), (104, 540), (-104, 540)], (10, 10, 10, 10)
+
+# The spare wheel's cover: its profile (radius, height), and where its middle is (X, Y)
+SPARE = [(0, 112), (52, 112), (60, 118), (118, 122), (170, 120), (182, 113), (196, 113), (210, 121), (252, 122), (288, 114), (312, 100), (328, 80), (337, 54), (338, 32), (344, 29), (346, 23), (344, 17), (338, 14), (337, -30), (0, -30)]
+SPARE_AT, SPARE_OUT = (0, 668), (0, 0.612, -0.791)
+
+
 # ---- Sculta's text -------------------------------------------------------------------------------------------
 
 def f(v):
@@ -303,6 +315,11 @@ def cutter(P, x0, x1):
     return 'side([' + ','.join('(%s,%s)' % (f(z), f(y)) for z, y in P) + '],%s,%s)' % (f(-x1), f(-x0))
 
 
+def cutter_top(P, y0, y1):
+    """An outline seen from above (X, Z) as a solid from Y = y0 to y1."""
+    return 'extrude2d([%s],%s,%s)' % (','.join('(%s,%s)' % (f(z), f(-x)) for x, z in P), f(y0), f(y1))
+
+
 def cutter_end(P, z0, z1):
     """An outline seen from the front (X, Y) as a solid from Z = z0 to z1."""
     return 'yz([' + ','.join('(%s,%s)' % (f(-x), f(y)) for x, y in P) + '],%s,%s)' % (f(z0), f(z1))
@@ -320,6 +337,97 @@ def strip(P, wide, thick, closed=False, up=(0, 1, 0)):
     return 'sweep(rect2d(%s,%s),%s,%sup=(%d,%d,%d))' % (f(thick), f(wide), pts(P), 'closed=true,' if closed else '', up[2], -up[0], up[1])
 
 
+def eased(P, r, closed=False):
+    """The path P without turns too tight for a bar that reaches r from its middle: Sculta mitres the corners, and two mitres must not meet."""
+    P = [np.asarray(p, float) for p in P]
+    while len(P) > 4:
+        Q = np.array(P)
+        d = np.roll(Q, -1, 0) - Q
+        n = np.linalg.norm(d, axis=1)
+        u = d / np.maximum(n, 1e-9)[:, None]
+        turn = np.arccos(np.clip((u * np.roll(u, 1, 0)).sum(1), -1, 1))
+        if not closed:
+            turn[[0, -1]] = 0
+        need = 1.12 * r * (np.tan(np.minimum(turn, 3.0) / 2) + np.tan(np.minimum(np.roll(turn, -1), 3.0) / 2)) + 0.4
+        short = (n - need)[:len(P) if closed else -1]
+        i = int(short.argmin())
+        if short[i] >= 0:
+            break
+        k = (i + 1) % len(P)
+        if not closed and i == 0:
+            P.pop(k)
+        elif not closed and k == len(P) - 1:
+            P.pop(i)
+        else:
+            P[i] = (P[i] + P[k]) / 2
+            P.pop(k)
+    return np.array(P)
+
+
+def loop(P, r, n=6):
+    """A closed ring of round bar through the points P."""
+    return 'sweep(circle2d(%s,segs=%d),%s,closed=true)' % (f(r), seg(n), pts(eased(P, r, True)))
+
+
+def bead(P, profile, up, closed=False):
+    """A moulding along P. Its profile is (across, out); `up` is the way out."""
+    P = eased(P, max(np.hypot(a, b) for a, b in profile), closed)
+    return 'sweep([%s],%s,%sup=(%.4f,%.4f,%.4f))' % (','.join('(%s,%s)' % (f(a), f(b)) for a, b in profile), pts(P), 'closed=true,' if closed else '', up[2], -up[0], up[1])
+
+
+def spaced(P, step, closed=False, close=3.0):
+    """The polyline P with a point at least every `step` mm; its own corners stay."""
+    P = [np.asarray(p, float) for p in P]
+    out = []
+    for a, b in zip(P, P[1:] + P[:1] if closed else P[1:]):
+        k = max(1, int(np.ceil(np.linalg.norm(b - a) / step)))
+        out += [a + (b - a) * i / k for i in range(k)]
+    out = out if closed else out + [P[-1]]
+    kept = [out[0]]                                                         # (a sweep cannot turn between points that are closer than its corners need)
+    for p in out[1:]:
+        if np.linalg.norm(p - kept[-1]) > close:
+            kept.append(p)
+    if closed and np.linalg.norm(kept[-1] - kept[0]) <= close:
+        kept.pop()
+    return np.array(kept)
+
+
+def stroke(P, wide):
+    """A line P (2D) as a closed outline `wide` across."""
+    P = np.asarray(P, float)
+    d = np.gradient(P, axis=0)
+    n = np.stack((-d[:, 1], d[:, 0]), 1) / np.linalg.norm(d, axis=1)[:, None] * wide / 2
+    return np.vstack((P + n, (P - n)[::-1]))
+
+
+def taper(P, sizes, up=(0, 1, 0), n=8, ends=True):
+    """A lever: oval rings along the points P; sizes (half height along `up`, half width) for each point. The ends are rounded off."""
+    import sdkfz222_kit
+    P = np.asarray(P, float)
+    n = max(4, [n, n * 3 // 4, n // 2, 4][_STATE['L']])
+    d = np.gradient(P, axis=0)
+    rows = []
+    for i, (p, (a, b)) in enumerate(zip(P, sizes)):
+        t = d[i] / np.linalg.norm(d[i])
+        side = np.cross(t, up)
+        side /= np.linalg.norm(side)
+        top = np.cross(side, t)
+        ring = lambda k, s: [p + t * s + (top * a * np.cos(u) + side * b * np.sin(u)) * k for u in np.arange(n) * 2 * np.pi / n]      # noqa: E731
+        cap = min(a, b) * 0.5 if ends and _STATE['L'] < 2 else 0
+        if i == 0 and cap:
+            rows.append(ring(0.55, -cap))
+        rows.append(ring(1.0, 0))
+        if i == len(P) - 1 and cap:
+            rows.append(ring(0.55, cap))
+    return sdkfz222_kit.skin(sys.modules[__name__], rows)
+
+
+def solid_of(rows):
+    """A closed solid through rings of points; both ends are closed flat."""
+    import sdkfz222_kit
+    return sdkfz222_kit.skin(sys.modules[__name__], rows)
+
+
 def turned(P, at, to=(0, 0, 1), n=16, exactly=0):
     """A turned part: P (radius, along), standing at `at` with its axis along `to`; n sides at the near level."""
     to = np.asarray(to, float) / np.linalg.norm(to)
@@ -331,18 +439,18 @@ def turned(P, at, to=(0, 0, 1), n=16, exactly=0):
 
 
 def seg(n):
-    return max([n, round(n * 0.62), round(n * 0.36), round(n * 0.25)][_STATE['L']], [6, 5, 4, 4][_STATE['L']] if n > 4 else 3)
+    return max([n, round(n * 0.55), round(n * 0.32), round(n * 0.2)][_STATE['L']], [6, 5, 4, 4][_STATE['L']] if n > 4 else 3)
 
 
 MATS = {'Paint': (0.012, 0.013, 0.016), 'Cloth': (0.16, 0.11, 0.075), 'Roof': (0.24, 0.20, 0.15), 'Chassis': (0.03, 0.03, 0.03), 'Chrome': (0.5, 0.5, 0.48),
-        'Rubber': (0.03, 0.03, 0.03), 'Wheel': (0.55, 0.45, 0.22), 'Black': (0.015, 0.015, 0.015), 'Lens': (0.7, 0.7, 0.6), 'Red': (0.35, 0.02, 0.02),
+        'Rubber': (0.03, 0.03, 0.03), 'Wheel': (0.55, 0.45, 0.22), 'Wood': (0.3, 0.16, 0.06), 'Ivory': (0.7, 0.66, 0.5), 'Black': (0.015, 0.015, 0.015), 'Lens': (0.7, 0.7, 0.6), 'Red': (0.35, 0.02, 0.02),
         'Seat': (0.18, 0.12, 0.08), 'Plate': (0.02, 0.02, 0.02), 'Steel': (0.2, 0.2, 0.2), 'Glass': (0.3, 0.35, 0.35), 'Reference': (1, 0, 1)}
 
 
 def text(level):
     """The whole car at a level as Sculta's text."""
     L = _STATE['L'] = level
-    _STATE['corner'] = (5, 3, 2, 1)[L]
+    _STATE['corner'] = (9, 4, 2, 1)[L]
     out = ['# Written by tools/citroen_source.py, level %d' % L, 'units("mm")', 'smooth(40)',
            'def side(p,y0,y1) = extrude2d(p,-y1,-y0) | rot(90,0,0)', 'def yz(p,x0,x1) = extrude2d(p,x0,x1) | rot(90,0,90)']
 
@@ -358,8 +466,12 @@ def text(level):
         out.append('%s = %s | unwrap() | mat("%s",color=%s,roughness=0.7)' % (name, q, mat, MATS[mat]))
 
     both = (1, -1)
+    from citroen_inside import inside, wheel
     from citroen_parts import parts
-    parts(sys.modules[__name__], L, let, part, both)
+    me = sys.modules[__name__]
+    parts(me, L, let, part, both)
+    inside(me, L, let, part, both)
+    wheel(me, L, let, part, both)
     return '\n'.join(out) + '\n'
 
 
