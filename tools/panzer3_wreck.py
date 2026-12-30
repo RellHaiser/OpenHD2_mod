@@ -1,7 +1,7 @@
 """The burnt-out Panzer III Ausf. E of Africa 2: what tools/build_panzer3_wreck.py builds, written with the tank's own parts (panzer3_parts.py) and changed where the fire and the bang were at work.
 
 text(LEVEL, KIND) gives Sculta's text of a level: KIND 'turret' (the gun that one can man, and the turret that lies on the ground) or 'hull' (without its turret, open where it stood).
-painted(...) is the paint of both: what is left of the sand, rust, soot and ash.
+painted(...) is the paint of both: what is left of the sand, rust, soot and ash. `keep` gets what the normal and specular maps are made of.
 
 Millimetres and names as in panzer3_source.py. Pieces that move by themselves have frames of their own here: the cupola's lids (lidR, lidL) with the dark below them (lidhole), the boxes with the
 engine's gratings (Box23 right, Box22 the left one, which lies beside the wreck).
@@ -12,8 +12,9 @@ import panzer3_paint as colours
 import panzer3_parts as plan
 import panzer3_source as s
 import panzer3_tracks as tracks
-from jeep_paint import askew, mix
+from jeep_paint import askew, mix, spots
 from surf import ss
+from surface_maps import gloss_of
 
 LOST = ('lampglass', 'glass', 'spadehandle', 'axehandle', 'bottle', 'crowbar', 'clamps', 'jackfeet', 'axe', 'horn', 'lamps', 'visorbolts', 'stays')      # what the fire and the soldiers after it took
 GONE = ('Krabice01', 'Krabice02', 'Krabice03', 'Cylinder06', 'BARREL01_00')
@@ -147,8 +148,9 @@ def thrown(wheels, drop):
 
 # ---- the paint --------------------------------------------------------------------------------------------------------
 
-def painted(p, n, ids, names, ao, d, noise, letters, look):
-    """The desert's paint where it is left, scorched; bare rust, soot round the openings, white ash and sand on what is flat."""
+def painted(p, n, ids, names, ao, d, noise, letters, look, keep=None):
+    """The desert's paint where it is left, scorched; bare rust, soot round the openings, white ash and sand on what is flat.
+    `keep` (a dict) gets for every texel `light` and `gloss` of the highlight, 0 to 1, and `relief` in metres."""
     c = colours.painted(p, n, ids, names, ao, d, noise, letters, look)
     noise = askew(noise)
     part = np.array([x[0] for x in names])[ids].astype(str)
@@ -184,7 +186,8 @@ def painted(p, n, ids, names, ao, d, noise, letters, look):
     # ---- ash and sand on top
     c = mix(c, np.array((150.0, 144, 134)) * lit, 0.30 * up ** 2 * ss(0.56, 0.74, 0.35 * mid + 0.45 * fine + 0.20 * grit) * gone)
     drift = up ** 3 * ss(0.44, 0.70, 0.55 * big + 0.45 * mid) * (0.35 + 0.65 * ss(1.0, 0.55, ao)) + 0.55 * ss(0.62, 0.30, y) * ss(0.35, 0.65, mid) * ~turret
-    c = mix(c, np.array((168.0, 141, 98)) * lit * (0.9 + 0.2 * fine)[:, None], np.clip(0.62 * drift, 0, 0.72))
+    drift = np.clip(0.62 * drift, 0, 0.72)
+    c = mix(c, np.array((168.0, 141, 98)) * lit * (0.9 + 0.2 * fine)[:, None], drift)
     # ---- inside: black, rust on what stands out
     a, b, e, g, h, i = (v / 1e3 for v in ROOM)
     room = np.isin(frame, ('telo',)) & (x > a - .02) & (x < b + .02) & (y > e - .02) & (y < g + .005) & (z > h - .02) & (z < i + .02) & ~np.isin(piece, ('race', 'racebolts'))
@@ -194,5 +197,23 @@ def painted(p, n, ids, names, ao, d, noise, letters, look):
     k = kind == 'Dark'
     c[k] = (np.array((17.0, 16, 15)) * (0.8 + 0.4 * fine)[:, None])[k]
     k = np.isin(piece, ('shotlip', 'race', 'racebolts'))
-    c[k] = mix(rust * 0.8, (142, 128, 112), 0.55 * ss(0.4, 0.7, fine))[k]
+    torn = ss(0.4, 0.7, fine)
+    c[k] = mix(rust * 0.8, (142, 128, 112), 0.55 * torn)[k]
+    if keep is not None:
+        paint = np.isin(kind, ('Paint', 'Wheel'))
+        dull = np.clip(soot, 0, 0.82) + 1.2 * drift
+        # scorched paint has a little of its shine left, rust and soot have none, the lips of the shots are bare steel
+        light = np.where(paint, 0.13 * (0.75 + 0.5 * mid) + 0.07 * ss(6.0, 1.0, d * 1e3), np.where(kind == 'Dark', 0.02, 0.11))
+        light = light + (0.055 + 0.03 * grit - light) * gone * metal
+        light = np.where(k, 0.12 + 0.30 * torn, light) * (1 - 0.85 * np.clip(dull, 0, 1)) * ao ** 0.8
+        rough = np.where(k, 0.60 - 0.12 * torn, np.where(paint, 0.62, 0.72) + 0.20 * gone + 0.10 * edge + 0.14 * (fine - 0.5)) + 0.2 * dull
+        # what is left of the paint stands above the rust and has blistered at its edges; the rust is pitted; sand fills it again
+        relief = paint * (0.00045 * (1 - gone) + 0.00055 * edge * (fine - 0.35)) + metal * gone * (0.0012 * (fine - 0.5) + 0.0007 * (grit - 0.5))
+        relief *= 1 - np.clip(1.3 * drift, 0, 1)
+        for q, way in colours.turret_joints(p, n, part):
+            relief -= 0.0016 * q * ss(0.0062, 0.0022, way)
+        q = np.flatnonzero(np.isin(part, ('poklop__drum', 'lidR__lid', 'lidL__lid')) & (n[:, 1] > -0.3))
+        if len(q):
+            relief[q] += 0.0030 * ss(0.0135, 0.0085, spots(p[q], colours.bolt_places(), 0.03)[0])
+        keep.update(light=light, gloss=gloss_of(rough), relief=relief * (kind != 'Dark'))
     return c

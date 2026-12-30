@@ -5,6 +5,7 @@ Models/la_Pancer_Vez_f00_00.5DS  its shot: the barrel jumps back, a little shake
 Models/la_PanzRoz.4ds            the wreck without its turret: about 34,500 vertices near
 Models/la_PanzRoz03.4ds          a turret that lies on the ground: 7,000
 Maps/la_pz3wt, la_pz3wtl         the turret, near and far
+Maps/la_pz3wt_normal, _specular.dds, la_pz3wtl_specular.dds  the turret's normal and specular maps, for OpenHD2 with "Normal and specular maps" on
 Maps/la_pz3wb, la_pz3wm, la_pz3wl  the wreck: hull, wheels and small things, far
 Maps/la_pz3wk, la_pz3wh          the burnt tracks, with sand in them
 

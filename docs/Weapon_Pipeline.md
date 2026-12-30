@@ -708,7 +708,7 @@ donor's.
 ### Normal and specular maps
 
 OpenHD2 lights a texture for each pixel with two more files beside it, when the player has switched on "Normal and specular maps" (`[Render] SurfaceMaps`, with the OpenGL or SDL_GPU renderer).
-The original game never looks at them. `mods/MG34`, `mods/MG34_Lafette`, `mods/MG34_Ground`, `mods/MG42`, `mods/M1919`, `mods/M2HB`, `mods/Flak36`, `mods/Flak38`, `mods/Flakvierling38`, `mods/PaK40`, `mods/leFH18_40`, `mods/PT_Boat_Gun`, `mods/BredaM37`, `mods/Type92`, `mods/TKvz37`, `mods/Breda30`, `mods/Gammon_Bomb` and `mods/Hafthohlladung` have them, tried in the game (December 2026).
+The original game never looks at them. `mods/MG34`, `mods/MG34_Lafette`, `mods/MG34_Ground`, `mods/MG42`, `mods/M1919`, `mods/M2HB`, `mods/Flak36`, `mods/Flak38`, `mods/Flakvierling38`, `mods/PaK40`, `mods/leFH18_40`, `mods/PT_Boat_Gun`, `mods/BredaM37`, `mods/Type92`, `mods/TKvz37`, `mods/Breda30`, `mods/Gammon_Bomb`, `mods/Hafthohlladung` and the turret of `mods/Panzer_III_Wreck` have them, tried in the game (December 2026).
 
 | The picture | Its normal map | Its specular map |
 |---|---|---|
@@ -751,7 +751,7 @@ The scripts:
   `surface_maps.shine` gives the steel from what `surf.metal` keeps, `keep` of `surf.used_wood` the wood. Edges are 1 mm round, with `--apart` where a moving part sits close to another. A gun's `work` folder is needed as it was: its layout is packed anew by every bake.
 - **Paint is dull, but not every source says so.** The Brownings' ORM calls their olive drab metal, and it shone like bare steel. `build_mg34.PAINT` tells it by its colour (`drab` in `build_m1919.py`).
 - **A picture in another paint needs maps of its own name,** even on the same layout. The Brownings' mounts on the SAS Jeep have copies of the olive drab ones' (`save_sand` in `build_m1919.py`): both paints are as dull.
-  The burnt pictures of the wrecks have none, soot and rust do not shine.
+  The burnt pictures of the wrecks have none, soot and rust do not shine. The one burnt gun, the turret of `build_panzer3_wreck.py --maps`, has them for its relief: paint that is left stands above the pitted rust.
 - **Far levels get a specular map alone,** so that the shine does not go out where the level changes.
 - **`surface_maps.py`** writes the files (numpy only) and says what is in one: `python tools/surface_maps.py FILE.dds`. Where bumps grow too small for a smaller copy, its highlight gets broader and weaker, or a far gun would glitter.
   Another way is Microsoft's texconv: `texconv -dx9 -f BC5_UNORM` (`BC3_UNORM` for the specular map).

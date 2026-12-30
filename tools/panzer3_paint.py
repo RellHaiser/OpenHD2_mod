@@ -53,6 +53,13 @@ def bolt_places():
     return np.array(q)
 
 
+def turret_joints(p, n, part):
+    """Where the turret's roof and the drum in its front have a joint, and how far off it every point is."""
+    x, _, z = p.T
+    yield (part == 'vez__walls') & (n[:, 1] > 0.6), np.minimum(np.abs(z - 0.28), np.where(z > 0.28, np.abs(np.abs(x) - 0.05), 9))
+    yield (part == 'vez__drum') & (np.abs(n[:, 0]) < 0.3), np.minimum(np.abs(np.abs(x) - 0.615), 9)
+
+
 def painted(p, n, ids, names, ao, d, noise, letters, look):
     noise = askew(noise)
     part = np.array([x[0] for x in names])[ids].astype(str)
@@ -126,10 +133,8 @@ def painted(p, n, ids, names, ao, d, noise, letters, look):
     c[k] = seam(c, np.minimum(np.abs(z - 1.86), np.abs(z + 1.82)), look, mid)[k]
     k = (part == 'telo__tub') & (n[:, 2] > 0.4)
     c[k] = seam(c, np.minimum(np.abs(np.abs(x) - 0.895), np.abs(y - 0.700)), look, mid)[k]
-    k = (part == 'vez__walls') & (n[:, 1] > 0.6)
-    c[k] = seam(c, np.minimum(np.abs(z - 0.28), np.where(z > 0.28, np.abs(np.abs(x) - 0.05), 9)), look, mid)[k]
-    k = (part == 'vez__drum') & (np.abs(n[:, 0]) < 0.3)
-    c[k] = seam(c, np.minimum(np.abs(np.abs(x) - 0.615), 9), look, mid)[k]
+    for k, way in turret_joints(p, n, part):
+        c[k] = seam(c, way, look, mid)[k]
     k = np.isin(frame, ('Krabice02', 'Krabice03')) & (kind == 'Paint') & (np.char.find(piece, 'can') < 0)
     c[k] = seam(c, np.where(np.abs(n[:, 1]) < 0.5, np.abs(y - 1.335), 9), look, mid)[k]
     k = piece == 'cans'                                   # the cross pressed into a jerry can
