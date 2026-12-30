@@ -9,6 +9,9 @@ import breda37_paint as base
 base.TEXT = ('ZBROJOVKA BRNO   VZ. 37', '\u010c. 4817')
 base.PLACE = (-726.8, -815.5, -38.4, -16.7)   # on the receiver's left side, behind the belt: source x from left to right as one reads it (the muzzle is on the left), z from below
 base.FACE = (28.0, 29.6)                     # and how far out the side is
+ROUNDED = base.ROUNDED
+base.base.SURFACE.update({'GreyPaint': (.15, .30), 'BoxPaint': (.15, .30), 'ScopePaint': (.15, .30), 'BrightSteel': (.50, .42), 'BeltSteel': (.40, .40), 'Hose': (.06, .12),
+                          'Sketch': (.04, .10)})
 SKETCH = (17.0, 192.0, 334.0)                # the sheet: degrees to each side, its lower and upper edge
 
 
@@ -90,9 +93,13 @@ def paint(image, name, dark, light, bare=(.130, .122, .108), wear=0.0, dust=base
     chips = g.mul(g.step(g.noise(.10, 3, .62, 41), .79, .85), g.step(g.noise(.013, 2, .5, 43), .48, .70))
     worn = g.most(g.step(rubbed, .52, .64), chips)
     colour = g.mix(g.mul(worn, .85), colour, g.mix(g.step(fine, .35, .65), (.050, .033, .024), tuple(.45 * v for v in bare)))
-    colour = g.mix(g.mul(g.step(rubbed, .66, .80), .8), colour, bare)
-    colour = g.mix(g.mul(g.step(g.nz, .5, .95), g.step(mid, .5, 1.1), .18), colour, dust)
-    colour = g.mix(g.mul(g.step(g.add(corner, g.about(mid, .5)), .34, .85), .55), colour, base.GRIME)
+    steel = g.mul(g.step(rubbed, .66, .80), .8)
+    colour = g.mix(steel, colour, bare)
+    above, dirt = g.mul(g.step(g.nz, .5, .95), g.step(mid, .5, 1.1), .18), g.mul(g.step(g.add(corner, g.about(mid, .5)), .34, .85), .55)
+    colour = g.mix(above, colour, dust)
+    colour = g.mix(dirt, colour, base.GRIME)
+    if g.wanted != 'colour':
+        g.note(primer=worn, bare=steel, dull=g.add(above, dirt), relief=g.add(g.mul(chips, -.12), g.mul(mid, .12), g.mul(fine, .03)))
     return g.finish(image, colour, .10)
 
 
@@ -103,7 +110,9 @@ def fat(image, name):
     colour = g.mix(g.add(g.mul(mid, .6), g.mul(fine, .4)), (.020, .019, .018), (.046, .043, .039))
     corner = g.less(g.open(9))
     colour = g.mix(g.mul(g.less(g.step(corner, .05, .35)), g.step(mid, .4, .8), .5), colour, (.088, .080, .068))
-    colour = g.mix(g.mul(g.step(corner, .3, .8), .7), colour, (.008, .0075, .007))
+    dirt = g.mul(g.step(corner, .3, .8), .7)
+    colour = g.mix(dirt, colour, (.008, .0075, .007))
+    g.note(dull=dirt)
     return g.finish(image, colour, .10, .30, 50)
 
 

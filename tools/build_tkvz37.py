@@ -4,11 +4,12 @@
     la_m_Bunkr02       the same gun without it: the player aims over the iron sights. Missions know only the first name, so Iron_Sights/Models has it under that name too
     *_f00_00.5DS       a shot of each: the belt moves on by a round, the gun jumps, the eye shakes a little
 
-    blender -b --factory-startup -P tools/build_tkvz37.py -- --glb DIR --game DIR --out DIR [--size N] [--stage paint,gun] [--levels 0,1,2,3]
+    blender -b --factory-startup -P tools/build_tkvz37.py -- --glb DIR --game DIR --out DIR [--size N] [--stage paint,gun] [--levels 0,1,2,3] [--maps]
 
 --glb   holds TKvz37_0.glb to TKvz37_3.glb: levels of detail from tools/tkvz37_source.py and Sculta
 --game  the stock la_m_Bunkr01.4ds and la_m_Bunkr01_f00_00.5DS, and LA_flak.4ds, whose sight's material the telescope's picture is made after
 --out   gets Models/, Iron_Sights/Models/, Maps/la_tk37*.bmp, and the painted levels as paint_*.blend, which the stage "gun" reads
+--maps  also writes the pictures' normal and specular maps for OpenHD2 (the far levels': the specular map only)
 
 Where the eye is. The telescope's is outside, before the wall, as in the game's own model: nothing of the opening is in its way. The gun and the sight's black mask are
 in the room behind it, and the engine draws a room for an eye outside only if it is near the opening: OpenHD2 does (NearPortalDistance, 100 by default), the original

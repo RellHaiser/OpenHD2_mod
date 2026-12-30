@@ -4,6 +4,10 @@ import breda37_paint as base
 base.TEXT = ('\u4e5d\u4e8c\u5f0f\u91cd\u6a5f\u95a2\u9283   No. 6382',)
 base.PLACE = (-287.0, -426.0, -23.0, 16.0)   # on the receiver's left side: source x from left to right as one reads it, z from below
 
+base.base.SURFACE.update({'CoverBrown': (.28, .34), 'GripWood': (.14, .30), 'KnobWood': (.14, .30), 'StripSteel': (.42, .42)})
+base.base.TINT['StripSteel'] = base.base.TINT['Brass']
+ROUNDED = base.ROUNDED
+
 
 def wood(image, name, dark, light, bare):
     """Oiled wood with its grain along z, dark where hands held it."""
@@ -14,7 +18,10 @@ def wood(image, name, dark, light, bare):
     colour = g.mix(g.mul(g.step(g.noise((.9, .9, .05), 3, .6, 51), .60, .74), .55), colour, tuple(.45 * v for v in dark))
     edge, corner = g.less(g.open(2.5, inside=True)), g.less(g.open(8))
     colour = g.mix(g.mul(g.step(g.add(edge, g.about(mid, .5)), .25, .6), .45), colour, bare)
-    colour = g.mix(g.mul(g.step(g.add(corner, g.about(mid, .5)), .34, .85), .6), colour, base.GRIME)
+    dirt = g.mul(g.step(g.add(corner, g.about(mid, .5)), .34, .85), .6)
+    colour = g.mix(dirt, colour, base.GRIME)
+    if g.wanted != 'colour':
+        g.note(dull=dirt, relief=g.mul(grain, .05))
     return g.finish(image, colour, .13, .30, 60)
 
 

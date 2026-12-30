@@ -7,6 +7,9 @@ Models/la_m_Bunkr02.4ds             without the telescope, aimed over the iron s
 Iron_Sights/Models/la_m_Bunkr01.*   the version with the iron sights under the name that the missions use: copy it over the other to have it in Czech 6
 Models/*_f00_00.5DS                 the shot: a small recoil, the belt moves on by a round, a little shake
 Maps/la_tk37gun, la_tk37mnt         (2048) the gun and the mount; la_tk37map the sketch of the terrain; la_tk37loda, b, c the coarser levels
+Maps/la_tk37*_normal.dds, *_specular.dds
+                                    relief and shine for OpenHD2, with its option "Normal and specular maps" (off by default) and the SDL_GPU or OpenGL
+                                    renderer; the coarser levels have the specular map only. Nothing else needs them (18 MB)
 Maps/la_tk37view, viewo             the telescope's picture and how solid it is
 
 The name, the item and the limits of aim are the game's, so every mission that has the gun shows the new one. No table changes.
@@ -29,4 +32,4 @@ When the gun points far up, the gunner's hands do not quite reach the grips, as 
 
 Test_Range      a Tutorial with both in the yard ahead of the start, its scripts off and the range's doors open. For testing only; there is no wall about them.
 
-Built by tools/build_tkvz37.py from source_models/TKvz37_0 to 3.
+Built by tools/build_tkvz37.py (the relief and shine with --maps) from source_models/TKvz37_0 to 3.

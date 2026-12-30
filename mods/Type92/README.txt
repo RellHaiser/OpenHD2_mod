@@ -4,6 +4,9 @@ Models/w_97Crouch.4ds             on its tripod, the gunner crouches: about 30,0
 Models/w_97Stand.4ds              in the opening of a bunker, the gunner stands: about 24,000
 Models/w_97*_f00_00.5DS           the shot: a small recoil, the strip moves on by a round, the empty case flies out to the right, a little shake
 Maps/w_type92gun, w_type92mnt     (2048) the gun and the mount; w_type92loda, b, c the coarser levels
+Maps/w_type92*_normal.dds, *_specular.dds
+                                  relief and shine for OpenHD2, with its option "Normal and specular maps" (off by default) and the SDL_GPU or OpenGL
+                                  renderer; the coarser levels have the specular map only. Nothing else needs them (16 MB)
 Maps/wi_jp-tp92                   the gun's picture in the inventory
 
 The names, the item and the limits of aim are the game's, so every mission that has the gun shows the new one. Nothing else changes: no tables.
@@ -17,4 +20,4 @@ With the muzzle far down the curved bar leaves its housing, as the game lets the
 
 Test_Range      a Tutorial with both in the yard ahead of the start, its scripts off and the range's doors open. For testing only.
 
-Built by tools/build_type92.py.
+Built by tools/build_type92.py (the relief and shine with --maps).
