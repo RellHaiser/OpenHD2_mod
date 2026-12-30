@@ -134,6 +134,19 @@ def shine(base, rough, steel, covered, m):
     return light[:, None] * tint, gloss_of(r)
 
 
+def teller(shown):
+    """For a gun's `paint`: tell(where, light, rough, deep) puts into paint.py's SHOWN how strong the highlight is there (0 to 1, or a
+    colour), how rough the surface, and how many millimetres it lies deeper. It does nothing when `shown` is None."""
+    def tell(where, light, rough, deep=0.0):
+        if shown is None:
+            return
+        light = np.asarray(light, float)
+        shown['light'][where] = np.clip(light if light.ndim == 2 else np.broadcast_to(light, int(where.sum()))[:, None], 0, 1)
+        shown['gloss'][where] = gloss_of(rough)
+        shown['height'][where] = np.asarray(deep) * -1e-3
+    return tell
+
+
 # ---- files -------------------------------------------------------------------------------------------------
 
 def blocks(c):

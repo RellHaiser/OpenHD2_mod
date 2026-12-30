@@ -3,6 +3,7 @@
     python build_hafthohlladung.py                 all, from the shape on
     python build_hafthohlladung.py --hands         lays the hand anew as well (hold_handle.json is in the repository, so this is only for a changed shape)
     python build_hafthohlladung.py --paint-only    repaints and writes the files, from the last bake
+    python build_hafthohlladung.py --paint-only --maps    ... with the normal and specular maps for OpenHD2
     python build_hafthohlladung.py --paint-only --files-only    writes the models and animations only
 """
 import subprocess
@@ -45,11 +46,14 @@ def shape():
 
 def main():
     py, bl = sys.executable, [config.BLENDER_EXE, "-b", "--factory-startup"]
+    shown = lambda w: ["--maps", WORK / (w + "_shown.npz")] if "--maps" in sys.argv else []
     if "--paint-only" not in sys.argv:
         shape(); run(*[[*bl, "-t", "8", "-P", config.PIPELINE_DIR / "bake.py", "--", GUN, WORK / (w + ".npz"), WORK / (w + "_maps.npz"), n, w] for w, n in (("fpv", 2048), ("world", 1024))])
     if "--hands" in sys.argv:
         run([*bl, "-P", HERE / "hafthohlladung_hands.py", "--", "solid"]); run([py, HERE / "hafthohlladung_hands.py", "lib"]); run([py, HERE / "hafthohlladung_hands.py", "fit"])
-    run(*([] if "--files-only" in sys.argv else [[py, config.PIPELINE_DIR / "paint.py", GUN, WORK / "fpv_maps.npz", MAPS / TEX_FPV], [py, config.PIPELINE_DIR / "paint.py", GUN, WORK / "world_maps.npz", MAPS / TEX_WORLD]]), [py, HERE / "hafthohlladung_clips.py", MODELS])
+    run(*([] if "--files-only" in sys.argv else [[py, config.PIPELINE_DIR / "paint.py", GUN, WORK / "fpv_maps.npz", MAPS / TEX_FPV, *shown("fpv")], [py, config.PIPELINE_DIR / "paint.py", GUN, WORK / "world_maps.npz", MAPS / TEX_WORLD, *shown("world")]]), [py, HERE / "hafthohlladung_clips.py", MODELS])
+    if "--maps" in sys.argv:
+        run(*[[*bl, "-t", "5", "-P", config.PIPELINE_DIR / "hand_maps.py", "--", WORK / (w + ".npz"), WORK / (w + "_shown.npz"), MAPS / t[:-4], how] for w, t, how in (("fpv", TEX_FPV, "--apart"), ("world", TEX_WORLD, "--specular-only"))])
     n = wk.graft_fpv(config.UNPACKED_MODELS_DIR / "w_sthndgrFPV.4ds", WORK / "fpv.npz", TEX_FPV, MODELS / FPV, "#FPVHafthohlIdle1", models_dir=MODELS)
     m = h4.load(str(MODELS / FPV)); assert m["frames"][-1]["name"] == "safe"; m["frames"].pop(); h4.save(m, str(MODELS / FPV)); print(FPV, n)                          # without the stick grenade's screw cap
     z = np.load(WORK / "world.npz")
