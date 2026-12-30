@@ -1,0 +1,14 @@
+// For watching the fighter: it circles, strafes the empty car for a while, and circles again.
+Block
+	{
+	Frame car;	FRM_FindFrame(car, "Kubel01");
+	Frame none;	FRM_FindFrame(none, "");
+	}
+AirAttack_SetTarget(none, false);
+Delay(12000);
+Label AGAIN:
+	AirAttack_SetTarget(car, true);
+	Delay(25000);
+	AirAttack_SetTarget(none, false);
+	Delay(25000);
+goto AGAIN;

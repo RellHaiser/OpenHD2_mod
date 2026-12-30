@@ -125,8 +125,9 @@ def parts_of(a, lv, folder, tag=''):
     return out
 
 
-def seen_only(parts, rays=40):
-    """Takes away the faces that nothing outside sees. Only parts of the same frame hide each other: the others can fall off."""
+def seen_only(parts, rays=40, whole=()):
+    """Takes away the faces that nothing outside sees. Only parts of the same frame hide each other: the others can fall off.
+    The parts `whole` keep all of theirs."""
     dirs, gone = b.sphere(rays * 2), 0
     for frame in {(o['part'].split('__')[0], o['level']) for o in parts}:
         mine = [o for o in parts if (o['part'].split('__')[0], o['level']) == frame]
@@ -146,7 +147,7 @@ def seen_only(parts, rays=40):
                 if f.calc_area() > 0.01:                   # (a large one can be covered at all of these and show between them)
                     v0 = f.verts[0].co
                     q += [c.lerp(v0 + (v1.co - v0) * (i / 9) + (v2.co - v1.co) * (k / 9), 0.97) for v1, v2 in zip(f.verts[1:], f.verts[2:]) for i in range(10) for k in range(i + 1)]
-                if not any(d.dot(n) > 0.05 and any(tree.ray_cast(x + n * 1e-4, d)[0] is None for x in q) for d in dirs):
+                if o['part'] not in whole and not any(d.dot(n) > 0.05 and any(tree.ray_cast(x + n * 1e-4, d)[0] is None for x in q) for d in dirs):
                     hidden.append(f)
             gone += len(hidden)
             bmesh.ops.delete(bm, geom=hidden, context='FACES')
