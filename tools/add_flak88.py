@@ -18,7 +18,7 @@ from add_mounted_mg34 import NAME, read_slots
 
 ITEM, PART = 49, 0x8C                        # the item; where a gun's own values begin in its slot
 #         in the part  kind  the game's  ours
-VALUES = ((0x18, 'i', 9, 80), (0x2C, 'i', 0, 80), (0x34, 'f', 1000.0, 820.0), (0x40, 'f', 5.0, 0.5), (0x50, 'i', 1, 43))
+VALUES = ((0x10, 'i', 0, 37), (0x18, 'i', 9, 80), (0x2C, 'i', 0, 80), (0x34, 'f', 1000.0, 820.0), (0x40, 'f', 5.0, 0.5), (0x50, 'i', 1, 43))
 
 
 def add(data):

@@ -9,7 +9,7 @@ Models/*_f0N_00.5DS                their shots: small recoil, the bolt's handle 
 For missions to place, as in the older mod HD2_M1919_FrontSights (same names, poses and limits)
 Models/w_1919Lie.4ds               low tripod, the gunner lies: 25,015
 Models/w_1919Stand.4ds             long legs, the gunner stands: 24,498
-Tables/anim.sav                    the older mod's table; only w_1919Lie needs it
+Tables/anim.sav                    the game's own table with the lying gunner's pose at this gun, which is empty there; only w_1919Lie needs it
 
 Maps/w_m1919gun, w_m1919mnt (2048), w_m1919belt (512), w_m1919lod (far levels), w_m1919bur, w_m1919bul (the wreck's)
 Maps/w_m1919san, w_m1919sal        the gun's bracket on the Jeep in the Jeep's sand paint, near and far

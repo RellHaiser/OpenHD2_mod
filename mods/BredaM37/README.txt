@@ -8,7 +8,7 @@ Maps/w_bredagun, w_bredamnt (2048) the gun and the mount; w_bredaloda, b, c the 
 Maps/wi_it-breda37, ii_it-breda37-m   the pictures of the gun and its strip in the inventory
 Text/<language>/TEXTY_BREDA.txt    their names
 
-Tables/items.sav                   the M2HB mod's table with items 363, the gun, and 217, a strip of 20 rounds
+Tables/items.sav                   the game's own table (PatchX01.dta) with items 363, the gun, and 217, a strip of 20 rounds
 Tables/OpenHD2/items.toml          the same for OpenHD2
 
 The gun fires 450 rounds a minute and is reloaded every 20. Damage, range, reloading time and sounds are the Type 92's, the gunner's poses the MG 42's.

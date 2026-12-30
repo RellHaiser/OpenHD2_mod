@@ -12,12 +12,12 @@ Models/la_flak88*_f00_00.5DS  the shot: the barrel runs back 88 cm, the breech o
 Models/cla_flak88*.4ds        the wrecks: burnt out
 Models/sla_flak88*.6ds        what throws the shadow
 Maps/la_flak88*, cla_flak88*  the paint: d sand yellow, e grey, w snow, y dark yellow; r, ro the lines on the sight's glass and how solid they are
-Tables/items.sav              for the original game: the table of mods/Panzer_IV_G with item 49 finished (tools/add_flak88.py)
+Tables/items.sav              for the original game: the game's own table (PatchX01.dta) with item 49 finished (tools/add_flak88.py)
 Tables/OpenHD2/items.toml     the same for OpenHD2
 Test_Range                    a Tutorial with the three guns and a wreck in the yard ahead of the start, its scripts off and the range's doors open. For testing only
 
 The table is needed for the guns to man. The game has the item, "flak 88", but it was never finished: it flashed like a flak shell that bursts, its shells hit with
-blood, and it scattered ten times as much as the Tiger's gun, which is the same one. Now it has a tank gun's flash and blast, the Tiger's scatter, the PaK 40's loading
+blood, it had no sound, and it scattered ten times as much as the Tiger's gun, which is the same one. Now it has a tank gun's flash and blast, the Tiger's sound and scatter, the PaK 40's loading
 sound and the real 820 m/s. What the shell does is as it was. In a multiplayer game everyone needs the same table. The scenery needs none.
 
 In the game:

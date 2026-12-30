@@ -9,9 +9,9 @@ Models     w_breda30, w_breda30FPV   carried, four levels from 4,064 vertices; f
 Maps       first person 2048, carried 1024; wi_*, ii_* the pictures for the inventory
 Sounds     breda30_r.wav             the reload, on the animation's moments. Cut and laid out anew from four of the game's own reload sounds
 Tables     OpenHD2\items.toml, OpenHD2\sounds.toml   for OpenHD2
-           items.sav, IngameSounds.def               the same for the original game: HD2_ItemMod_NWM's with ours added
-           FpvAnims.sav                              the carried MG 34's, MG 42's and this gun's. Everybody needs it
-           With the other mods of this repository take the files in mods/Tables_All for OpenHD2
+           items.sav, IngameSounds.def               the same for the original game: the game's own tables with ours added
+           FpvAnims.sav                              the game's own with this gun's animations. Everybody needs it
+           With the other mods of this repository take the files in mods/Tables_All
 Text       31438 and 31439 in every language. Also in mods/Weapon_Names
 Test_Range a Tutorial with three of them and 24 chargers on the ground of the yard ahead of the start, its scripts off and the range's doors open. For testing only
 

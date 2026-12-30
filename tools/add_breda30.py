@@ -13,13 +13,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from add_mounted_mg34 import AMMO as AMMO_ITEM, FULL, IMAGE, NAME, NAME_SIZE, RELOAD_SOUND, SHOT_SOUND, TEXT, WEIGHT, read_slots  # noqa: E402
 from add_carried_mg42 import ANIMATIONS, FIRST, FPV_MODEL, MODEL, SHORT_NAME, VELOCITY  # noqa: E402
 
-GUN, AMMO, SOUND = 438, 439, 120
+GUN, AMMO, SOUND = 438, 439, 85                          # the sound: the first number that is free in the game's own table
 ZB26, ZB26_AMMO = 19, 188                                 # what is not said below is as at the game's ZB vz. 26
-DAMAGE, DELAY, RELOAD_TIME, DISPERSION, TEAM, ROUNDS = 152, 160, 184, 200, 132, 176
+DAMAGE, DELAY, RELOAD_TIME, TEAM, ROUNDS = 152, 160, 184, 132, 176
 WORDS = {IMAGE: 20, MODEL: 20, FPV_MODEL: 20, NAME: NAME_SIZE, SHORT_NAME: 8}
 VALUES = {
     GUN: {FPV_MODEL: b'w_breda30FPV', IMAGE: b'wi_it-breda30', MODEL: b'w_breda30', NAME: b'Breda Mod. 30', TEXT: 31438, WEIGHT: 10.6, DAMAGE: 450.0,
-          DELAY: 125.0, RELOAD_SOUND: SOUND, RELOAD_TIME: 4900.0, VELOCITY: 618.0, DISPERSION: 0.27, SHORT_NAME: b'Breda30', AMMO_ITEM: AMMO, TEAM: 1},
+          DELAY: 125.0, RELOAD_SOUND: SOUND, RELOAD_TIME: 4900.0, VELOCITY: 618.0, SHORT_NAME: b'Breda30', AMMO_ITEM: AMMO, TEAM: 1},
     AMMO: {IMAGE: b'ii_it-breda30-m', NAME: b'AMMO Breda 30', TEXT: 31439, WEIGHT: 0.6, ROUNDS: 20.0, TEAM: 1}}
 CLIPS = 'Idle1 IdleE Shot ShotE AimShot AimShotE Reload - Arm Disarm DisarmE Aim Daim'.split()     # by the event's number; E: no cartridge left in the window
 NAME_CHUNK, GROUP, CHAPTER, TABLE = 0x456, 0x4B0, 0x44C, 0x3E8

@@ -50,7 +50,7 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`Explosives`](Explosives) | New models for the game's mines and charges: S-mine, Tellermine 42, limpet, Clam, dynamite, bag | the game's |
 | [`Launchers`](Launchers) | New models for the game's bazooka, Panzerschreck and Panzerfaust | the game's |
 | [`Weapon_Names`](Weapon_Names) | No guns: the real names of the game's weapons and their ammunition, and of our new guns, in every language | |
-| [`Tables_All`](Tables_All) | No guns: `items.toml` and `FpvAnims.sav` for all of these mods together | |
+| [`Tables_All`](Tables_All) | No guns: the tables for all of these mods together | |
 | [`First_Person_Arms`](First_Person_Arms) | New arms and hands in first person, for every soldier | |
 
 They are made with the scripts in `tools` from the models in [`source_models`](../source_models), as `docs/Weapon_Pipeline.md` describes. Our own meshes and textures are on
@@ -61,14 +61,14 @@ the rigs of the game's weapons. The Jeeps', the Citroën's, the Opels', the Küb
 Copy the mod's folders (`Models`, `Maps`, `Tables` ...) into the game's, after a backup of what they replace, and delete the textures' caches in `Maps` that its `README.txt` names.
 In multiplayer everyone needs the same item table.
 
-**The tables replace each other.** `Tables/items.sav`, `Tables/FpvAnims.sav` and `mpmaplist.txt` are whole files. The item table is HD2_ItemMod_NWM's with our guns added,
-the map list is the game's own with ours. `MG42/Tables_ItemMod_NWM/FpvAnims.sav` is for that mod, `MG42/Tables/FpvAnims.sav` for the game without it. With more than one of these mods take
-`Flak36`'s `items.sav`, which has the items of all of them, and the MG 42's `FpvAnims.sav`. OpenHD2 reads `Tables/OpenHD2/items.toml` instead, where `Flak36`'s is the complete one too.
+**The tables replace each other.** `Tables/items.sav`, `Tables/FpvAnims.sav` and `mpmaplist.txt` are whole files. They are the game's own, those of its last patch (`PatchX01.dta`),
+with the mod's items added and nothing else changed. **With more than one of these mods take [`Tables_All`](Tables_All)**, which has the items of all of them, for OpenHD2 and for the original game.
+`python tools/make_tables.py` builds the tables from the game's own and says what each one changes. Tables of other mods, such as HD2_ItemMod_NWM's, are replaced: to add one of our guns to
+those, use its `tools/add_*.py`.
 
-The new pistols and submachine guns are not in the machine guns' tables. For the machine guns and the new pistols together take `items.toml` and `FpvAnims.sav` from
-`New_Pistols/Tables_with_MGs`; for the new submachine guns with either or both, from `New_Submachine_Guns/Tables_with_MGs_and_pistols`. `PaK40`, `leFH18_40`, `PT_Boat_Gun`, `Flak38`, `Flakvierling38`, `Type92`, `TKvz37`, `Panzer_III_Wreck`, `Pistols`, `Submachine_Guns` and
-`First_Person_Arms` have no tables, nor have `Knives`, `Grenades`, `Explosives` and `Launchers`. `mods/Tables_All` has `items.toml`, `sounds.toml` and `FpvAnims.sav` for all of them together, with the rifles, light machine guns and new grenades.
-`Breda30`'s `items.sav`, `FpvAnims.sav` and `items.toml` have the machine guns' items and its own. It also needs its `sounds.toml` (OpenHD2) or `IngameSounds.def` (the original game).
+Smaller sets for OpenHD2: the MG 34, the MG 42 and the new pistols in `New_Pistols/Tables_with_MGs`, and the new submachine guns as well in `New_Submachine_Guns/Tables_with_MGs_and_pistols`. `PaK40`, `leFH18_40`, `PT_Boat_Gun`, `Flak38`, `Flakvierling38`, `Type92`, `TKvz37`, `Panzer_III_Wreck`, `Pistols`, `Submachine_Guns` and
+`First_Person_Arms` have no tables, nor have `Knives`, `Grenades`, `Explosives` and `Launchers`.
+`Breda30` also needs its `sounds.toml` (OpenHD2) or `IngameSounds.def` (the original game).
 
 ## The test maps
 

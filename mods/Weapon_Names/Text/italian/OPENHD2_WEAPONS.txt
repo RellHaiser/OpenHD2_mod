@@ -66,6 +66,7 @@
 6731	"Mun. - Gewehr 43"		;
 6732	"Mun. - MAS-36"		;
 6733	"PaK 40"		;
+31309	"MG 34"		;
 31405	"Lee-Enfield No.5"		;
 31406	"Sten Mk V"		;
 31407	"M2 Carbine"		;
@@ -103,6 +104,7 @@
 31443	"Mun. - MAS-38"		;
 31444	"Granata No.82 Gammon"		;
 31445	"Hafthohlladung"		;
+31446	"Mun. - MG 42"		;
 31447	"Carcano M91"		;
 31458	"SMLE No.1 Mk III"		;
 31460	"Springfield M1903A3"		;

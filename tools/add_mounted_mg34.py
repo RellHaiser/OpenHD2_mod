@@ -4,7 +4,7 @@
     python tools/add_mounted_mg34.py place MISSION_FOLDER TO_FOLDER [GUN ...]
 
 item    adds item ITEM, "MG 34" on a mount: the mounted MG 42 (33) with the MG 34's name, picture, weight, sounds and
-        ammunition. Not the tank's MG 34 (48) nor the carried one (309): the game takes the gunner's pose from the projectile
+        ammunition, the game's MG 34 belt (201), which becomes the drum of 50 rounds. Not the tank's MG 34 (48) nor the carried one (309): the game takes the gunner's pose from the projectile
         type, and only the MG 42's has a machine gunner, standing, crouching or lying by the model's seat. The table keeps its size: its 500 slots are followed by filler.
 place   copies the mission's actors.bin and items.dat with the stationary MG 42s named (by default all of them) turned into
         MG 34s of the same kind (KINDS), and the MG 42 belts stored at them into the MG 34's. Both models' names have the
@@ -20,9 +20,11 @@ MG42_BELT, MG34_BELT = 216, 201
 OLD, NEW = b'w_mg42', b'w_mg34'
 KINDS = (b'Crouch', b'Stand', b'Lie', b'MP')          # on the Lafette, on the bipod, on the bipod and prone, on the tripod
 SLOTS, FULL = 500, 508
+TEXT_MG34, MG34_WEIGHT = 31309, 14.26                # its name (mods/MG34/Text); the gun with its drum
 # Offsets in a slot (8 + the record's, src/game/item_defs.cpp).
 NAME, NAME_SIZE = 88, 20
 IMAGE, TEXT, WEIGHT, SHOT_SOUND, RELOAD_SOUND, AMMO = 28, 108, 112, 156, 180, 332
+TEAM, ROUNDS, DRUM_WEIGHT = 132, 176, 2.26
 
 
 def read_slots(data):
@@ -34,20 +36,34 @@ def read_slots(data):
     return slots, data[at:]
 
 
+def joined(slots, filler, size):
+    body = b''.join(slots)
+    assert len(body) <= size, 'no room behind the slots'
+    return body + (filler[:1] or b'\xcd') * (size - len(body))
+
+
+def drum(belt):
+    """A belt as the Gurttrommel 34: 50 rounds, the Axis'."""
+    new = bytearray(belt)
+    for offset, kind, value in ((WEIGHT, '<f', DRUM_WEIGHT), (TEAM, '<i', 1), (ROUNDS, '<f', 50.0)):
+        struct.pack_into(kind, new, offset, value)
+    return bytes(new)
+
+
 def add_item(data):
     slots, filler = read_slots(data)
     assert len(set(filler)) <= 1, 'something follows the slots'
     assert len(slots[ITEM]) == 4 or slots[ITEM][NAME:NAME + 8] == b'MG 34 La', 'slot %d is taken' % ITEM
     new = bytearray(slots[MG42])
-    for source, offset, size in ((CARRIED_MG34, IMAGE, 20), (CARRIED_MG34, TEXT, 4), (CARRIED_MG34, WEIGHT, 4),
-                                 (TANK_MG34, SHOT_SOUND, 4), (TANK_MG34, RELOAD_SOUND, 4)):
-        new[offset:offset + size] = slots[source][offset:offset + size]
+    for offset in (SHOT_SOUND, RELOAD_SOUND):
+        new[offset:offset + 4] = slots[TANK_MG34][offset:offset + 4]
+    new[IMAGE:IMAGE + 20] = b'wi_ge-mg34'.ljust(20, b'\0')
+    struct.pack_into('<I', new, TEXT, TEXT_MG34)
+    struct.pack_into('<f', new, WEIGHT, MG34_WEIGHT)
     new[NAME:NAME + NAME_SIZE] = b'MG 34 Lafette'.ljust(NAME_SIZE, b'\0')
     struct.pack_into('<I', new, AMMO, MG34_BELT)
-    slots[ITEM] = bytes(new)
-    body = b''.join(slots)
-    assert len(body) <= len(data)
-    return body + (filler[:1] or b'\xcd') * (len(data) - len(body))
+    slots[ITEM], slots[MG34_BELT] = bytes(new), drum(slots[MG34_BELT])
+    return joined(slots, filler, len(data))
 
 
 def place(actors, items, guns):

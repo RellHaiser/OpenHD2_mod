@@ -5,8 +5,14 @@ arms' pose are those of the game's Degtyarev. No mesh, texture or picture comes 
 
 Models     w_mg34FPV.4ds 23,889 vertices; w_mg34.4ds 2,863 / 828 / 389 / 248 (levels change at 5, 12 and 25 m)
 Maps       w_mg34gun.bmp 2048, w_mg34drum.bmp 1024, w_mg34lod.bmp 1024, wi_ge-mg34.bmp (inventory)
-Tables     OpenHD2\items.toml: items 201, 309 and 361 for OpenHD2. The original game does not read it.
+Tables     OpenHD2\items.toml   items 201, 309 and 361 for OpenHD2
+           items.sav             for the original game: its own table (PatchX01.dta) with item 309 added, and its MG 34 belt (201) as the drum of 50 rounds
+           FpvAnims.sav          the game's own table with the gun's animations added. Everybody needs it
+           With more than one of these mods take mods/Tables_All.
+Text       31309, the name, in every language. Also in mods/Weapon_Names
 
 Replaces   the files of the same names
 Must go    Maps\ caches of the old ones: wi_ge-mg34_1.565, and any w_mg34gun_*, w_mg34drum_*, w_mg34lod_* .565 or .DX*
-Stays      Tables\items.sav, Tables\FpvAnims.sav, Text, Sounds, Maps\ii_ge-mg34-m_1.565 (the game's ammunition picture)
+Stays      Sounds, Maps\ii_ge-mg34-m_1.565 (the game's ammunition picture)
+
+The values are the Degtyarev's, its spread too. Built into the tables by tools/add_carried_mg34.py.

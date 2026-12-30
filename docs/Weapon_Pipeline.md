@@ -707,6 +707,14 @@ donor's.
 
 ## The tables
 
+**Begin with the game's own tables**, taken out of its archives, a later archive's counting: `items.sav` from `PatchX01.dta`, `FpvAnims.sav`, `anim.sav` and `mpmaplist.txt` from `SabreSquadron.dta`,
+`IngameSounds.def` from `Patch.dta`. Never with the loose ones of a game folder: they can be another mod's, and all that it changed goes into the package unseen. Our first guns were made on
+HD2_ItemMod_NWM's: their tables made the game's pistols eight times as accurate and took 25 rounds from every MG 42, and the guns used a text and two sounds that the game does not have.
+
+A new gun gets an `add_*.py` with a function that changes a table, and a line in `tools/make_tables.py`. That builds the package's tables and `mods/Tables_All`, names the items that each package changes, and
+stops when two change the same one. `items.toml` is written by hand: compare it with OpenHD2_game's `tools/tables/convert_items.py NEW/items.sav OUT.toml --base GAME/items.sav`.
+Look up every number the item uses in the game's own files: the text, the sounds, the picture.
+
 ### `Tables\items.sav`
 
 500 slots; an empty one is a 0 of 4 bytes, a used one 508 bytes. The fields and their order are in [`src/game/item_defs.cpp`](https://github.com/RellHaiser/OpenHD2_game/blob/main/src/game/item_defs.cpp). Copy the donor's
@@ -775,6 +783,6 @@ Begin with the meshes on a donor (A1), before any table is changed: if that look
 - Readher's scripts were run from the shape to the checked models with a simple trial pistol, in Blender 4.1. How the three pistols were built with them is not in
   this repository.
 - A new weapon in `items.toml` has been checked with `test_item_table` (the MG 34s), but not in the game.
-- There is no general tool here that writes `items.sav` or `FpvAnims.sav` (only the MGs' own, `tools/add_*_mg*.py`), nor one that takes an animation from
+- There is no tool here that takes an animation from
   Blender (`hd2_5ds.py` writes one from a script's keys).
 - `weapon_check.py` cannot read models with skinned meshes, sectors or occluders (243 of the game's 5,214, no carried weapon among them).

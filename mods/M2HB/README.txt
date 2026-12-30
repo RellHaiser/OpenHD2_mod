@@ -13,7 +13,8 @@ Models/*_fNN_00.5DS                the shots: a small recoil, the belt moves, a 
 
 Same names as the older mods HD2_M2_Browning and HD2_JeepM2HB (la_JeepsM2 is new): these files replace theirs.
 
-Tables/items.sav                   the MG 42 mod's table with one change: item 36 uses the MG 42's poses. Only the stationary guns need it.
+Tables/items.sav                   the game's own table (PatchX01.dta) with one change: item 36 uses the MG 42's poses. Only the stationary guns need it.
+                                   With more than one of these mods take mods/Tables_All.
 Tables/OpenHD2/items.toml          the same for OpenHD2
 
 Maps/w_m2hbgun, w_m2hbmnt (2048), w_m2hbbelt, w_m2hblod (far levels), w_m2hbbur, w_m2hbbul (the wrecks')

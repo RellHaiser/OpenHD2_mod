@@ -4,7 +4,7 @@
 
 The gun is the game's 2 cm Flak 38 (46) with another name and ammunition; its magazine is that of the Flak (209, 20 rounds) with the 10 that the KwK's has.
 The magazine's number is below 256, because a vehicle's store is sent to other players with 8 bits for an item (docs/Weapon_Pipeline.md), and it is the
-only one there that neither the game's own table nor HD2_ItemMod_NWM's uses. The table keeps its size.
+only one there that neither the game's own table nor the older HD2_ItemMod_NWM's uses. The table keeps its size.
 """
 import struct
 import sys
