@@ -1,0 +1,16 @@
+// For watching the fighters: nothing else of Africa 5 runs, and nobody is there.
+Block
+	{
+	SetObjectiveStatus(1, 0);
+	SetObjectiveStatus(2, 4);
+	SetObjectiveStatus(3, 4);
+	SetObjectiveStatus(4, 4);
+	SetObjectiveStatus(5, 4);
+	SetObjectiveStatus(6, 4);
+	SetObjectiveStatus(7, 4);
+	SetObjectiveStatus(8, 4);
+	SetObjectiveStatus(9, 4);
+	SetObjectiveStatus(10, 4);
+	Frame plane;	FRM_FindFrame(plane, "la_Ju_88_c");
+	FRM_SetOn(plane, false);
+	}

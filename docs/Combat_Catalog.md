@@ -248,7 +248,8 @@ use the idle clip of that item: the mod's own when it ships one, otherwise a loc
 | la_Ju52Af | Yes | Junkers Ju 52, Africa | Axis | Germany | Driving values sit in each mission, not in the model. | — | — |
 | la_Ju88 | Yes | Junkers Ju 88 | Axis | Germany | Driving values sit in each mission, not in the model. | — | — |
 | la_ju87 | Yes | Junkers Ju 87 | Axis | Germany | Driving values sit in each mission, not in the model. | — | — |
-| la_Bf109Let | Yes | Messerschmitt Bf 109 | Axis | Germany | Driving values sit in each mission, not in the model. | — | — |
+| la_Bf109Let | Yes | Messerschmitt Bf 109 | Axis | Germany | Attacks from the air; nobody can board it. | [![side](catalog/la_bf109let_side_sm.jpg)](catalog/la_bf109let_side.jpg) | [![quarter](catalog/la_bf109let_quarter_sm.jpg)](catalog/la_bf109let_quarter.jpg) |
+| la_ma200_let | Yes | Macchi C.200 | Axis | Italy | Attacks from the air; nobody can board it. | [![side](catalog/la_ma200_let_side_sm.jpg)](catalog/la_ma200_let_side.jpg) | [![quarter](catalog/la_ma200_let_quarter_sm.jpg)](catalog/la_ma200_let_quarter.jpg) |
 | la_Bf 110 | Yes | Messerschmitt Bf 110 | Axis | Germany | Driving values sit in each mission, not in the model. | — | — |
 | la_spitfire | Yes | Supermarine Spitfire | Allies | United Kingdom | Driving values sit in each mission, not in the model. | — | — |
 | la_spitfireE | Yes | Supermarine Spitfire | Allies | United Kingdom | Driving values sit in each mission, not in the model. | — | — |

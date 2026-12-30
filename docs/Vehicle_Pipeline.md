@@ -385,6 +385,17 @@ and three people who are all seen.
 - **A mesh of many thin shells cannot be decimated far.** The drum in 480 triangles was red spikes. The far levels take the coarse drum of the carried gun.
 - **The mission's block with the driving values is packed** (it begins with `COMP`). `place_vehicle.py` has `packed` and `unpacked`; with the bare values the game shows no vehicle at all, and no error.
 
+### In the air: the two attacking fighters
+
+`tools/build_fighters.py` makes `mods/Attacking_Fighters`, the Macchi C.200 and the Bf 109 that strafe the player's soldiers. They are actors of the type AirAttack, not vehicles: no `CENTRE`, wheels, seats, hit zones, wreck or shadow, so most of what `vehicle_check.py` finds missing does not matter.
+
+- **What the game looks for:** `bluur` (the turning propeller, which it turns about its z axis), `listy` (the blades) and `carriage_l00`, `carriage_r00` (the wheels), which it hides, and `bilboard`, `bilboard_l00`, `bilboard_r00` ... for the muzzle flashes. The hit box is the bounding box of the model.
+- **Measure from a drawing, then lay the model over it.** Side and top view of the finished mesh, filled in red over the drawing, show an error of 2 cm on a wing of 5 m.
+- **Two skins a few millimetres apart poke through each other in rags.** The belly and the middle of the wing did. Move the hidden one well inside (3 cm) so that they cut each other once, at an angle.
+- **After such a change build every texture again.** What a part covers is taken away as unseen and is dark in the texture of the other: the wing had black patches where the belly had lain before.
+- **Paint thin lines at twice the size** and halve the picture: joints and rivets stay whole. In slices of 1.5 million texels that takes 2 GB instead of 6.
+- **To try them** give Africa 5 two AirAttack actors, taken from Africa 2. Without a target they circle at 100 m/s, about 130 m out. `AirAttack_SetTarget(car, true)` in a plane's own script makes it strafe.
+
 ## The frames
 
 Capitals do not matter where the game looks for a frame, but they do in `DWHL`, `DWHR`, `BODYCOL`, `SPECCOLL` and in every property. Write everything as here.
