@@ -385,6 +385,21 @@ The Tigers were built twice, the second time with 110,000 to 120,000 vertices ne
   What hangs on a tilted frame (the headlamps on `PROJECTOR00`) must be moved in that frame's axes.
 - **The wreck is put together from two levels:** the big sheets of the second and the rest of the third, without the small things. It stays under 8,000 so, and does not look like a far level.
 
+### An open lorry on six wheels: the Krupp Protze
+
+`tools/build_krupp.py` makes `mods/Krupp_Protze`: the game's `la_krupp`, on the Bedford's steps. It has 43,300 vertices of the 50,000 for a lorry.
+
+- **Compare the hit zones with the lorry, not only with the old hit zones.** Patch.dta's lorry stands 40 cm further ahead on its frames than the first one did, and nobody had moved the `DM` file along: every shot met the zones too far back. Its box for
+  the front passenger was called `SEAT02`, the name of a man on the bed, whose own was `SEAT020`. Draw the zones over the model, from the side and from above.
+- **Take the file from the archive that wins.** The unpacked model and the one in Patch.dta differ in just those 40 cm.
+- **A sheet must be thicker than what the clean-up joins.** `opened` welds points up to 5, 8, 12 and 16 mm apart at the four levels. The cowl's sheet was 8 mm thick: at the second level parts of its two sides became one, and thin triangles of its edge were
+  missing.
+- **An opening in one level needs its filling there too.** The grille had its slats at the nearest level, painted ones from the third on, and a black mouth in between.
+- **Close gaps of a few millimetres.** 3 mm between the top board and its iron and 4 mm between two boards of the tail's corner were bright broken lines against the sky. Near by one can see through them, from afar they flicker.
+- **Shoot rays at it to find holes.** From many directions, a ray that meets the back of a face first came through one. A count per level and part, with the places, finds in half a minute what forty pictures miss. A few per 10,000 are left where one looks up into the wings.
+- **Long rolls and benches lay folded over themselves** in Sculta's own layout: stripes on one, blurred leather on the other. The texels per millimetre of each part, smallest against middle, show such a part at once.
+- **Canvas is not made by streaks along the roll,** that looks like bamboo. Short creases round it, drawn together at the straps, and the edge of the last lap make it cloth.
+
 ### A boat without wheels: the Chariot Mk I
 
 `tools/build_chariot.py` makes `mods/Chariot_Mk_I`: the game's mini-submarine, `la_minipon`. It has 26,700 vertices of the 40,000 for a car, on the Bedford's steps.
@@ -716,7 +731,7 @@ Try it in the original game **and** in OpenHD2.
 
 ## What is not known yet
 
-- What the normal and specular maps of many different vehicles in one mission cost. Only the Bedford (34 MB: two files of 5.6 MB for each of three pictures) and the Chariot (25 MB) have them so far.
+- What the normal and specular maps of many different vehicles in one mission cost. Only the Bedford and the Krupp (34 MB each: two files of 5.6 MB for each of three pictures) and the Chariot (25 MB) have them so far.
 - How many vertices and textures a mission with many new vehicles bears in the original game. Tried so far: a Jeep of 32,000 and one of 60,000, both on the same map.
 - What `AI00` and `AI01` are for, and `HEAD` and `BALLAST`, which the code knows and no vehicle has.
 - The meaning of the other driving values.

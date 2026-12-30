@@ -169,8 +169,8 @@ def lugs(name, rows):
     return solid_blocks(name, V, F, UV)
 
 
-def solid_blocks(name, V, F, UV):
-    """Blocks of six points each around a wheel as an object of rubber, their faces turned outwards."""
+def solid_blocks(name, V, F, UV, each=6):
+    """Blocks of `each` points around a wheel as an object of rubber, their faces turned outwards."""
     me = bpy.data.meshes.new(name)
     me.from_pydata(V, [], F)
     layer = me.uv_layers.new(name='UVMap')
@@ -182,7 +182,7 @@ def solid_blocks(name, V, F, UV):
     for p in me.polygons:
         c = p.center
         out = Vector((c.x, 0, c.z)).normalized()
-        lug = C[(p.vertices[0] // 6) * 6:(p.vertices[0] // 6) * 6 + 6].mean(0)
+        lug = C[(p.vertices[0] // each) * each:(p.vertices[0] // each + 1) * each].mean(0)
         to = (c - Vector(lug)) + out * 0.004
         if p.normal.dot(to) < 0:
             p.flip()

@@ -150,7 +150,7 @@ VEHICLES = [
     ("la_BmwR75", "BMW R75", True, "Axis", "Germany", "la_BmwR75"),
     ("la_BmwR75M", "BMW R75, MG 34", False, "Axis", "Germany", "la_BmwR75M"),
     ("la_Bedford", "Bedford OYD", True, "Allies", "United Kingdom", "la_Bedford"),
-    ("la_krupp", "Krupp", True, "Axis", "Germany", None),
+    ("la_krupp", "Krupp Protze", True, "Axis", "Germany", "la_krupp"),
     ("la_tatra_c", "Tatra", True, "Axis", "Germany", None),
     ("la_OpelE", "Opel Blitz, Europe", True, "Axis", "Germany", "La_OpelE"),
     ("la_OpelAfK", "Opel Blitz, Africa", True, "Axis", "Germany", "la_OpelAfK"),
