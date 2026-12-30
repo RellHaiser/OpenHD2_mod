@@ -5,11 +5,12 @@
     w_BredaStand    on a mast, as against aircraft, the gunner stands
     *_f00_00.5DS    a shot of each: the strip moves on by a round, the gun jumps, the eye shakes a little
 
-    blender -b --factory-startup -P tools/build_breda37.py -- --glb DIR --game DIR --out DIR [--size N] [--stage paint,gun,picture] [--levels 0,1,2,3]
+    blender -b --factory-startup -P tools/build_breda37.py -- --glb DIR --game DIR --out DIR [--size N] [--stage paint,gun,picture] [--levels 0,1,2,3] [--maps]
 
 --glb   holds Breda37_0.glb to Breda37_3.glb: levels of detail from tools/breda37_source.py and Sculta
 --game  the stock w_1919Crouch.4ds and its _f00_00.5DS (SabreSquadron.dta): the frames and the material are made after its
 --out   gets Models/, Maps/w_breda*.bmp, the inventory's pictures Maps/wi_it-breda37.bmp and ii_it-breda37-m.bmp, and the painted levels as paint_*.blend, which the stages "gun" and "picture" read
+--maps  also writes the pictures' normal and specular maps for OpenHD2 (the far levels': the specular map only)
 
 The sources: millimetres, the muzzle along +x, y to the left, z up from the bore, x = 0 at the hinge. The game's frames:
 
@@ -94,6 +95,7 @@ def options():
     p.add_argument('--stage', default='paint,gun')
     p.add_argument('--levels', default='0,1,2,3')
     p.add_argument('--pages', default='0,1', help='of level 0: each can be painted by a run of its own, side by side')
+    p.add_argument('--maps', action='store_true', help='with the stage paint: also the normal and specular maps for OpenHD2')
     a = p.parse_args(sys.argv[sys.argv.index('--') + 1:])
     a.levels, a.pages = ([int(v) for v in s.split(',')] for s in (a.levels, a.pages))
     for d in ('Models', 'Maps'):
@@ -172,7 +174,12 @@ def paint_level(a, number):
             if shared < 20:                              # (slivers)
                 break
         print('  laid out %.0f s' % (time.time() - start), flush=True)
-        b.save_bmp(paint.bake([o], a.size or PAGE_SIZES.get(NAMES[number][i], size)), os.path.join(a.out, 'Maps', NAMES[number][i]))
+        wide, picture_, own = a.size or PAGE_SIZES.get(NAMES[number][i], size), os.path.join(a.out, 'Maps', NAMES[number][i]), [s.material for s in o.material_slots]
+        b.save_bmp(paint.bake([o], wide), picture_)
+        if a.maps:
+            for s, n in zip(o.material_slots, own):
+                s.material = n
+            k.surface(o, wide, picture_[:-4], relief=number == 0, rounded=paint.ROUNDED)
         done.append(o)
     for o in list(bpy.data.objects):
         if o not in done:

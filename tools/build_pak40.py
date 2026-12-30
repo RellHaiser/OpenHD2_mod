@@ -195,10 +195,10 @@ def lay_out(o, margin, shape):
     bpy.ops.object.mode_set(mode='OBJECT')
 
 
-def surface(o, size, path, make=None, relief=True, plain=()):
+def surface(o, size, path, make=None, relief=True, plain=(), rounded=paint.ROUNDED):
     """PATH_normal.dds and PATH_specular.dds of a page, by its picture's own materials; without `relief` the specular map alone. That one is half as large: what
     it shows is soft. `plain`: boxes of the layout, two corners (u, v) each, with one colour for things without a layout of their own. A relief there would tilt all of them."""
-    q = paint.bake_surface([o], size, make, relief)
+    q = paint.bake_surface([o], size, make, relief, rounded)
     used, bent, how = q['used'], None, 'no normal map'
     every = b.bled(np.concatenate((q['light'], q['gloss'][..., None]), 2), used, 12)
     if relief:

@@ -66,6 +66,7 @@ comments are in [OpenHD2_game](https://github.com/RellHaiser/OpenHD2_game).
 | `right_way.py` | The right hand's shortest way round a gun between grip, bolt and clip |
 | `woods.py` | The wood of every family of guns: its colour, wear, streaks and grain |
 | `check_parts.py`, `bake_paint.sh` | Every faulty part of a Sculta text at once; bake and paint one gun |
+| `hand_maps.py` | The normal and the specular map of a gun painted by `paint.py --maps` |
 | `natural.py`, `natural_left.py` | How the hands of the game's animations bend. Run both once: the two scripts above need their files, which are not in the repository |
 | `grid.py`, `look_glb.py`, `close.py`, `count_parts.py` | A photo with its pixel numbers; a shape before its texture; close-ups with it; vertices of each part |
 | `fmt_4ds.py`, `cut.py`, `pose.py`, `gun4ds.py` | Read, take apart and write models, for the new pistols, the arms and `mips.py` |
@@ -85,6 +86,13 @@ python tools/paint.py tools/guns/taisho14/nambu14.py tools/guns/taisho14/work/n1
 python tools/paint.py tools/guns/taisho14/nambu14.py tools/guns/taisho14/work/n14_world_maps.npz tools/guns/taisho14/work/n14_world.bmp
 python tools/guns/taisho14/build_nambu.py
 python tools/mips.py build/pack
+```
+
+Normal and specular maps for a gun whose `paint` fills `SHOWN` (`breda30`), the carried one with `--specular-only` at the end:
+
+```
+python tools/paint.py tools/guns/breda30/breda30.py tools/guns/breda30/work/b30_fpv_maps.npz tools/guns/breda30/work/b30_fpv.bmp --maps tools/guns/breda30/work/b30_fpv_shown.npz
+blender -b --factory-startup -t 4 -P tools/hand_maps.py -- <full path>/b30_fpv.npz <full path>/b30_fpv_shown.npz <full path>/W_BREDA30FPV
 ```
 
 The guns with a `left.json` have a fitted left hand too; `<gun>_clips.py left fit` fits both again after the shape has changed. `thompson` and `sten` make several guns from one

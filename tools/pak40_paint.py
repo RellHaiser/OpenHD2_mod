@@ -21,6 +21,7 @@ class Nodes:
     """A small language for shader nodes: values are sockets, numbers or colours."""
 
     wanted = 'colour'                                        # or what `bake_surface` asks for: 'normal', 'light', 'relief'
+    rounded = ROUNDED
 
     def __init__(self, name):
         self.kind, self.seen = name[1:], {}
@@ -129,7 +130,7 @@ class Nodes:
         join = self.node('ShaderNodeCombineXYZ')
         if self.wanted == 'normal':
             n = self.node('ShaderNodeBevel', samples=16)
-            n.inputs['Radius'].default_value = ROUNDED / 1000
+            n.inputs['Radius'].default_value = self.rounded / 1000
             return self.vector('ADD', self.vector('SCALE', n.outputs[0], scale=.5), (.5, .5, .5))
         if self.wanted == 'relief':
             self.put(join.inputs[0], self.add(.5, self.mul(self.add(0.0, *self.seen.get('relief', ())), 1 / DEEP)))
@@ -160,9 +161,10 @@ class Nodes:
         return self.m
 
 
-def paint(image, name, dark, light, bare=(.225, .215, .195), primer=(.085, .050, .034), wear=0.0, mud=None, soot=None, cover=None):
+def paint(image, name, dark, light, bare=(.225, .215, .195), primer=(.085, .050, .034), wear=0.0, mud=None, soot=None, cover=None, uneven=1.0):
     """Paint over steel: clouded, rubbed at the edges down to primer and steel, chipped, with streaks, dust and dirt in the corners.
-    `mud`: the heights between which it fades out; `soot`: where along the barrel it begins and is full; `cover`: what lies over all that."""
+    `mud`: the heights between which it fades out; `soot`: where along the barrel it begins and is full; `cover`: what lies over all that;
+    `uneven`: the relief's share, less for machined parts."""
     g = Nodes(name)
     big, mid, fine = g.noise(.0045, 3), g.noise(.022, 4, off=7), g.noise(.13, 3, .6, off=3)
     edge, corner = g.less(g.open(3.8, inside=True)), g.less(g.open(38))
@@ -176,7 +178,7 @@ def paint(image, name, dark, light, bare=(.225, .215, .195), primer=(.085, .050,
     steel_ = g.mul(g.step(rubbed, .60, .74), .85)
     colour = g.mix(steel_, colour, g.mix(fine, tuple(.7 * v for v in bare), bare))
     if g.wanted != 'colour':                                 # chips go through the paint; sheets and castings are never quite flat
-        g.note(primer=worn, bare=steel_, relief=g.add(g.mul(chips, -.22), g.mul(mid, .45), g.mul(fine, .05)))
+        g.note(primer=worn, bare=steel_, relief=g.add(g.mul(chips, -.22 * uneven), g.mul(mid, .45 * uneven), g.mul(fine, .05 * uneven)))
     upright = g.step(g.op('ABSOLUTE', g.nz), .75, .35)
     streaks = g.mul(g.step(g.noise((.045, .045, .0028), 3, .6, 53), .58, .86), g.step(g.noise(.006, 2, .5, 57), .40, .65), upright)
     colour = g.mix(g.mul(streaks, .42), colour, (.040, .028, .018))
@@ -327,11 +329,13 @@ def bake(objects, size, samples=16, make=None):
     return px
 
 
-def bake_surface(objects, size, make=None, relief=True):
+def bake_surface(objects, size, make=None, relief=True, rounded=ROUNDED):
     """What the picture's materials say about the surface, on the same layout: `light` (size x size x 3) and `gloss` for the specular map, 0 to 1; with `relief`
-    also `normal`, the direction of the surface with its sharp edges rounded, and `height`, in metres; and `used`, the texels that a face has."""
+    also `normal`, the direction of the surface with its sharp edges rounded, and `height`, in metres; and `used`, the texels that a face has.
+    `rounded`: the edges' radius, millimetres."""
     own, out = [[s.material for s in o.material_slots] for o in objects], {}
     try:
+        Nodes.rounded = rounded
         for wanted, samples in (('light', 16), ('normal', 64), ('relief', 4))[:3 if relief else 1]:
             for o, materials in zip(objects, own):
                 for s, m in zip(o.material_slots, materials):
@@ -339,7 +343,7 @@ def bake_surface(objects, size, make=None, relief=True):
             Nodes.wanted = wanted
             out[wanted] = bake(objects, size, samples, make)
     finally:
-        Nodes.wanted = 'colour'
+        Nodes.wanted, Nodes.rounded = 'colour', ROUNDED
         for o, materials in zip(objects, own):
             for s, m in zip(o.material_slots, materials):
                 s.material = m

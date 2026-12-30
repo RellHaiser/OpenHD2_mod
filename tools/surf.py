@@ -252,10 +252,11 @@ def close_to(p, q, reach=0.008, cell=0.002):
     return D[tuple(((p - lo) / cell).astype(int).T)] * cell
 
 
-def used_wood(c, p, n, AO, d, noise, seed, steel=None, hands=None, used=1.0):
+def used_wood(c, p, n, AO, d, noise, seed, steel=None, hands=None, used=1.0, keep=None):
     """A soldier's stock instead of a new one, over the colours of `walnut`: uneven and duller, dark where it meets steel and where hands hold it,
     edges rubbed pale and chipped, dents and scratches along and across the grain.
-    `steel`: points of the metal parts; `hands`: 0 to 1, where it is held; `used`: 0 new, 1 like the worn steel of `metal`."""
+    `steel`: points of the metal parts; `hands`: 0 to 1, where it is held; `used`: 0 new, 1 like the worn steel of `metal`.
+    `keep`: a dictionary that gets what was painted where, 0 to 1, for the normal and the specular map."""
     mm = d * 1e3
     # the noise lies on a grid: turned and bent here, or its squares show on a large flat side
     mid = noise(p, 170, seed + 22)
@@ -290,6 +291,8 @@ def used_wood(c, p, n, AO, d, noise, seed, steel=None, hands=None, used=1.0):
     pale = np.clip(scratches(p, n, on, 420, seed + 32, 0.003, 0.022, 0.00016, 0.5), 0, 1)
     dent = ss(0.86, 0.92, noise(p * (1, 1, 0.35), 520, seed + 33)) * ss(0.42, 0.60, noise(turned_, 30, seed + 34))
     c = c * (1.0 - used * (0.55 * dark + 0.45 * dent))[:, None]
+    if keep is not None:
+        keep.update(cloud=cloud, dirty=dirt[:, 0], bare=bare_ * used, scratched=np.maximum(dark, pale) * used, dented=dent * used)
     k = np.clip(0.42 * pale * used, 0, 1)[:, None]
     return c * (1.0 - k) + np.array([170.0, 130.0, 92.0]) * k
 

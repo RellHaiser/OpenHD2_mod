@@ -5,6 +5,9 @@ Models/w_BredaLie.4ds              the tripod laid flat, the gunner lies
 Models/w_BredaStand.4ds            on a mast, as against aircraft, the gunner stands
 Models/w_Breda*_f00_00.5DS         the shot: a small recoil, the strip moves on by a round, a little shake
 Maps/w_bredagun, w_bredamnt (2048) the gun and the mount; w_bredaloda, b, c the coarser levels
+Maps/w_breda*_normal.dds, *_specular.dds
+                                   relief and shine for OpenHD2, with its option "Normal and specular maps" (off by default) and the SDL_GPU or OpenGL
+                                   renderer; the coarser levels have the specular map only. Nothing else needs them (16 MB)
 Maps/wi_it-breda37, ii_it-breda37-m   the pictures of the gun and its strip in the inventory
 Text/<language>/TEXTY_BREDA.txt    their names
 
@@ -18,4 +21,4 @@ The bent bar under the frame turns with the gun, so it leaves its slot in the tr
 In a mission    a static weapon with one of the w_Breda models, item 363 and strips of item 217 in its store
 Test_Range      a Tutorial with all three in the yard ahead of the start, its scripts off and the range's doors open. For testing only.
 
-Built by tools/build_breda37.py and tools/add_breda37.py.
+Built by tools/build_breda37.py (the relief and shine with --maps) and tools/add_breda37.py.

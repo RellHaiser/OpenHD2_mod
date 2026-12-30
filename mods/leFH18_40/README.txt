@@ -13,6 +13,8 @@ Models/sla_kan17mm.6ds, sla_kan17mmW.6ds        what throws the shadow. The game
 Maps/la_lefh18g1 to g4, w1 to w4 (2048)         the nearest level, green and snow: barrel, shield, cradle, carriage and wheels
 Maps/la_lefh18ga to gd, wa to wd                the other levels (2048, 1024, 512, 256)
 Maps/cla_lefh18a, b, d                          the wrecks'
+Maps/la_lefh18*_normal.dds, *_specular.dds      relief and shine for OpenHD2, with its option "Normal and specular maps" (off by default) and the SDL_GPU
+                                                or OpenGL renderer; the far levels have the specular map only, the wrecks none. Nothing else needs them (71 MB)
 Text/<language>/LEFH18.txt                      the gun's name instead of "170mm cannon". The game takes the first text it finds for a number, and reads
                                                 this file before its own TEXTY.txt
 
@@ -21,4 +23,4 @@ wheels, as the game's does. The cradle is 20 cm shorter behind, or it would be i
 Models that a mission brings along under names of its own (la_kan17mmEv, kan170_tow) stay as they are.
 
 To go back to the game's gun, delete these files: it is in Patch.dta and models.dta.
-Built by tools/build_lefh18.py.
+Built by tools/build_lefh18.py (the relief and shine with --maps).

@@ -4,11 +4,12 @@
     w_97Stand    in the opening of a bunker's wall, the gunner stands. The game's has nothing under its fork; here a pillar goes down to the ground inside the wall
     *_f00_00.5DS a shot of each: the strip moves on by a round, the empty case flies out to the right, the gun jumps, the eye shakes a little
 
-    blender -b --factory-startup -P tools/build_type92.py -- --glb DIR --game DIR --out DIR [--size N] [--stage paint,gun,picture] [--levels 0,1,2,3]
+    blender -b --factory-startup -P tools/build_type92.py -- --glb DIR --game DIR --out DIR [--size N] [--stage paint,gun,picture] [--levels 0,1,2,3] [--maps]
 
 --glb   holds Type92_0.glb to Type92_3.glb: levels of detail from tools/type92_source.py and Sculta
 --game  the stock w_97Crouch.4ds, w_97Stand.4ds and their _f00_00.5DS (models.dta), and w_1919Crouch.4ds (SabreSquadron.dta), whose material the new ones are made after
 --out   gets Models/, Maps/w_type92*.bmp, the inventory's picture Maps/wi_jp-tp92.bmp, and the painted levels as paint_*.blend, which the stages "gun" and "picture" read
+--maps  also writes the pictures' normal and specular maps for OpenHD2 (the far levels': the specular map only)
 
 Names, item, limits of aim and the gunner's poses are the game's, so every mission that has the gun shows the new one. It is as large as the real one (the game's standing gun
 was a fifth smaller), so its trunnion is farther ahead: the grips are where the poses have the hands. The sources are described in type92_source.py. The game's frames:

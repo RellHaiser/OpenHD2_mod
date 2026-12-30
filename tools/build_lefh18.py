@@ -5,11 +5,12 @@
     cla_kan17mm, cla_kan17mmW                    the wrecks (the game has none for the green one)
     sla_kan17mm.6ds, sla_kan17mmW.6ds            the shapes that throw the shadow
 
-    blender -b --factory-startup -P tools/build_lefh18.py -- --glb DIR --game DIR --out DIR [--size N] [--stage paint,gun] [--coats g,w]
+    blender -b --factory-startup -P tools/build_lefh18.py -- --glb DIR --game DIR --out DIR [--size N] [--stage paint,gun] [--coats g,w] [--maps]
 
 --glb   holds LeFH18_0.glb to LeFH18_3.glb: levels of detail from tools/lefh18_source.py and Sculta
 --game  the stock la_kan17mmW.4ds (the one of Patch.dta) and cla_kan17mmW.4ds (SabreSquadron.dta)
 --out   gets Models/, Maps/la_lefh18*.bmp, and the painted levels as paint_*.blend, which the stage "gun" reads
+--maps  also writes the pictures' normal and specular maps for OpenHD2 (the far levels': the specular map only; the wrecks': none)
 
 The work is build_pak40.py's; here is what differs. Both guns get the frames of the stock la_kan17mmW:
 
@@ -124,7 +125,12 @@ def paint_level(a, number):
         for coat in a.coats:
             for s, n in zip(o.material_slots, plain):
                 s.material = n
-            b.save_bmp(paint.bake([o], size, make=paint.COATS[coat]), os.path.join(a.out, 'Maps', name.replace('?', coat)))
+            picture = os.path.join(a.out, 'Maps', name.replace('?', coat))
+            b.save_bmp(paint.bake([o], size, make=paint.COATS[coat]), picture)
+            if a.maps:
+                for s, n in zip(o.material_slots, plain):
+                    s.material = n
+                pak.surface(o, size, picture[:-4], paint.COATS[coat], number == 0)
         print('  painted %.0f s' % (time.time() - start), flush=True)
         done.append(o)
     for o in list(bpy.data.objects):

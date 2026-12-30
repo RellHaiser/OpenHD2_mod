@@ -109,6 +109,31 @@ def bend(o, normals, height=None):
     return (out * np.minimum(1, STEEPEST / np.maximum(length, 1e-6))).astype('f4')
 
 
+# ---- highlights --------------------------------------------------------------------------------------------
+
+def gloss_of(rough):
+    """The gloss (0 to 1) for a roughness."""
+    return np.clip(-0.4 * np.log2(np.clip(rough, 0.16, 1)), 0, 1)
+
+
+def shine(base, rough, steel, covered, m):
+    """The specular map of texels that surf.metal painted: colour (0 to 1) and gloss (0 to 1). Dark, as the picture has a highlight of
+    its own. `base`: the colour before that paint, `steel`: where it is metal, `covered`: the baked shade in gaps, `m`: metal's `keep`."""
+    bare = np.clip((base.mean(1) - 85) / (150 - 85), 0, 1)
+    bare = bare * bare * (3 - 2 * bare) * steel          # bright: bare steel or brass, the rest is blued
+    light = np.where(steel, 0.32 + 0.24 * bare, 0.13)
+    light = light * (0.80 + 0.40 * m['macro']) + 0.07 * m['rubbed']
+    light += (0.62 - light) * 0.80 * m['worn']
+    light += (0.45 - light) * 0.45 * m['scratched']
+    light *= (1 - 0.55 * m['rusty']) * (1 - 0.65 * m['dirty']) * np.clip(covered, 0, 1) ** 0.8
+    # Bare metal colours its highlight (brass), blued steel and paint do not.
+    tint = base / np.maximum(base.max(1), 1)[:, None]
+    tint = 1 + (tint - 1) * (0.75 * bare * (1 - m['worn']))[:, None]
+    uneven = 0.5 * m['macro'] + 0.3 * m['brush'] + 0.2 * m['grit'] - 0.5
+    r = rough + 0.22 * uneven * np.where(steel, 1, 0.5) + 0.20 * m['dirty'] + 0.15 * m['rusty'] - 0.10 * m['worn']
+    return light[:, None] * tint, gloss_of(r)
+
+
 # ---- files -------------------------------------------------------------------------------------------------
 
 def blocks(c):
