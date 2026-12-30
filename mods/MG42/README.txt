@@ -10,6 +10,11 @@ Maps/w_mg42laf, w_mg42lafm, w_mg42laflod (Lafette), w_mg42gnd, w_mg42tri, w_mg42
 Carried, new: item 362
 Models/w_mg42FPV.4ds, w_mg42.4ds, #FPVmg42Reload.5DS
 Maps/w_mg42gun, w_mg42drum, w_mg42lod, wi_ge-mg42.bmp (the picture; the game's own MG 42 item uses that name too)
+
+Relief and shine, for OpenHD2 with its option "Normal and specular maps" (off by default) and the SDL_GPU or OpenGL renderer
+Maps/*_normal.dds, *_specular.dds  beside the pictures of all these guns; the far levels (w_mg42laflod, w_mg42gndlod, w_mg42lod) have the
+                                   specular map only. Nothing else needs them (53 MB)
+
 Tables/items.sav                   the game's own table (PatchX01.dta) with items 362, the gun, and 446, its drum of 50 rounds, added. The game's MG 42 belt (216) stays as it is
 Tables/FpvAnims.sav                the game's own table with the entry for 362. With more than one of these mods take mods/Tables_All.
 Tables/OpenHD2/items.toml          201, 309, 361, 362 and 446 for OpenHD2, in place of the MG 34's file
@@ -19,4 +24,4 @@ mpmaplist.txt                      the game's own list with the test maps, and w
 
 Must go    in Maps: wi_ge-mg42_1.565 (the game's copy of its old picture)
 Players and host need the same item table.
-Built by tools/build_mg42.py and tools/add_carried_mg42.py.
+Built by tools/build_mg42.py (the relief and shine with --maps) and tools/add_carried_mg42.py.

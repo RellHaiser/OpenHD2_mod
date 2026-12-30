@@ -708,7 +708,7 @@ donor's.
 ### Normal and specular maps
 
 OpenHD2 lights a texture for each pixel with two more files beside it, when the player has switched on "Normal and specular maps" (`[Render] SurfaceMaps`, with the OpenGL or SDL_GPU renderer).
-The original game never looks at them. `mods/MG34`, `mods/MG34_Lafette` and `mods/MG34_Ground` are the first with them, tried in the game (December 2026).
+The original game never looks at them. `mods/MG34`, `mods/MG34_Lafette`, `mods/MG34_Ground` and `mods/MG42` have them, tried in the game (December 2026).
 
 | The picture | Its normal map | Its specular map |
 |---|---|---|
@@ -731,7 +731,7 @@ The model stays as it is, and either map can be there alone. The formats and the
 
 The scripts:
 
-- **`build_mg34.py`, `build_mg34_lafette.py` and `build_mg34_ground.py` write them with `--maps`**, beside the same pictures and models as without it. `texture` does it in place of `painted` and `save_bmp`: a build script that calls it needs nothing
+- **`build_mg34.py`, `build_mg34_lafette.py`, `build_mg34_ground.py` and `build_mg42.py` write them with `--maps`**, beside the same pictures and models as without it. `texture` does it in place of `painted` and `save_bmp`: a build script that calls it needs nothing
   more. The relief comes from the source's shape and its own normal map, with the painted scratches as shallow grooves. The highlight (`shine`) goes by what `surf.metal` painted where: blued steel about 80 of 255,
   bare steel 140, worn edges 150, paint, wood and bakelite 33, less in gaps, dirt and rust; brass colours it. The gloss comes from the source's roughness.
 - **Parts that a script makes have flat sides**, which the picture hides and a normal map does not: a tube then shines in strips. `texture` takes a function (`relief`) that bakes the normals again from smoothed parts, as the
