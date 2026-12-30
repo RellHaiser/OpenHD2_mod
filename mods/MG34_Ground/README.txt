@@ -6,6 +6,9 @@ Models/w_mg34MP.4ds      on the anti-aircraft tripod (as w_mg42MP, the towers of
                          each with four levels (from 6, 15 and 32 m) and a shot, *_f00_00.5DS
 Maps/w_mg34gnd.bmp 2048 (gun, bipod), w_mg34tri.bmp 1024 (tripod), w_mg34gndlod.bmp 512 (far levels),
      w_mg34belt.bmp 512, the same file as the Lafette gun's
+Maps/w_mg34gnd, w_mg34tri, w_mg34belt _normal.dds and _specular.dds, w_mg34gndlod_specular.dds
+     relief and shine for OpenHD2, with its option "Normal and specular maps" (off by default) and the SDL_GPU or OpenGL
+     renderer. Nothing else needs them (15 MB). The MG 34 on our BMW R 75's sidecar has the same pictures and gets them too
 Tables/items.sav, Tables/OpenHD2/items.toml     the same as the Lafette gun's package: all of them are item 361, ammunition 201
 Missions, mpmaplist.txt                         three maps for testing only, the game's own with all their MG 42s turned into MG 34s.
      Only the two files that differ are here. For the rest see "The test maps" in ../README.md

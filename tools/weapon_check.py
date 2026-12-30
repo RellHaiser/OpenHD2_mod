@@ -8,7 +8,7 @@ The kind is guessed from the frames: "BARREL<seat>_<n>" makes a seat weapon (sta
 a static gun's wreck, and is compared with it (a vehicle's: tools/vehicle_check.py).
 --anim lists the animation's tracks that find no frame, and the parts it cannot reach.
 A static gun is also looked at from its cameraFPV, with the game's cut-off at 0.1 m.
---maps looks for the textures there. Exit code 1 when a model has an ERROR: something the game
+--maps looks for the textures there, and at their normal and specular maps. Exit code 1 when a model has an ERROR: something the game
 drops, does not find or does not load. A WARN costs an effect, or breaks our own limits.
 """
 import argparse
@@ -22,6 +22,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hd2_4ds as h      # noqa: E402
 import hd2_5ds as h5     # noqa: E402
+import surface_maps      # noqa: E402
 
 VERTEX_CAP = 30000       # our own limit for a model's nearest level (the format's: 65,535 a mesh level)
 VERTEX_TARGET = 18000    # what a pistol or submachine gun should stay below
@@ -104,7 +105,8 @@ class Checker:
         self.size(nearest, cap)
         if 0 in used:
             self.warn('faces without a material')
-        files = {os.path.basename(p).lower() for d in maps for p in os.listdir(d)}
+        files = {p.lower(): os.path.join(d, p) for d in reversed(maps) for p in os.listdir(d)}
+        pictures = set()
         for n in sorted(used - {0}):
             if n > len(self.model['materials']):
                 continue
@@ -116,6 +118,32 @@ class Checker:
                     self.error('texture "%s": the name has a folder' % name)
                 elif name and maps and name.lower() not in files:
                     self.warn('texture "%s" is not in --maps' % name)
+            pictures.add(os.path.splitext((mat['diffuse_map'] or '').lower())[0])
+        self.surface(pictures - {''}, files)
+
+    def surface(self, pictures, files):
+        """The normal and specular maps beside the textures, which only OpenHD2 reads."""
+        for stem in sorted(pictures):
+            for kind, best in (('normal', ('ATI2', 'BC5U')), ('specular', ('DXT5',))):
+                name = '%s_%s.dds' % (stem, kind)
+                if name not in files:
+                    continue
+                with open(files[name], 'rb') as f:
+                    data = f.read()
+                why = surface_maps.refused(data)
+                if why:
+                    self.error('"%s": %s' % (name, why))
+                    continue
+                width, height, levels, pixels = surface_maps.about(data)
+                self.info('"%s": %d x %d, %s' % (name, width, height, pixels))
+                if levels < max(width, height).bit_length():
+                    self.warn('"%s" has %d of its %d levels: it will shimmer' % (name, levels, max(width, height).bit_length()))
+                if pixels not in best:
+                    self.warn('"%s": %s, better %s' % (name, pixels, best[0]))
+            for name in files:                           # nearly right: another ending, or a name the game does not look for
+                at = re.fullmatch(re.escape(stem) + r'[_-](normal|nrm|n|specular|spec|s)\.(dds|bmp|tga|png)', name)
+                if at and name not in ('%s_normal.dds' % stem, '%s_specular.dds' % stem):
+                    self.warn('"%s" looks like a map of "%s", but the game takes only %s_normal.dds and %s_specular.dds' % (name, stem, stem, stem))
 
     def size(self, nearest, cap):
         text = '%d vertices in the nearest level' % nearest

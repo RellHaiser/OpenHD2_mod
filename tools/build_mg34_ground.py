@@ -4,12 +4,13 @@
     w_mg34Lie     on its bipod on the ground, the gunner lies (w_mg42Lie: Africa 3 and 4)
     w_mg34MP      on the anti-aircraft tripod, the bipod folded back, the gunner stands (w_mg42MP: the towers of Arctic 1)
 
-    blender -b --factory-startup -P tools/build_mg34_ground.py -- --glb DIR --game MODELS --out DIR [--size N]
+    blender -b --factory-startup -P tools/build_mg34_ground.py -- --glb DIR --game MODELS --out DIR [--size N] [--maps]
 
 --glb   holds MG34 and Gurt34 (_textured.glb, _BaseColor / _ORM / _Normal .png)
 --game  the unpacked game's models, for the three w_mg42*.4ds and their *_f00_00.5DS
 --out   gets Models/ with the three guns and their shots, and Maps/w_mg34gnd.bmp (gun and bipod), w_mg34tri.bmp (tripod),
         w_mg34gndlod.bmp (far levels), w_mg34belt.bmp (the same as the Lafette gun's, tools/build_mg34_lafette.py)
+--maps  also writes their normal and specular maps for OpenHD2 (the far levels': the specular map only)
 
 The model's parts, by what moves them:
     Stojan          the bipod's legs. Under a gun on its bipod they stand still, and the gun turns and tilts about their hinge
@@ -292,8 +293,19 @@ def build(a):
         b.shade(o, 45)
         b.unwrap(o, 0.002 if groups[0] == 'gun' else 0.004, angle=74)
         parts = [s for g in groups for s in sources[g]]
-        px = b.painted(b.bake(o, parts, a.size or size, 0.0020, 0.0055), parts, mean, name, nicks=0.4)
-        b.save_bmp(px, os.path.join(a.out, 'Maps', name + '.bmp'))
+        room = a.size or size, 0.0020, 0.0055
+
+        def smoothed():
+            # The tripod is made here, of tubes with flat sides: the picture hides them, a normal map would not.
+            round_ = [b.duplicate(s) for s in parts]
+            for s in round_:
+                b.shade(s, 30)
+            normals = b.bake(o, round_, *room, ('normal',))[0]['normal']
+            for s in round_:
+                bpy.data.objects.remove(s)
+            return normals
+
+        b.texture(a, o, b.bake(o, parts, *room), parts, mean, name, nicks=0.4, relief=smoothed if groups == ON_TRIPOD else None)
         for g in groups:
             levels[g] = [l.part_of(o, GROUPS.index(g))]
             x = b.duplicate(levels[g][0])                # the second level: the same texture
@@ -313,8 +325,7 @@ def build(a):
     both = b.join(far, 'far')
     b.unwrap(both, 0.005)
     parts = [s for g in GROUPS for s in sources[g] if s != gun['barrel'] or b.BARREL_SEEN] + [b.black_core()]
-    px = b.painted(b.bake(both, parts, 2 * (a.size or FAR_TEXTURE), 0.020, 0.050), parts, 0.185, 'w_%sgndlod' % b.MODEL, halved=True)
-    b.save_bmp(px, os.path.join(a.out, 'Maps', 'w_%sgndlod.bmp' % b.MODEL))
+    b.texture(a, both, b.bake(both, parts, 2 * (a.size or FAR_TEXTURE), 0.020, 0.050), parts, 0.185, 'w_%sgndlod' % b.MODEL, halved=True)
     for i in range(len(FAR)):
         for k, g in enumerate(GROUPS):
             levels[g].append(l.part_of(both, i * len(GROUPS) + k))

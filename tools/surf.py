@@ -127,11 +127,12 @@ def _studio_spec(n, rough):
     return broad * (1.0 - 0.45 * rough) + crisp * (1.0 - 0.70 * rough)
 
 
-def metal(c, p, n, AO, d, noise, m, sheen=1.0, nicks=1.0, wear=1.0, halo=1.0):
+def metal(c, p, n, AO, d, noise, m, sheen=1.0, nicks=1.0, wear=1.0, halo=1.0, keep=None):
     """Finished gunmetal: multi-scale bluing/oil patina, organically broken silver edge wear,
     machining grain, directional scratches, crevice grime, and baked overhead studio specular.
     `nicks`: how strong the bright specks are, less for a surface close to the eye.
-    `wear`: how strong the worn edges are, 1 as in the guide, 0 none. `halo`: the same for the rubbed zone beside them."""
+    `wear`: how strong the worn edges are, 1 as in the guide, 0 none. `halo`: the same for the rubbed zone beside them.
+    `keep`: a dictionary that gets what was painted where, 0 to 1, for the specular map (build_mg34.py, `shine`)."""
     macro = noise(p * (1.0, 1.0, 0.55), 26, 15)
     big = noise(p, 48, 0)
     mid = noise(p, 165, 1)
@@ -172,6 +173,9 @@ def metal(c, p, n, AO, d, noise, m, sheen=1.0, nicks=1.0, wear=1.0, halo=1.0):
     c = c * (1.0 - 0.45 * ru[:, None]) + np.array([96.0, 62.0, 40.0]) * (0.45 * ru[:, None])
     dirt = ss(0.60, 0.16, AO) * m
     c = c * (1.0 - 0.42 * dirt[:, None]) + np.array([18.0, 16.0, 14.0]) * (0.42 * dirt[:, None])
+
+    if keep is not None:
+        keep.update(macro=macro, brush=brush, grit=grit, rubbed=rub, worn=worn, scratched=sc, rusty=ru, dirty=dirt)
 
     # 5. Baked studio lighting + roughness-modulated metallic specular sheen
     rough = np.clip(0.32 + 0.48 * (1.0 - rub_cool) - 0.28 * worn + 0.25 * dirt, 0.08, 0.92)

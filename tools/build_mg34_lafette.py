@@ -1,11 +1,12 @@
 """Builds the MG 34 on its Lafette 34, a stationary gun of its own on the rig of the crouching MG 42 (w_mg42Crouch).
 
-    blender -b --factory-startup -P tools/build_mg34_lafette.py -- --glb DIR --game MODELS --out DIR
+    blender -b --factory-startup -P tools/build_mg34_lafette.py -- --glb DIR --game MODELS --out DIR [--maps]
 
 --glb   holds MG34, Lafette34 and Gurt34 (_textured.glb, _BaseColor / _ORM / _Normal .png)
 --game  the unpacked game's models, for w_mg42Crouch.4ds and its w_mg42Crouch_f00_00.5DS
 --out   gets Models/w_mg34Crouch.4ds, Models/w_mg34Crouch_f00_00.5DS (a shot) and
         Maps/w_mg34laf.bmp (gun), w_mg34lafm.bmp (mount), w_mg34belt.bmp, w_mg34laflod.bmp (far levels)
+--maps  also writes their normal and specular maps for OpenHD2 (the far levels': the specular map only)
 
 The model's parts, by what moves them:
     lafeta          stands still: frame, legs, pads, tool box
@@ -270,8 +271,7 @@ def build_belt(a):
     pack(low, 0.008)
     # (`shade`: thinned, the links bare what they covered.)
     sources = list(parts.values())
-    px = b.painted(b.bake(low, sources, a.size or BELT_TEXTURE, 0.0015, 0.0045), sources, 0.27, 'w_%sbelt' % b.MODEL, shade=1.0)
-    b.save_bmp(px, os.path.join(a.out, 'Maps', 'w_%sbelt.bmp' % b.MODEL))
+    b.texture(a, low, b.bake(low, sources, a.size or BELT_TEXTURE, 0.0015, 0.0045), sources, 0.27, 'w_%sbelt' % b.MODEL, shade=1.0)
     far = b.duplicate(low)
     b.decimate(far, 0.45)
     b.shade(far, 120)
@@ -406,8 +406,7 @@ def build(a):
         b.shade(o, 52)
         b.unwrap(o, 0.003, angle=78)
         parts = [s for g in groups for s in sources[g]]
-        px = b.painted(b.bake(o, parts, a.size or NEAR_TEXTURE, 0.0025, 0.0070), parts, mean, name, nicks=NICKS)
-        b.save_bmp(px, os.path.join(a.out, 'Maps', name + '.bmp'))
+        b.texture(a, o, b.bake(o, parts, a.size or NEAR_TEXTURE, 0.0025, 0.0070), parts, mean, name, nicks=NICKS)
         for g in groups:
             atlas[g] = o
     levels = {g: [part_of(atlas[g], GROUPS.index(g))] for g in GROUPS}
@@ -432,8 +431,7 @@ def build(a):
     core.location.x += SHIFT
     parts = [s for g in GROUPS for s in sources[g] if s != gun['barrel'] or b.BARREL_SEEN] + [core]
     # (Rays from 2 cm out: these levels lie deep in the source, and nearer ones start inside the pads.)
-    px = b.painted(b.bake(both, parts, 2 * (a.size or FAR_TEXTURE), 0.020, 0.050), parts, 0.185, 'w_%slaflod' % b.MODEL, halved=True)
-    b.save_bmp(px, os.path.join(a.out, 'Maps', 'w_%slaflod.bmp' % b.MODEL))
+    b.texture(a, both, b.bake(both, parts, 2 * (a.size or FAR_TEXTURE), 0.020, 0.050), parts, 0.185, 'w_%slaflod' % b.MODEL, halved=True)
     for i in range(len(FAR)):
         for k, g in enumerate(GROUPS):
             levels[g].append(part_of(both, i * len(GROUPS) + k))
