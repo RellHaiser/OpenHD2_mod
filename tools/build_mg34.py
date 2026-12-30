@@ -336,7 +336,7 @@ def unwrap(o, margin, scales=None, angle=66):
 
 # ---- textures ----------------------------------------------------------------------------------------------
 
-def bake(low, sources, size, out, depth):
+def bake(low, sources, size, out, depth, which_maps=MAPS):
     """The sources' maps on `low`'s own layout, {map: size x size x 3}, row 0 at the bottom, and the texels it uses.
     Rays start `out` above the low surface and end `depth` from there."""
     img = bpy.data.images.new(low.name, size, size, float_buffer=True, is_data=True)
@@ -355,7 +355,7 @@ def bake(low, sources, size, out, depth):
     low.select_set(True)
     bpy.context.view_layer.objects.active = low
     maps = {}
-    for which in MAPS:
+    for which in which_maps:
         for m in {m for o in sources for m in o.data.materials}:
             show(m, which)
         bpy.ops.object.bake(type='EMIT', use_selected_to_active=True, cage_extrusion=out, max_ray_distance=depth,
@@ -513,13 +513,16 @@ def save_maps(low, baked, kept, path, halved=False):
         os.path.basename(path), lum.mean(), np.percentile(lum, 95), gloss[mask].mean(), 100 * (np.hypot(*bent[mask].T) > 0.087).mean()))
 
 
-def texture(a, low, baked, sources, mean, name, halved=False, **paint_):
+def texture(a, low, baked, sources, mean, name, halved=False, relief=None, **paint_):
     """Paints and saves the texture `name` of `low` from `bake`'s maps, and with --maps its normal and specular maps. It is done
-    on the layout as it is now: before anything changes `low`'s normals or takes faces from it."""
+    on the layout as it is now: before anything changes `low`'s normals or takes faces from it. `relief`: a function that bakes other
+    normals for the normal map than the picture was painted with."""
     kept = {} if a.maps else None
     path = os.path.join(a.out, 'Maps', name)
     save_bmp(painted(baked, sources, mean, name, halved=halved, keep=kept, **paint_), path + '.bmp')
     if a.maps:
+        if relief:
+            baked = dict(baked[0], normal=relief()), baked[1]
         save_maps(low, baked, kept, path, halved)
 
 
