@@ -1,5 +1,6 @@
-"""build_springfield.py [m1903] [unertl] [a3] [a4] [--paint] : the finished Springfields in build/pack: models, textures, own clips. m1903 and unertl replace the game's (items 14, 15); a3 and a4 are items 460 and 461 (the mod's Tables points them here).
-Before it: `py -3 tools/bake_all.py sp_m1903 sp_unertl sp_a3 sp_a4`; --paint paints first; `springfield_clips.py left fit way` for m1903, a3, a4 when stock, guard or trigger changed.
+"""build_springfield.py [a1] [a1un] [a3] [a4] [--paint] : the finished Springfields in build/pack: models, textures, own clips. a1 and a1un (M1903A1, with the Unertl) replace the game's (items 14, 15); a3 and a4 are items 460 and 461 (the mod's Tables points them here).
+m1903 and unertl (straight stock) are retired: only when named, and into retired_m1903/, not into the pack.
+Before it: `py -3 tools/bake_all.py sp_a1 sp_a1un sp_a3 sp_a4`; --paint paints first; `springfield_clips.py left fit way` for a1, a3, a4 when stock, guard or trigger changed.
 The game's Lee-Enfield (T) uses its textures W_SPRING*.BMP, so ours have names of their own."""
 import os
 import subprocess
@@ -9,7 +10,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 if "SP_VARIANT" not in os.environ:
-    todo = [a for a in sys.argv[1:] if a in ("m1903", "unertl", "a3", "a4")] or ["m1903", "unertl", "a3", "a4"]
+    todo = [a for a in sys.argv[1:] if a in ("m1903", "unertl", "a3", "a4", "a1", "a1un")] or ["a1", "a1un", "a3", "a4"]
     if "--paint" in sys.argv:                                            # one after the other, each takes several GB
         for v in todo:
             for half in ("fpv", "world"):
@@ -32,9 +33,11 @@ import hd2_4ds as h4
 import weapon_kit as wk
 
 W, SRC, V = HERE / "work", C.ORIG, M.VAR
-MO, MA = config.BUILD_PACK_DIR / "Models", config.BUILD_PACK_DIR / "Maps"
+PACK = config.BUILD_PACK_DIR if V not in ("m1903", "unertl") else HERE / "retired_m1903"
+MO, MA = PACK / "Models", PACK / "Maps"
 DF, DW, FPV, WORLD, TF, TW = {"m1903": ("w_springFPV.4ds", "w_spring.4ds", "w_springFPV.4ds", "w_spring.4ds", "W_SP03FPV.BMP", "W_SP03W.BMP"), "unertl": ("w_springoFPV.4ds", "w_springo.4ds", "w_springoFPV.4ds", "w_springo.4ds", "W_SPUNFPV.BMP", "W_SPUNW.BMP"),
-                              "a3": ("w_springFPV.4ds", "w_spring.4ds", "w_spr03a3FPV.4ds", "w_spr03a3.4ds", "W_SPA3FPV.BMP", "W_SPA3W.BMP"), "a4": ("w_springoFPV.4ds", "w_springo.4ds", "w_spr03a4FPV.4ds", "w_spr03a4.4ds", "W_SPA4FPV.BMP", "W_SPA4W.BMP")}[V]
+                              "a3": ("w_springFPV.4ds", "w_spring.4ds", "w_spr03a3FPV.4ds", "w_spr03a3.4ds", "W_SPA3FPV.BMP", "W_SPA3W.BMP"), "a4": ("w_springoFPV.4ds", "w_springo.4ds", "w_spr03a4FPV.4ds", "w_spr03a4.4ds", "W_SPA4FPV.BMP", "W_SPA4W.BMP"),
+                              "a1": ("w_springFPV.4ds", "w_spring.4ds", "w_springFPV.4ds", "w_spring.4ds", "W_SPA1FPV.BMP", "W_SPA1W.BMP"), "a1un": ("w_springoFPV.4ds", "w_springo.4ds", "w_springoFPV.4ds", "w_springo.4ds", "W_SPA1UFPV.BMP", "W_SPA1UW.BMP")}[V]
 mm = lambda x, y, z: (x * 1e-3, y * 1e-3, z * 1e-3)
 
 
@@ -86,7 +89,7 @@ def world():
     L = [(wk.xform_verts(z[f"v|{M.ROOT}|{k}"].astype(float), X), z[f"f|{M.ROOT}|{k}"].astype(int)) for k in range(4)]
     root["instance"], root["lods"] = 0, [wk._pack_lod(d, v, f, 1) for d, (v, f) in zip((25.0, 144.0, 625.0, 0.0), L)]
     for fr in rig["frames"]:
-        p = {"blsdum": (0, M.AX, M.MUZ + 3), "cardum": (12, M.AX + 5, M.ZA(1150)), "flash": (0, M.AX, M.MUZ + 113), "shdum": (0, M.AX, M.ZA(1150)), "butt": (0, M.YA(140, 1190), M.ZA(124))}.get(fr["name"].lower())
+        p = {"blsdum": (0, M.AX, M.MUZ + 3), "cardum": (12, M.AX + 5, M.ZA(1150)), "flash": (0, M.AX, M.MUZ + 113), "shdum": (0, M.AX, M.ZA(1150)), "butt": (0, M.YA(140, 1190 if not M.A1 else 1150), M.ZA(124 if not M.A1 else 104))}.get(fr["name"].lower())
         if p:
             fr["pos"] = tuple(float(q) for q in np.array(p) * 1e-3 + at)
     out = put(MO, WORLD)

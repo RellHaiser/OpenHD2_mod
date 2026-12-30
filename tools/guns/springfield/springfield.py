@@ -1,6 +1,7 @@
-"""springfield.py : Springfield rifles, made new from photos 2026-12-28 at real size (1,103 mm). SP_VARIANT = m1903 (item 14) | unertl (15: M1903 with the Marines' eight-power Unertl) | a3 (460: M1903A3) | a4 (461: M1903A4, Weaver M73B1).
+"""springfield.py : Springfield rifles, made new from photos 2026-12-28 at real size (1,103 mm). SP_VARIANT = a1 (item 14: M1903A1, the M1903 in the Type C stock with its full pistol grip) | a1un (15: the same with the Marines' eight-power Unertl) | m1903, unertl (straight stock; retired 12-29, retired_m1903/) | a3 (460: M1903A3) | a4 (461: M1903A4, Weaver M73B1).
 A(X, Y) = pixels of the NRA museum's 01858_r.jpg made level (work/level.py -> scratch/R.png), 0.438 mm each: overall length, barrel length and barrel width all give that scale. Widths: 01858_d1, d2 (from above), d4 (bolt open).
 A3, A4, Unertl: B(x, y) = pixels of M1903A4Weaver.jpeg (IMFDB, 2,400 px); A3's rear sight and receiver: American Rifleman, "I Have This Old Gun: Model 1903A3"; Unertl: ScopedSpringfield.jpg (IMFDB).
+A1's stock: a1_unertl_l.png turned round and laid over A by muzzle, band and the stock's bolts (1.5 px); how long and high the butt is: a1_m1903_and_a1.png, both rifles in one photo (8 mm longer than the M1903's, as high).
 Millimetres, x right, y up, z to the muzzle, the axes of the game's rifle: bolt turns about y = 46, trigger at z = -66; then handle, butt and grip lie where the game's do. The muzzle is 82 mm further forward, the magazine 75 mm further back:
 the game's rifle is 98 mm too short, its action too far forward (springfield_clips.py brings the hand with the rounds back).
 Sights: the real leaf stands 30 mm above the bore, the front blade 24; both are at 27 here, so that the line of sight is level. The handguard has the real sighting groove, or its hump would hide the post."""
@@ -24,9 +25,9 @@ from outline import body, pts, soft
 from solids import arch, box, capsule, curve, dome, oval, side
 
 VAR = os.environ.get("SP_VARIANT", "m1903")
-assert VAR in ("m1903", "unertl", "a3", "a4")
-NEW, SCOPED, A4, UN = VAR in ("a3", "a4"), VAR in ("unertl", "a4"), VAR == "a4", VAR == "unertl"
-ROOT = {"m1903": "w_spring", "unertl": "w_springo", "a3": "w_spr03a3", "a4": "w_spr03a4"}[VAR]
+assert VAR in ("m1903", "unertl", "a3", "a4", "a1", "a1un")
+NEW, SCOPED, A4, UN, A1 = VAR in ("a3", "a4"), VAR in ("unertl", "a4", "a1un"), VAR == "a4", VAR in ("unertl", "a1un"), VAR in ("a1", "a1un")
+ROOT = {"m1903": "w_spring", "unertl": "w_springo", "a3": "w_spr03a3", "a4": "w_spr03a4", "a1": "w_spring", "a1un": "w_springo"}[VAR]
 WEIGHTED = True
 UVANGLE = 66
 UVMARGIN = 0.0016
@@ -72,12 +73,19 @@ if A4:
     ST_B = curve(_u([(28, 445), (32, 482), (40, 538), (50, 582), (58, 596), (70, 603), (85, 606), (104, 604), (150, 591), (200, 577), (300, 548), (400, 520), (500, 492), (560, 475), (584, 468.6), (600, 463.4), (614, 456), (630, 445), (650, 430.4), (670, 417.6), (690, 407)]) + _t([(870, 1055), (910, 1047)] + FORE_B))
     REAR = [B(q) for q in ((40, 340), (33, 361), (26, 375), (24.4, 400), (27, 440), (32, 485), (37.6, 520), (42, 552), (48, 580), (57, 596), (72, 604.4), (84, 640))]
     R0 = _xb(28)
+elif A1:
+    ST_T = curve(_t([(108, 1039.5), (110.6, 1023.6), (115.7, 1012.6), (123.3, 1006.6), (133.5, 1001.8), (149, 998.6), (172, 996.1), (205, 994.1), (265, 992.4), (356, 991.2), (448, 989.9), (534, 989.1), (595, 988.2), (632, 987.5), (646, 987.7), (656, 988.5), (666, 990.4), (676, 994), (685.5, 998.9), (695, 1003.2), (705, 1005.4), (714.5, 1004.6), (724, 1001.7), (739, 995.8), (754, 988.7), (769, 981.7), (784, 975), (799.4, 968.2), (814.5, 962.2), (832, 956.4), (860, 947.2), (890, 937.4), (920, 930), (950, 925)]) + FORE_T)
+    ST_B = curve(_t([(108, 1058), (110.6, 1094.9), (115.7, 1137.9), (120.8, 1177.3), (127.2, 1220.4), (133.5, 1249.9), (141.2, 1262.3), (151.4, 1271.8), (164, 1276.1), (174.3, 1277.5), (189.5, 1275.9), (205, 1272.4), (250, 1259.9), (311, 1243.4), (386, 1223), (475, 1197.8), (564, 1172.4), (607, 1159.6), (630, 1154), (641.8, 1154.4), (651.5, 1158), (666, 1163.8), (680.6, 1168.9), (695, 1173.8), (710, 1177.6), (721.8, 1179), (730.2, 1178), (736.2, 1174.6), (741.1, 1167.7), (746.2, 1155), (752.5, 1137), (761.4, 1118.6), (771.5, 1104), (784.2, 1090), (800, 1077.6), (815, 1069.6), (832, 1063.6), (850, 1059), (870, 1055), (910, 1047)] + FORE_B))
+    REAR = [(190, 945), (149, 997.4), (129.7, 1002.6), (119.5, 1009), (113.1, 1017.5), (109.3, 1029.7), (107.8, 1046.9), (108.6, 1076.4), (111.6, 1115.8), (118, 1165), (125.7, 1214.2), (132.1, 1247.5), (139.8, 1261.9), (151.4, 1272.5), (164.1, 1277.2), (182, 1335)]
+    R0 = 108.0
 else:
     ST_T = curve(_t([(128.5, 1215), (131, 1168), (136, 1131), (143, 1097), (152, 1072), (160, 1057), (170, 1048), (180, 1043.6), (200, 1041), (300, 1033), (400, 1026), (500, 1017), (560, 1012), (600, 1008.6), (620, 1010), (640, 1013), (660, 1015), (680, 1013.6), (700, 1010), (730, 1001), (760, 989.4), (800, 971), (830, 959), (860, 947.4), (890, 937.4), (920, 930), (950, 925)]) + FORE_T)
     ST_B = curve(_t([(128.5, 1277), (131, 1290), (136, 1302), (145, 1312), (158, 1320), (170, 1323), (182, 1321.6), (200, 1316), (240, 1303), (300, 1281), (350, 1260), (412, 1236), (460, 1216.6), (500, 1200), (556, 1175.6), (600, 1152), (650, 1132.6), (700, 1113), (750, 1094), (800, 1076), (840, 1063), (870, 1055), (910, 1047)] + FORE_B))
     REAR = [(200, 990), (170, 1048), (160, 1056), (150, 1076), (141, 1104), (135, 1136), (131, 1168), (128.4, 1200), (127, 1240), (128, 1275), (133, 1296), (144, 1311), (160, 1321), (176, 1324), (200, 1380)]
     R0 = 128.5
 ST_W = curve([(127, 11.0), (131, 16.0), (138, 19.2), (150, 21.2), (170, 22.0), (250, 22.2), (400, 21.4), (520, 20.2), (580, 18.6), (640, 17.0), (700, 16.6), (750, 17.2), (800, 18.4), (850, 20.0), (900, 21.6), (950, 22.8), (1000, 23.2), (1250, 23.4), (1350, 23.0), (1550, 22.0), (1700, 20.8), (1845, 19.6), (1880, 19.0), (2050, 18.0), (2380, 17.0)])
+if A1:
+    ST_W = curve([(106.6, 11.0), (110.6, 16.0), (117, 19.2), (129, 21.2), (149, 22.0), (250, 22.2), (400, 21.4), (520, 20.6), (600, 19.8), (660, 19.0), (700, 18.4), (740, 17.8), (780, 17.6), (815, 18.6), (850, 20.0), (900, 21.6), (950, 22.8), (1000, 23.2), (1250, 23.4), (1350, 23.0), (1550, 22.0), (1700, 20.8), (1845, 19.6), (1880, 19.0), (2050, 18.0), (2380, 17.0)])
 _hf = [(1845, 886), (1860, 888), (1880, 890.6), (1950, 890.4), (2380, 890)]
 HG_T = curve(_t(([(1330, 872.6), (1360, 871.4), (1420, 871.8), (1500, 873.4), (1700, 880.4)] if NEW else [(1520, 868), (1540, 863.6), (1552, 862.8), (1600, 865), (1700, 873)]) + _hf))
 XH = 1338 if NEW else 1547                                               # where the handguard begins
@@ -102,7 +110,7 @@ FRAMES = {"fpv": (_fpv, {"fpv_weapon": None, "gunlock": ["bolt", "handle"], "gun
 def sec(X, n=44, k=0.0):
     """Section of the stock at a column of A: egg-shaped at the butt, flat on top with straight sides along the action, round below."""
     t = min(max((X - 830) / 120, 0), 1)
-    return oval(ST_T(X) + k, ST_B(X) - k, ST_W(X) + k, n, 2.35 + t * 4.8, .10 * (1 - t), 2.45 + .15 * t)
+    return oval(ST_T(X) + k, ST_B(X) - k, ST_W(X) + k, n, 2.35 + t * 4.8, .10 * (1 - t), 2.45 + .15 * t + (1.1 * min(max((X - 622) / 24, 0), 1) * min(max((770 - X) / 30, 0), 1) if A1 else 0))                      # the grip's end is flat, with round edges
 
 
 def over(yt, ys, w, n=24, e=2.2):
@@ -126,7 +134,7 @@ MAG = (1022, 1238)
 
 
 def stock(P):
-    S = [X for X in ([R0, 129.6, 131, 134, 138, 143, 150, 160] if not A4 else [R0, R0 + 2, R0 + 5, R0 + 10, R0 + 18, R0 + 28]) if X > R0 - .1] + [172, 190, 220, 270, 330, 400, 470, 530, 570, 595, 610, 625, 640, 655, 670, 685, 700, 715, 730, 748, 766, 785, 805, 825, 845, 865, 885, 905, 925, 942, 950, 965, 1000, 1100, 1200, 1232, 1246, 1260, 1274, 1288, 1320, 1400, 1500, 1600, 1700, BAND[0] + 4]
+    S = [X for X in ([R0, 129.6, 131, 134, 138, 143, 150, 160] if not (A4 or A1) else [R0, R0 + 2, R0 + 5, R0 + 10, R0 + 18, R0 + 28] + [150, 160] * A1) if X > R0 - .1] + [172, 190, 220, 270, 330, 400, 470, 530, 570] + ([595, 610, 625, 640, 655, 670, 685, 700, 715, 730, 748, 766] if not A1 else [602, 622, 632, 641, 650, 660, 670, 680, 690, 700, 711, 721, 729, 735, 739.5, 744, 749, 755, 762, 772]) + [785, 805, 825, 845, 865, 885, 905, 925, 942, 950, 965, 1000, 1100, 1200, 1232, 1246, 1260, 1274, 1288, 1320, 1400, 1500, 1600, 1700, BAND[0] + 4]
     z0, z1 = ZA(948), ZA(1337)
     q = [(MAG[0] - 2, 900), (MAG[0] - 2, 1060), (MAG[1] + 2, 1060), (MAG[1] + 2, 900)]
     cuts = [box(z0, z1, -15.6, 15.6, AX - 13, 95), across([(-10.4, q_ := pts(q)), (10.4, q_)]), box(ZA(868), z0 + 1, -9.8, 9.8, AX - 9.4, 95), turn_z([(ZA(862), 9.8), (z0 + 1, 9.8)], 28, 0, AX + .6), turn_z([(z0, 15.8), (z1, 17.4)], 34, 0, AX), box(z0, z1, -17.0, 17.0, AX, 95),
@@ -143,7 +151,7 @@ def stock(P):
     i = [(x + 5.4, y) for x, y in REAR]
     c = across([(-40, q_ := [A(u) for u in i] + [A((420, REAR[-1][1])), A((420, REAR[0][1]))]), (40, q_)])
     P.part("bplate", along([(ZA(X), oval(ST_T(X) + .12, ST_B(X) - .12, ST_W(X) + .12, 44, 2.35, .1)) for X in S if X <= 191]), c)
-    for y in ((1100, 1262) if not A4 else (1030, 1180)):
+    for y in ((1100, 1262) if not (A4 or A1) else (1054, 1212) if A1 else (1030, 1180)):
         x = float(np.interp(y, [q[1] for q in REAR[1:-1]], [q[0] for q in REAR[1:-1]]))
         P.part("screw", along([(ZA(x - .6), circ(0, YA(x, y), 3.4, 18)), (ZA(x + 1.2), circ(0, YA(x, y), 4.6, 18)), (ZA(x + 8), circ(0, YA(x, y), 4.6, 18))]), box(ZA(x - 6), ZA(x), -7, 7, YA(x, y) - .6, YA(x, y) + .6))
     # the two bolts through the stock
@@ -152,7 +160,7 @@ def stock(P):
         P.part("disc", across([(w - 5, circ(z, y, 4.6, 24)), (w - .4, circ(z, y, 4.6, 24)), (w, circ(z, y, 4.1, 24))]), across([(w - .8, circ(z, y, 2.6, 18)), (w + 2, circ(z, y, 2.6, 18))]), *[turn_x([(w - 1.3, .8), (w + 2, .8)], 10, z + d, y + e) for d, e in ((-3.5, 1.2), (3.5, -1.2))])
         P.part("disc", across([(-w, circ(z, y, 4.1, 24)), (-w + .4, circ(z, y, 4.6, 24)), (-w + 5, circ(z, y, 4.6, 24))]))
     # butt swivel in its plate
-    X0, X1 = (296, 375) if not A4 else (_xb(182), _xb(249))
+    X0, X1 = (296, 375) if not (A4 or A1) else (272, 351) if A1 else (_xb(182), _xb(249))
     a = math.atan2(ST_B(X1) - ST_B(X0), ZA(X1) - ZA(X0)); zc = (ZA(X0) + ZA(X1)) / 2; yc = (ST_B(X0) + ST_B(X1)) / 2
     r_ = lambda u, v: (zc + u * math.cos(a) - v * math.sin(a), yc + u * math.sin(a) + v * math.cos(a))
     P.part("swivel", body(round_poly([r_(-23, 4), r_(-23, -1.2), r_(23, -1.2), r_(23, 4)], [0, .8, .8, 0], 2), -5.4, 5.4, .6))
@@ -385,8 +393,8 @@ def front_sight(P):
 
 # --------------------------------------------------------------------------- telescopes
 
-FWD = {"unertl": 26.0, "a4": 20.0}.get(VAR, 0.0)                         # this much further forward than on the photos: the eyepiece fills the player's view (the Unertl does slide in its mounts, by the recoil)
-AZ = AX + {"unertl": 44.0, "a4": 39.0}.get(VAR, 0.0)
+FWD = 26.0 if UN else 20.0 if A4 else 0.0                         # this much further forward than on the photos: the eyepiece fills the player's view (the Unertl does slide in its mounts, by the recoil)
+AZ = AX + (44.0 if UN else 39.0 if A4 else 0.0)
 
 
 def telescope(P):
@@ -459,6 +467,7 @@ def script_world(k):
     """0: to 5 m and the equipment screen, 1: 12 m, 2: 25 m, 3: beyond."""
     P = Script(); n = (16, 10, 6, 4)[k]; b_ = .5 if k == 0 and not SCOPED else 0; m = (13, 9, 6, 4)[k]
     S = ([R0 + 1, R0 + 8, R0 + 30, 270, 420, 560, 600, 640, 680, 730, 780, 840, 900, 950, 1240, 1290, 1600, BAND[0] + 10], [R0 + 3, 170, 420, 600, 660, 750, 850, 950, 1290, BAND[0] + 10], [R0 + 6, 420, 610, 690, 950, 1300, BAND[0] + 10], [R0 + 8, 600, 700, 950, 2400])[k]
+    if A1: S = ([R0 + 1, R0 + 8, R0 + 30, 270, 420, 560, 632, 656, 685, 704, 722, 737, 746, 760, 784, 830, 900, 950, 1240, 1290, 1600, BAND[0] + 10], [R0 + 3, 160, 420, 632, 662, 704, 726, 743, 765, 820, 950, 1290, BAND[0] + 10], [R0 + 6, 420, 634, 704, 728, 752, 820, 950, 1300, BAND[0] + 10], [R0 + 8, 634, 722, 762, 950, 2400])[k]
     s = lambda X: (ZA(X), oval(ST_T(X), ST_B(X), ST_W(X), n, 2.4 + 2.2 * min(max((X - 830) / 120, 0), 1), 0, 2.4))
     P.part("wood_stock", along([s(X) for X in S]))
     if k < 3: P.part("wood_stock", along([s(BAND[1] - 8), s(NOSE[0] + 3)]))
@@ -500,7 +509,7 @@ def script_world(k):
     if k == 0:
         P.part("fsight", turn_z([(ZA(2548), 8.2), (ZA(2618), 8.2)], 16, 0, AX)) if not A4 else None
         P.part("bplate", along([(ZA(X), oval(ST_T(X) + .4, ST_B(X) - .4, ST_W(X) + .4, 20, 2.4, .08)) for X in (R0, R0 + 4, R0 + 14)]))
-        yb = ST_B(1862); P.part("bands", body([(ZA(1849), yb + 2), (ZA(1850), yb - 6.4), (ZA(1874), yb - 6.4), (ZA(1875), yb + 2)], -5.4, 5.4, .8)); X = 335 if not A4 else _xb(215); P.part("swivel", body([(ZA(X) - 15, ST_B(X) - 3), (ZA(X) + 15, ST_B(X) - 1), (ZA(X) + 13, ST_B(X) - 18), (ZA(X) - 13, ST_B(X) - 18)], -1.8, 1.8, 0), across([(-4, q := [(ZA(X) - 11, ST_B(X) - 6), (ZA(X) + 11, ST_B(X) - 6), (ZA(X) + 9.6, ST_B(X) - 14.4), (ZA(X) - 9.6, ST_B(X) - 14.4)]), (4, q)]))
+        yb = ST_B(1862); P.part("bands", body([(ZA(1849), yb + 2), (ZA(1850), yb - 6.4), (ZA(1874), yb - 6.4), (ZA(1875), yb + 2)], -5.4, 5.4, .8)); X = 335 if not (A4 or A1) else 311 if A1 else _xb(215); P.part("swivel", body([(ZA(X) - 15, ST_B(X) - 3), (ZA(X) + 15, ST_B(X) - 1), (ZA(X) + 13, ST_B(X) - 18), (ZA(X) - 13, ST_B(X) - 18)], -1.8, 1.8, 0), across([(-4, q := [(ZA(X) - 11, ST_B(X) - 6), (ZA(X) + 11, ST_B(X) - 6), (ZA(X) + 9.6, ST_B(X) - 14.4), (ZA(X) - 9.6, ST_B(X) - 14.4)]), (4, q)]))
         P.part("swivel", body([(ZA(1862) - 10, yb - 7), (ZA(1862) + 10, yb - 7), (ZA(1862) + 9, yb - 23), (ZA(1862) - 9, yb - 23)], -1.8, 1.8, 0), across([(-4, q := [(ZA(1862) - 6.4, yb - 10.4), (ZA(1862) + 6.4, yb - 10.4), (ZA(1862) + 6, yb - 19.4), (ZA(1862) - 6, yb - 19.4)]), (4, q)]))
     if A4:
         Z = lambda x: ZA(_xb(x) + 18); a, b = Z(692), Z(1277)
@@ -571,7 +580,7 @@ def paint(p, n, ids, names, AO, edge, noise):
         B_ = P_ + np.stack([noise(P_, 24, 60 + i) - .5 for i in range(3)], -1) * (.016, .016, .05)
         hg = is_("wood_hguard")[wood]
         W = np.where(hg[:, None], SF.walnut(B_, Q, a, e, noise, (0, .0, 1), (.030, .02), 31, .85), SF.walnut(B_, Q, a, e, noise, (0, .05, 1), (.018, .05), 23, .9))
-        W *= {"m1903": (1.06, .90, .80), "unertl": (1.0, .87, .79), "a3": (1.0, .80, .70), "a4": (.94, .84, .77)}[VAR]
+        W *= {"m1903": (1.06, .90, .80), "unertl": (1.0, .87, .79), "a3": (1.0, .80, .70), "a4": (.94, .84, .77), "a1": (1.02, .86, .74), "a1un": (.98, .84, .73)}[VAR]
         W[hg] *= (.95, .92, .90)
         g = lambda a_, b_, s: np.exp(-((zz - (a_ + b_) / 2) / ((b_ - a_) / 2)) ** 2) * s
         W = WD.worn(W, "springfield", not fpv, GAIN[not fpv], P_, Q, a, e, noise, 40 if not NEW else 57, steel=p[steel][::7], hands=np.maximum(g(ZA(690), ZA(860), 1.), g(ZA(1340), ZA(1640), .7)), used=.8)
@@ -606,7 +615,7 @@ def paint(p, n, ids, names, AO, edge, noise):
         # the ring is read from the right: lines run to the muzzle, letters' tops to the left
         arc = np.arctan2(X_, Y_ - AX) * 16.6; ring = is_("receiver") & (Z_ > ZR0) & (Z_ < ZR1) & (n[:, 1] > .3); zc = ZA(1279)
         line = lambda t, s, w, h, k_=.62: mark(ring, t, (Z_ - zc) / w + .5, (arc - s) / h + .5, w / h, k_)
-        if not NEW: line("U.S.", -9.4, 7.6, 2.7); line("SPRINGFIELD", -5.6, 24, 2.7); line("ARMORY", -1.6, 16, 2.7); line("MODEL 1903.", 2.8, 24, 2.7); line("1325806" if not UN else "1347218", 9.0, 26, 4.4)
+        if not NEW: line("U.S.", -9.4, 7.6, 2.7); line("SPRINGFIELD", -5.6, 24, 2.7); line("ARMORY", -1.6, 16, 2.7); line("MODEL 1903.", 2.8, 24, 2.7); line({"unertl": "1347218", "a1": "1503214", "a1un": "1528907"}.get(VAR, "1325806"), 9.0, 26, 4.4)
         elif not A4: line("U.S.", -8.4, 7.6, 2.6); line("REMINGTON", -5.2, 20, 2.6); line("MODEL 03-A3", -1.8, 20, 2.4); line("3921457", 4.4, 23, 4.0)
         pl = is_("cutoff") & (n[:, 0] < -.6) & (Y_ > AX + 5); mark(pl, "ON", (ZA(1009) - Z_) / 13., (AX + 15.4 - Y_) / 8.0, 1.6, .7)
         pl = is_("safety") & (n[:, 1] > .7) & (X_ < -6); mark(pl, "READY", (X_ + 20.4) / 13., (ZA(922) - Z_) / 3.6, 3.6, .7, (150, 150, 146))

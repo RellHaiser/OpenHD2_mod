@@ -4,9 +4,11 @@ Widths: edel_1 (from above), edel_4 and simpson_D (from below), simpson_E (actio
 Millimetres, x right, y up, z to the muzzle, in the axes of the game's Kar 98k, whose clips move it: bolt turns about y = 55, trigger where its is.
 The handle stands before the split bridge: it has to be turned straight up before the bolt goes back through the gap. Cocking piece and safety (part `gunllock01`) do not turn.
 The clip with its six rounds goes into the rifle and stays there (part `ramecek`); the hole it falls out of is in the magazine's floor.
-CAR_VARIANT=amigues: the sniper's rifle (item 435): the same with the French Amigues telescope at the left of the action, two dovetailed mounts with thumb screws, a spring for the recoil, its range drum on top.
+CAR_VARIANT=amigues: the short rifle's scoped version (retired, the M91's has its item 435): the same with the French Amigues telescope at the left of the action, two dovetailed mounts with thumb screws, a spring for the recoil, its range drum on top.
 Shape, height and mounts from the drawing on carcanorifle.com/sniper-rifles; along the gun that drawing is not to scale: mounts on ring and bridge, 298 mm in all (its sister, the Filotecnica, has 285 and was 20 shorter).
 The real ones were long rifles M91 (122 left in 1939, 83 with this telescope); on the short rifle it stayed a trial.
+CAR_VARIANT=m91 and m91sn: the long rifle M91, 1,283 mm, and the sniper's with that telescope (2026-12-29/30). Action, magazine and trigger are the short rifle's; its own are stock, handguard, bands, sights, barrel and the straight handle.
+Measured in m91_nra_r.jpg (F91), widths in m91_edel_1 and _2, sight from above in m91_nra_d1.jpg, sight and nose close in m9124_22 to 29; both sides: m91_army_museum.png. The long barrel's quadrant sight stands at its lowest setting.
 The real sights: notch 22 mm above the bore, front post 16.5: the line slopes, carcano_clips.py levels it."""
 import math
 import os
@@ -28,18 +30,19 @@ from outline import body, pts, soft
 from solids import arch, box, curve, oval, side
 
 VAR = os.environ.get("CAR_VARIANT", "m38")
-assert VAR in ("m38", "amigues")
-SN = VAR == "amigues"
-ROOT = "w_carcanos" if SN else "w_carcano"
-TAG = "carsn" if SN else "car"
+assert VAR in ("m38", "amigues", "m91", "m91sn")
+SN = VAR in ("amigues", "m91sn")                                          # with the telescope
+L = VAR in ("m91", "m91sn")                                              # the long rifle
+ROOT = {"m38": "w_carcano", "amigues": "w_carcanos", "m91": "w_car91", "m91sn": "w_car91s"}[VAR]
+TAG = {"m38": "car", "amigues": "carsn", "m91": "car91", "m91sn": "car91s"}[VAR]
 WEIGHTED = True
-UVANGLE = 82 if os.environ.get("CAR_VARIANT") == "amigues" else 66                 # fewer seams: they split vertices
+UVANGLE = 82 if SN else 66                 # fewer seams: they split vertices
 UVMARGIN = 0.0016
 UVPACK = "ADD"
 WORLD_LODS = 4
 FLAT = ("inner",)
 FLATCOL = (12, 12, 13)
-TEXEL = {"rsight": 2.8, "fsight": 2.0, "receiver": 1.35, "cocking": 1.6, "safety": 1.6, "bolt": 1.0, "handle": 1.25, "trigger": .8, "guard": .7, "bands": .7, "nose": .6, "barrel": .55, "wood_stock": .55, "wood_hguard": .85,
+TEXEL = {"rsight": 2.8, "fsight": 2.0, "receiver": 1.35, "cocking": 1.6, "safety": 1.6, "bolt": 1.0, "handle": 1.25, "trigger": .8, "guard": .7, "bands": .7, "nose": .6, "barrel": .55, "chamber": 1.7, "wood_stock": .55, "wood_hguard": .85,
          "bplate": .22, "case": .8, "bullet": .8, "clip": .8, "screw": .9, "lug": .5, "scope": 1.1, "brass": 1.1, "mount": 1.0, "lens": .8}
 GAIN = (1.0, 1.45 if SN else 1.7)
 CREASE = {"wood_stock": 32, "wood_hguard": 32}
@@ -65,6 +68,11 @@ SIGHT_AT = lambda z: REAR + (FRONT - REAR) * (z - ZN) / (ZP - ZN)
 WOOD = AX - 5.0                                                          # seam between stock and handguard
 KNOB = (42.0, 10.3, ZA(1404))
 RB = 8.0                                                                 # bolt body
+if L:
+    MUZ, REAR, FRONT = ZA(4030), AX + 25.5, AX + 17.0
+    ZN, ZP = ZA(1864), ZA(3930)
+    WOOD = AX + 2.2                                                      # the barrel lies in the wood to its middle
+    KNOB = (60.0, AX + 1.5, ZA(1404))                                    # straight handle
 
 _t = lambda q: [(X, YA(X, y)) for X, y in q]
 ST_T = curve(_t([(180, 566), (212, 564.6), (228, 563), (250, 560.6), (300, 556), (400, 546), (500, 535.5), (600, 526), (700, 517), (740, 514), (770, 512.6), (795, 513.6), (815, 518.4), (838, 522.6), (858, 523), (880, 520), (910, 512.4), (940, 503), (980, 489), (1020, 475.5), (1060, 463), (1100, 455), (1140, 451), (1180, 449)]) + [(1250, AX - 6.8), (1700, AX - 5.6), (1965, WOOD), (2440, WOOD)])
@@ -81,6 +89,25 @@ TRIG = [(1244, 594), (1262, 594), (1261, 603), (1250, 614), (1243, 628), (1240.6
 PIN_AT = (1251, 586)
 
 
+# ---- the long rifle: pixels of m91_nra_r.jpg to X of the short one's photo and mm above the bore (fitted on butt, bridge, ring and muzzle; the bore runs down by .0197 in the picture)
+def F91(N, y):
+    X = (1.55944 * N - 56.852) / (1.46742e-5 * N + 1)
+    m = (890 + (N - 1200) * .01974 - y) * (1.55944 + 56.852 * 1.46742e-5) / (1.46742e-5 * N + 1) ** 2 * K
+    return X, m * float(np.interp(X, (150, 1200), (1.0, 1.03))) + float(np.interp(X, (150, 1200, 1753, 4030), (.5, 1.2, 1.3, .5)))
+
+
+BX = 2731                                                                # in front of the rear band the wood is slimmer
+if L:
+    _m = lambda q: curve([(X, AX + v) for X, v in q])
+    _two = lambda a, b: lambda X: a(X) if X < BX else b(X)
+    ST_T = _m([(147, -47.5), (183, -44.6), (208, -42.2), (254, -40.8), (347, -38.4), (440, -36.1), (533, -33.4), (625, -31.1), (718, -28.4), (800, -25.8), (836, -25.0), (850, -25.9), (862, -28.4), (874, -30.6), (888, -31.0), (905, -30.2), (932, -28.6), (963, -25.2), (1009, -20.3), (1040, -17.0), (1070, -14.0), (1101, -10.6), (1131, -7.6), (1160, -5.4), (1200, -4.0), (1240, -1.6), (1290, 1.6), (1340, 2.2), (1753, 2.2), (3760, 2.2)])
+    ST_B = _two(_m([(147, -163.4), (183, -162.6), (208, -160.4), (254, -156.0), (301, -151.0), (347, -146.0), (440, -135.6), (533, -125.6), (625, -115.6), (718, -104.4), (810, -93.4), (902, -82.6), (994, -71.8), (1060, -64.4), (1100, -62.0), (1140, -60.2), (1190, -57.8), (1250, -56.6), (1400, -53.0), (1600, -49.2), (1753, -47.4), (1850, -45.2), (1950, -42.8), (2054, -40.6), (2203, -37.8), (2323, -36.0), (2442, -34.2), (2561, -32.7), (2690, -31.2), (2760, -30.6)]),
+                _m([(2720, -27.8), (2800, -27.4), (2975, -26.9), (3151, -26.6), (3415, -25.7), (3590, -24.7), (3760, -24.0)]))
+    ST_W = _two(curve([(147, 18.0), (200, 18.9), (300, 19.1), (450, 18.5), (610, 17.6), (720, 17.0), (820, 16.6), (900, 16.4), (970, 17.0), (1052, 18.4), (1130, 20.4), (1217, 21.8), (1400, 22.5), (1700, 22.5), (1850, 22.0), (1950, 21.5), (2111, 20.4), (2278, 19.1), (2528, 17.9), (2690, 17.2), (2760, 16.9)]), curve([(2720, 14.2), (2861, 13.9), (3270, 13.6), (3611, 13.0), (3760, 12.7)]))
+    HG_T = _m([(2100, 16.6), (2203, 15.8), (2382, 15.0), (2561, 14.1), (2680, 13.5), (2745, 13.3), (2764, 12.7), (2774, 11.2), (2780, 8.6)])
+    HG_W = lambda X: ST_W(X) - .12
+
+
 def _same(p, n):
     return np.array(p, float), np.array(n, float)
 
@@ -94,6 +121,7 @@ FRAMES = {"fpv": (_same, {"fpv_weapon": None, "gunlock": ["bolt", "handle"], "gu
 def sec(X, n=36 if SN else 44, k=0.0):
     """Section of the stock: egg-shaped at the butt, flat on top with fuller sides along the action."""
     t = min(max((X - 1030) / 200, 0), 1)
+    if L and X > BX: return oval(ST_T(X) + k, ST_B(X) - k, ST_W(X) + k, n, 4.5, 0, 2.3)
     return oval(ST_T(X) + k, ST_B(X) - k, ST_W(X) + k, n, 2.5 + t * 4.0, .10 * (1 - t), 2.5 + .2 * t)
 
 
@@ -104,6 +132,9 @@ def over(yt, ys, w, n=24, e=2.25):
 
 def whole(X, off, n=26):
     """Stock and handguard as one outline, off mm outside: the rear band."""
+    if L:
+        ys = WOOD - 1.0; w = ST_W(2690) - .3; q = [q for q in oval(ST_T(2690), ST_B(2690), w, 2 * n, 6.5, 0, 2.6) if q[1] < ys - 1] + over(HG_T(2700), ys, w, n); q.sort(key=lambda p: math.atan2(p[1] - AX + 8, p[0]))
+        return SH.inset(ccw(q), -off)
     ys, w = WOOD - 1.0, ST_W(2440) - .7
     lo = [q for q in oval(ST_T(2440), YA(2456, 546), w, 2 * n, 7.0, 0, 2.7) if q[1] < ys - 2]
     q = lo + over(HG_T(X), ys, w, n)
@@ -120,10 +151,12 @@ def groove(s):
     return across(sorted([(w(3.7), o(3.4)), (w(3.2), o(2.0)), (w(2.0), o(.9)), (w(.2), o(0.0)), (s * 26, o(-.5))], key=lambda q: q[0]))
 
 
-SHAFT = [(8, 0.4, 0), (17.5, -1.6, 0), (22.6, -6.6, 0), (26.6, -15.0, .2), (31.0, -24.6, .5), (36.4, -34.6, .3), (42.0, -44.7, 0)]        # middle line of the handle (x, y about the bore, z), closed
+SHAFT = [(8, 0.3, 0), (17.5, .4, 0), (24, .5, 0), (32, .7, 0), (40, .9, 0), (50, 1.2, 0), (60, 1.5, 0)] if L else [(8, 0.4, 0), (17.5, -1.6, 0), (22.6, -6.6, 0), (26.6, -15.0, .2), (31.0, -24.6, .5), (36.4, -34.6, .3), (42.0, -44.7, 0)]        # middle line of the handle (x, y about the bore, z), closed
 
 
 _ZI = sorted((AX + (424.3 - Y) * K, ZA(X)) for X, Y in [(252, 555), (243, 560), (222, 569), (206, 582), (197.5, 596), (196.4, 612), (204, 640), (214.6, 675), (225, 710), (239, 760), (251, 810), (261, 850), (270, 887), (272.5, 897)])
+if L:
+    _ZI = sorted((AX + v, ZA(X)) for X, v in [F91(*q) for q in ((170, 952.6), (161, 956), (154, 963), (150, 972), (147.4, 996), (146, 1018), (142, 1063), (138, 1096), (134, 1126), (131.4, 1150), (130.8, 1165), (133, 1178), (140, 1185.5), (150, 1188.6))])
 ZI = lambda y: float(np.interp(y, *zip(*_ZI)))                           # rear end of the wood by height
 
 
@@ -176,10 +209,11 @@ def receiver(P):
     gap = box(zb0 - 3, zb1 + 3, -6.3, 6.4, AX, 90)
     for s, h in ((1, 14.8), (-1, 16.7)):
         P.part("receiver", along([br(zb0, h, .9), br(zb0 + 1.1, h), br(zb1 - 1.1, h), br(zb1, h, .9)]), hole, box(zb0 - 3, zb1 + 3, *((-30, 2) if s > 0 else (-2, 30)), 30, 90), gap)
+    _w = 14.5 if L else 0.0                                               # the long rifle's wood stands higher here
     # walls beside the open bolt: high at the left, falling from bridge and ring in a curve; low at the right
     lw = [(1352, 460), (1352, 380), (1362, 386, 6), (1376, 394.6, 8), (1586, 396, 8), (1604, 390, 6), (1619, 378), (1619, 460)]
     P.part("receiver", body(pts(lw, 0, 4), -15.9, -9.6, 1.1, 2), hole)
-    P.part("receiver", body(pts([(1352, 474), (1352, 454), (1366, 457, 3), (1600, 457, 3), (1619, 448), (1619, 474)], 0, 3), 9.2, 15.9, .7), hole)
+    P.part("receiver", body(pts([(1352, 474), (1352, 454 - _w), (1366, 457 - _w, 3), (1600, 457 - _w, 3), (1619, 448 - _w), (1619, 474)], 0, 3), 9.2, 15.9, .7), hole)
     P.part("receiver", body(pts([(1352, 476), (1352, 459), (1619, 459), (1619, 476)]), -15.0, -7.4, .3), hole)
     # tang behind the bridge, with the track for the cocking piece
     P.part("receiver", body(pts([(1060, 466), (1063, 458.6, 1), (1097, 449.4, 2), (1140, 447.4), (1251, 446.6), (1251, 480), (1060, 480)], 0, 3), -8.6, 8.6, .8), turn_z([(ZA(1086), 9.4), (ZA(1255), 9.4)], 34, 0, AX))
@@ -349,6 +383,112 @@ def front_sight(P):
     P.part("fsight", across([(-1.55, SH.inset(ccw(q := round_poly(p, [0, 1, 2, 2, 2, 2, 1, 0], 3)), .9)), (-1.0, ccw(q)), (1.0, ccw(q)), (1.55, SH.inset(ccw(q), .9))]))
 
 
+# --------------------------------------------------------------------------- the long rifle: wood, bands, nose, sights
+
+def hull(q):
+    """Outer outline round all points."""
+    q = sorted({(round(a, 4), round(b, 4)) for a, b in q}); o = []
+    for r in (q, q[::-1]):
+        h = []
+        for p in r:
+            while len(h) > 1 and (h[-1][0] - h[-2][0]) * (p[1] - h[-2][1]) - (h[-1][1] - h[-2][1]) * (p[0] - h[-2][0]) <= 0: h.pop()
+            h.append(p)
+        o += h[:-1]
+    return o
+
+
+def mm91(q, r=0.0, n=3):
+    """(X, mm above the bore[, radius]) -> outline (z, y)."""
+    return round_poly([(ZA(u[0]), AX + u[1]) for u in q], [u[2] if len(u) > 2 else r for u in q], n)
+
+
+ph91 = lambda q, r=0.0, n=3: mm91([(*F91(*u[:2]), *u[2:]) for u in q], r, n)                                     # the same from pixels of m91_nra_r.jpg
+BUTT91 = lambda: [(z, y) for y, z in _ZI] + [(ZI(200), AX), (ZA(20), AX), (ZA(20), AX - 190), (ZI(-200), AX - 190)]
+
+
+def stock_l(P):
+    S = [148, 160, 175, 195, 220, 250, 320, 420, 520, 620, 720, 790, 820, 836, 848, 858, 868, 880, 895, 915, 940, 970, 1005, 1040, 1070, 1100, 1130, 1160, 1200, 1240, 1290, 1340, 1400, 1500, 1610, 1700, 1800, 1900, 2000, 2110, 2250, 2400, 2550, 2690, 2727, 2735, 2860, 3050, 3250, 3450, 3600, 3745]
+    z0, z1 = ZA(1246), ZA(1756)
+    well = pts([(1352, 420), (1352, 720), (1692, 720), (1692, 420)])
+    right = mm91([(1352, 12), (1354, 4), (1362, -2.4, 3), (1376, -4.8, 2), (1588, -4.8, 3), (1606, -2.4, 3), (1616, 2, 1), (1618, 12)], 0, 5)
+    q0 = lambda w, a, b: [(-w, a), (w, a), (w, b), (-w, b)]
+    cuts = [across([(-10.1, well), (10.1, well)]), across([(-4.4, q := pts([(1218, 430), (1218, 640), (1290, 640), (1290, 430)])), (4.4, q)]),
+            turn_z([(z0, 15.0), (z1, 16.6)], 36, 0, AX), box(z0, z1, -16.4, 16.4, AX - 5.5, 90), turn_z([(ZA(1610), 18.0), (z1, 18.0)], 40, 0, AX), turn_z([(ZA(1060), 9.6), (z0 + 1, 9.6)], 28, 0, AX), box(ZA(1060), z0 + 1, -9.6, 9.6, AX, 90),
+            across([(6, right), (45, right)]), turn_z([(z1 - 2, 14.2), (ZA(1900), 12.4), (ZA(2110), 10.4), (ZA(2800), 9.0), (ZA(3760), 7.2)], 34, 0, AX), along([(z1 - 2, q0(14.2, AX, 90)), (ZA(1900), q0(12.4, AX, 90)), (ZA(2110), q0(10.4, AX, 90)), (ZA(2800), q0(9.0, AX, 90)), (ZA(3760), q0(7.2, AX, 90))]),
+            box(z1 - 2, ZA(2118.5), -12.2, 12.2, AX - 1.5, 90), across([(14, q := mm91([(1380, 12), (1380, -6.4, 1.6), (1428, -6.4, 1.6), (1428, 12)], 0, 4)), (45, q)]), box(ZA(1216), ZA(1249), 8, 45, AX - 11.6, 90),
+            across([(-30, q := BUTT91()), (30, q)])]
+    P.part("wood_stock", along([(ZA(X), sec(X)) for X in S]), *cuts)
+    # butt plate
+    yb, yt = AX - 163.0, AX - 43.2; R = []
+    for t, w in ((0, 7.5), (.011, 12.4), (.035, 16.0), (.072, 17.7), (.15, 18.5), (.33, 19.0), (.52, 19.0), (.70, 18.8), (.81, 18.5), (.86, 18.1), (.898, 17.3), (.935, 15.4), (.965, 12.6), (.986, 9.2), (1, 6.2)):
+        y = yb + t * (yt - yb); z = ZI(y); R.append((y, round_poly([(-w, z + .1), (-w, z - 2.4), (w, z - 2.4), (w, z + .1)], [0, 1.4, 1.4, 0], 3)))
+    P.part("bplate", vertical(R))
+    for t in (.17, .80):
+        y = yb + t * (yt - yb); z = ZI(y) - 2.3
+        P.part("screw", along([(z - .5, circ(0, y, 3.6, 18)), (z + .2, circ(0, y, 4.5, 18)), (z + 3, circ(0, y, 4.5, 18))]), box(z - 2, z + .5, -7, 7, y - .55, y + .55))
+    # sling swivel below the butt
+    b = lambda X, k: (X, ST_B(X) - AX + k)
+    P.part("bands", body(mm91([b(452, 3), b(452, -1.0), b(470, -2.2), b(545, -2.2), b(563, -1.0), b(563, 3)], .3, 2), -7.6, 7.6, .8))
+    z, y = mm91([F91(358, 1128)])[0]; P.part("bands", across([(-5.4, circ(z, y, 4.0, 20)), (-4.8, circ(z, y, 4.6, 20)), (4.8, circ(z, y, 4.6, 20)), (5.4, circ(z, y, 4.0, 20))])); P.part("bands", body([(z - 3.4, y), (z + 3.4, y), (z + 3.4, y + 7), (z - 3.4, y + 7)], -3.6, 3.6, .4))
+    P.part("bands", tube([(0, v, u) for u, v in mm91([F91(*q) for q in ((356, 1137), (328, 1139), (319, 1145), (317, 1154), (322, 1160), (352, 1164), (380, 1164.5), (389, 1158), (391, 1148), (384, 1139), (356, 1137))])], 1.75, 10))
+    # handguard from the sight through the rear band
+    h = lambda X, k=0.0: (ZA(X), over(HG_T(X) - k, WOOD + .12, HG_W(X) - k, 26))
+    P.part("wood_hguard", along([h(2119.5, .9), h(2122), h(2203), h(2350), h(2500), h(2640), h(2727), h(2735), h(2752), h(2764), h(2771), h(2776), h(2779.5)]), turn_z([(ZA(2100), 10.3), (ZA(2800), 8.9)], 30, 0, AX))
+
+
+def front_l(P):
+    zr1 = ZA(1753)
+    flats = [along([(ZA(1771), q := [(12.4 * math.cos(t) - v * math.sin(t) + u * math.cos(t), AX + 12.4 * math.sin(t) + v * math.cos(t) + u * math.sin(t)) for u, v in ((0, -5.14), (6, -5.14), (6, 5.14), (0, 5.14))]), (ZA(1838), q)]) for t in np.radians((0, 45, 90, 135, 180))]
+    P.part("chamber", turn_z([(zr1 - 1, 14.9), (ZA(1760), 14.9), (ZA(1761), 14.2), (ZA(1763), 14.2), (ZA(1764), 14.9), (ZA(1768), 14.6), (ZA(1770), 13.4), (ZA(1840), 13.4), (ZA(1856), 12.4)], 40, 0, AX), *flats)
+    P.part("barrel", turn_z([(ZA(1855), 12.4), (ZA(1890), 11.0), (ZA(2110), 9.9), (ZA(2790), 8.5), (ZA(3063), 7.9), (ZA(3415), 7.3), (ZA(3700), 6.9), (ZA(4008), 6.5), (ZA(4019), 6.2), (ZA(4026), 5.5), (MUZ, 4.6)], 40, 0, AX), turn_z([(MUZ - 40, 3.3), (MUZ - 1.0, 3.3), (MUZ + 1, 4.4)], 22, 0, AX))
+    # rear band, its cross screw, the spring at the right in front of it, the swivel below
+    b = lambda X, k: (ZA(X), whole(X, k))
+    P.part("bands", along([b(2690, .5), b(2692, 1.5), b(2729.5, 1.5), b(2731.5, .5)]), turn_z([(ZA(2680), 9.0), (ZA(2740), 9.0)], 30, 0, AX), along([b(2680, .02), b(2740, .02)]))
+    w = ST_W(2690) + .9; z, y = mm91([(2712, -9.6)])[0]
+    for s in (-1, 1): P.part("screw", across(sorted([(s * (w - 3), circ(z, y, 2.6, 18)), (s * (w + .5), circ(z, y, 2.6, 18)), (s * (w + 1.0), circ(z, y, 2.0, 18))])))
+    P.part("bands", body(mm91([(2730, -10.6), (2746, -9.9), (2764, -10.6), (2880, -11.0, .8), (2887, -12.6, .8), (2880, -14.2, .8), (2764, -13.8), (2746, -14.6), (2730, -13.8)], 0, 2), 11, 14.9, .5))
+    yb = ST_B(2690) - 1.3; z = ZA(2711)
+    P.part("bands", body(round_poly([(z - 4.4, yb + 2), (z + 4.4, yb + 2), (z + 4.4, yb - 4.4), (z - 4.4, yb - 4.4)], [0, 0, 3.8, 3.8], 5), -6.6, 6.6, .7))
+    P.part("bands", tube([(0, yb - 2.6, z), (-9.4, yb - 2.6, z), (-12.4, yb - 4.6, z), (-13.0, yb - 9, z), (-11.8, yb - 19, z), (-9.4, yb - 22, z), (9.4, yb - 22, z), (11.8, yb - 19, z), (13.0, yb - 9, z), (12.4, yb - 4.6, z), (9.4, yb - 2.6, z), (0, yb - 2.6, z)], 1.7, 10))
+    # nose: one sleeve round barrel and wood, a tongue of it running back over the barrel
+    o = lambda k: SH.inset(ccw(hull(circ(0, AX, 8.5, 40) + oval(AX + 1.2, AX - 25.3, 14.0, 40, 3.2, 0, 2.3))), k) if k else ccw(hull(circ(0, AX, 8.5, 40) + oval(AX + 1.2, AX - 25.3, 14.0, 40, 3.2, 0, 2.3)))
+    P.part("nose", along([(ZA(3696), o(.6)), (ZA(3698), o(0)), (ZA(3822), o(0)), (ZA(3827), o(.7)), (ZA(3829), o(1.6))]), turn_z([(ZA(3680), 7.0), (ZA(3850), 7.0)], 30, 0, AX), across([(-30, q := mm91([(3680, 6.0), (3722, 4.2, 3), (3739, 0, 3), (3739, -40), (3680, -40)], 0, 4)), (30, q)]), across([(-30, q := mm91([(3808, -40), (3808, -25.4), (3818, -23.6), (3825, -20), (3829.5, -14), (3840, -14), (3840, -40)], 0, 2)), (30, q)]))
+    z, y = mm91([(3778, -7.6)])[0]
+    for s in (-1, 1): P.part("screw", across(sorted([(s * 10, circ(z, y, 3.7, 24)), (s * 14.2, circ(z, y, 3.7, 24)), (s * 15.0, circ(z, y, 3.0, 24)), (s * 15.3, circ(z, y, 2.0, 24))])), "box(12.0,2.0,1.0) | rot(0,%d,0) | move(%.3f,%.3f,%.3f)" % (30, z, -s * 15.8, y))
+    # rail for the bayonet, cleaning rod
+    T = [(-3.4, AX - 23), (3.4, AX - 23), (3.4, AX - 27.4), (6.2, AX - 27.4), (6.2, AX - 30.4), (-6.2, AX - 30.4), (-6.2, AX - 27.4), (-3.4, AX - 27.4)]
+    P.part("lug", along([(ZA(3741), SH.inset(ccw(T), .4)), (ZA(3743), ccw(T)), (ZA(3806), ccw(T)), (ZA(3808), SH.inset(ccw(T), .4))])); P.part("lug", body(mm91([(3739, -23), (3739, -30.8, .6), (3750, -30.8, .6), (3750, -23)], 0, 2), -6.6, 6.6, .4))
+    y = AX - 17.0
+    P.part("lug", turn_z([(ZA(3815), 1.9), (ZA(3898), 1.9), (ZA(3910), 2.9), (ZA(3978), 2.9), (ZA(3984), 2.3), (ZA(3988), 1.2)], 16, 0, y), across([(-5, q := round_poly([(ZA(3926), y - 1.2), (ZA(3966), y - 1.2), (ZA(3966), y + 1.2), (ZA(3926), y + 1.2)], 1.1, 3)), (5, q)]))
+
+
+def rear_sight_l(P):
+    """Quadrant sight: a leaf with the notch at its rear end between two toothed arcs with the ranges, 6 to 14 at the right, 7 to 13 at the left; a push button at the left holds it."""
+    bore = turn_z([(ZA(1840), 12.0), (ZA(1895), 11.0), (ZA(2140), 9.8)], 30, 0, AX)
+    P.part("rsight", body(mm91([(1862, 3), (1862, 18, 1), (2092, 18, 1), (2092, 3)], 0, 2), -9.6, 9.6, .3), bore)
+    side_ = mm91([(1853, 9.0, .6), (1853, 23.4, .6), (1868, 23.0, 1), (1893, 22.0), (1975, 21.6), (2000, 22.4), (2026, 26.0, 3), (2050, 29.4, 4), (2068, 30.6, 5), (2086, 29.6, 5), (2106, 25.6, 5), (2117, 19.0, 4), (2118, 12.0, 2), (2110, 8.0, 2), (2085, 6.2), (2000, 6.4), (1890, 8.4)], 0, 3)
+    for s in (-1, 1): P.part("rsight", body(side_, *side(s, 9.5, 11.7), .35), bore)
+    arc = mm91([(1974, 16), (1974, 21.8, .5), (2000, 23.0), (2026, 26.6, 3), (2050, 30.0, 4), (2068, 31.2, 5), (2086, 30.2, 5), (2105, 26.4, 5), (2114, 20, 3), (2114, 16)], 0, 3)
+    for s in (-1, 1): P.part("rsight", body(arc, *side(s, 6.6, 11.2), .3))
+    P.part("rsight", body(mm91([(1966, 15), (1966, 22.0, .6), (2084, 22.0, .6), (2084, 15)], 0, 2), -6.5, 6.5, .4)); P.part("rsight", body(mm91([(1880, 15), (1880, 22.4, .6), (1970, 22.4, .6), (1970, 15)], 0, 2), -9.4, 9.4, .4))
+    # the notch, leaning back
+    n = [(1854, REAR - AX - .9, .6), (1858, REAR - AX, .4), (1869, REAR - AX, .6), (1890, 19.6, 1), (1890, 14), (1862, 14), (1861, 19)]
+    vee = [(-2.3, REAR + .4), (0, REAR - 2.7), (2.3, REAR + .4), (2.3, 95), (-2.3, 95)]
+    P.part("rsight", body(mm91(n, 0, 3), -9.8, 9.8, .6), along([(ZA(1845), vee), (ZA(1896), vee)]))
+    for X, v, r in ((1896, 16.2, 2.6), (1866, 14.6, 1.5), (2024, 11.8, 1.6)):
+        z, y = mm91([(X, v)])[0]
+        for s in (-1, 1): P.part("screw", across(sorted([(s * 10, circ(z, y, r, 16)), (s * 12.0, circ(z, y, r, 16)), (s * 12.3, circ(z, y, r * .8, 16))])), box(z - .35, z + .35, *side(s, 12.05, 14), y - 4, y + 4))
+    z, y = mm91([(2084, 17.6)])[0]
+    P.part("screw", across([(10, circ(z, y, 3.6, 20)), (12.6, circ(z, y, 3.6, 20)), (13.0, circ(z, y, 3.0, 20))]), box(z - .5, z + .5, 12.3, 14, y - 5, y + 5)); P.part("rsight", across([(-19.2, circ(z, y, 4.4, 24)), (-18.4, circ(z, y, 5.3, 24)), (-14.6, circ(z, y, 5.3, 24)), (-14.2, circ(z, y, 4.0, 24)), (-10, circ(z, y, 4.0, 24))]))
+
+
+def front_sight_l(P):
+    P.part("fsight", turn_z([(ZA(3913), 6.6), (ZA(3915), 8.0), (ZA(3965), 8.0), (ZA(3967), 6.6)], 36, 0, AX))
+    P.part("fsight", body(mm91([(3905, 5), (3903, 10.2, 1), (3907, 11.6, 1), (3955, 11.6, 1.4), (3960, 8, 1), (3960, 5)], 0, 3), -4.6, 4.6, .6))
+    q = mm91([(3913, 11), (3910, 13.4, .6), (3916, FRONT - AX, .8), (3936, FRONT - AX, 1.6), (3947, 14.8, 1.6), (3951, 11)], 0, 3)
+    P.part("fsight", across([(-1.6, SH.inset(ccw(q), .9)), (-1.0, ccw(q)), (1.0, ccw(q)), (1.6, SH.inset(ccw(q), .9))]))
+
+
 # --------------------------------------------------------------------------- the Amigues telescope
 
 TUBE = (-24.0, AX + 39.0)                                                  # its axis: beside the action, so that the clip can go in
@@ -401,7 +541,7 @@ def telescope_world(P, k):
 
 def script():
     P = Script()
-    stock(P); receiver(P); guard(P); bolt(P); cocking(P); rounds(P); front(P); rear_sight(P); front_sight(P)
+    (stock_l if L else stock)(P); receiver(P); guard(P); bolt(P); cocking(P); rounds(P); (front_l if L else front)(P); (rear_sight_l if L else rear_sight)(P); (front_sight_l if L else front_sight)(P)
     if SN: telescope(P)
     return P.text()
 
@@ -411,24 +551,57 @@ def build(level):
     return [Part(n, v, f) for n, v, f in SC.load(str(_HERE / "work" / ("%s%s.glb" % (TAG, "" if level < 0 else "_lod%d" % level))))]
 
 
+def wood_world(P, k, n):
+    S = ([152, 175, 210, 260, 500, 720, 800, 836, 850, 868, 890, 940, 1005, 1070, 1130, 1200, 1290, 1500, 1753, 2110, 2500, 2728], [152, 200, 500, 800, 840, 875, 940, 1070, 1200, 1290, 1753, 2110, 2728], [150, 830, 880, 1070, 1290, 1753, 2728], [150, 830, 1070, 1290, 3745])[k]
+    f = lambda X: (ZA(X), oval(ST_T(max(X, 200)), ST_B(X), ST_W(X), n, 2.5 + 2.0 * min(max((X - 1030) / 200, 0), 1), 0, 2.4))
+    cut = [across([(-30, q := [(z, y) for y, z in (_ZI if k == 0 else _ZI[::4] + _ZI[-1:])] + [(ZI(200), AX), (ZA(20), AX), (ZA(20), AX - 190), (ZI(-200), AX - 190)]), (30, q)])] if k < 2 else []
+    if k == 0: cut += [across([(17, q := mm91([(1352, 12), (1352, 2), (1372, -4.8), (1592, -4.8), (1618, 2), (1618, 12)])), (45, q)])]
+    P.part("wood_stock", along([f(X) for X in S]), *cut)
+    if k < 3: P.part("wood_stock", along([f(X) for X in ((2733, 3250, 3742) if k == 0 else (2733, 3742))]))
+    h = lambda X: (ZA(X), over(HG_T(X), WOOD - .5, HG_W(X), (10, 6, 4, 2)[k])); P.part("wood_hguard", along([h(X) for X in ((2119, 2350, 2640, 2728, 2735, 2766, 2777) if k == 0 else (2119, 2728, 2735, 2775) if k < 2 else (2119, 2770))]))
+
+
+def steel_world(P, k, m, n):
+    B = [(ZA(1752), 14.8), (ZA(1768), 14.6), (ZA(1770), 13.2), (ZA(1840), 13.2), (ZA(1890), 11.0), (ZA(2790), 8.5), (ZA(3700), 6.9), (ZA(4018), 6.4), (MUZ, 5.4)] if k < 2 else [(ZA(1752), 13), (ZA(1888), 10.6), (ZA(2790), 8.5), (MUZ, 6.6)]
+    P.part("barrel", turn_z(B, m, 0, AX), *([turn_z([(MUZ - 12, 3.4), (MUZ + 1, 3.4)], 10, 0, AX)] if k == 0 else []))
+    o = lambda a: ccw(hull(circ(0, AX, 8.5, m) + oval(AX + 1.2, AX - 25.3, 14.0, m, 3.2, 0, 2.3))); P.part("nose", along([(ZA(3739), o(0)), (ZA(3826), o(0))]))
+    if k < 2:
+        P.part("bands", along([(ZA(X), whole(X, 1.4, (12, 6)[k])) for X in (2690, 2731)])); P.part("nose", along([(z, arch(8.4, AX + 8.4, AX + 3, (8, 5)[k])) for z in (ZA(3697), ZA(3745))]))
+        P.part("lug", box(ZA(3740), ZA(3808), -6, 6, AX - 30.4, AX - 24)); P.part("lug", turn_z([(ZA(3815), 1.9), (ZA(3904), 1.9), (ZA(3912), 2.8), (ZA(3986), 2.6)] if k == 0 else [(ZA(3815), 2.0), (ZA(3986), 2.4)], (8, 4)[k], 0, AX - 17))
+        P.part("rsight", body(mm91([(1853, 8), (1853, 23), (1975, 21.6), (2026, 26), (2066, 30.6), (2106, 25.6), (2118, 12), (2110, 8)] if k == 0 else [(1853, 8), (1853, 23), (1985, 21.6), (2066, 30.6), (2114, 18), (2110, 8)]), -11.6, 11.6, .4 if k == 0 else 0), *([across([(-6.6, q := mm91([(1960, 22.2), (1960, 40), (2130, 40), (2130, 22.2)])), (6.6, q)])] if k == 0 else []))
+        P.part("rsight", body(mm91([(1854, 20), (1856, REAR - AX), (1869, REAR - AX), (1888, 20)]), -9.6, 9.6, 0))
+        yb, z = ST_B(2690) - 1.3, ZA(2711); q = [(-6, yb - 2.4, z), (-12.4, yb - 5, z), (-11.6, yb - 20, z), (0, yb - 22, z), (11.6, yb - 20, z), (12.4, yb - 5, z), (6, yb - 2.4, z)]; P.part("bands", tube(q if k == 0 else q[1::2], 1.8, (6, 3)[k])); P.part("bands", box(z - 4, z + 4, -6.4, 6.4, yb - 4.2, yb + 2))
+        q = [(0, v, u) for u, v in mm91([F91(*q) for q in ((352, 1137), (320, 1143), (318, 1158), (352, 1164), (386, 1162), (391, 1147), (364, 1137))])]; P.part("bands", tube(q if k == 0 else q[1:6:2], 1.8, (6, 3)[k])); z, y = mm91([F91(358, 1128)])[0]; P.part("bands", box(z - 4, z + 4, -5, 5, y - 4, y + 7))
+    if k < 3: P.part("fsight", body(mm91([(3905, 4), (3905, 11.4), (3916, FRONT - AX), (3936, FRONT - AX), (3948, 14.4), (3960, 9), (3960, 4)] if k < 2 else [(3905, 4), (3916, FRONT - AX), (3936, FRONT - AX), (3960, 4)]), *((-2.6, 2.6, .9) if k == 0 else (-2.6, 2.6, 0))))
+    if k == 0:
+        P.part("fsight", turn_z([(ZA(3914), 8.0), (ZA(3966), 8.0)], 14, 0, AX)); P.part("bands", body(mm91([(2730, -10.4), (2880, -11), (2886, -12.6), (2880, -14.2), (2730, -14)]), 11, 14.9, 0))
+        z, y = mm91([(3778, -7.6)])[0]; P.part("screw", across([(-15.2, circ(z, y, 3.4, 10)), (15.2, circ(z, y, 3.4, 10))])); z, y = mm91([(2084, 17.6)])[0]; P.part("rsight", across([(-19, circ(z, y, 5.2, 10)), (13, circ(z, y, 3.8, 10))]))
+        yb, yt, R = AX - 162.6, AX - 43.6, []
+        for t, w in ((0, 9.5), (.03, 15.6), (.09, 18.0), (.4, 19.0), (.8, 18.5), (.9, 17.2), (.965, 12.6), (1, 6.6)):
+            y = yb + t * (yt - yb); z = ZI(y); R.append((y, [(-w, z + .1), (-w, z - 1.4), (-w + 1.4, z - 2.5), (w - 1.4, z - 2.5), (w, z - 1.4), (w, z + .1)]))
+        P.part("bplate", vertical(R))
+
+
 # --------------------------------------------------------------------------- the carried model: closed simple solids
 
 def script_world(k):
     """0: to 5 m and the equipment screen, 1: 12 m, 2: 25 m, 3: beyond."""
     P = Script(); n = (16, 10, 6, 4)[k]; b_ = .5 if k == 0 else 0; m = (14, 9, 6, 4)[k]
-    S = ([199, 300, 500, 700, 770, 800, 822, 850, 890, 940, 1000, 1070, 1160, 1250, 1500, 1690, 1965, 2434], [199, 500, 770, 822, 860, 940, 1070, 1250, 1690, 2434], [200, 770, 850, 1070, 1250, 1690, 2434], [200, 800, 1070, 1250, 2830])[k]
-    top = lambda X: ST_T(max(X, 252)) if X < 2436 else FR_T(X)
-    s = lambda X: (ZA(X), oval(top(X), ST_B(X) if X < 2436 else FR_B(X), (ST_W(X) if X < 2436 else FR_W(X)), n, 2.5 + 2.0 * min(max((X - 1030) / 200, 0), 1), 0, 2.4))
-    cut = [across([(-30, q := [(z, y) for y, z in (_ZI if k == 0 else _ZI[::4] + _ZI[-1:])] + [(ZA(253), AX), (ZA(100), AX), (ZA(100), AX - 175), (ZA(273), AX - 175)]), (30, q)])] if k < 2 else []
-    if k == 0: cut += [across([(17, q := pts([(1352, 400), (1352, 446), (1372, 459), (1592, 460), (1618, 444), (1618, 400)])), (45, q)])]
-    P.part("wood_stock", along([s(X) for X in S]), *cut)
-    if k < 3: P.part("wood_stock", along([s(2437), s(2830)]))
-    h = lambda X: (ZA(X), over(HG_T(X), WOOD - .5, HG_W(X), (10, 6, 4, 2)[k]))
-    P.part("wood_hguard", along([h(X) for X in ((1966, 2200, 2440, 2500, 2532, 2541) if k == 0 else (1966, 2440, 2538) if k < 3 else (1966, 2520))]))
+    if L: wood_world(P, k, n)
+    else:
+        S = ([199, 300, 500, 700, 770, 800, 822, 850, 890, 940, 1000, 1070, 1160, 1250, 1500, 1690, 1965, 2434], [199, 500, 770, 822, 860, 940, 1070, 1250, 1690, 2434], [200, 770, 850, 1070, 1250, 1690, 2434], [200, 800, 1070, 1250, 2830])[k]
+        top = lambda X: ST_T(max(X, 252)) if X < 2436 else FR_T(X)
+        s = lambda X: (ZA(X), oval(top(X), ST_B(X) if X < 2436 else FR_B(X), (ST_W(X) if X < 2436 else FR_W(X)), n, 2.5 + 2.0 * min(max((X - 1030) / 200, 0), 1), 0, 2.4))
+        cut = [across([(-30, q := [(z, y) for y, z in (_ZI if k == 0 else _ZI[::4] + _ZI[-1:])] + [(ZA(253), AX), (ZA(100), AX), (ZA(100), AX - 175), (ZA(273), AX - 175)]), (30, q)])] if k < 2 else []
+        if k == 0: cut += [across([(17, q := pts([(1352, 400), (1352, 446), (1372, 459), (1592, 460), (1618, 444), (1618, 400)])), (45, q)])]
+        P.part("wood_stock", along([s(X) for X in S]), *cut)
+        if k < 3: P.part("wood_stock", along([s(2437), s(2830)]))
+        h = lambda X: (ZA(X), over(HG_T(X), WOOD - .5, HG_W(X), (10, 6, 4, 2)[k]))
+        P.part("wood_hguard", along([h(X) for X in ((1966, 2200, 2440, 2500, 2532, 2541) if k == 0 else (1966, 2440, 2538) if k < 3 else (1966, 2520))]))
     # steel
-    if k < 2:
+    if k < 2 and not L:
         r = lambda X: (ZA(X), whole(2456 + (X - 2456) * .5, 1.3, (12, 6)[k])); P.part("bands", along([r(2430), r(2486)]))
-    P.part("barrel", turn_z([(ZA(1752), 14.8), (ZA(1768), 14.6), (ZA(1770), 13.4), (ZA(1840), 13.2), (ZA(1888), 10.4), (ZA(2540), 8.8), (ZA(3200), 7.2), (ZA(3204), 6.6), (MUZ, 6.4)] if k < 2 else [(ZA(1752), 13), (ZA(1888), 10.4), (MUZ, 7)], m, 0, AX), *([turn_z([(MUZ - 12, 3.4), (MUZ + 1, 3.4)], 10, 0, AX)] if k == 0 else []))
+    if not L: P.part("barrel", turn_z([(ZA(1752), 14.8), (ZA(1768), 14.6), (ZA(1770), 13.4), (ZA(1840), 13.2), (ZA(1888), 10.4), (ZA(2540), 8.8), (ZA(3200), 7.2), (ZA(3204), 6.6), (MUZ, 6.4)] if k < 2 else [(ZA(1752), 13), (ZA(1888), 10.4), (MUZ, 7)], m, 0, AX), *([turn_z([(MUZ - 12, 3.4), (MUZ + 1, 3.4)], 10, 0, AX)] if k == 0 else []))
     P.part("receiver", turn_z([(ZA(1617), 17.7), (ZA(1753), 17.7)], (24, 12, 7, 5)[k], 0, AX))
     br = lambda z: (z, oval(AX + 16, AX - 12, 16.0, (18, 9, 6, 4)[k], 2.6)); P.part("receiver", along([br(ZA(1249)), br(ZA(1357))]), *([box(ZA(1240), ZA(1360), -6.3, 6.4, AX + 7.6, 90)] if k == 0 else []))
     if k < 2:
@@ -439,30 +612,33 @@ def script_world(k):
     else: P.part("cocking", turn_z([(ZA(1090), 8.8), (ZA(1252), 8.8)], m, 0, AX))
     if k < 3:
         zk = KNOB[2]; c = (12, 7, 4)[k]
-        P.part("handle", body([(zk - 8, AX - 5.4), (zk + 8, AX - 5.4), (zk + 8, AX + 5.4), (zk - 8, AX + 5.4)], 5, 14.4, b_)); P.part("handle", across([(x, circ(zk, AX + y, r, c, .5, r2)) for x, y, r, r2 in (((12, 0, 5.8, 4.6), (18, -2.2, 5, 5), (24.4, -10, 4.2, 6), (30.6, -23.6, 3.6, 7), (39, -39.6, 4, 7)) if k == 0 else ((12, 0, 5.6, 4.6), (24, -10, 4.4, 6), (39, -39.6, 4, 7)))]))
+        P.part("handle", body([(zk - 8, AX - 5.4), (zk + 8, AX - 5.4), (zk + 8, AX + 5.4), (zk - 8, AX + 5.4)], 5, 14.4, b_)); P.part("handle", across([(x, circ(zk, AX + y, r, c, .5, r2)) for x, y, r, r2 in ((12, 0.3, 5.8, 4.6), (24, .5, 4.4, 4.2), (36, .8, 3.5, 3.5), (54, 1.3, 3.9, 3.9)) if not (L and k) or x != 36])) if L else P.part("handle", across([(x, circ(zk, AX + y, r, c, .5, r2)) for x, y, r, r2 in (((12, 0, 5.8, 4.6), (18, -2.2, 5, 5), (24.4, -10, 4.2, 6), (30.6, -23.6, 3.6, 7), (39, -39.6, 4, 7)) if k == 0 else ((12, 0, 5.6, 4.6), (24, -10, 4.4, 6), (39, -39.6, 4, 7)))]))
         kx, ky, kz = KNOB; P.part("handle", across([(kx + 10.2 * math.sin(t), circ(kz, ky, max(10.2 * math.cos(t), 2), (16, 8, 5)[k])) for t in np.radians(np.linspace(-78, 78, (9, 5, 3)[k]))]))
     out = [(1124, 590), (1124, 608), (1142, 618), (1150, 640), (1158, 679), (1181, 699), (1204, 702.6), (1345, 693.4), (1445, 684.4), (1620, 654), (1656, 638), (1669, 612), (1684, 580), (1684, 560), (1340, 570)]
     ins = [(1300, 540), (1306, 590.6), (1330, 600), (1344, 626), (1342, 648), (1322, 668), (1262, 681.4), (1204, 684), (1178, 672.4), (1161, 644), (1168, 616), (1194, 600), (1200, 540)]
     if k == 2: out, ins = [out[i] for i in (0, 2, 4, 6, 9, 11, 13)], [ins[i] for i in (0, 3, 5, 7, 9, 11, 12)]
     if k == 3: P.part("guard", body(pts([(1350, 560), (1330, 694), (1620, 654), (1684, 560)]), -9, 9, 0))
     else: P.part("guard", body(pts(out), -9.7, 9.7, b_), across([(-20, q := pts(ins)), (20, q)]))
-    P.part("nose", along([(z, oval(AX + 10.6, YA(2860, 528), 15.6, m, 3.0)) for z in (ZA(2850 if k < 2 else 2760), ZA(2896))]))
     if k < 2:
-        P.part("nose", along([(z, oval(YA(2860, 450), YA(2860, 528), 17.0, m, 5)) for z in (ZA(2824), ZA(2856))])); P.part("nose", body(pts([(2754, 510), (2754, 466), (2764, 459), (2830, 458), (2830, 515)]), -17.1, 17.1, b_))
-        P.part("lug", along([(z, oval(AX + 5.6, YA(2930, 486), 9.0, m, 4)) for z in (ZA(2894), ZA(2967))])); P.part("lug", box(ZA(2960), ZA(3003), -3.2, 3.2, YA(2980, 494), YA(2980, 470)))
-        P.part("rsight", along([(z, arch(11.4, AX + 12.4, WOOD + .2, (12, 6)[k])) for z in (ZA(1908), ZA(1964))])); P.part("rsight", body(pts([(1905, 420), (1905, 362), (1917, 362), (1932, 374), (1988, 377.6), (1988, 396), (1960, 410)]), -8.8, 8.8, b_))
         P.part("trigger", body(pts([(1242, 594), (1262, 594), (1244, 626), (1243, 654), (1254, 675), (1246, 677), (1229, 648), (1230, 612)] if k == 0 else [(1242, 594), (1262, 594), (1241, 640), (1252, 677), (1227, 640)]), -3.3, 3.3, 0))
-    if k < 3:
-        P.part("fsight", body(pts([(3159, 446), (3159, 414), (3167, 403), (3180, 399.6), (3194, 403), (3201, 416), (3201, 446)] if k < 2 else [(3159, 446), (3180, 399.6), (3201, 446)]), *((-3.0, 3.0, 1.0) if k == 0 else (-2.6, 2.6, 0))))
-    if k == 0:
-        P.part("fsight", turn_z([(ZA(3159), 8.2), (ZA(3200), 8.2)], 16, 0, AX)); w = ST_W(2440); P.part("bands", tube([(-w + 2, AX + 1, ZA(2458)), (-w - 4.4, AX - 2, ZA(2458)), (-w - 4.4, AX - 28, ZA(2458)), (-w + 2, AX - 31, ZA(2458))], 2.0, 6))
-        for X in (2778, 2863):
-            z, y = A((X, 492)); P.part("screw", across([(-18.6, circ(z, y, 3.6, 10)), (18.6, circ(z, y, 3.6, 10))]))
-        z, y = A((2463, 495)); P.part("screw", across([(10, circ(z, y, 3.8, 10)), (ST_W(2440) + 1.6, circ(z, y, 3.6, 10))]))
-        R = []
-        for Y, w in ((889, 9.5), (880, 16), (860, 18.2), (700, 18.8), (620, 18.2), (596, 17.0), (574, 12.4), (562, 6.4)):
-            y = AX + (424.3 - Y) * K; z = ZI(y); R.append((y, [(-w, z + .1), (-w, z - 1.6), (-w + 1.4, z - 2.8), (w - 1.4, z - 2.8), (w, z - 1.6), (w, z + .1)]))
-        P.part("bplate", vertical(R))
+    if L: steel_world(P, k, m, n)
+    else:
+        P.part("nose", along([(z, oval(AX + 10.6, YA(2860, 528), 15.6, m, 3.0)) for z in (ZA(2850 if k < 2 else 2760), ZA(2896))]))
+        if k < 2:
+            P.part("nose", along([(z, oval(YA(2860, 450), YA(2860, 528), 17.0, m, 5)) for z in (ZA(2824), ZA(2856))])); P.part("nose", body(pts([(2754, 510), (2754, 466), (2764, 459), (2830, 458), (2830, 515)]), -17.1, 17.1, b_))
+            P.part("lug", along([(z, oval(AX + 5.6, YA(2930, 486), 9.0, m, 4)) for z in (ZA(2894), ZA(2967))])); P.part("lug", box(ZA(2960), ZA(3003), -3.2, 3.2, YA(2980, 494), YA(2980, 470)))
+            P.part("rsight", along([(z, arch(11.4, AX + 12.4, WOOD + .2, (12, 6)[k])) for z in (ZA(1908), ZA(1964))])); P.part("rsight", body(pts([(1905, 420), (1905, 362), (1917, 362), (1932, 374), (1988, 377.6), (1988, 396), (1960, 410)]), -8.8, 8.8, b_))
+        if k < 3:
+            P.part("fsight", body(pts([(3159, 446), (3159, 414), (3167, 403), (3180, 399.6), (3194, 403), (3201, 416), (3201, 446)] if k < 2 else [(3159, 446), (3180, 399.6), (3201, 446)]), *((-3.0, 3.0, 1.0) if k == 0 else (-2.6, 2.6, 0))))
+        if k == 0:
+            P.part("fsight", turn_z([(ZA(3159), 8.2), (ZA(3200), 8.2)], 16, 0, AX)); w = ST_W(2440); P.part("bands", tube([(-w + 2, AX + 1, ZA(2458)), (-w - 4.4, AX - 2, ZA(2458)), (-w - 4.4, AX - 28, ZA(2458)), (-w + 2, AX - 31, ZA(2458))], 2.0, 6))
+            for X in (2778, 2863):
+                z, y = A((X, 492)); P.part("screw", across([(-18.6, circ(z, y, 3.6, 10)), (18.6, circ(z, y, 3.6, 10))]))
+            z, y = A((2463, 495)); P.part("screw", across([(10, circ(z, y, 3.8, 10)), (ST_W(2440) + 1.6, circ(z, y, 3.6, 10))]))
+            R = []
+            for Y, w in ((889, 9.5), (880, 16), (860, 18.2), (700, 18.8), (620, 18.2), (596, 17.0), (574, 12.4), (562, 6.4)):
+                y = AX + (424.3 - Y) * K; z = ZI(y); R.append((y, [(-w, z + .1), (-w, z - 1.6), (-w + 1.4, z - 2.8), (w - 1.4, z - 2.8), (w, z - 1.6), (w, z + .1)]))
+            P.part("bplate", vertical(R))
     if SN: telescope_world(P, k)
     return P.text()
 
@@ -486,7 +662,7 @@ def paint(p, n, ids, names, AO, edge, noise):
         A_[q] = np.maximum(A_[q], v)
     c = np.zeros(p.shape)
     c[:] = (44, 46, 50)
-    for q, v in ((("receiver",), (47, 49, 54)), (("barrel",), (40, 42, 47)), (("bands",), (54, 55, 56)), (("nose",), (58, 57, 54)), (("lug",), (50, 50, 51)), (("rsight", "fsight"), (37, 39, 43)), (("bolt",), (96, 97, 99)), (("handle",), (92, 93, 95)), (("cocking",), (98, 99, 100)),
+    for q, v in ((("receiver",), (47, 49, 54)), (("barrel", "chamber"), (40, 42, 47)), (("bands",), (54, 55, 56)), (("nose",), (58, 57, 54)), (("lug",), (50, 50, 51)), (("rsight", "fsight"), (37, 39, 43)), (("bolt",), (96, 97, 99)), (("handle",), (92, 93, 95)), (("cocking",), (98, 99, 100)),
                  (("safety",), (112, 111, 108)), (("guard",), (53, 53, 55)), (("trigger",), (56, 55, 54)), (("bplate",), (74, 74, 72)), (("screw",), (62, 62, 62)), (("bolt_catch",), (66, 65, 63)), (("clip",), (104, 101, 92)), (("scope",), (36, 37, 41)), (("mount",), (46, 47, 50)), (("brass",), (122, 98, 52))):
         c[is_(*q)] = v
     if SN and not fpv: c[is_("scope") & ((z > SZ(191) * 1e-3) | (z < SZ(671) * 1e-3))] = (122, 98, 52)
@@ -496,8 +672,9 @@ def paint(p, n, ids, names, AO, edge, noise):
     d = SF.edges(str(_HERE), part(False), p, deg=26, reach=.0014)
     d[wood] = SF.edges(str(_HERE), part(True), p[wood], deg=30, reach=.0014)
     k = wood & (z > ZA(1200) * 1e-3) & (z < ZA(1970) * 1e-3) & (y > (AX - 14) * 1e-3)
-    d[k] = np.maximum(d[k], .00055)                                                          # no pale line round the inlet for the action, nor round the finger grooves
+    if not L: d[k] = np.maximum(d[k], .00055)                                                          # no pale line round the inlet for the action, nor round the finger grooves
     k = is_("wood_stock") & (z > ZA(1785) * 1e-3) & (z < ZA(2300) * 1e-3) & (np.abs(y - .0355) < .0095) & (np.abs(x) > .012)
+    if L: k = (z > ZA(1770) * 1e-3) & (z < ZA(2124) * 1e-3) & wood
     k |= is_("wood_hguard") & (z < ZA(1996) * 1e-3)                                          # and none where the sight is let into the handguard
     d[k] = np.maximum(d[k], .00165)
     steel = ~(wood | dark | case | bul | is_("lens"))
@@ -525,14 +702,16 @@ def paint(p, n, ids, names, AO, edge, noise):
         g = lambda a_, b_, s: np.exp(-((mm(P_[:, 2]) - (a_ + b_) / 2) / ((b_ - a_) / 2)) ** 2) * s
         W = SF.walnut(P_, Q, a, e, noise, (0, .03, 1), (.01, -.06), 37, .6)
         f1, f2 = noise(P_ * (1, 1, .13), 1500, 91), noise(P_ * (1, 1, .10), 900, 92)              # beech: short fine dark flecks along the grain
-        W *= (1 - .24 * SF.ss(.58, .72, f1) - .14 * SF.ss(.58, .74, f2))[:, None]
+        W *= (1 - (.10 if L else .24) * SF.ss(.58, .72, f1) - (.10 if L else .14) * SF.ss(.58, .74, f2))[:, None]
+        if L: W = WD.streaks(W, P_, noise, 61, .34)                                           # walnut: long dark figure
         W *= (1 + .16 * (noise(P_ * (1, 1, .12), 26, 93) - .5))[:, None]
-        W = WD.worn(W, "carcano", not fpv, GAIN[not fpv], P_, Q, a, e, noise, 44, steel=p[steel][::7], hands=np.maximum(g(ZA(820), ZA(1130), 1.), g(ZA(1780), ZA(2300), .7)), used=.95)
+        W = WD.worn(W, "carcano91" if L else "carcano", not fpv, GAIN[not fpv], P_, Q, a, e, noise, 44, steel=p[steel][::7], hands=np.maximum(g(ZA(820), ZA(1130), 1.), g(ZA(1780), ZA(2300), .7)), used=.95)
         hg = is_("wood_hguard")[wood]
         W[hg] *= (.93, .90, .88)
-        W = WD.settle(W, "carcano", not fpv, GAIN[not fpv])
+        W = WD.settle(W, "carcano91" if L else "carcano", not fpv, GAIN[not fpv])
+        if VAR == "m91sn": W = W * np.array([.90, .92, .94])                                   # the sniper's darker, so that the two are not twins
         zz, yy = mm(P_[:, 2]), mm(P_[:, 1])
-        if not fpv:                                                                          # the sling's opening and the grooves are only painted on the carried model
+        if not fpv and not L:                                                                # the sling's opening and the grooves are only painted on the carried model
             X_, Y_ = XZ(zz), 424.4 - (yy - AX) / K
             s_ = (X_ > 334) & (X_ < 421) & (Y_ > 646) & (Y_ < 750) & (Q[:, 0] < -.5)
             W[s_] *= .28
@@ -542,6 +721,9 @@ def paint(p, n, ids, names, AO, edge, noise):
             W[s_] *= .72
             s_ = X_ < 214
             W[s_] = np.array([74., 74, 72]) * (.35 + .65 * a[s_])[:, None]                     # and the butt plate on the levels that have none
+        if not fpv and L:
+            s_ = (zz < np.interp(yy, *zip(*_ZI)) + 1.0) & (XZ(zz) < 230)                      # the butt plate on the levels that have none
+            W[s_] = np.array([74., 74, 72]) * (.35 + .65 * a[s_])[:, None]
         c[wood] = np.clip(W, 0, 235)
     if case.any():
         c[case] = np.array([176., 138, 74]) * ((.88 + .12 * noise(p[case], 260, 3)) * (.45 + .55 * A_[case]))[:, None] + (SF._studio_spec(n[case], np.full(case.sum(), .4)) * 26)[:, None]
@@ -555,10 +737,21 @@ def paint(p, n, ids, names, AO, edge, noise):
             c[s] = c[s] * (1 - k_ * t[:, None]) + np.array(col, float) * (k_ * t[:, None])
     if fpv:
         X_, Y_, Z_ = mm(x), mm(y), mm(z)
-        ch = is_("barrel") & (Z_ > ZA(1772)) & (Z_ < ZA(1852))
+        ch = is_("barrel", "chamber") & (Z_ > ZA(1772)) & (Z_ < ZA(1852))
         ang = np.degrees(np.arctan2(Y_ - AX, X_)) * math.radians(1) * 13.3                    # along the round of the chamber, mm from the right side
-        mark(ch & (X_ > 0), "1940 XVIII", (Z_ - ZA(1776)) / 20.0, (12.4 - ang) / 3.6, 5.5)
-        mark(ch & (X_ < 0), "AV 3817", (ZA(1836) - Z_) / 15.0, (ang - 29.6) / 3.6, 4.2)
-        mark(ch, "TERNI", (X_ + 4.6) / 9.2, (ZA(1806) - Z_) / 3.4 + .5, 2.7)
+        if L:
+            mark(ch, "ROMA" if not SN else "TERNI", (X_ + 5.4) / 10.8, (ZA(1812) - Z_) / 4.2 + .5, 2.6)
+            r_ = np.degrees(np.arctan2(Y_ - AX, X_))
+            mark(ch & (r_ > 100), "OA 1978" if not SN else "RT 5261", (ZA(1834) - Z_) / 19.0, (r_ - 121) / 20 + .5 - .0, 5.0)
+            mark(ch & (r_ < 80), "1916" if not SN else "1917", (Z_ - ZA(1786)) / 12.0, (59 - r_) / 20 + .5, 3.0)
+            top = is_("rsight") & (np.abs(X_) > 6.6) & (np.abs(X_) < 11.3) & (Y_ > AX + 20) & (n[:, 1] > .25)
+            for s_, D_ in ((1, ("6", "8", "10", "12", "14")), (-1, ("7", "9", "11", "13"))):
+                for i, q in enumerate(D_):
+                    z_ = ZA(1984) + 1.2 + i * (7.6 if s_ > 0 else 9.0); h_ = 5.0
+                    mark(top & (X_ * s_ > 0), q, (X_ - s_ * 8.9) / (2.3 * len(q)) + .5, (z_ + h_ - Z_) / 4.0, .72 * len(q), .8)
+                    k = top & (X_ * s_ > 0) & (np.abs(Z_ - z_ + .6) < .22); c[k] = c[k] * .4 + np.array([140., 142, 144]) * .6
+        mark(ch & (X_ > 0) & (not L), "1940 XVIII", (Z_ - ZA(1776)) / 20.0, (12.4 - ang) / 3.6, 5.5)
+        mark(ch & (X_ < 0) & (not L), "AV 3817", (ZA(1836) - Z_) / 15.0, (ang - 29.6) / 3.6, 4.2)
+        mark(ch & (not L), "TERNI", (X_ + 4.6) / 9.2, (ZA(1806) - Z_) / 3.4 + .5, 2.7)
     c[dark] = (12, 12, 13)
     return c

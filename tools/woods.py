@@ -29,6 +29,7 @@ LOOK.update({                       # 2026-12-28, the rest
     "type100": (76, 47, 29),        # orange brown, black round the steel; lower board of the butt lighter
     "type99": (66, 43, 28), "type99h": (80, 49, 28),              # warm brown; the carrying handle more orange
     "carcano": (76, 50, 36),        # rosy beech with short dark flecks
+    "carcano91": (74, 43, 27),      # the long M91: warm red-amber walnut with dark figure
     "beretta": (66, 41, 28),        # red-brown beech, short pale flecks across the grain
     "fm2429": (60, 35, 25),         # dark mahogany red-brown with darker streaks
     "mas38": (72, 48, 27), "mas38g": (62, 36, 23),                     # golden walnut with dark figure; the grip redder

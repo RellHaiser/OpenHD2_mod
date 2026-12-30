@@ -1,4 +1,4 @@
-"""build_carcano.py : the finished Carcano M91/38 (item 433; CAR_VARIANT=amigues: the sniper's, item 435) in build/pack: models, textures, own clips (#FPVCarc...). Item, ammunition, picture: the mod's Tables.
+"""build_carcano.py : the finished Carcano M91/38 (item 433; CAR_VARIANT=amigues: its sniper's, retired; m91: the long rifle; m91sn: its sniper's, item 435) in build/pack: models, textures, own clips (#FPVCarc..., #FPVCarL..., #FPVCarT...). Item, ammunition, picture: the mod's Tables.
 Before it: `py -3 tools/bake_all.py car`, then paint.py for car_fpv and car_world; `carcano_clips.py left`, `refit.py`, `carcano_clips.py way` when stock, guard or trigger changed."""
 import sys
 from pathlib import Path
@@ -14,9 +14,9 @@ import config
 import hd2_4ds as h4
 import weapon_kit as wk
 
-W, SRC, V = HERE / "work", C.GAME, M.TAG
-MO, MA = config.BUILD_PACK_DIR / "Models", config.BUILD_PACK_DIR / "Maps"
-FPV, WORLD, TF, TW = (M.ROOT + "fpv.4ds", M.ROOT + ".4ds", *(("W_CARSNFPV.BMP", "W_CARSNW.BMP") if M.SN else ("W_CARCFPV.BMP", "W_CARCW.BMP")))
+W, SRC, V, V0 = HERE / "work", C.GAME, M.TAG, M.VAR
+MO, MA = (HERE / "retired_amigues" / d if V0 == "amigues" else config.BUILD_PACK_DIR / d for d in ("Models", "Maps"))      # retired 2026-12-30: not in the pack
+FPV, WORLD, TF, TW = (M.ROOT + "fpv.4ds", M.ROOT + ".4ds", *{"m38": ("W_CARCFPV.BMP", "W_CARCW.BMP"), "amigues": ("W_CARSNFPV.BMP", "W_CARSNW.BMP"), "m91": ("W_CAR91FPV.BMP", "W_CAR91W.BMP"), "m91sn": ("W_CAR9SFPV.BMP", "W_CAR9SW.BMP")}[V0])
 mm = lambda x, y, z: (x * 1e-3, y * 1e-3, z * 1e-3)
 
 

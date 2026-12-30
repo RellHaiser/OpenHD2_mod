@@ -2,6 +2,7 @@
 Traced from photos on Wikimedia Commons: "Rocket Launcher, M9A1 AM.003558 (1)" (the game's bazooka has the M9's cone, coupling, wire rest and black grip),
 "1668 / 1670 - Salzburg - Festung Hohensalzburg - Panzerschreck und Panzerfaust", "Bild 101I-671-7483-29" (shield), "Athens War Museum ... Panzerfaust 30 and 60", "Bazooka rocket".
 Every launcher lies in the coordinates of its stock first-person model (x right, y up, z forward, mm), so the game's hands, sights and reload fit.
+Panzerfaust again 2026-12-29: panzerfaust, 02340 (left side) and 02341 to 02345, sizes 149 / 50 / 800 mm, proportions checked on diagram.png.
 Aiming cameras: bazooka (-62, -8, 816), Panzerschreck (18.8, 165.2, -122), Panzerfaust (0, 112.5, 153.5), all looking along +z."""
 import math
 import os
@@ -28,8 +29,8 @@ UVPACK = "ADD"
 WORLD_LODS = 4
 FLAT = ()
 FLATCOL = (12, 12, 13)
-GAIN = {"bazooka": (1.01, 0.94), "pschreck": (0.65, 0.66), "pfaust": (0.6, 0.58)}[VARIANT]            # first person, carried: brings the painted part into the guide's range
-TEXEL = {"bazooka": {"sight": 2.2, "grip": 1.25, "rk": .8, "bore": .35}, "pschreck": {"sight": 2.2, "shield": 1.15, "rk": .8, "bore": .35, "guard": .8}, "pfaust": {"leaf": 2.2, "lever": 1.4, "bore": .4, "tail": .5}}[VARIANT]
+GAIN = {"bazooka": (1.01, 0.94), "pschreck": (0.65, 0.66), "pfaust": (0.80, 0.78)}[VARIANT]            # first person, carried: brings the painted part into the guide's range
+TEXEL = {"bazooka": {"sight": 2.2, "grip": 1.25, "rk": .8, "bore": .35}, "pschreck": {"sight": 2.2, "shield": 1.15, "rk": .8, "bore": .35, "guard": .8}, "pfaust": {"leaf": 2.2, "lever": 1.4, "head": 1.15, "bore": .4, "tail": .4}}[VARIANT]
 
 
 def _id(p, n):
@@ -256,45 +257,96 @@ def rocket_ps(P):
 
 # --------------------------------------------------------------------------- Panzerfaust 60
 
+TR, TI, T0, T1 = 25.0, 23.5, -422.0, 378.0                                # the tube: 50 mm, 800 long, up to where the game's head begins; the hands leave 26.4 mm round its axis
+HINGE = (269.75, 45.45)                                                  # z, y: the one point of the leaf that stays where it is while the game's clip raises it
+LEAF = 253.0                                                             # its face, towards the eye
+PZ = lambda x: 247.0 - (x - 775) * .193                                  # columns and rows of 02340.jpg at the trigger box
+PYY = lambda y: PY + TR + (884 - y) * .19
+Q_ = lambda q: [(PZ(a), PYY(b)) for a, b in q]
+WIN = [(128.0, 137.0), (107.5, 118.0), (88.0, 97.0)]                     # the eye looks at y = 112.5, 5 mm above the middle one's edge, as on the game's (on the edge itself the bar hid the target)
+FLANGE = [(LEAF + .4, 146.6), (263.0, 146.6), (264.6, 133.0), (281.5, 54.0), (285.5, 44.0), (284.0, 34.0), (277.0, 27.0), (268.0, 24.4), (LEAF + .4, 26.0)]
+HEADP = [(245.0, 25.6), (243.6, 26.6), (241.0, 27.4), (224.4, 39.4), (223.4, 40.6), (221.8, 40.6), (221.0, 38.4), (219.0, 38.0), (180.0, 48.8), (140.0, 59.8), (97.6, 71.4), (97.0, 73.2), (95.8, 74.5), (93.6, 74.5), (92.4, 73.2), (91.8, 71.2), (72.0, 70.2), (70.8, 69.2),
+         (70.4, 58.4), (52.0, 57.6), (49.6, 57.0), (47.4, 55.6), (2.2, 28.0), (.7, 26.6), (0.0, 24.8), (-.0, 5.0)]     # the head from its nose backwards: distance, radius (mm)
+NOSE = 133.2                                                             # the nose, before the head's own point
+
+
+def window(b, t, w=5.4):
+    """A window of the leaf: a small notch in the middle of its lower edge."""
+    return [(-w, b), (-1.7, b), (0.0, b - 1.7), (1.7, b), (w, b), (w, t), (-w, t)]
+
+
+def rivet(P, name, s, x, z, y, r=3.6):
+    P.part(name, turn_x(sorted([(s * (x - 1.5), r), (s * (x + .5), r), (s * (x + 1.3), r * .82), (s * (x + 1.8), r * .4)]), 20, z, y))
+
+
+def cotter(P, name, x, z, y, r=5.2):
+    """At the right: a pin's end with a ring through it."""
+    P.part(name, turn_x([(x - 1.0, 2.5), (x + 3.0, 2.5), (x + 3.6, 1.9)], 16, z, y))
+    P.part(name, tube([(x + 1.6 + .5 * math.cos(a), y - 2.6 + r * math.cos(a), z + r * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 27)], .8, 8))
+
+
 def pfaust(P):
     x, y = 0.0, PY
-    pipe(P, "body", -374.0, 366.0, 28.6, 26.4, x, y, step=74.0)
-    band(P, "body", 360.0, 378.0, 30.0, 26.4, x, y, b=1.4)
-    band(P, "body", -378.0, -366.0, 29.8, 26.8, x, y, b=1.4)
-    band(P, "body", -172.0, -169.0, 29.3, 27.4, x, y, b=.7)
-    P.part("bore", turn_z([(-352.0, 26.6), (-350.0, 26.6)], 40, x, y))                                # paper cover at the back
-    # saddle with the firing gear: strip welded on the tube, cover of folded sheet, firing tube behind it
-    P.part("frame", slab(across, round_poly([(54.0, 24.0), (296.0, 24.0), (296.0, 30.0), (54.0, 30.0)], 1.5, 3), -13.0, 13.0, 1.2))
-    P.part("frame", slab(across, round_poly([(60.0, 29.0), (246.0, 29.0), (246.0, 33.0), (200.0, 40.0), (170.0, 41.0), (60.0, 34.0)], 2.0, 3), -5.6, 5.6, .8))
-    P.part("bolt", turn_z([(42.0, 5.2), (44.0, 6.2), (60.0, 6.2), (62.0, 5.2)], 24, 0.0, 32.4))
-    P.part("bolt", turn_z([(33.0, 7.2), (34.4, 8.0), (43.0, 8.0), (44.4, 7.2)], 24, 0.0, 32.4))
-    for z in (268.0, 284.0):
-        for sx in (-1, 1):
-            P.part("frame", slab(across, round_poly([(z - 7.0, 29.0), (z + 7.0, 29.0), (z + 5.0, 40.0), (z - 5.0, 40.0)], 3.0, 3), *sorted((sx * 9.6, sx * 12.4)), .5)) if z > 270 else None
-    P.part("bolt", turn_x([(-14.6, 3.6), (-12.0, 3.6), (12.0, 3.6), (14.6, 3.6)], 18, 282.5, 34.0))
-    # the lever: folded sheet, open below, pressed down to fire (`cock`)
-    lev = [(74.0, 36.0), (74.0, 58.0), (82.0, 66.6), (252.0, 66.6), (259.0, 63.0), (254.0, 59.0), (184.0, 36.0)]
-    P.part("lever", slab(across, round_poly(lev, [2, 6, 5, 3, 2, 3, 6], 4), -10.8, 10.8, 1.2), across([(-8.8, [(60.0, 20.0), (60.0, 57.0), (84.0, 64.4), (247.0, 64.4), (240.0, 58.0), (186.0, 20.0)]), (8.8, [(60.0, 20.0), (60.0, 57.0), (84.0, 64.4), (247.0, 64.4), (240.0, 58.0), (186.0, 20.0)])]))
-    P.part("lever", turn_x([(-12.8, 4.0), (-12.0, 5.0), (12.0, 5.0), (12.8, 4.0)], 20, 88.0, 48.0))
-    P.part("lever", tube([(-4.0, 67.0, 150.0), (-4.0, 67.0, 226.0)], 1.6, 8), )
-    P.part("lever", tube([(4.0, 67.0, 150.0), (4.0, 67.0, 226.0)], 1.6, 8), )
-    # the sight leaf, standing (`safety`): channel of sheet, three windows; the eye looks at y = 112.5, 5 mm above the middle one's lower edge as on the game's (12-28: on the edge itself the bar hid the target)
-    z0, z1 = 268.0, 270.4
-    face = round_poly([(-10.6, 30.0), (10.6, 30.0), (8.6, 146.0), (-8.6, 146.0)], [2, 2, 3, 3], 3)
-    wins = [round_poly([(-4.6, a), (4.6, a), (4.6, b), (-4.6, b)], .8, 2) for a, b in ((127.5, 138.0), (107.5, 120.5), (89.5, 100.5))]
-    P.part("leaf", slab(along, face, z0, z1, .4), *[along([(z0 - 5, q), (z1 + 5, q)]) for q in wins])
+    pipe(P, "body", T0, T1, TR, TI, x, y, step=75.0)
+    P.part("bore", turn_z([(T0 + 30.0, TI + .2), (T0 + 32.0, TI + .2)], 40, x, y))                     # paper cover inside
+    P.part("frame", turn_y([(y + TR - 2.0, 3.6), (y + TR + 3.6, 3.6), (y + TR + 5.0, 2.6), (y + TR + 5.4, 1.0)], 20, 0.0, T1 - 9.0))      # catch for the head
+    P.part("frame", slab(across, round_poly([(T1 - 20.0, y + TR - 1.5), (T1 - 1.5, y + TR - 1.5), (T1 - 1.5, y + TR + 1.6), (T1 - 20.0, y + TR + 1.6)], .8, 2), -5.0, 5.0, .5))
+    # strip on the tube, ears for the leaf, the sear's channel under the trigger, two spots of weld
+    P.part("frame", slab(across, round_poly(Q_([(555, 848), (1300, 848), (1300, 906), (555, 906)]), [1, 0, 0, 1], 3), -7.0, 7.0, .7))
+    P.part("frame", slab(across, round_poly([(HINGE[0] - 9, 22.0), (HINGE[0] + 9, 22.0), (HINGE[0] + 6, HINGE[1] + 5), (HINGE[0] - 6, HINGE[1] + 5)], [0, 0, 5, 5], 4), -8.0, 8.0, .6),
+           across([(-6.6, q := [(HINGE[0] - 20, 30.0), (HINGE[0] + 20, 30.0), (HINGE[0] + 20, 60.0), (HINGE[0] - 20, 60.0)]), (6.6, q)]))
+    P.part("frame", slab(across, round_poly(Q_([(840, 830), (1120, 800), (1200, 812), (1200, 856), (840, 856)]), [1, 3, 1, 0, 0], 3), -5.2, 5.2, .7))
+    for a, w in ((1140, 9.4), (530, 7.6)):
+        P.part("frame", turn_x([(-w, 1.2), (-w + 1.4, 2.6), (w - 1.4, 2.6), (w, 1.2)], 12, PZ(a), 21.2))
+    # trigger (`cock`), folded sheet open below: tongue with its tip turned up, a wider collar round it, the box with its open end
+    t = round_poly(Q_([(752, 668), (766, 654), (779, 656), (800, 687), (1180, 703), (1330, 711), (1330, 846), (1200, 825), (1100, 810), (960, 770), (806, 716), (778, 700)]), [1, 1.2, 1.2, 5, 3, 0, 0, 6, 9, 9, 3, 3], 4)
+    P.part("lever", slab(across, t, -9.2, 9.2, .7), across([(-7.9, q := Q_([(812, 698), (1180, 711), (1340, 719), (1340, 940), (812, 940)])), (7.9, q)]))
+    P.part("lever", slab(across, round_poly(Q_([(1212, 699), (1326, 707), (1352, 868), (1300, 852), (1232, 832), (1212, 826)]), [2, 3, 4, 6, 3, 1], 4), -11.6, 11.6, .8), across([(-10.2, q := Q_([(1190, 708), (1370, 717), (1370, 940), (1190, 940)])), (10.2, q)]))
+    P.part("lever", slab(across, round_poly(Q_([(1300, 711), (1822, 752), (1822, 886), (1352, 886), (1300, 856)]), [0, 1.2, .8, 6, 0], 4), -10.0, 10.0, .8),
+           across([(-8.6, q := Q_([(1290, 719), (1840, 761), (1840, 815), (1290, 815)])), (8.6, q)]), turn_x([(-20.0, 2.2), (20.0, 2.2)], 16, PZ(1778), PYY(781)))
+    P.part("lever", turn_y([(PYY(697) - 1.0, 5.0), (PYY(690), 5.0), (PYY(685), 3.6)], 24, 0.0, PZ(1066)))                                 # the trigger's button on top
+    rivet(P, "lever", -1, 10.0, PZ(1416), PYY(766)); cotter(P, "lever", 10.0, PZ(1416), PYY(766))
+    # the sight (`safety`), standing: face towards the eye, sides deeper towards the hinge, slots at their tips
+    face = round_poly([(-10.4, 26.0), (10.4, 26.0), (10.0, 147.0), (-10.0, 147.0)], [1, 1, 1.5, 1.5], 3)
+    P.part("leaf", slab(along, face, LEAF, LEAF + 1.6, .4), *[along([(LEAF - 5, window(a, b)), (LEAF + 5, window(a, b))]) for a, b in WIN])
     for sx in (-1, 1):
-        P.part("leaf", across([(sx * h, [(256.0, 27.0), (288.0, 27.0), (292.0, 38.0), (z1 + 1.0 + .0, 146.0), (z0 - 1.0, 146.0)]) for h in (9.0, 10.8)]) if False else along([(z0 + .3, [(sx * 8.4, 32.0), (sx * 10.6, 32.0), (sx * 8.6, 145.0), (sx * 7.0, 145.0)]), (285.0, [(sx * 8.4, 32.0), (sx * 10.6, 32.0), (sx * 10.2, 56.0), (sx * 8.2, 56.0)])]))
+        P.part("leaf", slab(across, round_poly(FLANGE, [0, 2, 6, 14, 6, 6, 6, 6, 0], 4), *sorted((sx * 9.2, sx * 10.7)), .4), across([(-20, q := round_poly([(LEAF + 3.4, 135.5), (260.6, 135.5), (259.6, 144.0), (LEAF + 3.4, 144.0)], 1.8, 3)), (20, q)]))
+        P.part("leaf", slab(across, round_poly([(LEAF + 3.0, 118.0), (LEAF + 5.6, 118.0), (LEAF + 5.6, 131.0), (LEAF + 3.0, 131.0)], 1.0, 2), *sorted((sx * 10.0, sx * 11.5)), .4))
+    rivet(P, "leaf", -1, 10.7, *HINGE); rivet(P, "leaf", 1, 10.7, *HINGE)
+    rivet(P, "leaf", -1, 10.7, 260.0, 34.0); cotter(P, "leaf", 10.7, 260.0, 35.0)
+    P.part("leaf", turn_x([(-10.0, 2.0), (10.0, 2.0)], 14, *HINGE))
     head(P)
 
 
-def head(P, n=72):
-    """The 149 mm warhead: neck, long cone, two bands, blunt nose."""
+def head(P, n=80):
+    """The 149 mm warhead: collar that takes the tube, long cone of sheet, its rolled lip, broad band, blunt nose. The charge's tube reaches into ours."""
     x, y, z = AMMO
-    T = lambda prof, m=n: turn_z([(z + a, r) for a, r in prof], m, x, y)
-    P.part("head", T([(-112.0, 28.6), (-111.0, 30.0), (-96.0, 30.0), (-94.0, 28.8)] + CA.smooth([(-90.0, 28.8), (-74.0, 33.6), (-30.0, 48.6), (12.0, 59.4), (28.0, 61.8)], 3) + [(29.0, 63.0), (31.0, 63.8), (38.0, 63.8), (40.0, 65.8), (42.0, 66.2), (62.0, 66.2), (64.0, 65.4), (65.0, 62.8), (78.0, 61.6), (80.0, 60.6)]
-                        + [(134.0, 46.6), (150.0, 42.0)] + CA.smooth([(156.0, 39.6), (164.0, 33.6), (168.0, 25.0), (169.6, 14.0)], 3) + [(170.0, 5.0)]))
-    P.part("tail", T([(-181.0, 9.0), (-180.0, 10.0), (-100.0, 10.0)], 24))
+    P.part("head", turn_z([(z + NOSE - s_ + 1e-3 * i, r) for i, (s_, r) in enumerate(HEADP)], n, x, y))
+    P.part("tail", turn_z([(z - 181.0, 19.0), (z - 180.0, 20.4), (z - 108.0, 20.4)], 32, x, y))
+
+
+LABEL = (95.0, 217.0, 50.0, 113.0)                                       # paper label on the cone: from, to (mm behind the nose), half its width and its middle in degrees (90 = up, 180 = left)
+
+
+def label():
+    """How to use it, drawn here after 02342.jpg; black = 1. The top of the text is towards the nose, so the man with it in his hands can read it."""
+    from PIL import Image, ImageDraw, ImageFont
+    W_, H_ = 1000, 1120
+    im = Image.new("L", (W_, H_), 255); d = ImageDraw.Draw(im)
+    f = lambda k, b=False: ImageFont.truetype("arialbd.ttf" if b else "arial.ttf", k)
+    d.rectangle((8, 8, W_ - 9, H_ - 9), outline=0, width=13)
+    d.text((52, 90), "Panzerfaust", font=f(106, True), fill=0); d.text((130, 226), "60 m", font=f(98, True), fill=0)
+    d.rectangle((718, 66, 750, 110), fill=0); d.text((655, 116), "Vorsicht", font=f(42), fill=0); d.rectangle((718, 168, 750, 216), fill=0); d.polygon([(668, 204), (800, 204), (734, 286)], fill=0)
+    # the man with the tube under his arm, the blast behind him
+    d.ellipse((836, 150, 896, 222), fill=0); d.pieslice((818, 122, 914, 210), 180, 360, fill=0); d.rectangle((812, 162, 920, 174), fill=0)
+    d.polygon([(812, 236), (916, 236), (930, 330), (912, 420), (900, 560), (822, 560), (808, 420), (796, 330)], fill=0)
+    d.line([(700, 372), (962, 316)], fill=255, width=34); d.line([(700, 372), (962, 316)], fill=0, width=20); d.line([(842, 290), (870, 372), (930, 350)], fill=255, width=9)
+    d.polygon([(940, 262), (978, 270), (968, 344), (934, 340)], outline=0, fill=255, width=6)
+    for q in ((560, 410), (590, 376), (610, 436)): d.ellipse((q[0] - 34, q[1] - 26, q[0] + 34, q[1] + 26), outline=0, width=7)
+    for q in (-26, 0, 26): d.line([(690, 376 + q * .4), (612, 398 + q)], fill=0, width=6)
+    for i, t in enumerate(("1. Kopf abnehmen.", "2. Kopf senkrecht halten, Zündladung", "    einsetzen, dass das Papier-Abdeckblatt", "    sichtbar ist.", "3. Zünder einsetzen m. d. Zündhütchen", "    gegen das Papier-Abdeckblatt.", "4. Kopf wieder aufstecken.", "5. Die Pappkappe am Rohrende beim", "    Abschuss aufgesetzt.")):
+        d.text((60, 610 + i * 52), t, font=f(46), fill=0)
+    return 1 - np.asarray(im, float) / 255
 
 
 # --------------------------------------------------------------------------- paint
@@ -355,18 +407,21 @@ def paint(p, n, ids, names, AO, edge, noise):
             tube_text(k, "ROCKET, H.E., A.T.", ax, AMMO[2] + 44.0, 38.0, 6.0, a + 10, 23.2, yel); tube_text(k, "2.36-IN. M6A3", ax, AMMO[2] + 44.0, 36.0, 6.0, a - 10, 23.2, yel)
         q = is_("rk") & (z > AMMO[2] + 66.0) & (z < AMMO[2] + 72.0); c[q] = mix(c[q], ink(q, yel), np.full(int(q.sum()), .8))
     else:
-        yellow, green = (132, 116, 74), (76, 82, 56)
         fire = VARIANT == "pfaust"
+        yellow, green = (158, 129, 78) if fire else (132, 116, 74), (76, 82, 56)
         for q in set(names):
             c[is_(q)] = yellow
         for q, w in {"bolt": (106, 100, 84), "bore": (34, 33, 31), "grip": (46, 38, 32), "cable": (112, 100, 66), "rk": (86, 90, 68), "rkfin": (82, 86, 68), "rkcap": (110, 108, 100), "trigger": (96, 90, 74), "tail": (120, 92, 58), "sight": (120, 106, 70), "leaf": (124, 110, 72), "lever": (128, 112, 72)}.items():
             c[is_(q)] = w
+        if fire:
+            for q, w in (("leaf", 1.0), ("lever", 1.0), ("frame", .97), ("head", 1.01)): c[is_(q)] = np.array(yellow, float) * w
+            c *= (.95 + .10 * noise(p * (1, 1, .4), 16, 21))[:, None]                               # one coat, a little uneven
         spray = ~is_("leaf", "sight", "grip", "bore", "rk", "rkfin", "rkcap", "tail", "bolt", "trigger")                      # green sprayed thinly over the dark yellow
         q = p[spray] + .03 * (np.stack([noise(p[spray], 12, 20 + j) for j in range(3)], -1) - .5)
         g = ss(.52, .66, .75 * noise(q * (1, 1, .55), 11 if fire else 8, 24) + .25 * noise(q, 44, 25)) * (.60 if fire else .72)
-        c[spray] = mix(c[spray], np.array(green, float) * np.ones((len(q), 1)), g)
+        if not fire: c[spray] = mix(c[spray], np.array(green, float) * np.ones((len(q), 1)), g)
         c = SF.metal(c, p * (1, 1, .7), n, AO, d, noise, ~is_("grip", "tail"), sheen=1.1, nicks=.7, wear=.72, halo=.72)
-        rust(spray, .67, .77, .55, 50); rust(is_("lever", "frame", "latch", "guard"), .64, .75, .4, 56)
+        rust(spray, *((.74, .84, .35) if fire else (.67, .77, .55)), 50); rust(is_("lever", "frame", "latch", "guard"), .64, .75, .3 if fire else .4, 56)
         k = is_("tail"); c[k] = np.array([128.0, 98.0, 62.0]) * (.7 + .5 * noise(p[k] * (1, 1, .1), 500, 30))[:, None] * (.4 + .6 * AO[k])[:, None]
         k = is_("grip")
         if k.any():
@@ -374,19 +429,28 @@ def paint(p, n, ids, names, AO, edge, noise):
             w = SF.walnut(p[k], n[k], AO[k], dk, noise, (0.0, .94, .34), (.02, -.02), 31) * np.array([.86, .78, .74]); c[k] = SF.used_wood(w, p[k], n[k], AO[k], dk, noise, 35, steel=p[is_("frame")][::9], used=.8)
         red, black, white = (138, 40, 30), (34, 32, 28), (196, 190, 170)
         if fire:
-            k, ax = is_("body"), (0.0, PY)
-            for a in (138.0, 42.0):
-                b = np.arctan2(y[k] - ax[1], x[k] - ax[0]); s_ = 1 if a > 90 else -1
-                tube_text(k, "Vorsicht!  Starker Feuerstrahl!", ax, -96.0, 226.0, 13.0, a, 28.6, red, .85); tube_text(k, "<<<<", ax, -290.0, 70.0, 13.0, a, 28.6, red, .8) if a < 90 else tube_text(k, ">>>>", ax, -290.0, 70.0, 13.0, a, 28.6, red, .8)
-            k = is_("head"); hx = AMMO[:2]; r = np.hypot(x - hx[0], y - hx[1])
-            # paper label on the cone: how to use it
-            u = (AMMO[2] + 14.0 - z) / 62.0; a = np.degrees(np.arctan2(y - hx[1], x - hx[0])); v = (a - 112.0) / 46.0
-            m = k & (u > 0) & (u < 1) & (v > 0) & (v < 1); torn = noise(p, 120, 60) > .24; m &= torn
-            c[m] = ink(m, (176, 166, 132)) * (.8 + .3 * noise(p[m], 150, 61))[:, None]
-            for s, v0, h, w in (("PANZERFAUST 60 m", .17, .20, .86), ("1. Visier aufrichten", .42, .11, .80), ("2. Sicherung entsichern", .58, .11, .88), ("3. Zielen   4. Abziehen", .74, .11, .88), ("Achtung Feuerstrahl!", .90, .12, .78)):
-                uu, vv = (u[m] - (1 - w) / 2) / w, (v[m] - v0 + h / 2) / h; t = (uu > 0) & (uu < 1) & (vv > 0) & (vv < 1)
-                if t.any():
-                    i = np.where(m)[0][t]; c[i] = mix(c[i], ink(i, red if "Acht" in s or "PANZ" in s else black), SF.stamp(s, uu[t], vv[t], 62.0 * w / (46.0 / 57.3 * 50.0 * h)) * .85)
+            # stencilled along both sides, the right one upside down as on the photos; the arrow points at the blast
+            k = is_("body") & (n[:, 2] < .5); r_ = np.hypot(x, y - PY); k &= r_ > TR - .8
+            for left in (True, False):
+                a = np.degrees(np.arctan2(y - PY, x)); a = np.where(a < -90, a + 360, a)
+                up = ((171.0 - a) if left else (9.0 - a)) * math.radians(1) * TR                         # mm over the middle of the line, for its reader
+                side_ = (x < 0) if left else (x > 0)
+                for s, za, zb, hh in (("Vorsicht!", -8.0, -118.0, 21.0), ("Starker Feuerstrahl!", -142.0, -341.0, 17.0)):
+                    u, v = (za - z) / (za - zb), .5 - up / hh
+                    m = k & side_ & (u > 0) & (u < 1) & (v > 0) & (v < 1)
+                    if m.any(): c[m] = mix(c[m], ink(m, red), SF.stamp(s, u[m], v[m], (za - zb) / hh) * .9 * np.clip(.45 + .9 * noise(p[m], 260, 77), 0, 1))
+                q, w = z + 395.0, np.abs(up)                                                         # mm before the arrow's tip
+                m = k & side_ & (((q > 0) & (q < 13) & (w < q * .62)) | ((q >= 13) & (q < 29) & (w < 3.6)))
+                c[m] = mix(c[m], ink(m, red), .9 * np.clip(.45 + .9 * noise(p[m], 260, 77), 0, 1))
+            k = is_("head"); hx = AMMO[:2]; rr = np.hypot(x - hx[0], y - hx[1])
+            L = label(); a0, a1, half, mid = LABEL; s_ = AMMO[2] + NOSE - z; a = np.degrees(np.arctan2(y - hx[1], x - hx[0])); a = np.where(a < -90, a + 360, a)
+            u, v = .5 - (a - mid) / (2 * half), (s_ - a0 - 5.0) / (a1 - a0 - 5.0)
+            m = k & (u > 0) & (u < 1) & (v > 0) & (v < 1) & (rr > 30) & ((np.minimum.reduce([u, 1 - u, v, 1 - v]) > .03) | (noise(p, 150, 60) > .36))
+            pap = ink(m, (196, 184, 150)) * (.86 + .2 * noise(p[m], 90, 61))[:, None]
+            i_, j_ = (v[m] * (L.shape[0] - 1)), (u[m] * (L.shape[1] - 1)); i0, j0 = i_.astype(int), j_.astype(int); fi, fj = i_ - i0, j_ - j0; i1, j1 = np.minimum(i0 + 1, L.shape[0] - 1), np.minimum(j0 + 1, L.shape[1] - 1)
+            t = L[i0, j0] * (1 - fi) * (1 - fj) + L[i1, j0] * fi * (1 - fj) + L[i0, j1] * (1 - fi) * fj + L[i1, j1] * fi * fj
+            c[m] = mix(pap, ink(m, black), t * .92)
+            m = is_("body") & (r_ < TI + .6) & (np.abs(n[:, 2]) < .5); c[m] *= .45                      # sooty inside
         else:
             k, ax = is_("body"), (SX, SY)
             tube_text(k, "R.Pz.B. 54", ax, -420.0, 96.0, 15.0, 140.0, 33.8, black, .75); tube_text(k, "bei Kopf  -25 bis +20 Grad", ax, -610.0, 150.0, 8.0, 140.0, 33.8, black, .7); tube_text(k, "R.Pz.B. 54", ax, 330.0, 90.0, 14.0, 138.0, 33.8, black, .7)
@@ -480,15 +544,20 @@ def script_world(k):
         P.part("rk", turn_z([(z - 86.0, 11.0), (z + 4.0, 12.0), (z + 42.0, 24.4), (z + 90.0, 23.8), (z + 152.0, 7.4), (z + 182.0, 4.0)] if k < 3 else [(z - 86.0, 11.0), (z + 60.0, 24.0), (z + 180.0, 5.0)], (16, 10, 7, 5)[k], x, y))
         P.part("rkfin", turn_z([(z - 115.0, 24.6), (z - 76.0, 24.6), (z - 62.0, 10.0)], (16, 10, 7, 5)[k], x, y), *([turn_z([(z - 118.0, 23.0), (z - 82.0, 23.0)], 16, x, y)] if k == 0 else []))
     else:
-        P.part("body", turn_z([(-378.0, 29.8), (-366.0, 29.8), (-364.0, 28.6), (358.0, 28.6), (360.0, 30.0), (378.0, 30.0)] if k == 0 else [(-378.0, 29.0), (378.0, 29.0)], n, 0.0, PY), turn_z([(-382.0, 26.6), (-350.0, 26.6)], n, 0.0, PY))
+        P.part("body", turn_z([(T0, TR), (T1, TR)], n, 0.0, PY), *([turn_z([(T0 - 4.0, TI), (T0 + 30.0, TI)], n, 0.0, PY)] if k < 3 else []))
+        b_ = .6 if k == 0 else 0
         if k < 3:
-            P.part("frame", across([(h, [(54.0, 22.0), (296.0, 22.0), (296.0, 30.0), (54.0, 30.0)]) for h in (-13.0, 13.0)]))
-            P.part("lever", across([(h, [(74.0, 30.0), (74.0, 60.0), (84.0, 66.6), (256.0, 66.0), (256.0, 60.0), (184.0, 36.0), (180.0, 30.0)]) for h in (-10.8, 10.8)]))
-            w = [along([(255.0, q), (300.0, q)]) for q in ([(-4.6, 127.5), (4.6, 127.5), (4.6, 138.0), (-4.6, 138.0)], [(-4.6, 107.5), (4.6, 107.5), (4.6, 120.5), (-4.6, 120.5)], [(-4.6, 89.5), (4.6, 89.5), (4.6, 100.5), (-4.6, 100.5)])]
-            P.part("leaf", along([(268.0, [(-10.6, 28.0), (10.6, 28.0), (8.6, 146.0), (-8.6, 146.0)]), (271.0, [(-10.6, 28.0), (10.6, 28.0), (8.6, 146.0), (-8.6, 146.0)])]), *(w if k == 0 else []))
-        if k < 2:
-            P.part("bolt", turn_z([(33.0, 7.6), (44.0, 7.6), (45.0, 6.2), (60.0, 6.2)], (10, 6)[k], 0.0, 32.4))
-        P.part("head", turn_z([(z + a, r) for a, r in ([(-112.0, 30.0), (-94.0, 28.8), (-74.0, 33.6), (-30.0, 48.6), (28.0, 62.4), (39.0, 65.4), (63.0, 65.8), (78.0, 61.6), (150.0, 42.0), (166.0, 30.0), (170.0, 10.0)] if k < 2 else [(-112.0, 29.4), (-88.0, 29.4), (28.0, 63.4), (64.0, 65.4), (150.0, 42.0), (169.0, 24.0)])], (30, 18, 12, 8)[k], x, y))
+            P.part("lever", slab(across, Q_([(766, 656), (800, 687), (1200, 700), (1326, 707), (1822, 752), (1822, 890), (1350, 880), (1200, 826), (960, 770), (782, 706)] if k < 2 else [(766, 656), (1326, 707), (1822, 752), (1822, 890), (1350, 880), (960, 770)]), -10.0, 10.0, b_))
+            P.part("frame", across([(h, Q_([(555, 848), (1300, 848), (1300, 906), (555, 906)])) for h in (-7.0, 7.0)]))
+            f_ = [(-10.4, 26.0), (10.4, 26.0), (10.0, 147.0), (-10.0, 147.0)]
+            P.part("leaf", along([(LEAF, f_), (LEAF + 2.0, f_)]), *([along([(LEAF - 5, q), (LEAF + 9, q)]) for q in ([(-5.4, a), (5.4, a), (5.4, b), (-5.4, b)] for a, b in WIN)] if k < 2 else []))
+            for sx in (-1, 1): P.part("leaf", across([(sx * h, FLANGE if k == 0 else [FLANGE[q] for q in (0, 1, 3, 5, 7, 8)]) for h in (8.8, 10.7)]))
+        if k == 0:
+            P.part("lever", slab(across, Q_([(1212, 699), (1326, 707), (1352, 872), (1212, 828)]), -11.6, 11.6, .6)); P.part("frame", across([(h, Q_([(840, 830), (1120, 800), (1200, 812), (1200, 856), (840, 856)])) for h in (-5.2, 5.2)]))
+            P.part("frame", turn_y([(PY + TR - 2.0, 3.6), (PY + TR + 5.0, 3.0)], 8, 0.0, T1 - 9.0))
+            for a, b in ((PZ(1416), PYY(766)), HINGE): P.part("lever" if a < 200 else "leaf", turn_x([(-12.4, 3.4), (12.4, 3.4)], 8, a, b))
+        q = [(245.0, 25.8), (241.0, 27.4), (223.4, 40.6), (221.0, 38.2), (97.4, 71.4), (95.6, 74.5), (93.0, 74.0), (91.6, 71.2), (71.0, 70.0), (70.4, 58.4), (49.6, 57.0), (1.6, 27.6), (0.0, 25.0)] if k < 2 else [(245.0, 26.4), (223.0, 40.0), (96.0, 73.6), (70.8, 70.0), (70.4, 58.4), (49.6, 57.0), (0.0, 26.6)] if k == 2 else [(245.0, 28.0), (95.0, 73.6), (71.0, 70.0), (0.0, 28.0)]
+        P.part("head", turn_z([(z + NOSE - a, r) for a, r in q], (36, 22, 14, 9)[k], x, y))
     return P.text()
 
 

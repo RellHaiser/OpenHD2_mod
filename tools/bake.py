@@ -154,6 +154,86 @@ def texel(me):
     bpy.ops.uv.select_all(action="SELECT")
 
 
+def unfold(me):
+    """Ours: `smart_project` lays the inner wall of a hollow part over the outer one that faces the same way (they hang together round the rim), and both get
+    the paint of one. A piece that lies over itself is cut: grown from its largest face over the flattest edges, what would cover it becomes a piece of its own."""
+    import heapq
+    n = len(me.polygons)
+    U = np.zeros(len(me.loops) * 2, "f4")
+    me.uv_layers[0].data.foreach_get("uv", U)
+    U = U.reshape(-1, 2)
+    vi = np.zeros(len(me.loops), "i4")
+    me.loops.foreach_get("vertex_index", vi)
+    if any(p.loop_total != 3 for p in me.polygons):
+        return 0
+    lo = np.array([p.loop_start for p in me.polygons])[:, None] + np.arange(3)
+    T = U[lo].astype(float)
+    no = np.array([p.normal[:] for p in me.polygons])
+    ar = np.array([p.area for p in me.polygons])
+    d1, d2 = T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]
+    s = d1[:, 0] * d2[:, 1] - d1[:, 1] * d2[:, 0]
+    real = np.abs(s) > 1e-11
+    C = np.where(s[:, None, None] < 0, T[:, ::-1], T)                       # all counter-clockwise
+    e = np.roll(C, -1, 1) - C
+    N = np.stack([e[..., 1], -e[..., 0]], -1) / np.maximum(np.linalg.norm(e, axis=-1), 1e-12)[..., None]      # outward
+    own = np.einsum("tij,tij->ti", N, C)
+    B0, B1 = C.min(1), C.max(1)
+    EPS = 2e-5
+    ed = {}
+    for t in range(n):
+        for i in range(3):
+            a_, b_ = lo[t, i], lo[t, (i + 1) % 3]
+            q = [(int(vi[x]), round(float(U[x, 0]), 5), round(float(U[x, 1]), 5)) for x in (a_, b_)]
+            ed.setdefault(tuple(sorted(q)), []).append(t)
+    nb = [[] for _ in range(n)]
+    for q in ed.values():
+        for a_ in q:
+            nb[a_] += [b_ for b_ in q if b_ != a_]
+    chart, m, isl, cut = np.full(n, -1), 0, np.full(n, -1), 0
+    for t in range(n):                                                       # the pieces as they are now
+        if isl[t] < 0:
+            isl[t] = t
+            st = [t]
+            while st:
+                for b_ in nb[st.pop()]:
+                    if isl[b_] < 0:
+                        isl[b_] = t
+                        st.append(b_)
+    for t in np.argsort(-ar):
+        if chart[t] >= 0:
+            continue
+        on, h, seen = [], [(0.0, int(t))], set()
+        while h:
+            w, x = heapq.heappop(h)
+            if x in seen or chart[x] >= 0:
+                continue
+            seen.add(x)
+            if real[x] and on:
+                o = np.array(on)
+                o = o[((B0[o] < B1[x] - EPS) & (B1[o] > B0[x] + EPS)).all(1)]
+                if len(o):
+                    g1 = np.einsum("ij,tkj->tik", N[x], C[o]).min(2) - own[x]            # is there an edge of one with the other wholly outside?
+                    g2 = np.einsum("tij,kj->tik", N[o], C[x]).min(2) - own[o]
+                    if (np.maximum(g1.max(1), g2.max(1)) < -EPS).any():
+                        continue
+            chart[x] = m
+            if real[x]:
+                on.append(x)
+            for b_ in nb[x]:
+                if chart[b_] < 0 and b_ not in seen:
+                    heapq.heappush(h, (w + math.acos(max(-1.0, min(1.0, float(no[x] @ no[b_])))), b_))
+        m += 1
+    first = {}
+    for t in range(n):
+        first.setdefault(isl[t], chart[t])
+        if chart[t] != first[isl[t]]:
+            U[lo[t]] += (2.0 * (chart[t] + 1), 0.0)
+            cut += 1
+    me.uv_layers[0].data.foreach_set("uv", U.ravel())
+    print("UNFOLD %d pieces -> %d, %d faces moved" % (len(first), m, cut), flush=True)
+    return cut
+
+
 for k in range(len(REG)):
     V, F, pid = [], [], []
     for p in G["build"](-1 if FPV else k):
@@ -192,6 +272,10 @@ for k in range(len(REG)):
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.uv.smart_project(angle_limit=math.radians(G.get("UVANGLE", 50)), island_margin=G.get("UVMARGIN", 0.004))
     if G.get("WEIGHTED"):
+        bpy.ops.object.mode_set(mode="OBJECT")
+        unfold(me)
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="SELECT")
         bpy.ops.uv.select_all(action="SELECT")
         bpy.ops.uv.average_islands_scale()
         texel(me)

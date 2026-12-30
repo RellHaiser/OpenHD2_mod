@@ -8,7 +8,7 @@ Item  Weapon                                          Models: first person, carr
 They replace the game's files of the same names. No table and no animation changes, so everybody in a network game can have them or not.
 All three were carried, aimed and fired in the game in single player, bazooka and Panzerschreck reloaded too. Not tried: against a tank, multiplayer.
 
-Sights     The eye looks where the game's looks. The Panzerfaust's middle window is 5 mm lower than on the real leaf, or its edge would hide the target
+Sights     The eye looks where the game's looks. Through the Panzerfaust's middle window that is 5 mm above its lower edge; on the edge itself the bar would hide the target
 Maps       first person 2048, carried 1024
 Must go    in Maps: the game's copies of the old pictures, <name>_<number>.565 and .DX*, of every texture in this folder
 

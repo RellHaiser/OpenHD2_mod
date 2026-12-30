@@ -29,7 +29,7 @@ front_sight = 0.709             # metres from the eye to the front sight's tip, 
 [items.12.scope]
 front_sight = 1.092             # metres from the eye to the front sight's tip, aimed (the option "Aimed weapon tilt")
 
-# Springfield M1903
+# Springfield M1903A1
 [items.14.scope]
 front_sight = 0.889             # metres from the eye to the front sight's tip, aimed (the option "Aimed weapon tilt")
 
