@@ -8,7 +8,8 @@ On the M31 pedestal between the front seats, the gunner on the middle of the rea
 Models/la_jeepM2H.4ds              the US Jeep with the body of the mod US_Jeep, windscreen up: about 63,000 vertices near, 25,000 of them the gun's
 Models/la_JeepsM2.4ds              the SAS Jeep of the mod M1919, with its M1919A4 at the front passenger too: about 90,000 vertices near,
                                    57,000 of them the guns' and their mounts'
-Models/cla_, DMla_, sla_*          their wrecks, damage models and shadows
+Models/cla_, DMla_*.4ds            their wrecks and damage models
+Models/sla_*.6ds                   their shadows, made from their simplest level (tools/own_shadow.py)
 Models/*_fNN_00.5DS                the shots: a small recoil, the belt moves, a link flies out, a little shake
 
 Same names as the older mods HD2_M2_Browning and HD2_JeepM2HB (la_JeepsM2 is new): these files replace theirs.

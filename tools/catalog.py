@@ -164,6 +164,7 @@ VEHICLES = [
     ("la_puma", "Sd.Kfz. 234 Puma", True, "Axis", "Germany", None),
     ("la_kfz222", "Sd.Kfz. 222, Europe", False, "Axis", "Germany", "la_kfz222"),
     ("la_kfz222af", "Sd.Kfz. 222, Africa", False, "Axis", "Germany", "la_kfz222af"),
+    ("la_kfz222gr", "Sd.Kfz. 222, grey", False, "Axis", "Germany", "la_kfz222gr"),
     ("la_sherman", "Sherman", True, "Allies", "United States", "la_sherman"),
     ("la_shermanAf", "Sherman, Africa", True, "Allies", "United States", "la_shermanAf"),
     ("la_shermanW", "Sherman, winter", True, "Allies", "United States", "la_shermanW"),

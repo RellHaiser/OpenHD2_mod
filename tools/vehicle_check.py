@@ -394,8 +394,8 @@ class VehicleChecker(w.Checker):
 
     # ---- the companion files ---------------------------------------------------------------
 
-    def companion(self, start):
-        name = (start + os.path.basename(self.path)).lower()
+    def companion(self, start, ending='.4ds'):
+        name = (start + os.path.splitext(os.path.basename(self.path))[0] + ending).lower()
         for folder in self.files:
             for n in os.listdir(folder):
                 if n.lower() == name:
@@ -413,12 +413,30 @@ class VehicleChecker(w.Checker):
             self.wreck(path)
         else:
             self.error('no "C%s": the original game crashes when it blows up' % os.path.basename(self.path))
-        path = self.companion('S')
+        path = self.companion('S', '.6ds')
         if path:
-            self.loads(path, 'the vehicle has no shadow')
-            self.info('shadow: %d vertices' % sum(len(f['lods'][0]['vertices']) // 32 for f in h.load(path)['frames'] if f.get('lods')))
+            self.shadow(path)
         else:
-            self.info('no "s%s": no shadow' % os.path.basename(self.path))
+            self.info('no "s%s.6ds": no shadow%s' % (os.path.splitext(os.path.basename(self.path))[0], " (the game does not read the .4ds)" if self.companion('S') else ''))
+
+    def shadow(self, path):
+        """The shadow file: its parts follow the frames of the same names."""
+        with open(path, 'rb') as fp:
+            d = fp.read()
+        if d[:6] != b'6DS\0\x0c\0':
+            return self.error('%s is no shadow file' % os.path.basename(path))
+        vertices, indices, parts = struct.unpack_from('<3H', d, 14)
+        at, names = 20 + 16 * vertices + 2 * indices, []
+        for _ in range(parts):
+            n = d[at + 8]
+            names.append(d[at + 9:at + 9 + n].decode('latin1'))
+            at += 9 + n
+        if at != len(d):
+            self.error('%s has %d bytes, not %d' % (os.path.basename(path), len(d), at))
+        lost = sorted(set(names) - {f['name'] for f in self.frames})
+        if lost:
+            self.warn('the shadow has parts without a frame here, which cast nothing: %s' % ', '.join(lost))
+        self.info('shadow: %d parts, %d vertices' % (parts, vertices))
 
     @staticmethod
     def refused(model):

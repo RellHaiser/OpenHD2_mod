@@ -40,7 +40,7 @@ comments are in [OpenHD2_game](https://github.com/RellHaiser/OpenHD2_game).
 | `add_kwk40.py` | Its 7.5 cm KwK 40 L/43 and L/48 and their shell, in `items.sav` |
 | `tiger_source.py`, `tiger_parts.py`, `tiger_tracks.py`, `tiger_paint.py`, `build_tiger_e.py` | The Tiger I: measures, parts, tracks, three paints, and the finished tanks on the game's rigs with their wrecks, hit zones and shadows (`--tank africa`, `europe` or `winter`), on `build_panzer3.py` |
 | `build_tiger.py` | The steps that all our tanks share: layout and texture, tracks, wheels, what the driver sees. The other scripts import it; it makes nothing by itself |
-| `sdkfz222_source.py`, `sdkfz222_parts.py`, `sdkfz222_paint.py`, `build_sdkfz222.py` | The Sd.Kfz. 222: its plates as planes, its parts, its paint, and the finished car with rig, wreck, hit zones, shadow and shots (`--car europe` or `africa`) |
+| `sdkfz222_source.py`, `sdkfz222_parts.py`, `sdkfz222_outside.py`, `sdkfz222_kit.py`, `sdkfz222_paint.py`, `build_sdkfz222.py` | The Sd.Kfz. 222: its plates as planes; hull, turret, guns and inside; wings, lamps, stowage and wheels; hinges, straps, cans and cloth; its paint; and the finished car with rig, wreck, hit zones, shadow and shots (`--car europe`, `africa` or `grey`) |
 | `mk17_source.py`, `mk17_paint.py`, `build_mk17.py` | The twin .50 of the PT boats: its shape for Sculta, its paint and the icy tub, and the gun with its two shots and shadow, on the PaK 40's scripts |
 | `add_kwk38.py` | Its 2 cm KwK 38 and the magazine of 10 rounds, in `items.sav` |
 | `pak40_source.py`, `pak40_paint.py`, `build_pak40.py` | The PaK 40: its shape for Sculta, its paint, and the finished gun with its shot and wreck |
@@ -54,6 +54,7 @@ comments are in [OpenHD2_game](https://github.com/RellHaiser/OpenHD2_game).
 | `add_mounted_mg34.py`, `add_carried_mg42.py` | Add those guns to the game's item tables, and place the MG 34 in a mission |
 | `build_m1919_sight.py`, `build_bunker_sight.py`, `build_halftrack_mg42.py` | Changes to the game's own models: the Browning's front sight, the bunker gun's sight, a halftrack with an MG 42 |
 | `build_shadows.py` | Shadow models |
+| `own_shadow.py` | The shadow (`s<model>.6ds`) of a finished vehicle, from its simplest level |
 | `config.py` | Where the scripts below find the unpacked game, Blender and Sculta |
 | `cast.py`, `outline.py`, `solids.py` | Shapes for Sculta from the outlines of a photo |
 | `bake_all.py`, `rig.py`, `mips.py` | Shapes and bakes of several guns at once; the finished files on the game's rig; smaller copies of large textures switched on |

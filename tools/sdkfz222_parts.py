@@ -1,5 +1,10 @@
-"""The list of parts of the Sd.Kfz. 222 (tools/sdkfz222_source.py has its planes and corners and explains the axes; X right, Y up, Z ahead, mm)."""
+"""The list of parts of the Sd.Kfz. 222: hull, turret, guns and what is inside (tools/sdkfz222_source.py has its planes and corners and explains the axes; X right, Y up, Z ahead, mm).
+
+What is fixed to the outside, the wings and the wheels are in sdkfz222_outside.py. Near by, the car may have as many vertices as it needs (about 100,000); each level after it has a third.
+"""
 import numpy as np
+
+from sdkfz222_kit import belt, cone, eye, grab, hinge, nut, out_of, skin, slab, toggle, unit
 
 a_ = np.array
 CENTRE = a_((0.0, 1000, 0))
@@ -7,42 +12,48 @@ BOTH = ((1, 'R'), (-1, 'L'))
 GUN = (0.0, 1870.0, -120.0)                              # the cannon's trunnion: its bore's height, and where it turns
 MG = (-315.0, 1965.0, 70.0)                              # the machine gun's
 MUZZLE = 1420.0
-HINGE = 100                                              # the wire screens stand open so far (degrees)
+HINGE = 97                                               # the wire screens stand open so far (degrees)
+FOLD = 105.0, 42                                         # they are bent: so far from the hinge, by so many degrees
+AX = (0, 0, 1)
 
 
-def parts(s, c, L, part, desert):
-    box, rod, turned, f, pt, pts, seg, corner, Plate, rect, half = c.box, c.rod, c.turned, c.f, c.pt, c.pts, c.seg, s.corner, s.Plate, s.rect, s.half
+def plate_of(s, names, side=1, both=False):
+    P = [s.corner(n, side) for n in names]
+    if both:
+        P += [s.corner(n, -side) for n in names[::-1]]
+    m = np.mean(P, 0)
+    return s.Plate(P, m + (m - CENTRE) * 0.5)
+
+
+def hull_planes(s):
+    """The hull's plates by name; the sides as {'R':, 'L':}."""
+    side = lambda *n: {q: plate_of(s, n, k) for k, q in BOTH}               # noqa: E731
+    return dict(FORE=side('P1', 'P2', 'P3', 'N', 'K1', 'D1'), SIDE=side('D1', 'K1', 'K2', 'D2'), HIND=side('D2', 'K2', 'T1', 'E1', 'D3'), LOWF=side('K1', 'N', 'B', 'L1'),
+                LOW=side('K1', 'K2', 'L2', 'L1'), LOWH=side('K2', 'T1', 'V', 'L2'), CHEEK=side('N', 'P4', 'P5', 'B'), DRIVER=plate_of(s, ('P1', 'P2'), 1, True),
+                GLACIS=plate_of(s, ('P2', 'P3'), 1, True), NOSE=plate_of(s, ('P3', 'N', 'P4'), 1, True), ENGINE=plate_of(s, ('D3', 'E1'), 1, True), BACK=plate_of(s, ('E1', 'T1'), 1, True),
+                DECK=plate_of(s, ('P1', 'D1', 'D2', 'D3'), 1, True))
+
+
+def parts(s, c, L, part, kind):
+    from sdkfz222_outside import outside
+    H = hull_planes(s)
+    hull(s, c, L, part, H)
+    turret(s, c, L, part)
+    guns(s, c, L, part)
+    inside(s, c, L, part, H)
+    outside(s, c, L, part, kind, H)
+
+
+SEAMS = (('P1', 'P2'), ('P2', 'P3'), ('P3', 'N'), ('N', 'P4'), ('P4', 'P5'), ('N', 'K1'), ('K1', 'D1'), ('P1', 'D1'), ('D1', 'D2'), ('K1', 'K2'), ('D2', 'K2'), ('D2', 'D3'), ('D3', 'E1'), ('E1', 'T1'),
+         ('K2', 'T1'), ('K1', 'L1'), ('K2', 'L2'), ('T1', 'V'), ('N', 'B'))
+
+
+def hull(s, c, L, part, H):
+    box, rod, turned, f, pts, corner, Plate, rect = c.box, c.rod, s.turned, c.f, c.pts, s.corner, s.Plate, s.rect
     lod = lambda *v: v[L]                                                   # noqa: E731
-
-    def plate(names, side=1, both=False):
-        P = [corner(n, side) for n in names]
-        if both:
-            P += [corner(n, -side) for n in names[::-1]]
-        m = np.mean(P, 0)
-        return Plate(P, m + (m - CENTRE) * 0.5)
-
-    def tilted(P0, P1, wide, thick, up):
-        """A flat bar from P0 to P1, `wide` across `up`'s direction."""
-        return 'sweep(rect2d(%s,%s),%s,up=(%.4f,%.4f,%.4f))' % (f(thick), f(wide), pts([P0, P1]), up[2], -up[0], up[1])
-
-    def bar(P, r):
-        """A bent tube; far away with fewer sides."""
-        return rod(P, r, 8)
-
-    # ================= the hull: plates
-    FORE = {q: plate(('P1', 'P2', 'P3', 'N', 'K1', 'D1'), k) for k, q in BOTH}
-    SIDE = {q: plate(('D1', 'K1', 'K2', 'D2'), k) for k, q in BOTH}
-    HIND = {q: plate(('D2', 'K2', 'T1', 'E1', 'D3'), k) for k, q in BOTH}
-    LOWF = {q: plate(('K1', 'N', 'B', 'L1'), k) for k, q in BOTH}
-    LOW = {q: plate(('K1', 'K2', 'L2', 'L1'), k) for k, q in BOTH}
-    LOWH = {q: plate(('K2', 'T1', 'V', 'L2'), k) for k, q in BOTH}
-    CHEEK = {q: plate(('N', 'P4', 'P5', 'B'), k) for k, q in BOTH}
-    DRIVER = plate(('P1', 'P2'), 1, True)
-    GLACIS = plate(('P2', 'P3'), 1, True)
-    NOSE = plate(('P3', 'N', 'P4'), 1, True)
-    ENGINE = plate(('D3', 'E1'), 1, True)
-    BACK = plate(('E1', 'T1'), 1, True)
-    DECK = plate(('P1', 'D1', 'D2', 'D3'), 1, True)
+    plate = lambda n, both=False: plate_of(s, n, 1, both)                   # noqa: E731
+    FORE, SIDE, HIND, LOWF, LOW, LOWH, CHEEK = (H[k] for k in 'FORE SIDE HIND LOWF LOW LOWH CHEEK'.split())
+    DRIVER, GLACIS, NOSE, ENGINE, BACK, DECK = (H[k] for k in 'DRIVER GLACIS NOSE ENGINE BACK DECK'.split())
     T = 9.0
 
     # the openings of the visors: two ahead, one on each side; (plate, middle, wide, tall)
@@ -55,403 +66,604 @@ def parts(s, c, L, part, desert):
     for _, q in BOTH:
         walls += [FORE[q].whole(T, [rect(*beside[q], 12, 1)] if L < 2 else []), SIDE[q].whole(T), HIND[q].whole(T),
                   LOWF[q].whole(T, [door[q]] if L < 1 else []), LOW[q].whole(T), LOWH[q].whole(T), CHEEK[q].whole(T)]
-    walls += [GLACIS.whole(T), NOSE.whole(T), ENGINE.whole(T), BACK.whole(T), plate(('P4', 'P5'), 1, True).whole(T), plate(('T1', 'V'), 1, True).whole(T),
-              plate(('P5', 'B'), 1, True).whole(T)]
+    walls += [GLACIS.whole(T), NOSE.whole(T), ENGINE.whole(T), BACK.whole(T), plate(('P4', 'P5'), True).whole(T), plate(('T1', 'V'), True).whole(T), plate(('P5', 'B'), True).whole(T)]
     ring = s.RING + [(-x, z) for x, z in s.RING[::-1]]
-    circle = lambda r: [(r * np.sin(t), s.TURRET + r * np.cos(t)) for t in np.arange(lod(40, 24, 16, 12)) * 2 * np.pi / lod(40, 24, 16, 12)]     # noqa: E731
+    circle = lambda r, n=lod(56, 28, 16, 12): [(r * np.sin(t), s.TURRET + r * np.cos(t)) for t in np.arange(n) * 2 * np.pi / n]     # noqa: E731
     hole = [DECK.uv((x, s.DECK, z)) for x, z in circle(s.OPENING)]
     walls.append(DECK.whole(T, [hole]))
     part('telo__plates', 'Paint', *walls)
-    part('telo__floor', 'Inside', plate(('B', 'L1', 'L2', 'V'), 1, True).whole(T))
+    part('telo__floor', 'Inside', plate(('B', 'L1', 'L2', 'V'), True).whole(T))
+    # where the plates are welded: a low bead along each edge
+    beads = []
+    for a, b in SEAMS:
+        for k, _ in BOTH:
+            A, B = corner(a, k), corner(b, k)
+            pull = lambda p: p - unit(p - (0, 1000, np.clip(p[2], -1500, 1300))) * 3.4      # noqa: E731
+            beads.append(rod([pull(A), pull(B)], 5.6, 6))
+    for a in ('P1', 'P2', 'P3', 'D3', 'E1', 'T1', 'P4'):
+        beads.append(rod([corner(a) - (0, 3, 0), corner(a, -1) - (0, 3, 0)], 5.6, 6))
+    part('telo__welds', 'Paint', *beads, last=0)
 
-    # ---- doors: a panel over the hole's edge
+    bolts, dark = [], []
+    # ---- doors: a panel over the hole's edge with a lip, two hinges behind, the lock ahead
     for k, q in BOTH:
         d = 'DOOR0%d' % (1 if k > 0 else 0)
         P = np.array(door[q])
         m = P.mean(0)
-        big = m + (P - m) * (1 + 14 / np.linalg.norm(P - m, axis=1))[:, None]
-        part(d + '__panel', 'Paint', LOWF[q].solid(c.rounded(big, 60, lod(3, 1, 1, 1)), -2, 7), last=2)
-        at = [LOWF[q].on(z=316, y=y) for y in (1290, 700)]
-        n = LOWF[q].at(*LOWF[q].uv(at[0]), 1) - at[0]
-        part(d + '__fittings', 'Paint', *[turned([(15, -42), (15, 42)], p + n * 12, (0, 1, 0), 8) for p in at],
-             rod([LOWF[q].on(z=880, y=1010) + n * w + a_((0, 0, z)) for w, z in ((6, 0), (34, -8), (36, -60), (32, -110))], 8, 6),
-             turned([(17, 6), (17, 14), (0, 17)], LOWF[q].on(z=880, y=1010), n, 8), last=0)
-    # a small box on the right hand door, two steps
+        grown = lambda g: c.rounded(m + (P - m) * (1 + g / np.linalg.norm(P - m, axis=1))[:, None], 60, lod(5, 2, 1, 1))     # noqa: E731,B023
+        T_ = LOWF[q]
+        part(d + '__panel', 'Paint', T_.solid(grown(14), -2, 7), last=2)
+        part(d + '__inner', 'Paint', T_.solid(grown(-22), -20, -5), T_.solid(grown(-60), -24, -17), last=0)
+        n = out_of(T_)
+        own, fit = [], []
+        for y in (1290, 720):
+            u, v = T_.uv(T_.on(z=318, y=y))
+            fit += hinge(s, L, T_, u, v, 118, 44, own, 'v', 7, 11)
+        u, v = T_.uv(T_.on(z=880, y=1010))
+        fit += [slab(s, T_, u, v, 62, 92, 5, 13, 14), turned([(19, 0), (19, 14), (12, 20), (0, 20)], T_.at(u, v + 12, 12), n, 10),
+                rod([T_.at(u, v + 12, 26), T_.at(u + 10, v + 6, 40), T_.at(u + 62, v - 8, 42), T_.at(u + 118, v - 22, 40)], 8, 8), eye(s, T_, u - 6, v - 62, 15, 5)]
+        u, v = T_.uv(T_.on(z=905, y=880))
+        fit += [grab(s, T_, u, v, 120, 36, 7, 'v')]
+        part(d + '__fittings', 'Paint', *fit, last=1)
+        part(d + '__bolts', 'Paint', *own, last=0)
+        # inside: the lock's rods, a pocket of canvas
+        u, v = T_.uv(T_.on(z=640, y=1010))
+        part(d + '__lock', 'Dark', rod([T_.at(u - 6, v - 330, -34), T_.at(u - 6, v + 190, -34)], 8, 6), slab(s, T_, u, v, 70, 100, -48, -22, 8, 1), last=0)
+        part(d + '__pocket', 'Canvas', slab(s, T_, u - 6, v - 200, 260, 190, -50, -25, 24, 2, ' | bevel(outer_rim,9)'), slab(s, T_, u - 6, v - 128, 268, 70, -58, -46, 14, 1), last=0)
+    # a wedge-shaped tool box on the right hand door, wider above (its lid opens upwards)
     q = LOWF['R']
     u, v = q.uv(q.on(z=640, y=850))
-    part('DOOR01__box', 'Paint', q.solid([(u - 105, v - 130), (u + 105, v - 130), (u + 105, v + 130), (u - 105, v + 130)], 5, 82),
-         q.solid([(u - 112, v + 60), (u + 112, v + 60), (u + 112, v + 136), (u - 112, v + 136)], 5, 88), last=2)
+    wedge = lambda g, v0, v1, w1, w2: s.hull_of([q.at(u + a * (108 + g), v0 + v, w) for a in (-1, 1) for w in (4, w1)] + [q.at(u + a * (108 + g), v1 + v, w) for a in (-1, 1) for w in (4, w2)])     # noqa: E731
+    part('DOOR01__box', 'Paint', wedge(0, -140, 118, 66, 112), wedge(7, 112, 126, 118, 118), last=2)
+    F = Plate([q.at(u - 108, v - 140, 66), q.at(u + 108, v - 140, 66), q.at(u + 108, v + 118, 112), q.at(u - 108, v + 118, 112)], q.at(u, v, 400))
+    fu, fv = F.uv(q.at(u, v, 90))
+    part('DOOR01__boxbolts', 'Paint', *[nut(s, F.at(fu + a * 98, fv + b), out_of(F), 5, 3) for a in (-1, 1) for b in range(-125, 95, 42)], last=0)
+    part('DOOR01__boxlatches', 'Paint', *[toggle(s, L, F, fu + a * 62, fv + 104, 0, 0.8) for a in (-1, 1)], last=1)
 
     # ---- visors, open: the thick flaps stand up on their hinges, as crews drove
     def flap(p, mid, wide, tall, grow, up, out):
         u, v = p.uv(mid)
         w, h = wide / 2 + grow, tall + 2 * grow - 12
-        top = v + tall / 2 + 12
+        top = v + tall / 2 + 14
         k = np.hypot(up, out)
         up, out = up / k, out / k
-        A = [p.at(u + x, top + h * t * up, 14 + h * t * out) for x, t in ((-w, 0), (w, 0), (w, 1), (-w, 1))]
-        return Plate(A, A[0] + p.at(0, 0, 100) - p.at(0, 0, 0)), A
-    q, bolts = [], []
-    for p, mid, w, h in front:
-        F, A = flap(p, mid, w, h, 24, 0.80, 0.60)
-        q.append(F.solid(c.rounded([F.uv(x) for x in A], 16, lod(2, 1, 0, 0)), -13, 0))
-        u, v = p.uv(mid)
-        bolts += [turned([(9, -w / 2 - 14), (9, w / 2 + 14)], p.at(u, v + h / 2 + 12, 10), (1, 0, 0), 6)]
-    for _, k in BOTH:
-        p, mid, w, h = beside[k]
-        F, A = flap(p, mid, w, h, 22, 0.32, 0.95)
-        q.append(F.solid(c.rounded([F.uv(x) for x in A], 16, lod(2, 1, 0, 0)), -13, 0))
-    part('telo__visors', 'Paint', *q, last=2)
-    part('telo__visorhinges', 'Paint', *bolts, last=0)
+        A = [p.at(u + x, top + h * t * up, 16 + h * t * out) for x, t in ((-w, 0), (w, 0), (w, 1), (-w, 1))]
+        return Plate(A, A[0] + p.at(0, 0, 100) - p.at(0, 0, 0)), A, h
+    lids, hinges, arms, blocks = [], [], [], []
+    for p, mid, w, h, grow, up, out in [(*v, 24, 0.80, 0.60) for v in front] + [(*beside[k], 22, 0.32, 0.95) for _, k in BOTH]:
+        F, A, tall = flap(p, mid, w, h, grow, up, out)
+        at = lambda a, b, z=0.0: F.uv(A[0] + (A[1] - A[0]) * a + (A[3] - A[0]) * b)      # noqa: E731,B023
+        U = [F.uv(x) for x in A]
+        lids.append(F.solid(c.rounded(U, 18, lod(3, 1, 0, 0)), -13, 0))
+        (u0, v0), (ux, _), (_, vy) = at(0.5, 0.5), at(1, 0.5), at(0.5, 1)
+        wide = abs(ux - u0) * 2
+        if L < 2:                                                           # a raised field on both sides, the slit in it
+            lids += [slab(s, F, u0, v0, wide - 54, tall - 54, -20, -10, 16, lod(3, 1, 0, 0)), slab(s, F, u0, v0, wide - 70, tall - 64, -3, 6, 14, lod(3, 1, 0, 0))]
+            blocks.append(slab(s, F, u0, v0, min(wide - 120, 150), 13, 3, 9.5))
+        if L == 0:
+            dark.append(slab(s, F, u0, v0, min(wide - 120, 150) + 34, 48, 4, 8, 8, 2))
+            blocks.append(slab(s, F, u0, v0, min(wide - 120, 150), 11, -23, -17))
+            bolts += [cone(s, F.at(u0 + a * (wide / 2 - 15), v0 + b * (tall / 2 - 15), 0), out_of(F), 6, 5) for a in (-1, 1) for b in (-1, 1)]
+            bolts += [cone(s, F.at(u0 + a * (wide / 2 - 14), v0 + b * (tall / 2 - 14), -13), -out_of(F), 7, 6) for a in (-1, 1) for b in (-1, 1)]
+        for a in ((0.24, 0.76) if L == 0 else (0.5,)):                      # knuckles on the edge, a leaf on the plate and one on the flap
+            m = A[0] + (A[1] - A[0]) * a
+            e, g = unit(A[1] - A[0]), (24 if L == 0 else wide * 0.36)
+            hinges.append(rod([m - e * g, m + e * g], 10, 8))
+            if L == 0:
+                hinges.append(p.solid([p.uv(m - e * g), p.uv(m + e * g), p.uv(m + e * g) + (0, 30), p.uv(m - e * g) + (0, 30)], -2, 15))
+                fu, fv = F.uv(m)
+                hinges.append(slab(s, F, fu, fv + (18 if vy > v0 else -18), 2 * g - 6, 34, -19, -8))
+        if L == 0:                                                          # the stays: a curved flat bar on each side, with the wing nut that holds it
+            pu, pv = p.uv(mid)
+            for a in (-1, 1):
+                foot = p.at(pu + a * (w / 2 - 7), pv + h * 0.10, -6)
+                tip = F.at(u0 + a * (wide / 2 - 34), v0 + (vy - v0) * 0.15, 4)
+                m = (foot + tip) / 2 + (p.at(0, -1) - p.at(0, 0)) * 26 + out_of(p) * 22
+                q = [(1 - t) ** 2 * foot + 2 * t * (1 - t) * m + t * t * tip for t in np.linspace(0, 1, 8)]
+                arms.append(belt(s, q, 15, 5, p.at(1, 0) - p.at(0, 0)))
+                bolts.append(nut(s, tip, unit(p.at(1, 0) - p.at(0, 0)) * -a, 9, 12))
+    part('telo__visors', 'Paint', *lids, last=2)
+    part('telo__visorslits', 'Dark', *blocks, last=1)
+    part('telo__visorglass', 'Steel', *dark, last=0)
+    part('telo__visorhinges', 'Paint', *hinges, last=1)
+    part('telo__visorarms', 'Paint', *arms, last=0)
 
     def frame_of(p, mid, wide, tall):
         """A raised edge round an opening."""
-        return p.solid(rect(p, mid, wide + 44, tall + 40, 16, 1), -2, 7, [rect(p, mid, wide, tall, 12, 1)])
+        return p.solid(rect(p, mid, wide + 44, tall + 40, 18, lod(3, 1, 1, 1)), -2, 7, [rect(p, mid, wide, tall, 12, lod(3, 1, 1, 1))])
     part('telo__visorframes', 'Paint', *[frame_of(*v) for v in front + list(beside.values())], last=1)
     if L >= 2:                                                              # far away the open visors are dark
         part('telo__visorholes', 'Dark', *[v[0].solid(rect(*v), 0, 3) for v in front + list(beside.values())])
-    # the rain strip over the front visors
-    part('telo__drip', 'Paint', *[tilted(DRIVER.on(x=-392, y=1640), DRIVER.on(x=392, y=1640), 26, 8, (0, 0.5, 0.8))], last=1)
+    # the rain strips: over the front visors, and round those at the side
+    strips = [belt(s, [DRIVER.on(x=-392, y=1646) + out_of(DRIVER) * 9, DRIVER.on(x=392, y=1646) + out_of(DRIVER) * 9], 26, 7, (0, 0.8, 0.5))]
+    for _, q in BOTH:
+        p = FORE[q]
+        n = out_of(p) * 10
+        P = [p.on(z=300, y=1632) + n, p.on(z=690, y=1628) + n, p.on(z=752, y=1600) + n, p.on(z=790, y=1520) + n]
+        strips += [belt(s, P[i:i + 2], 24, 6, unit(np.cross(P[i + 1] - P[i], n))) for i in range(3)]
+    part('telo__drip', 'Paint', *strips, last=1)
+    # a joint across the glacis, with the bolts of the plate that can be taken off over the gearbox
+    if L == 0:
+        g = GLACIS
+        n = out_of(g)
+        half = lambda z: np.interp(z, (1004, 1604), (493, 261))             # noqa: E731
+        bolts += [cone(s, g.on(x=x, z=z), n, 8, 6) for z in (1052, 1560) for x in np.linspace(-half(z) + 60, half(z) - 60, 6)]
+        bolts += [cone(s, g.on(x=k * (half(z) - 34), z=z), n, 8, 6) for k in (-1, 1) for z in np.linspace(1140, 1480, 4)]
+    # lifting lugs and eyes for straps
+    lugs = []
+    for k, q in BOTH:
+        p = SIDE[q]
+        lugs += [eye(s, p, *p.uv(p.on(z=z, y=1590)), 20, 6) for z in (150, -560)]
+        p = HIND[q]
+        lugs += [eye(s, p, *p.uv(p.on(z=-920, y=1560)), 20, 6), eye(s, p, *p.uv(p.on(z=-1880, y=1330)), 20, 6)]
+        p = LOW[q]
+        lugs += [eye(s, p, *p.uv(p.on(z=z, y=1390)), 16, 5) for z in (190, -640)]
+    part('telo__lugs', 'Paint', *lugs, last=0)
 
-    # ---- the engine's hatches, the filler, the air outlets
+    # ---- the engine's hatches, the filler, the cover behind
+    hs = []
     for k, q in BOTH:
         p = HIND[q]
         P = [p.uv(p.on(z=z, y=y)) for z, y in ((-1215, 1545), (-1215, 1190), (-1720, 1085), (-1790, 1100), (-1790, 1440), (-1640, 1500))]
-        part('telo__hatch' + q, 'Paint', p.solid(c.rounded(P, 60, lod(3, 1, 1, 1)), -2, 6), last=2)
-        n = p.at(0, 0, 1) - p.at(0, 0, 0)
-        part('telo__hatchhinges' + q, 'Paint', *[tilted(p.on(z=z, y=1512 - (-1215 - z) * 0.10) + n * 8 + (0, 28, 0), p.on(z=z, y=1512 - (-1215 - z) * 0.10) + n * 8 - (0, 28, 0), 74, 10, n) for z in (-1330, -1560)],
-             turned([(26, 4), (26, 16), (18, 22), (0, 22)], p.on(z=-1500, y=1190), n, 10), last=0)
+        m = np.mean(P, 0)
+        part('telo__hatch' + q, 'Paint', p.solid(c.rounded(P, 60, lod(5, 2, 1, 1)), -2, 6), None if L else p.solid(c.rounded(m + (a_(P) - m) * 0.88, 52, 4), 4, 9), last=2)
+        n = out_of(p)
+        for z in (-1330, -1560):
+            o = p.on(z=z, y=1512 + (z + 1215) * 0.10)
+            u, v = p.uv(o)
+            hs += hinge(s, L, p, u, v, 96, 40, bolts, 'u', 5, 9)
+        for z, y in ((-1262, 1262), (-1700, 1226)):                         # the locks at its lower edge
+            u, v = p.uv(p.on(z=z, y=y))
+            hs += [turned([(25, 4), (25, 15), (17, 21), (0, 21)], p.at(u, v), n, 12)] + ([] if L else [slab(s, p, u, v, 58, 13, 17, 30, 5, 1)])
+        hs.append(grab(s, p, *p.uv(p.on(z=-1500, y=1300)), 130, 36, 8))
+    part('telo__hatchfittings', 'Paint', *hs, last=0)
     p = HIND['L']
-    n = p.at(0, 0, 1) - p.at(0, 0, 0)
-    part('telo__filler', 'Paint', turned([(52, -4), (52, 14), (44, 22), (0, 22)], p.on(z=-1040, y=1400), n, 14), last=1)
-    m = ENGINE.uv((0, 1500, -1690))
-    P = [(m[0] + x, m[1] + y) for x, y in ((-262, -330), (262, -330), (330, 330), (-330, 330))]
+    n = out_of(p)
+    o = p.on(z=-1040, y=1400)
+    part('telo__filler', 'Paint', turned([(60, -4), (60, 9), (52, 9), (52, 20), (44, 27), (0, 27)], o, n, 18), None if L else slab(s, p, *p.uv(o), 74, 12, 24, 36, 5, 1), last=1)
     P = [ENGINE.uv(ENGINE.on(x=x, z=z)) for x, z in ((-250, -1990), (250, -1990), (430, -1230), (-430, -1230))]
-    part('telo__cover', 'Paint', ENGINE.solid(c.rounded(P, 30, lod(2, 1, 1, 1)), -2, 7), last=2)
-    part('telo__coverhinges', 'Paint', *[box(x - 45, x + 45, 1648, 1664, -1262, -1206) for x in (-250, 250)],
-         *[rod([ENGINE.on(x=x + d, z=-1850) + (0, h, 0) for d, h in ((-55, 2), (-50, 34), (50, 34), (55, 2))], 7, 6) for x in (-120, 120)], last=0)
+    m = np.mean(P, 0)
+    part('telo__cover', 'Paint', ENGINE.solid(c.rounded(P, 34, lod(4, 1, 1, 1)), -2, 8), last=2)
+    part('telo__coverrim', 'Paint', ENGINE.solid(c.rounded(m + (a_(P) - m) * 0.90, 30, 4), 6, 12, [c.rounded(m + (a_(P) - m) * 0.86, 26, 4)]), last=0)
+    fit = []
+    n = out_of(ENGINE)
+    for x in (-270, 270):
+        u, v = ENGINE.uv(ENGINE.on(x=x, z=-1226))
+        fit += hinge(s, L, ENGINE, u, v, 110, 42, bolts, 'u', 6, 10)
+    for x in (-150, 150):
+        fit.append(grab(s, ENGINE, *ENGINE.uv(ENGINE.on(x=x, z=-1860)), 130, 38, 8))
+    if L == 0:
+        for x in (-215, 215):
+            u, v = ENGINE.uv(ENGINE.on(x=x, z=-1985))
+            fit += [slab(s, ENGINE, u, v, 40, 64, 5, 15, 8, 2), turned([(14, 0), (14, 13), (0, 17)], ENGINE.at(u, v, 14), n, 8)]
+        bolts += [cone(s, ENGINE.on(x=k * np.interp(z, (-1990, -1230), (278, 458)), z=z), n, 8, 6) for k in (-1, 1) for z in np.linspace(-1930, -1300, 6)]
+    part('telo__coverfittings', 'Paint', *fit, last=1)
+    # the rear plate's bolted panel (for the starting handle and the drain), and a row of bolts along each side
+    if L == 0:
+        n = out_of(BACK)
+        bolts += [cone(s, BACK.on(x=k * np.interp(y, (770, 1391), (425, 250)), y=y), n, 8, 6) for k in (-1, 1) for y in np.linspace(815, 1345, 9)]
+    u, v = BACK.uv(BACK.on(x=0, y=858))
+    part('telo__flap', 'Paint', slab(s, BACK, u, v, 190, 90, -2, 7, 16, lod(3, 1, 1, 1)), last=1)
+    if L == 0:
+        bolts += [nut(s, BACK.at(u + a * 80, v + b * 30, 6), out_of(BACK), 9, 7) for a in (-1, 1) for b in (-1, 1)]
+    part('telo__bolts', 'Paint', *bolts, last=0)
 
     # ---- the turret's bearing on the deck
     flat = lambda P, y0, y1, r: 'extrude2d([%s],%s,%s,holes=[[%s]])' % (                                            # noqa: E731
         ','.join('(%s,%s)' % (f(z), f(-x)) for x, z in P[::-1]), f(y0), f(y1), ','.join('(%s,%s)' % (f(z), f(-x)) for x, z in circle(r)[::-1]))
     part('telo__ring', 'Paint', flat(circle(s.OPENING + 45), s.DECK - 2, s.FOOT + 1, s.OPENING), last=2)
-    # the turret's floor plate, which turns with it: from its walls to the round hole
+    # the turret's floor plate, which turns with it: from its walls to the round hole; under it the teeth of the bearing's inner ring
     part('vez__base', 'Inside', flat([(x * 0.99, s.TURRET + (z - s.TURRET) * 0.99) for x, z in ring], s.FOOT + 1, s.FOOT + 8, s.OPENING + 4))
+    if L == 0:
+        part('vez__racebolts', 'Steel', *[turned([(0, -2), (9, -2), (9, 5), (0, 6)], (x, s.FOOT + 8, z), (0, 1, 0), 6, 6) for x, z in circle(s.OPENING + 26, 30)])
 
-    # ================= the turret
+
+def turret(s, c, L, part):
+    rod, turned, Plate, rect = c.rod, s.turned, s.Plate, s.rect
+    lod = lambda *v: v[L]                                                   # noqa: E731
     W, foot, top = s.turret()
     F = W['front']
+    bolts, fit = [], []
+    names = ('R1', 'R2', 'R3', 'R4', 'rear', 'L4', 'L3', 'L2', 'L1')
 
     def slot(x, wide, deep):
         """A slit from the rim down, for a barrel."""
         a, b = F.uv(F.on(x=x - wide / 2, y=s.RIM - deep)), F.uv(F.on(x=x + wide / 2, y=s.RIM - deep))
         return [a, b, (b[0], b[1] + deep * 3), (a[0], a[1] + deep * 3)]
+    SLOTS = sorted([(0, 118, 150), (MG[0], 120, 106)])
     if L < 3:
-        P = sorted([(0, 118, 150), (MG[0], 120, 106)])
         lo, hi = [F.uv(p) for p in F.P[:2]], [F.uv(p) for p in F.P[2:]]
-        rim = sorted([tuple(x) for x in hi])
-        low = sorted([tuple(x) for x in lo])
+        rim, low = sorted([tuple(x) for x in hi]), sorted([tuple(x) for x in lo])
         V = rim[0][1]
         line = [low[0], low[1], rim[1]]
-        cuts = []
-        for x, w, d in P:
-            q = slot(x, w, d)
-            cuts.append(sorted([(q[0][0], q[0][1]), (q[1][0], q[1][1])]))
+        cuts = [sorted([(q[0][0], q[0][1]), (q[1][0], q[1][1])]) for q in (slot(*k) for k in SLOTS)]
         for q in sorted(cuts, reverse=True):
-            line += [(q[1][0], V), q[1], q[0], (q[0][0], V)]
+            r = lod(26, 20, 0, 0)
+            bow = [(q[1][0], q[1][1] + r), (q[1][0] - r * 0.3, q[1][1] + r * 0.3), (q[1][0] - r, q[1][1]), (q[0][0] + r, q[0][1]), (q[0][0] + r * 0.3, q[0][1] + r * 0.3), (q[0][0], q[0][1] + r)] if r else [q[1], q[0]]
+            line += [(q[1][0], V)] + bow + [(q[0][0], V)]
         line.append(rim[0])
-        slit = [rect(F, F.on(x=292, y=1820), 34, 120)] if L < 2 else []
+        slit = [rect(F, F.on(x=292, y=1820), 34, 120, 14, lod(3, 1, 0, 0))] if L < 2 else []
         walls = [F.solid(line, -8, 0, slit)]
+        if L == 0:                                                          # flat iron round the slits' edges
+            for q in cuts:
+                u0, u1, v0 = q[0][0], q[1][0], q[0][1]
+                fit += [F.solid([(u0 - 15, v0 + 8), (u0 - 1, v0 + 8), (u0 - 1, V - 6), (u0 - 15, V - 6)], -2, 6), F.solid([(u1 + 1, v0 + 8), (u1 + 15, v0 + 8), (u1 + 15, V - 6), (u1 + 1, V - 6)], -2, 6),
+                        F.solid([(u0 + 10, v0 - 16), (u1 - 10, v0 - 16), (u1 - 10, v0 - 2), (u0 + 10, v0 - 2)], -2, 6)]
+                bolts += [nut(s, F.at(u, v, 5), out_of(F), 5, 4) for u in (u0 - 8, u1 + 8) for v in np.linspace(v0 + 24, V - 22, 3)]
+            u, v = F.uv(F.on(x=292, y=1820))                                # the sight's slit, with its sliding cover pushed aside
+            fit += [F.solid(rect(F, F.on(x=292, y=1820), 58, 146, 20, 3), -2, 5, [rect(F, F.on(x=292, y=1820), 34, 120, 14, 3)])]
     else:
         walls = [F.whole(8)]
-    walls += [W[k].whole(8) for k in ('R1', 'R2', 'R3', 'R4', 'rear', 'L4', 'L3', 'L2', 'L1')]
+    walls += [W[k].whole(8) for k in names]
     part('vez__walls', 'Paint', *walls)
-    # ports with thick lids in the rear sides, a lip under the rim
-    P = [rect(W[k], np.mean(W[k].P, 0), 185, 118, 16, lod(2, 1, 1, 1)) for k in ('R3', 'L3')]
-    part('vez__ports', 'Paint', *[W[k].solid(q, -1, 13) for k, q in zip(('R3', 'L3'), P)], last=2)
-    middle = lambda k: np.mean(W[k].P, 0)                                   # noqa: E731
-    part('vez__porthinges', 'Paint', *[W[k].solid(rect(W[k], middle(k) + (0, 66, 0), 70, 22), 4, 24) for k in ('R3', 'L3')],
-         *[turned([(9, 0), (9, 16), (5, 20), (0, 20)], W[k].at(*(W[k].uv(middle(k)) + a_((u, 0)))), W[k].at(0, 0, 1) - W[k].at(0, 0, 0), 6)
-           for k in ('R1', 'L1', 'R4', 'L4') for u in (-70, 70)], last=0)
+    n = len(top)
+    mid = a_((0, 1800, s.TURRET))
+    if L == 0:                                                              # the seams, and a flat edge all round above
+        part('vez__welds', 'Paint', *[rod([foot[i] - unit(foot[i] - mid) * 3.2, top[i] - unit(top[i] - mid) * 3.2], 5.4, 6) for i in range(n)])
     lip = [p * a_((0.965, 1, 1)) + a_((0, -6, (s.TURRET - p[2]) * 0.035)) for p in top]
-    part('vez__lip', 'Inside', *[tilted(lip[i], lip[(i + 1) % 10], 30, 10, (0, 1, 0)) for i in range(9)], last=1)
+    part('vez__lip', 'Inside', *[belt(s, [lip[i], lip[(i + 1) % n]], 30, 10, (0, 1, 0)) for i in range(n - 1)], last=1)
+    # ports with thick lids in the rear sides
+    lids, dark = [], []
+    for k in ('R3', 'L3'):
+        T = W[k]
+        u, v = T.uv(np.mean(T.P, 0))
+        lids.append(slab(s, T, u, v, 185, 118, -1, 13, 18, lod(4, 1, 1, 1)))
+        if L == 0:
+            lids += [slab(s, T, u, v, 150, 86, 11, 18, 14, 3)]
+            dark.append(slab(s, T, u, v - 6, 62, 10, 14, 20.5))
+            bolts += [cone(s, T.at(u + a * 80, v + b * 46, 12), out_of(T), 6, 5) for a in (-1, 1) for b in (-1, 1)]
+        if L < 2:
+            for a in (-52, 52):
+                fit += hinge(s, L, T, u + a, v + 64, 52, 24, bolts, 'u', 10, 8)
+    part('vez__ports', 'Paint', *lids, last=2)
+    # lifting hooks, bolts of the seats and of the ammunition's racks
+    if L == 0:
+        for k in ('R1', 'L1', 'R4', 'L4'):
+            u, v = W[k].uv(np.mean(W[k].P, 0))
+            bolts += [cone(s, W[k].at(u + a, v), out_of(W[k]), 10, 9) for a in (-70, 70)]
+            fit.append(eye(s, W[k], u, v + 58, 19, 6))
+        for k in ('R2', 'L2'):
+            u, v = W[k].uv(np.mean(W[k].P, 0))
+            bolts += [cone(s, W[k].at(u + a, v + b), out_of(W[k]), 8, 6) for a in (-190, -20, 150) for b in (-62, 62)]
+    part('vez__fittings', 'Paint', *fit, last=1)
+    part('vez__slits', 'Dark', *dark, last=0)
+    # inside: racks with the cannon's magazines on both walls
+    mags, rack = [], []
+    if L < 2:
+        for k in ('R2', 'L2'):
+            T = W[k]
+            side = 1 if k == 'R2' else -1
+            zs = (-245, -178, -111) if L == 0 else (-178,)
+            for z in zs:
+                u, v = T.uv(T.on(z=z, y=1790))
+                w = 52 if L == 0 else 186
+                mags += [slab(s, T, u, v, w, 176, -60, -13, 7 if L == 0 else 0, 1)]
+                if L == 0:
+                    mags += [slab(s, T, u + d, v, 7, 168, -64, -56) for d in (-15, 0, 15)] + [slab(s, T, u, v + 92, w - 6, 12, -56, -18)]
+            for y in (1720, 1840):
+                A, B = (T.uv(T.on(z=z, y=y)) for z in (-292, -64))
+                rack.append(belt(s, [T.at(*A, -8), T.at(*A, -70), T.at(*B, -70), T.at(*B, -8)], 20, 4, T.at(0, 1) - T.at(0, 0)))
+    part('vez__magazines', 'Steel', *mags, last=1)
+    part('vez__racks', 'Inside', *rack, last=1)
+    part('vez__bolts', 'Paint', *bolts, last=0)
 
-    # ---- the wire screens: half the roof each, turned up on the side walls
+    # ---- the wire screens: half the roof each, turned up on the side walls. They are bent near the hinge, so that closed they make a low roof
+    th, (near, bend) = np.radians(HINGE), FOLD
     for k, q in BOTH:
-        t = [a_(p) for p in top[:5]]
-        A, B = t[1], t[2]
-        along = (B - A) / np.linalg.norm(B - A)
+        A, B = top[1], top[2]
+        along = unit(B - A)
         into = a_((-1.0, 0, 0)) - along * (a_((-1.0, 0, 0)) @ along)
         into /= np.linalg.norm(into)
-        th = np.radians(HINGE)
-        turn = lambda x, z: (lambda w: (A + along * (w @ along) + (into * np.cos(th) + a_((0, 1.0, 0)) * np.sin(th)) * (w @ into) + (18, 16, 0)) * (k, 1, 1))(  # noqa: E731,B023
-            a_((x, s.RIM, z)) - A)
+        t1, t2 = th + np.radians(bend), th
+        d1, d2 = (into * np.cos(t) + a_((0, 1.0, 0)) * np.sin(t) for t in (t1, t2))
+
+        def place(a, w):
+            """`a` along the hinge from its front end, `w` away from it."""
+            p = A + along * a + d1 * min(w, near) + d2 * max(w - near, 0) + (14, 14, 0)      # noqa: B023
+            return p * (k, 1, 1)                                                              # noqa: B023
         O = [(534, 167), (554, -254), (468, -625), (240, -800), (28, -800), (28, -300), (150, -120), (150, 318), (338, 318)]
-        S = Plate([turn(*p) for p in O], turn(300, -200) + a_((k * 500, 0, 0)))
-        flat = [S.uv(p) for p in S.P]
-        edge = []
-        for i in range(len(flat)):
-            edge.append(tilted(S.P[i], S.P[(i + 1) % len(flat)], 24, 6, S.at(0, 0, 1) - S.at(0, 0, 0)))
-        mid = [(S.at(*S.uv(turn(28, -300)), 0), S.at(*S.uv(turn(545, -100)), 0))]
-        edge += [tilted(p, r, 18, 6, S.at(0, 0, 1) - S.at(0, 0, 0)) for p, r in mid]
-        part('sito0%d__frame' % (1 if k > 0 else 0), 'Paint', *edge)
-        wires, U = [], np.array(flat)
-        step = lod(46, 92, 0, 0)
-        for ax in (0, 1) if step else ():
-            x = U[:, ax].min() + step * 0.6
-            while x < U[:, ax].max() - 8:
-                hits = []
-                for i in range(len(U)):
-                    p, r = U[i], U[(i + 1) % len(U)]
-                    if (p[ax] - x) * (r[ax] - x) < 0:
-                        hits.append(p[1 - ax] + (r[1 - ax] - p[1 - ax]) * (x - p[ax]) / (r[ax] - p[ax]))
-                hits.sort()
-                for y0, y1 in zip(hits[::2], hits[1::2]):
-                    e = lod(1.9, 3.2, 0, 0)
-                    q4 = [(x - e, y0), (x + e, y0), (x + e, y1), (x - e, y1)]
-                    wires.append(S.solid([p if ax == 0 else p[::-1] for p in q4], -1.5 + ax, 0.5 + ax))
-                x += step
+        E_ = [((a_((x, s.RIM, z)) - A) @ along, (a_((x, s.RIM, z)) - A) @ into) for x, z in O]
+        E_ = [(a, max(w, 0.0)) for a, w in E_]
+        crossed = lambda g: sorted(a0 + (a1 - a0) * (g - w0) / (w1 - w0) for (a0, w0), (a1, w1) in zip(E_, E_[1:] + E_[:1]) if (w0 - g) * (w1 - g) < 0)      # noqa: E731,B023
+        A0, A1 = crossed(near)[0], crossed(near)[-1]
+        low = [(a, w) for a, w in E_ if w < near]
+        up_ = [(a, w) for a, w in E_ if w > near]
+        lowest = sorted(low)
+        faces = ([(A1, near), (A0, near)] + lowest, [*up_])
+        # the upper field's outline in its order, closed by the bend
+        i = next(i for i in range(len(E_)) if E_[i][1] < near and E_[(i + 1) % len(E_)][1] > near)
+        ring = []
+        for j in range(1, len(E_) + 1):
+            if E_[(i + j) % len(E_)][1] > near:
+                ring.append(E_[(i + j) % len(E_)])
+        ends = (A0, A1) if abs(ring[0][0] - A0) < abs(ring[0][0] - A1) else (A1, A0)
+        faces = (faces[0], [(ends[0], near)] + ring + [(ends[1], near)])
+        name = 'sito0%d__' % (1 if k > 0 else 0)
+        edge, wires, small, handles = [], [], [], []
+        for which, P in enumerate(faces):
+            Q = [place(*p) for p in P]
+            S = Plate(Q, np.mean(Q, 0) + a_((k * 500.0, 0 if which else -300, 0)))
+            n_ = out_of(S)
+            for j in range(len(Q)):
+                if which and j == len(Q) - 1:
+                    continue                                                # the bend has its bar already
+                lift = n_ * (3.0 if j == len(Q) - 1 else 1.5 * (j % 2))             # (one lies on the next at the corners)
+                edge.append(belt(s, [Q[j] + lift, Q[(j + 1) % len(Q)] + lift], 25, 7, n_))
+                if L == 0:                                                  # angle iron: its other flange
+                    m = unit(np.cross(Q[(j + 1) % len(Q)] - Q[j], n_))
+                    m = m if m @ (np.mean(Q, 0) - Q[j]) < 0 else -m
+                    edge.append(belt(s, [Q[j] + m * 11 - n_ * 10, Q[(j + 1) % len(Q)] + m * 11 - n_ * 10], 20, 5, m))
+            U = np.array([S.uv(p) for p in Q])
+            if which:                                                       # the bar across, a handle, the catch
+                a, b = S.uv(place((A0 + A1) / 2 + 40, near)), S.uv(place((A0 + A1) / 2 + 40, max(w for _, w in E_) - (0 if L else 4)))
+                hit = max(w for a_1, w in E_)
+                edge.append(belt(s, [S.at(*a), S.at(*b)], 20, 6, n_))
+                if L == 0:
+                    handles.append(grab(s, S, *(a + (b - a) * 0.80 + (60, 0)), 120, 34, 6))
+                    small += [nut(s, S.at(*(a + (b - a) * t), 3), n_, 5, 4) for t in np.linspace(0.06, 0.94, 7)]
+            if L == 0:
+                small += [nut(s, S.at(*(U[j] + (U[(j + 1) % len(U)] - U[j]) * t), 3), n_, 5, 4) for j in range(len(U) - which) for t in (0.2, 0.5, 0.8) if np.linalg.norm(U[(j + 1) % len(U)] - U[j]) > 120]
+            step, e = lod(31, 62, 0, 0), lod(1.7, 2.6, 0, 0)
+            for ax in (0, 1) if step else ():
+                x = U[:, ax].min() + step * 0.6
+                while x < U[:, ax].max() - 6:
+                    hits = []
+                    for j in range(len(U)):
+                        p, r = U[j], U[(j + 1) % len(U)]
+                        if (p[ax] - x) * (r[ax] - x) < 0:
+                            hits.append(p[1 - ax] + (r[1 - ax] - p[1 - ax]) * (x - p[ax]) / (r[ax] - p[ax]))
+                    hits.sort()
+                    for y0, y1 in zip(hits[::2], hits[1::2]):
+                        if y1 - y0 < 8:
+                            continue
+                        q4 = [(x - e, y0), (x + e, y0), (x + e, y1), (x - e, y1)]
+                        wires.append(S.solid([p if ax == 0 else p[::-1] for p in q4], -1.5 + ax * 2.2, 0.5 + ax * 2.2))
+                    x += step
+        for t in (0.16, 0.84):                                              # hinges on the turret's edge
+            o = (A + (B - A) * t + (10, 8, 0)) * (k, 1, 1)
+            e = along * (k, 1, 1)
+            if L < 2:
+                small.append(rod([o - e * 40, o + e * 40], 11, 8))
+        part(name + 'frame', 'Paint', *edge)
+        part(name + 'small', 'Paint', *small, last=1)
+        part(name + 'handle', 'Dark', *handles, last=0)
         if wires:
-            part('sito0%d__wire' % (1 if k > 0 else 0), 'Paint', *wires, last=1)
+            part(name + 'wire', 'Paint', *wires, last=1)
 
-    # ---- what turns with the turret inside: the pillar with the guns' fork, two seats, hand wheels
+
+def guns(s, c, L, part):
+    box, rod, turned, f, pt, pts = c.box, c.rod, s.turned, c.f, c.pt, c.pts
+    lod = lambda *v: v[L]                                                   # noqa: E731
     x, y, z = GUN
-    part('lafeta__pillar', 'Mount', turned([(150, 0), (150, 14), (70, 40), (58, 700), (74, 720), (74, 800), (0, 800)], (0, 512, -200), (0, 1, 0), 14))
-    part('lafeta__fork', 'Mount', box(-92, 92, 1300, 1338, -290, -110),
-         *['side([(%s),(%s),(%s),(%s),(%s)],%s,%s)' % (
-             '-270,1330', '-110,1330', '%s,%s' % (f(z + 55), f(y + 20)), '%s,%s' % (f(z), f(y + 48)), '%s,%s' % (f(z - 55), f(y + 20)), *(f(v) for v in sorted((-sx * 78, -sx * 92)))) for sx in (1, -1)], last=2)
-    part('lafeta__arc', 'Mount', 'pipe(150,122,14) | cut(box(600,600,60,at=(260,0,0))) | rot(90,0,0) | move(%s,%s,%s)' % (f(z), f(-104), f(y)), last=1)
-    # the elevating wheel for the right hand, the traversing one for the left; the footboard's firing pedals
-    wheel = lambda at, to, r: [turned([(r - 8, -7), (r + 7, -7), (r + 7, 7), (r - 8, 7), (r - 8, -7)], at, to, 16), turned([(18, -14), (18, 14), (0, 14)], at, to, 8)]     # noqa: E731
-    h1, h2 = a_((330.0, 1500, -80)), a_((195.0, 1455, -50))
-    part('lafeta__wheels', 'Mount', *wheel(h1, (0.25, 0.35, -0.9), 82), *wheel(h2, (0, 0.3, -0.95), 74),
-         *[tilted(h + a_((np.cos(t) * r, np.sin(t) * r * 0.94, np.sin(t) * r * 0.33)), h - a_((np.cos(t) * r, np.sin(t) * r * 0.94, np.sin(t) * r * 0.33)), 12, 6, (0, 0.3, -0.95))
-           for h, r in ((h1, 78), (h2, 70)) for t in (0.5, 2.1)], last=1)
-    part('lafeta__gearbox', 'Mount', box(60, 372, 1420, 1540, -48, 60), rod([(90, 1480, -20), (90, 1700, -80)], 16, 8), box(140, 380, 1000, 1016, 60, 330), last=1)
-    for k, n in ((1, 'gunner'), (-1, 'loader')):
-        X = 335 * k
-        part('lafeta__%sseat' % n, 'Leather', turned([(0, 0), (150, 0), (172, 16), (170, 44), (120, 52), (0, 44)], (X, 1072, -545), (0, 1, 0), 14))
-        P = c.rounded([(-170, 0), (170, 0), (150, 210), (-150, 210)], 50, lod(3, 1, 1, 0))
-        part('lafeta__%sback' % n, 'Leather', 'extrude2d([%s],-22,22) | rot(90,0,-90) | rot(0,-12,0) | move(%s,%s,%s)' % (
-            ','.join('(%s,%s)' % (f(u), f(v)) for u, v in P), f(-767), f(-X), f(1230)))
-        part('lafeta__%sarm' % n, 'Mount', rod([(0, 900, -200), (X * 0.55, 900, -430), (X, 960, -545), (X, 1074, -545)], 21, 8), rod([(X, 1060, -585), (X, 1090, -725), (X, 1290, -763)], 12, 6), last=2)
+    B = lambda x0, x1, y0, y1, z0, z1, r=0: box(x0, x1, y0, y1, z0, z1) + (' | bevel(outer_rim,%g)' % r if r and L == 0 else '')      # noqa: E731
+    small, bolts = [], []
 
-    # ================= the cannon
-    g = lambda *p: [(r, l) for r, l in p]                                  # noqa: E731
-    AX = (0, 0, 1)
-    part('BARREL02_00__barrel', 'Steel', turned(g((0, 190), (39, 190), (39, 262), (31, 300), (29, 640), (24, 700), (20.5, 1370), (24, 1376), (24, 1400), (27, 1420), (35, 1518), (35, 1540), (12, 1540), (10, 1500), (0, 1500)),
-                                                (x, y, z), AX, 14), last=2)
-    part('BARREL02_00__barrel', 'Steel', turned(g((0, 190), (30, 190), (24, 1540), (0, 1540)), (x, y, z), AX, 12), first=3)
-    part('BARREL02_00__receiver', 'Steel', 'box(690,104,118,at=%s)' % pt((x, y - 6, z - 145)) + ' | bevel(outer_rim,14)' if L == 0 else box(x - 52, x + 52, y - 65, y + 53, z - 490, z + 200))
-    part('BARREL02_00__cover', 'Steel', box(x - 44, x + 44, y + 50, y + 74, z - 380, z + 60), box(x - 60, x + 60, y - 40, y + 26, z - 90, z + 30),
-         box(x + 50, x + 68, y - 14, y + 8, z - 330, z - 40), turned([(15, 0), (15, 46), (0, 52)], (x + 60, y - 4, z - 70), (1, 0, 0), 8), turned([(33, 0), (33, 34), (24, 50), (0, 50)], (x, y, z - 485), (0, 0, -1), 10), last=1)
-    # the cradle under it with the buffer, the plate that closes the slit, the sight
-    part('kolibka__cradle', 'Mount', box(-60, 60, y - 104, y - 66, z - 380, z + 330), turned([(23, 0), (23, 250), (15, 258), (15, 300)], (0, y - 88, z + 230), AX, 10),
-         *[turned([(26, 0), (26, 34)], (sx * 58, y, z), (sx, 0, 0), 10) for sx in (1, -1)], *[box(*sorted((sx * 60, sx * 74)), y - 100, y + 24, z - 60, z + 60) for sx in (1, -1)], last=2)
+    # ---- what turns with the turret: the pillar with the guns' fork, hand wheels, seats
+    part('lafeta__pillar', 'Mount', turned([(170, 0), (170, 16), (120, 22), (76, 46), (62, 110), (58, 700), (80, 712), (80, 730), (74, 734), (74, 800), (0, 800)] if L < 2 else [(150, 0), (60, 60), (58, 700), (74, 720), (74, 800), (0, 800)], (0, 512, -200), (0, 1, 0), 20))
+    if L == 0:
+        bolts += [turned([(0, -2), (14, -2), (12, 12), (0, 12)], (145 * np.cos(t), 528, -200 + 145 * np.sin(t)), (0, 1, 0), 6, 6) for t in np.arange(8) * np.pi / 4]
+        bolts += [turned([(0, -2), (9, -2), (8, 9), (0, 9)], (78 * np.cos(t), 1229, -200 + 78 * np.sin(t)), (np.cos(t), 0, np.sin(t)), 6, 6) for t in np.arange(8) * np.pi / 4 + 0.3]
+        small += [s.hull_of([(70 * np.cos(t) + d * -np.sin(t), h, -200 + 70 * np.sin(t) + d * np.cos(t)) for d in (-6, 6) for h in (560, 700)] + [(150 * np.cos(t) + d * -np.sin(t), 530, -200 + 150 * np.sin(t) + d * np.cos(t)) for d in (-6, 6)])
+                  for t in np.arange(4) * np.pi / 2 + 0.75]
+    cheek = [(-290, 1318), (-270, 1330), (-110, 1330), (z + 58, y + 14), (z + 46, y + 36), (z + 22, y + 50), (z - 22, y + 50), (z - 46, y + 36), (z - 60, y + 10)] if L < 2 else [(-270, 1330), (-110, 1330), (z + 55, y + 20), (z, y + 48), (z - 55, y + 20)]
+    part('lafeta__fork', 'Mount', B(-96, 96, 1296, 1338, -300, -104, 8),
+         *['side([%s],%s,%s)' % (','.join('(%s,%s)' % (f(a), f(b)) for a, b in cheek), *(f(v) for v in sorted((-sx * 78, -sx * 92)))) for sx in (1, -1)], last=2)
+    if L < 2:                                                               # its stiffening webs, the bearings' caps
+        small += [s.hull_of([(sx * d, h, q) for d in (91, 108) for h, q in ((1340, -262), (1340, -150), (1690, z - 20), (1690, z + 8))]) for sx in (1, -1)]
+        small += [turned([(44, 0), (44, 14), (36, 22), (0, 22)], (sx * 92, y, z), (sx, 0, 0), 14) for sx in (1, -1)]
+        bolts += [turned([(0, -2), (7, -2), (6, 8), (0, 8)], (sx * 105, y + 38 * np.cos(t), z + 38 * np.sin(t)), (sx, 0, 0), 6, 6) for sx in (1, -1) for t in np.arange(6) * np.pi / 3] if L == 0 else []
+    # the toothed arc and its pinion
+    n = lod(46, 12, 6, 0)
+    if n:
+        arc = [(150 * np.cos(t), 150 * np.sin(t)) for t in np.linspace(np.pi * 0.62, np.pi * 1.52, n)]
+        if L == 0:
+            arc = [q for i, (a, b) in enumerate(arc) for q in ((a, b), (a * 1.05, b * 1.05))[::-1 if i % 2 else 1]]
+        P = arc + [(118 * np.cos(t), 118 * np.sin(t)) for t in np.linspace(np.pi * 1.52, np.pi * 0.62, lod(14, 7, 4, 0))]
+        part('kolibka__arc', 'Steel', 'side([%s],%s,%s)' % (','.join('(%s,%s)' % (f(z + a), f(y + b)) for a, b in P), f(98), f(112)), last=1)
+        part('lafeta__pinion', 'Steel', turned([(0, -13), (26, -13), (26, 13), (0, 13)], (-105, y - 128, z - 122), (1, 0, 0), 10), rod([(-125, y - 128, z - 122), (-84, y - 128, z - 122)], 12, 8), last=0)
+    # the elevating wheel for the right hand, the traversing one for the left
+    h1, h2 = a_((330.0, 1500, -80)), a_((195.0, 1455, -50))
+    wheels, grips = [], []
+    for h, to, r in ((h1, (0.25, 0.35, -0.9), 82), (h2, (0, 0.3, -0.95), 74)):
+        w = unit(to)
+        u = unit(np.cross((0, 1, 0), w))
+        v = np.cross(w, u)
+        m = lod(24, 12, 8, 6)
+        wheels.append('sweep(circle2d(8,segs=%d),%s,closed=true)' % (lod(7, 5, 4, 3), pts([h + (u * np.cos(t) + v * np.sin(t)) * r for t in np.arange(m) * 2 * np.pi / m])))
+        wheels += [rod([h + w * -8, h + (u * np.cos(t) + v * np.sin(t)) * r], 6, 6) for t in np.arange(3) * 2 * np.pi / 3 + 0.5]
+        wheels.append(turned([(20, -16), (20, 12), (12, 18), (0, 18)], h, w, 10))
+        grips.append(turned([(0, 4), (9, 4), (12, 20), (12, 52), (8, 62), (0, 62)], h + (u * np.cos(0.5) + v * np.sin(0.5)) * r, w, 8))
+    part('lafeta__wheels', 'Mount', *wheels, last=1)
+    part('lafeta__grips', 'Wood', *grips, last=0)
+    part('lafeta__gearbox', 'Mount', B(60, 250, 1420, 1500, -48, 40, 12), B(228, 372, 1440, 1540, -48, 60, 12), rod([(90, 1480, -20), (90, 1700, -80)], 16, 8), rod([(330, 1500, -80), (330, 1500, 0)], 13, 8), last=1)
+    if L == 0:
+        bolts += [turned([(0, -2), (8, -2), (7, 8), (0, 8)], (X, Y, -48), (0, 0, -1), 6, 6) for X in (246, 356) for Y in (1454, 1526)] + [turned([(0, -2), (8, -2), (7, 8), (0, 8)], (X, 1500, Z), (0, 1, 0), 6, 6) for X in (76, 200) for Z in (-34, 26)]
+        small += [turned([(20, 0), (24, 10), (24, 40), (20, 50), (16, 50), (16, 0), (20, 0)], (90, q, -20 - (q - 1480) * 0.27), (0, 1, -0.27), 10) for q in (1540, 1640)]
+    # the footboard with the firing pedal, held by two arms from the pillar
+    part('lafeta__footboard', 'Mount', B(140, 400, 1000, 1010, 60, 330, 3), belt(s, [(60, 930, -170), (170, 970, 60), (170, 994, 90)], 34, 8, (0, 1, 0)), belt(s, [(60, 900, -170), (360, 960, 60), (360, 994, 90)], 34, 8, (0, 1, 0)), last=1)
+    if L == 0:
+        P = s.Plate([(300, 1016, 130), (384, 1016, 130), (384, 1052, 290), (300, 1052, 290)], (340, 2000, 0))
+        u, v = P.uv((342, 1034, 210))
+        small += [slab(s, P, u, v, 84, 164, -5, 4, 14, 2)] + [slab(s, P, u, v + d, 72, 7, 3, 8) for d in range(-60, 61, 24)] + [rod([(290, 1012, 126), (394, 1012, 126)], 7, 6)]
+    for k, n_ in ((1, 'gunner'), (-1, 'loader')):                           # seats on arms, sprung, with a back
+        X = 335 * k
+        part('lafeta__%sseat' % n_, 'Leather', turned([(0, 0), (150, 0), (170, 12), (174, 28), (164, 46), (128, 54), (60, 48), (0, 46)] if L < 2 else [(0, 0), (150, 0), (172, 20), (120, 52), (0, 44)], (X, 1072, -545), (0, 1, 0), 22))
+        P = c.rounded([(-170, 0), (170, 0), (150, 210), (-150, 210)], 50, lod(5, 1, 1, 0))
+        part('lafeta__%sback' % n_, 'Leather', 'extrude2d([%s],-22,22)%s | rot(90,0,-90) | rot(0,-12,0) | move(%s,%s,%s)' % (
+            ','.join('(%s,%s)' % (f(u), f(v)) for u, v in P), ' | bevel(sharp,8)' if L == 0 else '', f(-767), f(-X), f(1230)))
+        part('lafeta__%sarm' % n_, 'Mount', rod([(0, 900, -200), (X * 0.55, 900, -430), (X, 960, -545), (X, 1074, -545)], 21, 10), rod([(X, 1060, -585), (X, 1090, -725), (X, 1290, -763)], 12, 8), last=2)
+        if L == 0:
+            t = np.linspace(0, 8 * np.pi, 49)
+            small += [rod([(X + 34 * np.cos(q), 972 + 88 * q / (8 * np.pi), -545 + 34 * np.sin(q)) for q in t], 5, 5), turned([(0, 0), (120, 0), (128, 8), (0, 8)], (X, 1062, -545), (0, 1, 0), 18), turned([(28, -20), (28, 20)], (0, 900, -200), (0, 1, 0), 12)]
+    part('lafeta__small', 'Mount', *small, last=1)
+    part('lafeta__bolts', 'Steel', *bolts, last=0)
+
+    # ================= the cannon: the 2 cm KwK 38
+    if L == 0:
+        P = [(0, 190), (42, 190), (42, 262), (38, 268), (38, 300)]
+        for q in range(310, 600, 36):                                       # the barrel's thick end is ribbed
+            P += [(33, q), (33, q + 14), (30, q + 17), (30, q + 33)]
+        P += [(28.5, 640), (24, 700), (20.5, 1366), (23.5, 1370), (25, 1376), (25, 1396), (22.5, 1402), (24, 1414), (34, 1512), (36, 1518), (36, 1540), (31, 1540), (13, 1440), (10.5, 1420), (0, 1420)]
+    else:
+        P = [(0, 190), (40, 190), (40, 262), (31, 300), (29, 640), (24, 700), (20.5, 1370), (24, 1376), (24, 1400), (35, 1518), (35, 1540), (13, 1540), (10, 1480), (0, 1480)] if L < 3 else [(0, 190), (30, 190), (24, 1540), (0, 1540)]
+    e = turned(P, GUN, AX, 18)
+    part('BARREL02_00__barrel', 'Steel', e)
+    part('BARREL02_00__receiver', 'Steel', B(x - 52, x + 52, y - 65, y + 53, z - 490, z + 200, 12))
+    fit, small, bolts = [], [], []
+    fit += [B(x - 44, x + 44, y + 50, y + 74, z - 380, z + 60, 8), B(x - 62, x + 60, y - 40, y + 26, z - 90, z + 30, 6), B(x + 50, x + 68, y - 14, y + 8, z - 330, z - 40, 3), turned([(33, 0), (33, 26), (36, 28), (36, 40), (26, 54), (0, 54)], (x, y, z - 488), (0, 0, -1), 14),
+            rod([(x + 60, y - 4, z - 70), (x + 108, y - 4, z - 70)], 13, 10)]
+    if L == 0:
+        fit += [turned([(0, -2), (17, -2), (20, 6), (20, 44), (15, 50), (0, 50)], (x + 98, y - 4, z - 70), (1, 0, 0), 12), B(x - 30, x + 30, y + 70, y + 86, z - 150, z - 60, 5), B(x - 14, x + 14, y + 72, y + 92, z + 6, z + 50, 4)]
+        fit += [B(x - 57, x - 50, y - 48, y + 34, z - 470, z - 330, 2), B(x + 50, x + 57, y - 52, y - 24, z - 460, z - 60, 2), B(x - 57, x - 49, y - 44, y + 30, z + 60, z + 180, 2), B(x + 49, x + 57, y - 40, y + 30, z + 60, z + 180, 2)]
+        fit += [turned([(24, 0), (24, 190), (30, 194), (30, 214), (0, 218)], (x, y + 62, z + 150), AX, 12)]
+        # the recoil spring round the barrel, in front of the receiver
+        small += [rod([(x + 45 * np.cos(t), y + 45 * np.sin(t), z + 200 + 62 * t / (10 * np.pi)) for t in np.linspace(0, 10 * np.pi, 60)], 4, 4)]
+        for sx in (1, -1):
+            bolts += [turned([(0, -2), (7, -2), (6, 4), (0, 5)], (x + sx * 52, y + a, z + b), (sx, 0, 0), 6, 6) for a in (-54, 42) for b in (-440, -300, -180, 90, 170)]
+    part('BARREL02_00__cover', 'Steel', *fit, last=1)
+    part('BARREL02_00__spring', 'Steel', *small, last=0)
+    part('BARREL02_00__bolts', 'Steel', *bolts, last=0)
+    # ---- the cradle under it with the buffer, the plate that closes the slit, the sight
+    small, bolts = [], []
+    part('kolibka__cradle', 'Mount', B(-60, 60, y - 104, y - 66, z - 380, z + 330, 7), turned([(23, 0), (23, 250), (15, 258), (15, 300)], (0, y - 88, z + 230), AX, 12),
+         *[turned([(26, 0), (26, 31)], (sx * 58, y, z), (sx, 0, 0), 14) for sx in (1, -1)], *[B(*sorted((sx * 60, sx * 74)), y - 100, y + 24, z - 60, z + 60, 5) for sx in (1, -1)], last=2)
     zs = 262.0
     P = [(-74, -150), (74, -150), (74, 96), (52, 124), (-52, 124), (-74, 96)]
-    H = c.rounded([(-46, -46), (46, -46), (46, 46), (-46, 46)], 30, lod(3, 1, 1, 0))
+    Hh = c.rounded([(-46, -46), (46, -46), (46, 46), (-46, 46)], 30, lod(4, 1, 1, 0))
     part('kolibka__shield', 'Paint', 'yz([%s],%s,%s) | cut(yz([%s],%s,%s))' % (
-        ','.join('(%s,%s)' % (f(-u), f(y + v)) for u, v in P), f(z + zs), f(z + zs + 8), ','.join('(%s,%s)' % (f(-u), f(y + v)) for u, v in H), f(z + zs - 40), f(z + zs + 40)), last=2)
-    part('kolibka__shieldarms', 'Mount', *[box(*sorted((sx * 62, sx * 70)), y - 96, y - 60, z + 50, z + zs + 2) for sx in (1, -1)], last=1)
-    # the ammunition: a curved box of ten rounds from the left
+        ','.join('(%s,%s)' % (f(-u), f(y + v)) for u, v in c.rounded(P, 12, lod(2, 0, 0, 0))), f(z + zs), f(z + zs + 8), ','.join('(%s,%s)' % (f(-u), f(y + v)) for u, v in Hh), f(z + zs - 40), f(z + zs + 40)), last=2)
+    small += [box(*sorted((sx * 62, sx * 70)), y - 96, y - 60, z + 50, z + zs + 2) for sx in (1, -1)]
+    if L == 0:
+        bolts += [turned([(0, -2), (7, -2), (5, 5), (0, 6)], (u, y + v, z + zs + 8), AX, 6, 6) for u, v in ((-62, -138), (62, -138), (-62, -60), (62, -60), (-62, 84), (62, 84), (0, 112), (0, -138))]
+        small += [s.hull_of([(sx * (61 + d), y + a, z + b) for d in (0, 6) for a, b in ((-70, 60), (-70, 180), (-20, 60))]) for sx in (1, -1)] + [B(-46, 46, y - 124, y - 102, z - 300, z - 120, 5), turned([(30, 0), (34, 6), (34, 24), (30, 30), (0, 30)], (0, y - 88, z - 380), (0, 0, -1), 12)]
+        bolts += [turned([(0, -2), (6, -2), (5, 5), (0, 5)], (sx * 74, y + a, z + b), (sx, 0, 0), 6, 6) for sx in (1, -1) for a in (-86, 10) for b in (-48, 48)]
+    # the ammunition: a curved box of ten rounds from the left, with pressed ribs
     arc = [(-52, y + 6), (-105, y + 3), (-148, y - 5), (-184, y - 14)] if L < 2 else [(-52, y + 6), (-184, y - 14)]
     part('magazin__box', 'Steel', 'sweep(rect2d(%s,%s),%s,up=(1,0,0))' % (f(190), f(56), pts([(u, v, z - 80) for u, v in arc])))
+    if L == 0:
+        rib = lambda b, h: 'sweep(rect2d(%s,%s),%s,up=(1,0,0))' % (f(b), f(h), pts([(u * 1.0 - 4, v, z - 80 + o) for u, v in arc[:-1] + [(-178, y - 12.5)]]))      # noqa: E731,B023
+        q = []
+        for o in (-64, -32, 0, 32, 64):
+            q.append(rib(9, 63))
+        q.append('sweep(rect2d(197,67),%s,up=(1,0,0))' % pts([(-172, y - 11.5, z - 80), (-188, y - 15.0, z - 80)]))
+        part('magazin__ribs', 'Steel', *q)
     # the sight on its arm to the right: a telescope, and the ring for aircraft
     e = a_((168.0, y + 150, z - 60))
-    part('kolibka__sight', 'Steel', turned([(0, -150), (27, -150), (27, -118), (17, -104), (17, 40), (24, 56), (24, 128), (20, 128), (0, 122)], e + (74, -92, 0), AX, 10),
-         rod([(64, y + 10, z - 20), (150, y + 20, z - 30), (242, y + 48, z - 50)], 12, 6), last=1)
-    part('kolibka__ring', 'Steel', *[turned([(r - 2, -1.5), (r + 2, -1.5), (r + 2, 1.5), (r - 2, 1.5), (r - 2, -1.5)], e + (0, 0, 190), AX, 18, exactly=18 if r > 40 else 12) for r in (64, 30)],
-         *[tilted(e + (0, 0, 190) + a_((np.cos(t), np.sin(t), 0)) * 64, e + (0, 0, 190) - a_((np.cos(t), np.sin(t), 0)) * 64, 3, 3, AX) for t in (0, np.pi / 2)],
-         rod([e + (74, -80, 100), e + (20, -78, 188), e + (0, -64, 190)], 5, 5), last=0)
-    # the bag that catches the cases, the machine gun's cradle beside it
-    part('kolibka__bag', 'Canvas', 'box(230,96,190,at=%s)' % pt((0, y - 200, z - 170)) + (' | bevel(all,18)' if L == 0 else ''), last=2)
+    scope = [(0, -134), (17, -134), (21, -148), (27, -157), (31, -157), (32, -150), (28, -128), (24, -118), (17, -104), (17, -30), (21, -28), (21, 6), (17, 8), (17, 40), (24, 56), (24, 128), (20, 128), (18, 118), (0, 118)] if L == 0 else [(0, -150), (27, -150), (27, -118), (17, -104), (17, 40), (24, 56), (24, 128), (0, 122)]
+    part('kolibka__glass', 'Lens', turned([(17.5, -137), (10, -139), (0, -140)][::-1], e + (74, -92, 0), AX, 20), last=0)
+    part('kolibka__sight', 'Steel', turned(scope, e + (74, -92, 0), AX, 24 if L == 0 else 12), rod([(64, y + 10, z - 20), (150, y + 20, z - 30), (242, y + 48, z - 50)], 12, 8), last=1)
+    if L == 0:
+        o = e + (74, -92, 0)
+        small += [B(o[0] - 13, o[0] + 13, o[1] + 14, o[1] + 34, o[2] - 24, o[2] + 2, 3), turned([(0, 0), (11, 0), (11, 16), (0, 16)], o + (20, 0, -12), (1, 0, 0), 10), turned([(0, 0), (11, 0), (11, 16), (0, 16)], o + (0, 34, -12), (0, 1, 0), 10), B(o[0] - 26, o[0] + 26, o[1] - 32, o[1] - 14, o[2] - 30, o[2] + 8, 4)]
+    part('kolibka__ring', 'Steel', *[loop_at(s, e + (0, 0, 190), r, 2.4, lod(26, 12, 0, 0), lod(5, 3, 0, 0)) for r in (64, 30) if L < 2],
+         *[rod([e + (0, 0, 190) + a_((np.cos(t), np.sin(t), 0)) * 64, e + (0, 0, 190) - a_((np.cos(t), np.sin(t), 0)) * 64], 1.8, 4) for t in (0, np.pi / 2)],
+         rod([e + (74, -80, 100), e + (20, -78, 188), e + (0, -64, 190)], 5, 6), last=0)
+    # the bag that catches the cases, on a frame of round bar
+    bag = []
+    if L < 2:
+        r = np.random.default_rng(3)
+        rows = []
+        m = lod(20, 10, 0, 0)
+        for i, (yy, w, d) in enumerate(((y - 112, 44, 88), (y - 150, 50, 96), (y - 205, 53, 101), (y - 250, 50, 98), (y - 264, 36, 76))):
+            row = []
+            for t in np.arange(m) * 2 * np.pi / m:
+                sq = lambda q: np.sign(q) * abs(q) ** 0.55                  # noqa: E731
+                k_ = 1 + (0.035 * np.sin(5 * t + i * 1.3) + r.uniform(-0.02, 0.02)) * (0 < i < 4)
+                row.append((w * sq(np.cos(t)) * k_, yy + 3 * np.sin(3 * t + i), z - 170 + d * sq(np.sin(t)) * k_))
+            rows.append(row)
+        bag = [skin(s, rows)]
+        if L == 0:
+            small.append('sweep(circle2d(5,segs=5),%s,closed=true)' % pts([(sx * 50, y - 114, z - 170 + sz * 94) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))]))
+    else:
+        bag = [box(-48, 48, y - 260, y - 110, z - 265, z - 75)]
+    part('kolibka__bag', 'Canvas', *bag, last=2)
+    part('kolibka__small', 'Mount', *small, last=1)
+    part('kolibka__bolts', 'Steel', *bolts, last=0)
+
+    # ================= the machine gun's cradle beside it
     mx, my, mz = MG
-    part('kozlik__cradle', 'Mount', box(mx - 30, mx + 30, my - 92, my - 72, mz - 210, mz + 140), box(mx - 34, mx - 26, my - 90, my - 20, mz - 30, mz + 50), box(mx + 26, mx + 34, my - 90, my - 20, mz - 30, mz + 50),
-         box(mx - 12, mx + 12, my - 72, my - 40, mz + 90, mz + 128), last=2)
+    part('kozlik__cradle', 'Mount', B(mx - 30, mx + 30, my - 92, my - 72, mz - 210, mz + 140, 4), B(mx - 34, mx - 26, my - 90, my - 20, mz - 30, mz + 50), B(mx + 26, mx + 34, my - 90, my - 20, mz - 30, mz + 50),
+         B(mx - 12, mx + 12, my - 72, my - 40, mz + 90, mz + 128, 3), last=2)
     # (near by it is our MG 34 of the Lafette: tools/build_sdkfz222.py)
     part('BARREL01_00__gun', 'Steel', turned([(0, -30), (22, -30), (22, 500), (14, 600), (0, 600)], MG, AX, 8), box(mx - 26, mx + 26, my - 32, my + 34, mz - 430, mz - 20),
          box(mx - 12, mx + 12, my - 130, my - 30, mz - 330, mz - 290), first=2)
-    part('kozlik__belt', 'Mount', box(mx - 165, mx - 60, my - 150, my - 20, mz - 80, mz + 40), box(mx - 62, mx - 20, my - 20, my + 10, mz - 50, mz + 20), last=2)
-    part('lafeta__mgpost', 'Mount', rod([(-84, 1600, -190), (mx, 1640, mz - 55), (mx, my - 92, mz - 20)], 20, 8), last=2)
+    part('kozlik__belt', 'Mount', B(mx - 165, mx - 60, my - 150, my - 20, mz - 80, mz + 40, 6), B(mx - 62, mx - 20, my - 20, my + 10, mz - 50, mz + 20, 3), last=2)
+    if L == 0:
+        q = [rod([(mx - 150, my - 22, mz - 20), (mx - 146, my + 2, mz - 20), (mx - 80, my + 2, mz - 20), (mx - 76, my - 22, mz - 20)], 4, 5), box(mx - 168, mx - 57, my - 34, my - 26, mz - 83, mz + 43), box(mx - 125, mx - 100, my - 60, my - 18, mz + 38, mz + 46)]
+        q += [turned([(0, -2), (7, -2), (6, 5), (0, 5)], (mx + sx * 34, my + a, mz + b), (sx, 0, 0), 6, 6) for sx in (1, -1) for a in (-78, -34) for b in (-16, 36)]
+        part('kozlik__small', 'Steel', *q)
+    part('lafeta__mgpost', 'Mount', rod([(-84, 1600, -190), (mx, 1640, mz - 55), (mx, my - 92, mz - 20)], 20, 10), None if L else turned([(20, -30), (32, -26), (32, 0), (26, 8), (20, 8)], (mx, my - 100, mz - 20), (0, 1, 0), 12), last=2)
 
-    # ================= inside the hull
+
+def loop_at(s, o, r, bar, n, m):
+    return 'sweep(circle2d(%s,segs=%d),%s,closed=true)' % (s.f(bar), m, s.pts([o + a_((np.cos(t), np.sin(t), 0)) * r for t in np.arange(n) * 2 * np.pi / n]))
+
+
+def inside(s, c, L, part, H):
+    box, rod, turned, f, pt = c.box, c.rod, s.turned, c.f, c.pt
+    lod = lambda *v: v[L]                                                   # noqa: E731
+    half = s.half
+    B = lambda x0, x1, y0, y1, z0, z1, r=0: box(x0, x1, y0, y1, z0, z1) + (' | bevel(outer_rim,%g)' % r if r and L == 0 else '')      # noqa: E731
     bulk = -1040.0
     P = [(half(y_, bulk) - 14, y_) for y_ in (505, 700, 900, 1100, 1300, 1450, 1550, 1644)]
     P = P + [(-u, v) for u, v in P[::-1]]
     part('telo__bulkhead', 'Inside', 'yz([%s],%s,%s)' % (','.join('(%s,%s)' % (f(-u), f(v)) for u, v in P), f(bulk - 6), f(bulk)), last=2)
+    if L == 0:
+        q = [B(-210, 210, 700, 1200, bulk - 1, bulk + 8, 4), rod([(-60, 1120, bulk + 6), (-60, 1120, bulk + 34), (60, 1120, bulk + 34), (60, 1120, bulk + 6)], 7, 6)]
+        q += [turned([(0, -2), (8, -2), (7, 6), (0, 6)], (X, Y, bulk + 7), AX, 6, 6) for X in (-190, 190) for Y in (720, 860, 1000, 1180)]
+        part('telo__bulkfit', 'Inside', *q)
+    # the driver's seat: a frame of tube, cushion and back with pipes
     part('telo__driverseat', 'Leather', 'box(420,410,90,at=%s)' % pt((-80, 712, 370)) + (' | bevel(all,26)' if L == 0 else ''))
-    P = c.rounded([(-205, 0), (205, 0), (185, 420), (-185, 420)], 70, lod(3, 1, 1, 0))
-    part('telo__driverback', 'Leather', 'extrude2d([%s],-32,32) | rot(90,0,-90) | rot(0,-12,0) | move(%s,80,%s)' % (','.join('(%s,%s)' % (f(u), f(v)) for u, v in P), f(128), f(730)))
-    part('telo__seatframe', 'Dark', *[rod([(-80 + d, 512, 200), (-80 + d, 668, 200), (-80 + d, 668, 540), (-80 + d, 512, 540)], 12, 6) for d in (-160, 160)], last=1)
+    P = c.rounded([(-205, 0), (205, 0), (185, 420), (-185, 420)], 70, lod(5, 1, 1, 0))
+    back = ' | rot(90,0,-90) | rot(0,-12,0) | move(%s,80,%s)' % (f(128), f(730))
+    part('telo__driverback', 'Leather', 'extrude2d([%s],-32,32)%s%s' % (','.join('(%s,%s)' % (f(u), f(v)) for u, v in P), ' | bevel(sharp,12)' if L == 0 else '', back))
+    part('telo__seatframe', 'Dark', *[rod([(-80 + d, 512, 200), (-80 + d, 668, 200), (-80 + d, 668, 540), (-80 + d, 512, 540)], 12, 8) for d in (-160, 160)], rod([(-240, 520, 250), (80, 520, 250)], 10, 6), last=1)
+    # the board with the dials: rims, a switch box, a lamp, cables
     part('telo__dash', 'Inside', box(-375, 95, 1215, 1365, 979, 991), last=2)
-    part('telo__pedals', 'Dark', *[k for X in (-195, -105, 15) for k in (box(X - 32, X + 32, 640, 710, 1110, 1122), rod([(X, 675, 1122), (X, 560, 1230)], 8, 6))], last=1)
-    part('telo__levers', 'Dark', *[k for X, z0, h in ((150, 500, 300), (205, 540, 270), (238, 500, 330)) for k in (rod([(X, 510, z0), (X, 510 + h * 0.6, z0 - 10), (X - 6, 510 + h, z0 - 70)], 8, 6),)],
-         *[turned([(0, -20), (15, -14), (20, 0), (15, 14), (0, 20)], (X - 6, 520 + h, z0 - 72), (0, 1, 0), 8) for X, z0, h in ((150, 500, 300), (205, 540, 270))], box(110, 270, 505, 540, 420, 600), last=1)
-    part('telo__radio', 'Dark', box(250, 520, 880, 1060, 560, 800), box(230, 540, 860, 880, 540, 820), last=1)
-    part('telo__radioface', 'Steel', box(262, 508, 894, 1046, 548, 560), *[turned([(14, 0), (14, 14), (0, 16)], (X, Y, 549), (0, 0, -1), 8) for X, Y in ((300, 1010), (360, 1010), (420, 1010), (470, 930))], last=0)
+    if L == 0:
+        rims = [turned([(r - 1, 0), (r + 6, 0), (r + 6, 6), (r + 2, 9), (r - 1, 6), (r - 1, 0)], (X, 1293, 979), (0, 0, -1), 20, 20) for X, r in ((-300, 50), (-170, 50), (-60, 34), (30, 34))]
+        rims += [turned([(0, 0), (9, 0), (9, 12), (0, 16)], (X, 1236, 979), (0, 0, -1), 8) for X in (-340, -300, -240, -200, -130, -90, -30, 60)]
+        part('telo__dials', 'Dark', *rims, B(-360, -250, 1150, 1210, 960, 992, 5))
+        part('telo__cables', 'Dark', *[rod([(X, 1220, 985), (X + 6, 1120, 1000), (X * 0.8 - 30, 960, 1050), (X * 0.6 - 60, 700, 1130)], 5, 5) for X in (-330, -290, -40, 40)])
     q = []
-    for k, _ in BOTH:                                                       # ready ammunition along the walls
+    for X in (-195, -105, 15):
+        q += [B(X - 32, X + 32, 640, 710, 1110, 1122, 4), rod([(X, 675, 1122), (X, 560, 1230)], 8, 8)]
+        q += [box(X - 27, X + 27, 648 + 13 * i, 653 + 13 * i, 1105, 1111) for i in range(5)] if L == 0 else []
+    part('telo__pedals', 'Dark', *q, last=1)
+    part('telo__levers', 'Dark', *[rod([(X, 510, z0), (X, 510 + h * 0.6, z0 - 10), (X - 6, 510 + h, z0 - 70)], 8, 8) for X, z0, h in ((150, 500, 300), (205, 540, 270), (238, 500, 330))],
+         *[turned([(0, -20), (15, -14), (20, 0), (15, 14), (0, 20)], (X - 6, 520 + h, z0 - 72), (0, 1, 0), 12) for X, z0, h in ((150, 500, 300), (205, 540, 270))], B(110, 270, 505, 540, 420, 600, 6),
+         *([turned([(34, 0), (22, 26), (12, 34)], (X, 540, z0), (0, 1, 0), 10) for X, z0 in ((150, 500), (205, 540), (238, 500))] if L == 0 else []), last=1)
+    # the wireless with its rack, knobs, handles, plugs; headphones on a hook
+    part('telo__radio', 'Dark', B(250, 520, 880, 1060, 560, 800, 5), B(230, 540, 860, 880, 540, 820, 3), last=1)
+    q = [box(262, 508, 894, 1046, 548, 562), *[turned([(17, 0), (17, 9), (13, 12), (13, 20), (0, 21)], (X, Y, 549), (0, 0, -1), 12) for X, Y in ((300, 1010), (360, 1010), (420, 1010), (470, 930))]]
+    if L == 0:
+        q += [rod([(X, 900, 549), (X, 904, 528), (X, 1036, 528), (X, 1040, 549)], 6, 6) for X in (256, 514)] + [turned([(8, 0), (8, 7), (5, 12), (0, 12)], (X, 912, 549), (0, 0, -1), 8) for X in (290, 318, 346, 374)]
+        q += [turned([(24, 0), (28, 0), (28, 6), (24, 6), (24, 0)], (X, 960, 548), (0, 0, -1), 14) for X in (310, 390)]
+    part('telo__radioface', 'Steel', *q, last=0)
+    if L == 0:
+        part('telo__headset', 'Dark', rod([(382 + 66 * np.cos(t), 1066 + 26 * np.sin(t), 690 + 14 * np.cos(t)) for t in np.linspace(0.1, 3.0, 9)], 6, 5), *[turned([(0, -12), (30, -10), (34, 0), (30, 12), (0, 14)], (382 + k * 68, 1074, 690), (k, 0.4, 0), 12) for k in (-1, 1)],
+             rod([(450, 1070, 690), (500, 1064, 640), (470, 1064, 590), (380, 1062, 600), (346, 920, 536)], 4, 5))
+    # ready ammunition along the walls: boxes with lids, clasps and carrying handles in a rack; the crew's gas masks
+    q, fit, tins = [], [], []
+    for k, _ in BOTH:
         for i in range(4):
             z0 = -930 + i * 165
-            q.append(box(*sorted((k * (half(640, z0) - 160), k * (half(640, z0) - 22))), 640, 900, z0, z0 + 140))
+            a, b = sorted((k * (half(640, z0) - 160), k * (half(640, z0) - 22)))
+            q.append(B(a, b, 640, 876, z0, z0 + 140, 6))
+            q.append(B(a - 4, b + 4, 872, 900, z0 - 4, z0 + 144, 5))
+            if L == 0:
+                face = a if k > 0 else b
+                n = -k
+                fit += [box(*sorted((face + n * 2, face + n * 12)), 846, 892, z0 + 60, z0 + 80), rod([((a + b) / 2, 898, z0 + 30), ((a + b) / 2, 918, z0 + 36), ((a + b) / 2, 918, z0 + 104), ((a + b) / 2, 898, z0 + 110)], 5, 5)]
         q.append(box(*sorted((k * 330, k * 505)), 622, 640, -950, -280))
-    part('telo__ammo', 'Can', *q, last=1)
-    part('telo__transmission', 'Dark', box(-120, 120, 508, 590, -1040, -420), last=1)
-    # the steering wheel, about its own frame: the column along -y .. in the frame's z
-    part('SWHEEL__rim', 'Dark', 'torus(190,12,segs=%d,rings=%d) | rot(0,90,0)' % (lod(26, 16, 10, 8), lod(8, 6, 4, 3)))
-    part('SWHEEL__spokes', 'Dark', *[tilted((0, 0, 0), (190 * np.cos(t), 190 * np.sin(t), 0), 20, 8, (0, 0, 1)) for t in (np.pi / 2, np.pi * 7 / 6, np.pi * 11 / 6)], turned([(34, -16), (34, 10), (22, 18), (0, 18)], (0, 0, 0), (0, 0, -1), 10), last=2)
-    part('SWHEEL__column', 'Dark', turned([(20, 10), (20, 420)], (0, 0, 0), (0, 0, 1), 8), last=2)
-
-    # ================= outside: wings
-    def wing(name, k, P, low):
-        """A folded sheet over a wheel. P: (Z, Y, outer X); its inner edge follows the hull."""
-        inner = [max(min(half(y_, z_), o - 60), 330) - 14 for z_, y_, o in P]
-        rows = [[(k * i, y_, z_), (k * o, y_, z_)] for i, (z_, y_, o) in zip(inner, P)]
-        e = [c.sheet(rows, 4)]
-        if L < 2:                                                          # its edge turned down
-            e.append(c.sheet([[(k * o, y_ + 1, z_), (k * (o - 2), y_ - low, z_)] for z_, y_, o in P], 4))
-        part(name + '__wing', 'Paint', *e)
-    for k, q in BOTH:
-        wing('wingF' + q, k, [(1765, 1015, 950), (1673, 1077, 958), (1113, 1161, 1022), (868, 700, 1022)], 40)
-        wing('wingR' + q, k, [(-715, 655, 985), (-1010, 1166, 900), (-1702, 1191, 976), (-1965, 735, 1000)], 40)
-        # panels between wing and nose
-        N, P4 = corner('N', k), corner('P4', k)
-        P = [N + (0, -6, -30), a_((k * 930, 1068, 1650)), a_((k * 640, 880, 1640)), (N + P4) / 2 + (0, 60, -30)]
-        if L < 3:
-            part('wingF%s__apron' % q, 'Paint', Plate(P[:3], P[0] + (0, 0, 900)).whole(4))
-            part('wingF%s__stay' % q, 'Paint', bar([(k * 1000, 690, 880), (k * 700, 640, 860), (k * 470, 590, 840)], 13), last=1)
-            part('wingR%s__stay' % q, 'Paint', bar([(k * 975, 740, -1950), (k * 700, 720, -1950), (k * 500, 700, -1950)], 13), last=1)
-    part('wingRR__step', 'Paint', box(780, 1010, 640, 652, -800, -600), rod([(820, 640, -690), (820, 520, -690), (985, 520, -690), (985, 640, -690)], 9, 6), last=1)
-    # headlamps with blackout covers, the horn, the Notek lamp in its guard, width poles
-    for k, q in BOTH:
-        X = 573 * k
-        part('lamp%s__case' % q, 'Paint', turned([(0, -86), (52, -74), (88, -40), (104, 0), (108, 12), (108, 30), (100, 36)], (X, 1096, 1745), AX, 16), last=2)
-        part('lamp%s__cover' % q, 'Canvas' if not desert else 'Lens', turned([(103, 30), (86, 42), (40, 48), (0, 49)], (X, 1096, 1745), AX, 16))
-        part('lamp%s__arm' % q, 'Paint', bar([(X, 1000, 1720), (X, 940, 1716), (X - 30 * k, 905, 1716), (k * 425, 890, 1722)], 14), last=1)
-        part('wingF%s__pole' % q, 'Paint', rod([(k * 930, 1080, 1600), (k * 968, 1490, 1600)], 4, 5), last=1)
-        part('wingF%s__ball' % q, 'White', turned([(0, -18), (13, -13), (18, 0), (13, 13), (0, 18)], (k * 969, 1500, 1600), (0, 1, 0), 8), last=1)
-        part('wingF%s__post' % q, 'Paint', box(*sorted((k * 868, k * 912)), 1120, 1400, 1236, 1246), box(*sorted((k * 868, k * 878)), 1120, 1400, 1200, 1246), last=1)
-    part('telo__horn', 'Dark', turned([(0, -34), (40, -28), (62, 0), (62, 18), (30, 24), (0, 20)], (-600, 800, 1800), AX, 12), last=1)
-    part('wingFL__notek', 'Paint', turned([(0, 60), (48, 54), (72, 26), (76, 0), (40, -10), (0, -10)], (-800, 1240, 1440), (0, 1, 0), 12), rod([(-800, 1130, 1440), (-800, 1236, 1440)], 14, 6), last=1)
-    G = [[(-800 + 125 * np.cos(t), 1140, 1440 + 125 * np.sin(t)), (-800 + 130 * np.cos(t), 1260, 1440 + 130 * np.sin(t)), (-800 + 60 * np.cos(t), 1350, 1440 + 60 * np.sin(t)), (-800, 1362, 1440)] for t in np.arange(6) * np.pi / 3 + 0.3]
-    part('wingFL__guard', 'Paint', *[rod(P, 6, 5) for P in G], *[rod([(-800 + 128 * np.cos(t), 1225, 1440 + 128 * np.sin(t)) for t in np.linspace(0.3, 0.3 + 2 * np.pi * 0.98, 13)], 6, 5)], last=0)
-    # ---- the bumper, the towing hooks, the plates
-    part('bumper__tube', 'Paint', bar([(-850, 790, 2130), (-800, 752, 2195), (-620, 742, 2230), (620, 742, 2230), (800, 752, 2195), (850, 790, 2130)] if L < 2 else [(-850, 760, 2170), (850, 760, 2170)], 25))
-    part('bumper__irons', 'Paint', *[tilted((k * 300, 650, 1880), (k * 300, 735, 2215), 60, 10, (0, 1, 0)) for k, _ in BOTH], last=1)
-    part('telo__apron', 'Paint', Plate([(-430, 700, 1955), (430, 700, 1955), (405, 520, 1990), (-405, 520, 1990)], (0, 600, 3000)).whole(6), last=2)
-    part('telo__hooks', 'Dark', *[rod([(k * 210, 640, 1980), (k * 210, 628, 2060), (k * 210, 580, 2090), (k * 210, 540, 2050), (k * 210, 560, 2010)], 13, 6) for k, _ in BOTH],
-         *[rod([(k * 300, 770, -2500), (k * 300, 745, -2570), (k * 300, 700, -2590), (k * 300, 672, -2545), (k * 300, 700, -2520)], 13, 6) for k, _ in BOTH], last=1)
-    n = NOSE.at(0, 0, 1) - NOSE.at(0, 0, 0)
-    part('telo__plate', 'White', NOSE.solid(rect(NOSE, NOSE.on(x=0, y=835), 480, 100, 8, 1), 0, 5))
-    # the rear plate, a tail lamp and the distance light, on the right and left rear wing
-    P = [(610, 1010, -1828), (860, 1010, -1828), (860, 820, -1938), (610, 820, -1938)]
-    part('wingRR__plate', 'White', Plate(P, (735, 1300, -2600)).solid(c.rounded([Plate(P, (735, 1300, -2600)).uv(p) for p in P], 10, 1), 5, 10))
-    part('wingRR__lamp', 'Dark', turned([(32, -24), (34, 0), (34, 26), (28, 30), (0, 30)], (800, 1240, -1720), (0, 0, -1), 10), box(780, 820, 1190, 1236, -1730, -1712), last=1)
-    part('wingRL__lamp', 'Dark', box(-880, -760, 1195, 1255, -1745, -1690), last=1)
-
-    # ================= on the left: the long lockers
-    prof = [(-840, 1372), (-912, 1330), (-1087, 632), (-1087, 610), (-1060, 505), (-700, 505)]
-    prof = [(u, v) for u, v in prof] + [(-half(505, -200) - 60, 505)]
-    e = 'yz([%s],%s,%s)' % (','.join('(%s,%s)' % (f(-u), f(v)) for u, v in prof), f(-517), f(118))
-    part('box__case', 'Paint', e)
-    n = a_((-0.970, 0.243, 0.0))
-    face = lambda y_, z_, w=0: a_((-912 - (1330 - y_) * 175 / 698, y_, z_)) + n * w      # noqa: E731
-    part('box__lids', 'Paint', *[Plate([face(y0, z0), face(y0, z1), face(y1, z1), face(y1, z0)], face(900, -200, 500)).solid(
-        [Plate([face(y0, z0), face(y0, z1), face(y1, z1), face(y1, z0)], face(900, -200, 500)).uv(p) for p in (face(y0, z0), face(y0, z1), face(y1, z1), face(y1, z0))], -2, 6)
-        for y0, y1, z0, z1 in ((1322, 1085, -508, 110), (1074, 650, -508, 110))], last=1)
-    part('box__latches', 'Dark', *[q for z_ in (20, -200, -420) for q in (tilted(face(1130, z_, 10), face(1035, z_, 10), 24, 8, n), turned([(16, 0), (16, 14), (8, 18), (0, 18)], face(1040, z_, 6), n, 6))],
-         *[box(-1100, -1084, 545, 600, z_ - 12, z_ + 12) for z_ in (-330, -60)], last=0)
-    # the fire extinguisher on the rear wing's slope
-    part('wingRL__bottle', 'Wood', turned([(0, 0), (46, 0), (50, 10), (50, 300), (30, 340), (18, 352), (18, 390), (0, 390)], (-930, 760, -735), (0.0, 0.855, -0.52), 12), last=2)
-
-    # ================= on the right: the spare wheel's carrier, cans, the tool box; exhausts on both corners
-    p = LOW['R']
-    n = p.at(0, 0, 1) - p.at(0, 0, 0)
-    m = p.on(y=1010, z=-237)
-    part('telo__sparehub', 'Dark', turned([(95, 0), (95, 60), (40, 66), (40, 130), (0, 130)], m, n, 10), last=2)
-
-    def can(name, at, turn, tall=465, wide=345, deep=160):
-        """A 20 litre can: its middle, turned about y by `turn` degrees."""
-        P = c.rounded([(-wide / 2, -tall / 2), (wide / 2, -tall / 2), (wide / 2, tall / 2 - 40), (wide / 2 - 70, tall / 2), (-wide / 2, tall / 2)], 34, lod(3, 1, 1, 0))
-        o = ','.join('(%s,%s)' % (f(u), f(v)) for u, v in P)
-        place = ' | rot(90,0,0) | rot(0,0,%s) | move%s' % (f(turn), pt(at))
-        e = ['extrude2d([%s],%s,%s)%s' % (o, f(-deep / 2), f(deep / 2), (' | bevel(outer_rim,14)' if L == 0 else '') + place)]
         if L == 0:
-            for v in (-1, 1):
-                e += ['box(230,12,8) | rot(0,0,45) | move(-10,-20,%s)%s' % (f(v * (deep / 2 + 2)), place), 'box(230,12,8) | rot(0,0,-45) | move(-10,-20,%s)%s' % (f(v * (deep / 2 + 2)), place)]
-        part(name + '__can', 'Can', *e)
-        if L < 2:
-            part(name + '__handles', 'Can', *['cyl(8,170,segs=6,axis="x",at=(-40,%s,%s))%s' % (f(tall / 2 + 26), f(w), place) for w in (-45, 0, 45)],
-                 *['box(14,40,104,at=(%s,%s,0))%s' % (f(u), f(tall / 2 + 10), place) for u in (-125, 45)], 'cyl(26,26,segs=8,axis="y",at=(125,%s,0))%s' % (f(tall / 2 - 4), place))
-    can('kanystr0', (820, 1440, -1010), 0)
-    part('telo__canrack', 'Paint', box(560, 912, 1192, 1204, -1190, -830), tilted((905, 1380, -1190), (905, 1380, -830), 30, 6, (1, 0, 0)), tilted((740, 1380, -834), (910, 1380, -834), 30, 6, (0, 0, 1)),
-         *[tilted((905, 1200, z_), (905, 1394, z_), 26, 6, (1, 0, 0)) for z_ in (-1180, -840)], last=1)
-    part('wingRR__toolbox', 'Paint', 'box(360,190,150,at=%s)' % pt((880, 1262, -1440)), 'box(368,198,40,at=%s)' % pt((880, 1330, -1440)), last=2)
-    if desert:
-        can('kanystr1', (-790, 1420, -1010), 0)
-        part('telo__canrackl', 'Paint', box(-900, -560, 1172, 1184, -1190, -830), tilted((-885, 1360, -1190), (-885, 1360, -830), 30, 6, (1, 0, 0)), *[tilted((-885, 1180, z_), (-885, 1374, z_), 26, 6, (1, 0, 0)) for z_ in (-1180, -840)], last=1)
-        part('telo__roll', 'Canvas', turned([(0, -400), (62, -400), (78, -380), (80, 380), (64, 400), (0, 400)], (0, 1640, -1330), (1, 0, 0), 12), last=2)
-        part('telo__rollstraps', 'Leather', *[turned([(79, -14), (83, -14), (83, 14), (79, 14), (79, -14)], (X, 1640, -1330), (1, 0, 0), 12) for X in (-230, 230)], last=0)
-    for k, q in BOTH:
-        p = HIND[q]
-        nn = p.at(0, 0, 1) - p.at(0, 0, 0)
-        u, v = p.uv(p.on(z=-1990, y=1225))
-        part('exhaust%s__cowl' % q, 'Rust', p.solid(c.rounded([(u - 62, v - 80), (u + 62, v - 80), (u + 62, v + 80), (u - 62, v + 80)], 56, lod(4, 2, 1, 1)), -4, 78), last=2)
-        down = [p.on(z=-1990 - i * 6, y=y_) + nn * 46 for i, y_ in enumerate((1215, 1080, 960))]
-        part('exhaust%s__pipe' % q, 'Rust', rod(down + [down[-1] + (-k * 20, -95, 0), (k * 800, 770, -2070), (k * 800, 730, -2030)], 25, 8), last=2)
-        part('exhaust%s__muffler' % q, 'Rust', turned([(0, -10), (30, -10), (78, 0), (82, 12), (82, 330), (70, 344), (24, 350), (0, 350)], (k * 800, 700, -2110), (0, 0, 1), 12), last=2)
-    # tools: a spade on the left, an axe and a crowbar on the right; lifting eyes; the aerial
-    p = FORE['L']
-    n = p.at(0, 0, 1) - p.at(0, 0, 0)
-    A, B = p.on(z=1070, y=1300) + n * 22, p.on(z=300, y=1560) + n * 22
-    part('telo__spadehandle', 'Wood', rod([A, B], 16, 8), last=1)
-    d = (A - B) / np.linalg.norm(A - B)
-    w = np.cross(d, n)
-    part('telo__spade', 'Steel', Plate([A - w * 62 - d * 20, A + w * 62 - d * 20, A + w * 66 + d * 170, A + d * 235, A - w * 66 + d * 170], A + n * 500).whole(5), turned([(0, -90), (20, -90), (20, 40), (12, 90), (0, 90)], A, d, 8), last=1)
-    part('telo__clips', 'Dark', *[turned([(16, -14), (24, -14), (24, 14), (16, 14), (16, -14)], A + (B - A) * t, d, 8) for t in (0.18, 0.72)], last=0)
-    p = FORE['R']
-    n = p.at(0, 0, 1) - p.at(0, 0, 0)
-    A, B = p.on(z=1070, y=1300) + n * 20, p.on(z=300, y=1560) + n * 20
-    d = (A - B) / np.linalg.norm(A - B)
-    w = np.cross(d, n)
-    part('telo__axehandle', 'Wood', rod([A, B], 15, 8), last=1)
-    part('telo__axe', 'Steel', Plate([A - w * 80 - d * 44, A + w * 36 - d * 26, A + w * 36 + d * 26, A - w * 88 + d * 48], A + n * 500).whole(20), last=1)
-    part('telo__axeclips', 'Dark', *[turned([(15, -12), (22, -12), (22, 12), (15, 12), (15, -12)], A + (B - A) * t, d, 8) for t in (0.2, 0.85)], last=0)
-    part('antena__base', 'Dark', turned([(0, 0), (46, 0), (46, 20), (30, 34), (24, 80), (13, 110), (0, 110)], (-430, 1652, -1040), (0, 1, 0), 10), last=1)
-    part('antena__rod', 'Dark', rod([(-430, 1750, -1040), (-430, 3150, -1090)], lod(5, 6, 8, 11), 4))
-    # under the car: springs and frame ends
-    q = []
-    for z_ in (s.WHEELS[2], -s.WHEELS[2]):
-        for k, _ in BOTH:
-            if L < 2:
-                X = 470
-                n_ = lod(6, 4, 0, 0) * lod(10, 6, 0, 0)
-                q.append(rod([(k * (X + 58 * np.cos(t)), 560 + 300 * t / (2 * np.pi * 6), z_ - 90 * np.sign(z_) + 58 * np.sin(t)) for t in np.linspace(0, 12 * np.pi, n_ + 1)], 11, 5))
-    part('telo__springs', 'Dark', *q, last=1)
-    part('telo__beams', 'Dark', *[box(-330, 330, 420, 520, z_ - 130, z_ + 130) for z_ in (s.WHEELS[2], -s.WHEELS[2])], *[box(*sorted((k * 260, k * 330)), 440, 508, -1300, 1300) for k, _ in BOTH], last=2)
-
-    # ================= about their own frames
-    # the left wheel, its outside to -x
-    R, H = 450.0, 105.0
-    O = (-1, 0, 0)
-    tyre = [(238, -78), (262, -96), (340, -H), (400, -98), (428, -82), (438, -50), (438, 50), (428, 82), (400, 98), (340, H), (262, 96), (238, 78)]
-    if L == 0:
-        lug = 'box(30,56,34) | rot(0,0,0) | move(0,%s,%s)'
-        lugs = ['%s | rot(0,%s,0)' % (lug % (f(sx * 62), f(R - 17)), f(i * 360 / 26 + (0 if sx > 0 else 180 / 26))) for sx in (1, -1) for i in range(26)]
-        part('WHEEL__tire', 'Rubber', turned(tyre + tyre[:1], (0, 0, 0), O, 30, exactly=30))
-        part('WHEEL__lugs', 'Rubber', *lugs)
-    else:
-        q = [(238, -78), (340, -H), (425, -92), (R, -60), (R, 60), (425, 92), (340, H), (238, 78)] if L < 3 else [(238, -78), (R, -92), (R, 92), (238, 78)]
-        part('WHEEL__tire', 'Rubber', turned(q + q[:1], (0, 0, 0), O, 16, exactly=lod(0, 20, 14, 10)))
-    rim = [(0, 38), (66, 38), (70, 20), (112, 18), (150, 44), (196, 46), (214, 26), (226, 30), (236, 84), (252, 92), (256, 82), (240, 70), (236, 0), (226, -60), (252, -86), (238, -82)]
-    if L < 2:
-        part('WHEEL__rim', 'Wheel', turned(rim if L == 0 else rim[:1] + rim[2:6] + [(214, 28), (232, 84), (254, 88), (238, 40), (238, -78)], (0, 0, 0), O, 24, exactly=lod(24, 16, 0, 0)))
-    else:
-        part('WHEEL__rim', 'Wheel', turned([(0, 38), (200, 44), (238, 80)], (0, 0, 0), O, 14, exactly=lod(0, 0, 14, 10)))
-    part('WHEEL__hub', 'Wheel', turned([(66, 30), (62, 66), (48, 76), (24, 78), (20, 90), (0, 92)], (0, 0, 0), O, 12), last=1)
-    part('WHEEL__nuts', 'Wheel', *[turned([(13, 14), (13, 40), (0, 42)], (0, 95 * np.cos(t), 95 * np.sin(t)), O, 6) for t in np.arange(6) * np.pi / 3], last=0)
-    part('WHEEL__drum', 'Dark', turned([(0, -96), (120, -96), (190, -80), (200, 10)], (0, 0, 0), O, 14), last=1)
-    # a wishbone, 1 m long from the hull to the wheel along z
-    part('ARM__arm', 'Dark', 'box(1000,46,34,at=(500,0,0))', last=2)
-
+            fit += [belt(s, [(k * 330, 640, z_), (k * 322, 760, z_)], 18, 5, (1, 0, 0)) for z_ in (-945, -610, -285)]
+            tins += [turned([(0, 0), (56, 0), (56, 200), (59, 202), (59, 240), (52, 248), (0, 248)] + [], (k * 396, 520, z_), (0, 1, 0), 16) for z_ in (-140, -10)]
+    part('telo__ammo', 'Can', *q, last=1)
+    part('telo__ammofit', 'Dark', *fit, last=0)
+    part('telo__tins', 'Can', *tins, last=0)
+    part('telo__transmission', 'Dark', B(-120, 120, 508, 590, -1040, -420, 16), None if L else turned([(0, 0), (56, 0), (56, 60), (40, 70), (40, 150), (0, 150)], (0, 550, -420), AX, 12), last=1)
+    # the steering wheel, about its own frame: the column along -y .. in the frame's z
+    part('SWHEEL__rim', 'Dark', 'torus(190,12,segs=%d,rings=%d) | rot(0,90,0)' % (lod(36, 16, 10, 8), lod(8, 6, 4, 3)))
+    part('SWHEEL__spokes', 'Dark', *[belt(s, [(0, 0, 0), (190 * np.cos(t), 190 * np.sin(t), 0)], 20, 8, (0, 0, 1)) for t in (np.pi / 2, np.pi * 7 / 6, np.pi * 11 / 6)], turned([(34, -16), (34, 10), (22, 18), (0, 18)], (0, 0, 0), (0, 0, -1), 14), last=2)
+    part('SWHEEL__column', 'Dark', turned([(20, 10), (26, 12), (26, 60), (20, 64), (20, 420)], (0, 0, 0), (0, 0, 1), 10), last=2)

@@ -15,7 +15,10 @@ EUROPE = Look(paint=(136, 121, 83), camo=((92, 60, 44), (78, 84, 55)), under=(74
 # Sand over the dark grey the cars came in: it wears through at the edges.
 AFRICA = Look(paint=(150, 126, 86), camo=(), under=(72, 74, 74), light=(184, 162, 120), dark=(104, 83, 54), can=(134, 114, 78), canvas=(140, 124, 88),
               dust=(166.0, 143, 104), dusty=1.15, number=('WH', '726418'), lens=(176, 176, 166))
-BASE = {'Inside': (150, 143, 120), 'Rubber': (43, 41, 39), 'Steel': (58, 59, 61), 'Mount': (66, 69, 70), 'Wood': (120, 88, 54), 'Leather': (52, 42, 34), 'Dark': (42, 42, 42),
+# Dark grey, as they came from the works until 1943.
+GREY = Look(paint=(70, 73, 76), camo=(), under=(96, 74, 58), light=(110, 115, 119), dark=(38, 38, 37), can=(66, 70, 72), canvas=(112, 106, 82),
+            dust=(126.0, 112, 87), dusty=0.58, number=('WH', '248153'), lens=(116, 106, 76))
+BASE = {'Rope': (138, 118, 84), 'Brass': (128, 100, 52), 'Blanket': (88, 84, 74), 'Lamp': (110, 22, 16), 'Inside': (150, 143, 120), 'Rubber': (43, 41, 39), 'Steel': (58, 59, 61), 'Mount': (66, 69, 70), 'Wood': (120, 88, 54), 'Leather': (52, 42, 34), 'Dark': (42, 42, 42),
         'White': (196, 192, 180), 'Rust': (88, 60, 44)}
 CROSS = 0.092                                            # half a cross on the sides
 
@@ -59,7 +62,7 @@ def painted(p, n, ids, names, ao, d, noise, letters, look):
     # ---- which side of a plate this is: the inside of hull, doors and turret is painted ivory
     mid_of = np.stack((np.zeros(len(p)), np.where(frame == 'vez', 1.70, 1.05), np.clip(z, -1.9, 1.3)), 1)
     mid_of[frame == 'vez', 2] = shape.TURRET / 1e3
-    inner = P & np.isin(piece, ('plates', 'walls', 'panel')) & (((p - mid_of) * n).sum(1) < 0) | np.isin(piece, ('floor', 'bulkhead', 'lip', 'dash', 'base'))
+    inner = P & np.isin(piece, ('plates', 'walls', 'panel')) & (((p - mid_of) * n).sum(1) < 0) | np.isin(piece, ('floor', 'bulkhead', 'bulkfit', 'lip', 'dash', 'inner', 'racks')) | (part == 'vez__base')
     engine = inner & (frame == 'telo') & (z < -1.05)
 
     # ---- the paint: patches, camouflage with soft edges, wear down to the grey below
@@ -103,22 +106,22 @@ def painted(p, n, ids, names, ao, d, noise, letters, look):
             rim = np.minimum(0.24 - np.abs(u), 0.05 - np.abs(vv)) * 1e3
             c[q] = mix(c[q], (24, 24, 24), 0.9 * ss(5, 4, rim))
         s = np.flatnonzero(part == 'wingRR__plate')
-        v = (y[s] - 0.915) / 0.866
+        v = (y[s] - 1.005) / 0.866
         for pic, mid_v in ((a_, 0.048), (b_, -0.048)):
             tall = 0.066
             wide = min(tall * pic.shape[1] / pic.shape[0], 0.215)
-            ink = writing(pic, x[s] - 0.735 + wide / 2, v - mid_v + tall / 2, wide, tall) * (n[s, 2] < -0.4)
+            ink = writing(pic, x[s] - 0.854 + wide / 2, v - mid_v + tall / 2, wide, tall) * (n[s, 2] < -0.4)
             c[s] = mix(c[s], (24, 24, 24), 0.92 * ink)
-        rim = np.minimum(0.125 - np.abs(x[s] - 0.735), 0.110 - np.abs(v)) * 1e3
+        rim = np.minimum(0.125 - np.abs(x[s] - 0.854), 0.110 - np.abs(v)) * 1e3
         c[s] = mix(c[s], (24, 24, 24), 0.9 * ss(5, 4, rim))
     # the tyres' pressure, on the wings' edges
     s = np.flatnonzero((piece == 'wing') & (np.abs(n[:, 0]) > 0.8) & (level == 0))
     if len(s):
         im = letters('4,5 atu')
-        tall = 0.020
+        tall = 0.024
         wide = tall * im.shape[1] / im.shape[0]
         way = np.where(x[s] > 0, -1.0, 1.0)
-        for zz, yy, k_ in ((1.40, 1.103, -0.150), (-1.35, 1.158, -0.036)):
+        for zz, yy, k_ in ((1.40, 1.090, -0.150), (-1.35, 1.150, -0.036)):
             v = y[s] - (yy + k_ * (z[s] - zz))
             ink = writing(im, -way * (z[s] - zz) + wide / 2, v + tall / 2, wide, tall)
             c[s] = mix(c[s], (206, 202, 190), 0.85 * ink)
@@ -153,9 +156,35 @@ def painted(p, n, ids, names, ao, d, noise, letters, look):
     if k.any():
         weave = 0.5 + 0.25 * np.sin(p @ (2300, 900, 0)) + 0.25 * np.sin(p @ (0, 1700, 1900))
         c[k] = (c * (0.80 + 0.12 * weave + 0.16 * mid)[:, None])[k]
-        slit = k & np.char.endswith(part, '__cover') & (np.abs(np.abs(x) - 0.573) < 0.034) & (np.abs(y - 1.099) < 0.006) & (n[:, 2] > 0.5)
+        slit = k & np.char.endswith(part, '__cover') & (np.abs(np.abs(x) - 0.573) < 0.036) & (np.abs(y - 1.096) < 0.012) & (n[:, 2] > 0.5)
         c[slit] = (18, 18, 18)
-    k = kind == 'Lens'
+        s = np.flatnonzero(k & np.isin(piece, ('roll', 'cover', 'fold0', 'fold1', 'fold2', 'pocket')))          # stains and folds
+        c[s] = mix(c[s], np.array(look.canvas) * 0.55, 0.55 * ss(0.50, 0.72, 0.6 * big[s] + 0.4 * mid[s]))
+        c[s] = mix(c[s], np.array(look.canvas) * 1.22, 0.45 * ss(0.55, 0.75, noise(p[s] * (1, 2.5, 1), 14, 12)) * (0.4 + 0.6 * up[s]))
+        # the spare wheel's cover: seams round its edge, a star of folds towards the lacing
+        s = np.flatnonzero(frame == 'SPARE')
+        r_ = np.hypot(y[s], z[s])
+        c[s] = mix(c[s], np.array(look.canvas) * 0.45, 0.7 * ss(0.0035, 0.0010, np.abs(r_ - 0.415)) + 0.5 * ss(0.0030, 0.0010, np.abs(r_ - 0.235)))
+        dots = (np.abs((np.arctan2(y[s], z[s]) * 60) % 1 - 0.5) < 0.28) & (np.abs(np.abs(r_ - 0.415) - 0.008) < 0.0016)
+        c[s[dots]] = np.array(look.canvas) * 1.25
+    k = kind == 'Rope'                                                 # three strands, laid round each other
+    if k.any():
+        lay = 0.5 + 0.5 * np.sin(p[k] @ (1.0, 0.9, 0.9) * 2 * np.pi / 0.0135)
+        c[k] = (c[k] * (0.62 + 0.50 * lay ** 0.7 + 0.14 * (mid[k] - 0.5))[:, None])
+        c[k] = mix(c[k], (74, 62, 44), 0.4 * ss(0.5, 0.75, big[k]))
+    k = kind == 'Blanket'
+    if k.any():
+        c[k] = (c * (0.84 + 0.14 * mid + 0.18 * fine)[:, None])[k]
+        c[k & (np.abs(np.abs(x - 0.80) - 0.085) < 0.009)] = (128, 122, 106)          # its stripes
+    k = kind == 'Lamp'                                                 # stop lamps are red; the convoy's lights yellowish
+    if k.any():
+        c[k & (x < -0.82)] = (150, 136, 74)
+        c[k] = (c * (0.72 + 0.5 * up + 0.18 * mid)[:, None])[k]
+    k = piece == 'mirrorglass'
+    c[k] = (np.array((118.0, 128, 136)) * (0.80 + 0.35 * ss(1.30, 1.40, y))[:, None])[k]
+    k = piece == 'glass'                                               # the telescope's
+    c[k] = (30, 38, 46)
+    k = (kind == 'Lens') & ~np.isin(piece, ('mirrorglass', 'glass'))
     if k.any():
         u, v = (np.abs(x[k]) - 0.573) / 0.103, (y[k] - 1.096) / 0.103
         q = np.array(look.lens, float) * (0.70 + 0.12 * np.sin(u * 46))[:, None]
@@ -203,10 +232,13 @@ def painted(p, n, ids, names, ao, d, noise, letters, look):
         side = k & (r < 0.415)
         c[side] = mix(c, (88, 82, 72), 0.35 * ss(0.32, 0.7, 0.5 * mid + 0.5 * big))[side]
         tread = k & (r >= 0.415)
-        w = (a / (2 * np.pi) * 26 + np.where(x < 0, 0.5, 0)) % 1
-        if (level[tread] == 0).any() or tread.any():
-            block = ((np.abs(w - 0.5) > 0.24) | (np.abs(x) < 0.030)) & (part != 'WHEEL__lugs')
-            q = np.where((~block)[:, None] & (part != 'WHEEL__lugs')[:, None], c * 0.55, c)
+        w = (a / (2 * np.pi) * 32 + np.where(x < 0, 0.5, 0)) % 1
+        if tread.any():
+            shoulder = (np.abs(w - 0.5) > 0.24) & (np.abs(x) > 0.034)
+            middle = (np.abs((w + np.abs(x) * 9) % 1 - 0.5) < 0.32) & (np.abs(x) < 0.027) & (np.abs(x) > 0.004)
+            lug = np.isin(part, ('WHEEL__lugs', 'WHEEL__bars'))
+            deep = ~lug & ((level == 0) | ~(shoulder | middle))        # (near by the bars are there: what lies between them is only darker)
+            q = np.where(deep[:, None], c * 0.58, c)
             c[tread] = mix(q, (96, 88, 76), 0.45 * ss(0.3, 0.65, 0.5 * mid + 0.5 * fine))[tread]
     k = (kind == 'Wheel') & (level > 1)
     if k.any():
@@ -216,7 +248,7 @@ def painted(p, n, ids, names, ao, d, noise, letters, look):
 
     # ---- dust: thrown up by the wheels, lying on what is flat
     dust = np.array(look.dust, float)
-    room = inner | np.isin(piece, ('driverseat', 'driverback', 'seatframe', 'dash', 'pedals', 'levers', 'radio', 'radioface', 'ammo', 'transmission')) | np.isin(frame, ('SWHEEL', 'lafeta', 'kozlik'))
+    room = inner | np.isin(piece, ('driverseat', 'driverback', 'seatframe', 'dash', 'dials', 'cables', 'pedals', 'levers', 'radio', 'radioface', 'headset', 'ammo', 'ammofit', 'tins', 'transmission', 'magazines')) | np.isin(frame, ('SWHEEL', 'lafeta', 'kozlik'))
     low = np.where(fixed, ss(0.95, 0.40, y), 0.62)
     keep = np.where(room, 0.25, 1.0) * np.where(np.isin(kind, ('White', 'Lens')), 0.5, 1.0) * np.where(np.isin(frame, ('BARREL02_00', 'kolibka', 'magazin')), 0.35, 1.0)
     amount = (0.06 + 0.50 * low * ss(0.10, 0.75, 0.5 * big + 0.5 * mid) + 0.20 * up * ss(0.30, 0.75, mid)) * keep * look.dusty

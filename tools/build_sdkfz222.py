@@ -1,15 +1,15 @@
 """Builds the light armoured car Sd.Kfz. 222: a vehicle the game does not have, on a rig of its own, with everything that belongs to it.
 
     SCULTA_EXE=.../sculta blender -b --factory-startup -P tools/build_sdkfz222.py -- --game MODELS --mg34 MODS/MG34_Lafette --out DIR [--car africa]
-                                                                                    [--stage near,far,wreck,model] [--draft]
+                                                                                    [--stage body,turret,mech,far,wreck,model] [--draft]
 
 --game    the unpacked game's models: only as a pattern of the file (la_puma, sla_puma, DMla_kubelEv); nothing of their meshes is used
 --mg34    our MG 34 on its Lafette: Models/w_mg34Crouch.4ds and Maps/w_mg34laf.bmp
---car     europe (la_kfz222, dark yellow with camouflage) or africa (la_kfz222af, sand)
---out     gets Models/<model>.4ds, c<model>.4ds (wreck), DM<model>.4ds (hit zones), s<model>.4ds (shadow), <model>_f01_00.5DS and _f02_00.5DS (shots) and
-          Maps/<model>.bmp (plates), ..m.bmp (inside, guns, wheels), ..l.bmp (levels 1 to 3), c<model>.bmp, la_kfz222g.bmp (the machine gun)
+--car     europe (la_kfz222, dark yellow with camouflage), africa (la_kfz222af, sand) or grey (la_kfz222gr)
+--out     gets Models/<model>.4ds, c<model>.4ds (wreck), DM<model>.4ds (hit zones), s<model>.6ds (shadow), <model>_f01_00.5DS and _f02_00.5DS (shots) and
+          Maps/<model>.bmp (plates), ..t.bmp (turret and guns), ..m.bmp (inside, wheels, stowage), ..l.bmp (levels 1 to 3), c<model>.bmp, la_kfz222g.bmp (the machine gun)
 
-The shape is in sdkfz222_source.py and sdkfz222_parts.py, the paint in sdkfz222_paint.py; the steps are those of build_jeep.py. docs/Vehicle_Pipeline.md explains them.
+The shape is in sdkfz222_source.py, sdkfz222_parts.py and sdkfz222_outside.py, the paint in sdkfz222_paint.py; the steps are those of build_jeep.py. docs/Vehicle_Pipeline.md explains them.
 """
 import argparse
 import math
@@ -25,8 +25,10 @@ from mathutils import Matrix, Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_jeep as j              # noqa: E402
 import build_mg34 as b              # noqa: E402
+import build_panzer3j as small      # noqa: E402  (ways to lay out bolts and round things; it sets much in build_jeep that is set anew below)
 import hd2_4ds as h                 # noqa: E402
 import hd2_5ds as h5                # noqa: E402
+import own_shadow                   # noqa: E402
 import paint                        # noqa: E402
 import sculta                       # noqa: E402
 import sdkfz222_paint as colours    # noqa: E402
@@ -34,8 +36,8 @@ import sdkfz222_parts as plan       # noqa: E402
 import sdkfz222_source as shape     # noqa: E402
 import vehicle_check                # noqa: E402
 
-CARS = {'europe': ('la_kfz222', colours.EUROPE, False), 'africa': ('la_kfz222af', colours.AFRICA, True)}
-METRES = (12.0, 26.0, 52.0, 0.0)                        # up to where each level is drawn
+CARS = {'europe': ('la_kfz222', colours.EUROPE), 'africa': ('la_kfz222af', colours.AFRICA), 'grey': ('la_kfz222gr', colours.GREY)}
+METRES = (14.0, 28.0, 55.0, 0.0)                        # up to where each level is drawn
 CANNON, MACHINE_GUN = 364, 48                           # the weapons' items: ours (tools/add_kwk38.py) and the game's tank MG 34
 M = 1e-3
 WX, WR, WZ = (v * M for v in shape.WHEELS)
@@ -43,15 +45,55 @@ GUN, MG = (tuple(v * M for v in p) for p in (plan.GUN, plan.MG))
 TURRET = (0.0, shape.DECK * M, shape.TURRET * M)
 WHEEL = (-0.080, 1.090, 0.705)                          # the steering wheel
 
-j.MOVING = ('WHEEL', 'SWHEEL', 'ARM')
+TURRET_MAP = 'turret'                                   # a texture of its own for the turret and its guns
+j.SIZES = {j.BODY: 2048, TURRET_MAP: 2048, j.MECH: 2048, j.FAR: 1024, j.BURNT: 2048}
+j.MOVING = ('WHEEL', 'SWHEEL', 'ARM', 'SPARE')
 j.MIDDLE = 0.0
-j.ROUND = ()
-j.LAYOUTS = {'WHEEL__tire': lambda o: j.round_about(o, 1), 'WHEEL__rim': lambda o: j.round_about(o, 1), 'SWHEEL__rim': lambda o: j.round_about(o, 0, 0.190)}
-j.TEXELS = {'telo__floor': 0.5, 'telo__springs': 0.35, 'telo__beams': 0.35, 'WHEEL__drum': 0.4, 'WHEEL__lugs': 0.6, 'telo__bulkhead': 0.45, 'telo__dash': 1.6, 'telo__plate': 1.5,
-            'wingRR__plate': 1.5, 'telo__transmission': 0.4, 'telo__ammo': 0.5, 'sito00__wire': 0.35, 'sito01__wire': 0.35, 'lafeta__pillar': 0.6, 'telo__ring': 0.6,
-            'WHEEL__tire': 0.9, 'BARREL02_00__receiver': 1.3, 'BARREL02_00__cover': 1.3, 'kolibka__shield': 1.2, 'kolibka__sight': 1.3, 'telo__seatframe': 0.5,
-            'ARM__arm': 0.4, 'telo__levers': 0.5, 'antena__rod': 0.4}
+j.SHARP, j.PACK = 50, 'CONCAVE'
+CORNERS = ('RR', 'RL', 'FR', 'FL')
+
+
+def each(frame, pieces):
+    """The parts frame__piece of a list of pieces."""
+    return ['%s__%s' % (frame, p) for p in pieces.split()]
+
+
+TURNS = ('vez', 'sito00', 'sito01', 'lafeta', 'kozlik', 'kolibka', 'magazin', 'BARREL01_00', 'BARREL02_00')      # what goes on that texture
+# bolts and nuts are laid out from their heads and are lit as if they were round
+j.ROUND = tuple(each('telo', 'bolts welds lugs dials shackles') + each('vez', 'bolts racebolts welds') + ['DOOR00__bolts', 'DOOR01__bolts', 'DOOR01__boxbolts', 'box__bolts', 'lafeta__bolts', 'BARREL02_00__bolts',
+                'kolibka__bolts', 'WHEEL__nuts', 'exhaustR__bolts', 'exhaustL__bolts', 'sito00__small', 'sito01__small'] + ['wing%s__bolts' % q for q in CORNERS])
+j.LAYOUTS = {x: small.face_on for x in j.ROUND}
+j.LAYOUTS['WHEEL__lugs'] = small.face_on
+j.LAYOUTS.update({x: small.face_on for x in each('telo', 'visorslits visorglass visorhinges visorarms drip hatchfittings coverfittings filler bulkfit pedals levers radioface ammo ammofit canrack canrackl rackfit rackfitl hooks '
+                  'rollstraps nosestraps clips platefit axe headset shafts cups drive') + each('vez', 'lip fittings slits magazines racks') + each('lafeta', 'small wheels grips') +
+                  each('kozlik', 'belt small cradle') + each('kolibka', 'small ring arc') + each('box', 'fittings latches lock') + each('DOOR00', 'fittings lock pocket') +
+                  each('DOOR01', 'fittings lock pocket boxlatches') + each('BARREL02_00', 'cover') + ['magazin__ribs', 'bumper__clamps', 'bumper__irons', 'wingRL__bottlefit', 'wingRL__jack', 'wingRL__jackstraps',
+                  'wingRR__toolfit', 'wingRR__toolstraps', 'wingRR__platefit', 'wingRL__lamp', 'wingRL__lampglass', 'sito00__frame', 'sito01__frame', 'sito00__handle', 'sito01__handle'] +
+                  [w % q for q in 'RL' for w in ('lamp%s__fit', 'lamp%s__slit', 'exhaust%s__bands', 'exhaust%s__cowl', 'wingF%s__post')] + ['wing%s__ribs' % q for q in CORNERS] +
+                  ['kanystr%d__%s' % (i, x) for i in range(3) for x in ('canseam', 'canribs', 'canhandles', 'cancap')]})
+j.LAYOUTS.update({x: small.dome(1, True) for x in ('WHEEL__tire', 'WHEEL__rim', 'WHEEL__ring', 'WHEEL__hub', 'WHEEL__drum', 'SPARE__cover', 'SPARE__wheel')})
+j.LAYOUTS.update({'lamp%s__%s' % (q, x): small.dome(0) for q in 'RL' for x in ('case', 'cover')})
+j.LAYOUTS['SWHEEL__rim'] = lambda o: j.round_about(o, 0, 0.190)
+j.LAYOUTS['box__case'] = small.planes
+j.TEXELS = {'vez__base': 0.4, 'telo__floor': 0.4, 'telo__springs': 0.25, 'telo__beams': 0.3, 'telo__cups': 0.3, 'telo__shafts': 0.3, 'telo__drive': 0.3, 'WHEEL__drum': 0.4, 'WHEEL__lugs': 0.6, 'telo__bulkhead': 0.4, 'telo__dash': 1.6,
+            'telo__plate': 1.5, 'wingRR__plate': 1.5, 'telo__transmission': 0.35, 'telo__ammo': 0.5, 'telo__ammofit': 0.4, 'telo__tins': 0.4, 'sito00__wire': 0.3, 'sito01__wire': 0.3, 'sito00__small': 0.5,
+            'sito01__small': 0.5, 'sito00__frame': 0.6, 'sito01__frame': 0.6, 'lafeta__pillar': 0.6, 'lafeta__small': 0.6, 'lafeta__bolts': 0.6, 'telo__ring': 0.6, 'WHEEL__tire': 1.1, 'WHEEL__rim': 1.1, 'WHEEL__hub': 1.2,
+            'BARREL02_00__receiver': 1.3, 'BARREL02_00__cover': 1.3, 'BARREL02_00__spring': 0.5, 'kolibka__shield': 1.2, 'kolibka__sight': 1.3, 'telo__seatframe': 0.4, 'ARM__arm': 0.4, 'telo__levers': 0.5,
+            'antena__rod': 0.4, 'telo__cables': 0.35, 'telo__welds': 0.5, 'vez__welds': 0.6, 'telo__bolts': 0.7, 'vez__racebolts': 0.5, 'telo__lugs': 0.6, 'box__bolts': 0.6, 'exhaustR__bolts': 0.6, 'exhaustL__bolts': 0.6,
+            'SPARE__wheel': 0.3, 'SPARE__cover': 1.0, 'telo__headset': 0.5, **{'wing%s__ribs' % q: 0.4 for q in CORNERS}, **{'wing%s__bolts' % q: 0.6 for q in CORNERS}}
 FLAT = ('plates', 'walls', 'floor', 'bulkhead', 'panel', 'case', 'lids', 'cover', 'ports')     # plates: every face is lit by itself
+PACKING = {'body': 0.45, 'turret': 0.45, 'mech': 0.45, 'far': 0.45, 'wreck': 0.45}
+packing = j.layout
+
+
+def layout(o, margin):
+    """With so many pieces the search for the margin takes minutes. Here in two passes: the margin is only right once the pieces have about their size."""
+    j.MARGIN = 'SCALED'
+    for _ in (0, 1):
+        packing(o, margin * PACKING[o.name])
+
+
+j.layout = layout
 
 SPARE = shape.LOW[0] * np.sign(shape.LOW[0][0])     # the spare wheel stands out from the right lower plate, along this
 _at = np.array((0.0, 1010.0, -237.0))
@@ -67,11 +109,14 @@ def spare_turn():
     return np.array((x, y, z))
 
 
+COVERED = [False]                                       # the grey car's spare wheel has a cover, until it burns
+
+
 def source_of(frame):
     if re.match(r'WH[LR]\d', frame):
         return 'WHEEL', j.half_turn(180 if frame[2] == 'R' else 0), None
     if frame == 'kolo':
-        return 'WHEEL', spare_turn(), SPARE_AT
+        return 'SPARE' if COVERED[0] else 'WHEEL', spare_turn(), SPARE_AT
     if frame.startswith('AXIS'):
         return 'ARM', np.eye(3), None
     if frame == 'SWHEEL':
@@ -132,6 +177,7 @@ def rig(model):
     mesh('kanystr0', B, (0.82, 1.44, -1.01), 'matid11')
     if model.endswith('af'):
         mesh('kanystr1', B, (-0.79, 1.42, -1.01), 'matid11')
+        mesh('kanystr2', B, (0.0, 1.0, 1.90), 'matid11')
     mesh('antena', B, (-0.43, 1.652, -1.04), 'matid11')
     add('SMOKE_MOTOR', B, (0, 1.50, -1.65), 'SMOKE_MOTOR', 0.23)
     # the driver: drawn, behind his open visor; in first person his eyes are close to it, where he sees the road
@@ -184,7 +230,7 @@ def rig(model):
         for q, x in (('R', 1), ('L', -1)):
             add('DWH%s%02d' % (q, i), None, (x * (WX - 0.09), WR, z), '[21]')
             mesh('WH%s%02d' % (q, i), 'DWH%s%02d' % (q, i), (x * WX, WR, z), 'matid87')
-            for tag, y, off in (('a', -0.09, '[-6 -9]'), ('b', 0.09, '[-6 9]')):
+            for tag, y, off in (('a', -0.09, '[6 -9]'), ('b', 0.09, '[6 9]')):
                 mesh('AXIS%s%02d%s' % (q, i, tag), None, (x * 0.33, 0.47 + y * 0.6, z), off, rot=(0.0, 0.70710678, 0.0, 0.70710678) if q == 'L' else (0.70710678, 0.0, 0.70710678, 0.0))
     for i, (low, high) in enumerate((((-0.98, 0.36, 0.86), (0.98, 1.14, 2.20)), ((-0.95, 0.42, -1.05), (0.95, 1.66, 0.86)), ((-0.98, 0.42, -2.45), (0.98, 1.42, -1.05)),
                                      ((-0.66, 1.66, -0.95), (0.66, 1.92, 0.46)))):
@@ -202,7 +248,7 @@ def parts_of(a, lv, folder, tag=''):
     glb = os.path.join(folder, '%s_%d.glb' % (tag or 'car', lv))
     if os.path.exists(glb):
         os.remove(glb)
-    code, said = sculta.run(shape.text(lv, a.desert), glb)
+    code, said = sculta.run(shape.text(lv, a.car), glb)
     if code or not os.path.exists(glb):
         raise SystemExit(said)
     before = set(bpy.data.objects)
@@ -230,7 +276,7 @@ def flat_normals(o, names):
     part = [v.value for v in me.attributes['part'].data]
     N = [Vector(c.vector) for c in me.corner_normals]
     for p in me.polygons:
-        if names[part[p.index]][0].split('__')[1] in FLAT:
+        if names[part[p.index]][0].split('__')[1] in FLAT and names[part[p.index]][1] in ('Paint', 'Inside'):
             for l in p.loop_indices:
                 N[l] = p.normal.copy()
     me.normals_split_custom_set(N)
@@ -392,37 +438,6 @@ def damage(a, model, vehicle):
     h.save(out, os.path.join(a.out, 'Models', 'DM%s.4ds' % model))
 
 
-def shadow(a, model):
-    """A few closed hulls standing where the vehicle does."""
-    pattern = h.load(os.path.join(a.game, 'sla_puma.4ds'))
-    like = next(f for f in pattern['frames'] if f.get('lods'))
-    m = like['lods'][0]['groups'][0]['material']
-    foot, top = [[p * M for p in q] for q in shape.turret()[1:]]
-    P = [(m_, polygons(q, m, c)) for m_, q, c in (
-        ('telo', list(hull_plates().values()), (0, 1.0, -0.2)),
-        ('vez', [[foot[i], foot[(i + 1) % 10], top[(i + 1) % 10], top[i]] for i in range(10)] + [top, foot], None),
-        ('lauf', boxed((-0.028, 1.842, 0.2), (0.028, 1.898, 1.40)), None),
-        ('box', boxed(0, 0, [(x, y, z) for z in (-0.517, 0.118) for y, x0, x1 in ((0.505, -1.07, -0.60), (1.33, -0.912, -0.80)) for x in (x0, x1)]), None),
-        ('bumper', boxed((-0.85, 0.72, 2.16), (0.85, 0.77, 2.24)), None),
-        ('kanystr', boxed((0.64, 1.20, -1.09), (0.99, 1.67, -0.93)), None))]
-    for s, q in ((1, 'R'), (-1, 'L')):
-        lo, hi = sorted((s * 0.42, s * 0.97))
-        P.append(('wingF' + q, polygons(boxed(0, 0, [(x, y + d, z) for z, y in ((1.12, 1.13), (1.72, 1.03)) for d in (0, 0.03) for x in (lo, hi)]), m)))
-        P.append(('wingR' + q, polygons(boxed((lo, 1.15, -1.72), (hi, 1.19, -1.02)), m)))
-        P.append(('lamp' + q, polygons(boxed((s * 0.573 - 0.09, 1.0, 1.67), (s * 0.573 + 0.09, 1.19, 1.78)), m)))
-    ring = lambda x, c, turn: [np.array(c) + np.array((x, WR * math.cos(t), WR * math.sin(t))) @ turn for t in np.arange(10) * 2 * math.pi / 10]      # noqa: E731
-    wheels = [(('R' if s > 0 else 'L') + str(i), (s * WX, WR, z), np.eye(3)) for s in (1, -1) for i, z in enumerate((WZ, -WZ))] + [('S', SPARE_AT, spare_turn())]
-    for q, at, turn in wheels:
-        A, B = ring(-0.10, at, turn), ring(0.10, at, turn)
-        P.append(('kolo' + q, polygons([A, B] + [[A[i], A[(i + 1) % 10], B[(i + 1) % 10], B[i]] for i in range(10)], m)))
-    frames = []
-    for name, mesh in P:
-        at = mesh[0][:, :3].mean(0)
-        frames.append(dict(like, name=name, parent=0, params='', pos=tuple(float(v) for v in at), rot=STILL, scale=(1.0, 1.0, 1.0), lods=[as_lod(mesh, (np.eye(3), at))]))
-    pattern['frames'] = frames
-    h.save(pattern, os.path.join(a.out, 'Models', 's%s.4ds' % model))
-
-
 def shots(a, model, frames):
     """The guns jump back. The cannon's barrel and breech slide in their cradle; the sight does not move."""
     at = {f['name']: f['pos'] for f in frames}
@@ -458,10 +473,12 @@ def buckled(o):
 
 def wreck(a, model, donor, world, material, work):
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    lost = ('cover', 'wire', 'pole', 'ball', 'spadehandle', 'axehandle', 'roll', 'bag', 'rod', 'bottle', 'gunnerback', 'loaderback', 'driverback')
+    lost = ('cover', 'wire', 'pole', 'ball', 'spadehandle', 'axehandle', 'roll', 'bag', 'rod', 'bottle', 'bottlefit', 'gunnerback', 'loaderback', 'driverback', 'fold0', 'blanket0', 'rope', 'nosestraps',
+            'mirrorglass', 'lampglass', 'handle', 'ring')
+    COVERED[0] = False
     left = []
     for o in [o for lv in (1, 2, 3) for o in parts_of(a, lv, work, 'w')]:
-        if o['part'].split('__')[1] in lost and o['part'] != 'telo__cover' or o['part'].startswith('antena'):
+        if o['part'].split('__')[1] in lost and o['part'] not in ('telo__cover', 'telo__ring', 'WHEEL__ring') or o['part'].startswith(('antena', 'SPARE')):
             bpy.data.objects.remove(o)
         else:
             left.append(o)
@@ -497,12 +514,14 @@ def main():
     p.add_argument('--mg34', required=True)
     p.add_argument('--out', required=True)
     p.add_argument('--car', default='europe', choices=sorted(CARS))
-    p.add_argument('--stage', default='near,far,wreck,model', help='the first three can run at the same time')
+    p.add_argument('--stage', default='body,turret,mech,far,wreck,model', help='all but the last can run at the same time')
     p.add_argument('--draft', action='store_true', help='textures of half the size')
     a = p.parse_args(sys.argv[sys.argv.index('--') + 1:])
     a.stage = a.stage.split(',')
-    model, look, a.desert = CARS[a.car]
+    model, look = CARS[a.car]
+    COVERED[0] = a.car == 'grey'
     a.jeep = j.Jeep(model, model[3:], None, (), (), (), look, (None,) * 4)
+    a.jeep.maps[TURRET_MAP], a.jeep.bright[TURRET_MAP] = model + 't.bmp', None
     if a.draft:
         j.SIZES.update({k: v // 2 for k, v in j.SIZES.items()})
     work = os.path.join(a.out, 'work_' + a.car)
@@ -510,21 +529,22 @@ def main():
         os.makedirs(d, exist_ok=True)
     pattern = h.load(os.path.join(a.game, 'la_puma.4ds'))
     plain = next(m for m in pattern['materials'] if not m['flags'] & 0xC0000000)          # solid paint: its first one is drawn as see-through
-    donor = dict(pattern, frames=rig(model), materials=[plain] + [b.textured(plain, x) for x in [a.jeep.maps[k] for k in (j.BODY, j.MECH, j.FAR, j.BURNT)] + ['la_kfz222g.bmp']])
+    donor = dict(pattern, frames=rig(model), materials=[plain] + [b.textured(plain, x) for x in [a.jeep.maps[k] for k in (j.BODY, TURRET_MAP, j.MECH, j.FAR, j.BURNT)] + ['la_kfz222g.bmp']])
     world = vehicle_check.VehicleChecker.matrices(donor['frames'])
 
-    if 'near' in a.stage:
-        bpy.ops.wm.read_factory_settings(use_empty=True)
-        parts = j.seen_only(parts_of(a, 0, work))
-        plates = lambda o: o['paint'] == 'Paint' and not o['part'].startswith(('WHEEL', 'sito'))       # noqa: E731
-        sets = []
-        for name, some, tex in (('body', [o for o in parts if plates(o)], j.BODY), ('mech', [o for o in parts if not plates(o)], j.MECH)):
-            o, names = j.together(some, name)
+    def one_of(o):
+        frame = o['part'].split('__')[0]
+        return TURRET_MAP if frame in TURNS else j.BODY if o['paint'] == 'Paint' and frame not in j.MOVING else j.MECH
+    for tex, name in ((j.BODY, 'body'), (TURRET_MAP, 'turret'), (j.MECH, 'mech')):
+        if name in a.stage:
+            bpy.ops.wm.read_factory_settings(use_empty=True)
+            parts = parts_of(a, 0, work, name)
+            mine = {o['part'].split('__')[0] for o in parts if one_of(o) == tex}
+            parts = j.seen_only([o for o in parts if o['part'].split('__')[0] in mine])         # (the others stay in the scene: they take light away)
+            o, names = j.together([o for o in parts if one_of(o) == tex], name)
             flat_normals(o, names)
             j.layout(o, 0.0016)
-            sets.append((o, names, tex))
-        np.save(os.path.join(work, 'near.npy'), [j.arrays(o, names) for o, names, _ in sets], allow_pickle=True)
-        for o, names, tex in sets:
+            np.save(os.path.join(work, name + '.npy'), [j.arrays(o, names)], allow_pickle=True)
             j.texture(o, names, tex, a, colours.painted)
     if 'far' in a.stage:
         bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -534,18 +554,18 @@ def main():
         np.save(os.path.join(work, 'far.npy'), [j.arrays(far, names)], allow_pickle=True)
         j.texture(far, names, j.FAR, a, colours.painted)
     if 'wreck' in a.stage:
-        wreck(a, model, donor, world, 5, work)
+        wreck(a, model, donor, world, 6, work)
     if 'model' in a.stage:
-        near, far = (np.load(os.path.join(work, x + '.npy'), allow_pickle=True) for x in ('near', 'far'))
-        out = j.assembled(donor, [(near[0], 2), (near[1], 3), (far[0], 4)], world, METRES, (), 1.0)
+        sets = [(np.load(os.path.join(work, x + '.npy'), allow_pickle=True)[0], m) for x, m in (('body', 2), ('turret', 3), ('mech', 4), ('far', 5))]
+        out = j.assembled(donor, sets, world, METRES, (), 1.0)
         for f in out['frames']:
             if f['name'] == 'BARREL01_00':
-                f['lods'] = machine_gun(a, 6) + f['lods']
+                f['lods'] = machine_gun(a, 7) + f['lods']
         out = h.without_unused_materials(out)
         j.report(out)
         h.save(out, os.path.join(a.out, 'Models', model + '.4ds'))
         damage(a, model, donor['frames'])
-        shadow(a, model)
+        own_shadow.write(out, os.path.join(a.out, 'Models', 's%s.6ds' % model))
         shots(a, model, donor['frames'])
         bpy.ops.wm.read_factory_settings(use_empty=True)
         smaller(os.path.join(a.mg34, 'Maps', 'w_mg34laf.bmp'), os.path.join(a.out, 'Maps', 'la_kfz222g.bmp'))

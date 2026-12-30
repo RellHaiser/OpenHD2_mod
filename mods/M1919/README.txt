@@ -4,6 +4,7 @@ In place of the game's own (same names, item 34, same limits of aim; every missi
 Models/w_1919Crouch.4ds            on the M2 tripod, the gunner crouches: 24,491 vertices near, then three coarser levels (6, 15, 32 m)
 Models/la_Jeepsas.4ds              the SAS Jeep, body and gun: about 60,000 vertices near, 33,000 of them the Jeep's, then three coarser levels
 Models/cla_jeepsas.4ds             its wreck, with the burnt gun
+Models/sla_Jeepsas.6ds             its shadow, made from its simplest level (tools/own_shadow.py)
 Models/*_f0N_00.5DS                their shots: small recoil, the bolt's handle and the belt move, a little shake
 
 For missions to place, as in the older mod HD2_M1919_FrontSights (same names, poses and limits)
@@ -21,7 +22,7 @@ Where to see them   tripod: Tutorial, Sicily 2, Normandy 3 (multiplayer)
 Test_Range                         a Tutorial with both the lying gun (on the ground ahead of the start) and the standing one (in the
                                    firing range), its doors open and its scripts off; for testing only: Missions/TUTORIAL and Scripts/TUTORIAL
 
-The game's own and unchanged: frames, driving, seats, hit zones (DMla_Jeepsas) and shadow (sla_jeepsas).
+The game's own and unchanged: frames, driving, seats, hit zones (DMla_Jeepsas).
 overview_SAS_Jeep.jpg shows its new body; overview.png still has the old one.
 Tried in the game.
 

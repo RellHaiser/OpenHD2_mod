@@ -5,6 +5,7 @@ Writes docs/catalog/<key>_{side,quarter,hands}.jpg and the small copies *_sm.jpg
 ROOT is the repository. Needs numpy and Pillow.
 """
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -157,6 +158,23 @@ def let_down(frames, wm, hangs):
         wm[i][2, :3] *= np.linalg.norm(to - wm[i][3, :3]) / np.linalg.norm(wm[i][2, :3])
 
 
+def half_axles(frames, wm):
+    """Points the half axles (AXISL00a, AXISR01 ..) at their wheels and makes them as long as the way there, as the game does. Their meshes are 1 m long."""
+    index = {f["name"]: i for i, f in enumerate(frames)}
+    for name, i in index.items():
+        m = re.match(r"AXIS([LR])(\d\d)", name)
+        wheel = m and index.get("WH%s%s" % m.groups())
+        if wheel is None:
+            continue
+        off = np.array(([float(q) for q in (frames[i]["params"] or "").strip("[]").split()] + [0.0, 0.0, 0.0])[:3]) / 100
+        way = wm[wheel][3, :3] + off * (1 if m[1] == "L" else -1, 1, 1) - wm[i][3, :3]
+        z = way / np.linalg.norm(way)
+        x = wm[i][0, :3] - (wm[i][0, :3] @ z) * z
+        x /= np.linalg.norm(x)
+        wm[i] = wm[i].copy()
+        wm[i][:3, :3] = x, np.cross(z, x), way
+
+
 def world_meshes(path, pose=None, hide=()):
     model = h4.load(str(path))
     stem = Path(path).stem.lower()
@@ -172,6 +190,7 @@ def world_meshes(path, pose=None, hide=()):
         settle(frames, wm)
     if pose is None and stem in HANGS:
         let_down(frames, wm, HANGS[stem])
+    half_axles(frames, wm)
     parts = []
     texnames = [mat.get("diffuse_map") or "" for mat in model["materials"]]
     for i, frame in enumerate(frames):
