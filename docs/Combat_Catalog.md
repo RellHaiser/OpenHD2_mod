@@ -245,6 +245,7 @@ use the idle clip of that item: the mod's own when it ships one, otherwise a loc
 | la_Isu152 | Yes | ISU-152 | Allies | Soviet Union | Driving values sit in each mission, not in the model. | — | — |
 | la_PTBoat | Yes | PT boat | Allies | United States | Driving values sit in each mission, not in the model. | — | — |
 | la_PT_boat | Yes | PT boat | Allies | United States | Driving values sit in each mission, not in the model. | — | — |
+| la_minipon | Yes | Chariot Mk I, mini-submarine | Allies | United Kingdom | 2 seats; Driving values sit in each mission, not in the model. | [![side](catalog/la_minipon_side_sm.jpg)](catalog/la_minipon_side.jpg) | [![quarter](catalog/la_minipon_quarter_sm.jpg)](catalog/la_minipon_quarter.jpg) |
 | la_Ju52 | Yes | Junkers Ju 52 | Axis | Germany | Driving values sit in each mission, not in the model. | — | — |
 | la_Ju52Af | Yes | Junkers Ju 52, Africa | Axis | Germany | Driving values sit in each mission, not in the model. | — | — |
 | la_Ju88 | Yes | Junkers Ju 88 | Axis | Germany | Driving values sit in each mission, not in the model. | — | — |

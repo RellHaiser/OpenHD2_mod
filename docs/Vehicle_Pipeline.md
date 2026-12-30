@@ -385,6 +385,19 @@ The Tigers were built twice, the second time with 110,000 to 120,000 vertices ne
   What hangs on a tilted frame (the headlamps on `PROJECTOR00`) must be moved in that frame's axes.
 - **The wreck is put together from two levels:** the big sheets of the second and the rest of the third, without the small things. It stays under 8,000 so, and does not look like a far level.
 
+### A boat without wheels: the Chariot Mk I
+
+`tools/build_chariot.py` makes `mods/Chariot_Mk_I`: the game's mini-submarine, `la_minipon`. It has 26,700 vertices of the 40,000 for a car, on the Bedford's steps.
+
+- **What the game wants of it is short** (OpenHD2's `src/game/submarine.cpp`): `BODY`, the two seats with their cameras, the propeller `sroub`, turned about its own z, and the dummies below `BODYCOLB00`. The boat hits things with a
+  ball round each of those dummies and leaves out the first. It has no wreck, no hit zones, no lights and no rudder that moves.
+- **Find out what is wrong with the size before making it bigger.** The game's boat is 5.8 metres long, the real one 6.8. Measured in a photograph from the side, the hull without its warhead was right to the centimetre. So seats and tail stayed,
+  and only the warhead grew.
+- **Look in the missions whether the longer one has room.** A script read the triangles of the scene and of all models placed there and looked from the stern to 4 metres ahead of the bow, in the boat's own axes. Two boats lie one behind the other in Normandy.
+- **The real shape can cure the game's faults.** The second man's hands were 10 cm inside the game's ballast tank. The real tank's rear leans forward, and a bar on it is where they close.
+- **A piece of the layout without area spoils the whole sheet.** Bars seen on edge became pieces of no width, and evening out the sizes blew them up until the rest had 1% of the texture. `halves` lays everything a little askew.
+- **What lies behind a hole must be dark.** The hull is 1 cm behind the plates with the drain holes. Painted like the rest it filled them; `painted` blackens all that lies behind the plates' outlines.
+
 ### Six of a kind: the Kübelwagen
 
 `tools/build_kuebel.py` makes `mods/Kuebelwagen`: the game's six cars, grey, desert and winter with the top up, grey, desert and Russian with it folded. It goes by the Opel's steps.
@@ -703,7 +716,7 @@ Try it in the original game **and** in OpenHD2.
 
 ## What is not known yet
 
-- What the normal and specular maps of many different vehicles in one mission cost. The Bedford is the only one of ours that has them (two files of 5.6 MB for each of three pictures, 34 MB).
+- What the normal and specular maps of many different vehicles in one mission cost. Only the Bedford (34 MB: two files of 5.6 MB for each of three pictures) and the Chariot (25 MB) have them so far.
 - How many vertices and textures a mission with many new vehicles bears in the original game. Tried so far: a Jeep of 32,000 and one of 60,000, both on the same map.
 - What `AI00` and `AI01` are for, and `HEAD` and `BALLAST`, which the code knows and no vehicle has.
 - The meaning of the other driving values.

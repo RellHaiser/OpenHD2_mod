@@ -24,6 +24,7 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`Panzer_IV_G`](Panzer_IV_G) | Panzer IV Ausf. G, in grey, for the desert and under whitewash with the 7.5 cm gun L/43, and a late one with the longer L/48 and plates round hull and turret, and their wrecks: four new vehicles, for missions to place | 367, 368 |
 | [`Opel_Blitz`](Opel_Blitz) | New model for the game's seven Opel Blitz lorries: grey, desert and winter, with canvas, open, and with our Flak 38 on the bed, and their wrecks | |
 | [`Bedford_OYD`](Bedford_OYD) | New model for the game's Bedford lorry, an OYD with canvas over the bed, and its wreck; the first vehicle with normal and specular maps for OpenHD2 | |
+| [`Chariot_Mk_I`](Chariot_Mk_I) | New model for the game's mini-submarine, a British Chariot Mk I in its real length, with normal and specular maps, and a shadow, which it did not have | |
 | [`SdKfz_251`](SdKfz_251) | New model for the game's two Sd.Kfz. 251 half-tracks, grey for Europe and in desert camouflage for Africa, with a crew compartment, new tracks and their wrecks | |
 | [`Sherman`](Sherman) | New model for the game's three Shermans, an M4A1 in olive drab, in earth brown for Africa and under whitewash, and their wrecks | |
 | [`Panther_A`](Panther_A) | New model for the game's Panther, an Ausf. A in three colours with Zimmerit, in the real tank's size, and its wreck | |
@@ -56,7 +57,7 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`First_Person_Arms`](First_Person_Arms) | New arms and hands in first person, for every soldier | |
 
 They are made with the scripts in `tools` from the models in [`source_models`](../source_models), as `docs/Weapon_Pipeline.md` describes. Our own meshes and textures are on
-the rigs of the game's weapons. The Jeeps', the Citroën's, the Opels', the Bedford's, the Kübelwagen's, the BMW's and the Sd.Kfz. 251's bodies and the Tigers, Panzer IIIs, Panzer IVs, Shermans and the Panther are ours too, on the rigs of the game's vehicles, and so are the two attacking fighters. The Sd.Kfz. 222 has a rig of its own.
+the rigs of the game's weapons. The Jeeps', the Citroën's, the Opels', the Bedford's, the Kübelwagen's, the BMW's and the Sd.Kfz. 251's bodies and the Tigers, Panzer IIIs, Panzer IVs, Shermans and the Panther are ours too, on the rigs of the game's vehicles, and so are the mini-submarine and the two attacking fighters. The Sd.Kfz. 222 has a rig of its own.
 
 ## Installing
 
