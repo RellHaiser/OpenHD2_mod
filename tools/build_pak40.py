@@ -4,11 +4,12 @@
     la_Pak40_f00_00.5DS   a shot: the barrel runs back in its cradle and out again, the breech opens and throws the case out
     Cla_Pak40             the wreck
 
-    blender -b --factory-startup -P tools/build_pak40.py -- --glb DIR --game DIR --out DIR [--size N] [--stage paint,gun]
+    blender -b --factory-startup -P tools/build_pak40.py -- --glb DIR --game DIR --out DIR [--size N] [--stage paint,gun] [--maps]
 
 --glb   holds PaK40_0.glb, PaK40_1.glb, PaK40_2.glb, PaK40_3.glb: levels of detail from tools/pak40_source.py and Sculta
 --game  the stock la_Pak40.4ds, la_Pak40_f00_00.5DS and .4ds, Cla_Pak40.4ds (SabreSquadron.dta)
 --out   gets Models/, Maps/la_pak40n*.bmp, and the painted levels as paint_*.blend, which the stage "gun" reads
+--maps  also writes the pictures' normal and specular maps for OpenHD2 (the far levels': the specular map only; the wreck's: none)
 
 The sources stand on the ground, x ahead from the axle, y to the left, millimetres, the gun level. The game's frames:
 
@@ -244,7 +245,12 @@ def paint_level(a, number):
         print('  laid out %.0f s' % (time.time() - start), flush=True)
         name = 'la_pak40n%s.bmp' % ('%d' % (k + 1) if number == 0 else 'abcd'[number - 1])
         o['texture'] = name
+        own = [s.material for s in o.material_slots]
         b.save_bmp(paint.bake([o], size), os.path.join(a.out, 'Maps', name))
+        if a.maps:
+            for s, n in zip(o.material_slots, own):
+                s.material = n
+            surface(o, size, os.path.join(a.out, 'Maps', name[:-4]), relief=number == 0)
         print('  painted %.0f s' % (time.time() - start), flush=True)
         done.append(o)
     for o in list(bpy.data.objects):
