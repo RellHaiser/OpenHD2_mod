@@ -44,6 +44,7 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`Knives`](Knives) | New models for the game's Fairbairn-Sykes and German close-combat knife | the game's |
 | [`Grenades`](Grenades) | New models for the game's No.69, Stielhandgranate 24, Mills No.36 and Type 97 | the game's |
 | [`New_Grenades`](New_Grenades) | SRCM Mod. 35, Mk 2, F1, Eihandgranate 39 | 410, 430, 431, 432 |
+| [`Gammon_Bomb`](Gammon_Bomb) | No. 82 Gammon bomb, the British anti-tank grenade, with animations of its own | 444 |
 | [`Explosives`](Explosives) | New models for the game's mines and charges: S-mine, Tellermine 42, limpet, Clam, dynamite, bag | the game's |
 | [`Launchers`](Launchers) | New models for the game's bazooka, Panzerschreck and Panzerfaust | the game's |
 | [`Weapon_Names`](Weapon_Names) | No guns: the real names of the game's weapons and their ammunition, and of our new guns, in every language | |
