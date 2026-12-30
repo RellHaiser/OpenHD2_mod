@@ -58,7 +58,7 @@ what they do, so that it can be done by hand.
 | Materials in one mesh level | 255 | `.4ds` |
 | Model name of a carried item | 19 characters, without `.4ds` | `items.sav` |
 | Texture size | 2048×2048 in first person, 1024×1024 carried, 4096×2048 for a large mounted gun | Our own rule: [Textures](#textures) |
-| Texture maps | Colour, optional opacity, optional environment. **No normal, roughness or metal maps** | `.4ds` materials |
+| Texture maps | Colour, optional opacity, optional environment. **No normal, roughness or metal maps** in the model. OpenHD2 finds a normal and a specular map by the picture's name: [Normal and specular maps](#normal-and-specular-maps) | `.4ds` materials |
 | Animation | 25 frames a second; rotation, position and scale of whole frames | `.5ds` |
 | Seats of a vehicle | 6 | The game's menu for getting in |
 
@@ -223,7 +223,7 @@ A1 needs no table. The others: [The tables](#the-tables). Lay the files out as t
 
 ```
 MyMod\Models\w_x.4ds, w_xFPV.4ds
-MyMod\Maps\w_xFPV.bmp, wi_x.bmp, ii_x.bmp
+MyMod\Maps\w_xFPV.bmp, wi_x.bmp, ii_x.bmp        (and w_xFPV_normal.dds, w_xFPV_specular.dds, if there are any)
 MyMod\Tables\items.sav, FpvAnims.sav
 MyMod\Text\<language>\...
 
@@ -649,9 +649,9 @@ The game's 45 first-person weapon textures in `Maps.dta` and Sabre Squadron, mea
 | Brightest twentieth | from 0.42 | 0.38 to 0.53 |
 | Colourfulness (largest minus smallest channel) | 0.04 | |
 
-So the game's are **dark, nearly grey, and have their light painted in**: black in the gaps, bright worn edges. The game has one colour texture and light at
+So the game's are **dark, nearly grey, and have their light painted in**: black in the gaps, bright worn edges. The original game has one colour texture and light at
 the vertices, nothing for roughness, metal or relief. A base colour looks flat and pale here, because a modern renderer adds all that. So it has to be
-in the picture.
+in the picture. OpenHD2 can take [relief and shine from maps](#normal-and-specular-maps) of their own, but only as an option that is off by default: the picture has to look right without them.
 
 ### Size and tone
 
@@ -704,6 +704,30 @@ black behind holes that the simple shape has only painted on (the MG 34's coolin
 
 Put it beside a texture of the game before going on. Pictures for the inventory (`wi_x.bmp`, `ii_x.bmp`) are 64×32, 8-bit: draw them over the
 donor's.
+
+### Normal and specular maps
+
+OpenHD2 lights a texture for each pixel with two more files beside it, when the player has switched on "Normal and specular maps" (`[Render] SurfaceMaps`, with the OpenGL or SDL_GPU renderer).
+The original game never looks at them. **None of our packages has any yet:** the rules below come from the engine and from trial maps, not from a finished gun.
+
+| The picture | Its normal map | Its specular map |
+|---|---|---|
+| `Maps\w_xFPV.bmp` | `Maps\w_xFPV_normal.dds` | `Maps\w_xFPV_specular.dds` |
+
+The model stays as it is, and either map can be there alone. The formats and the details are in [ls3df_ini.md](https://github.com/RellHaiser/OpenHD2_game/blob/main/ls3df/docs/ls3df_ini.md#surfacemaps). For a weapon:
+
+- **The picture must look right without them.** Most players do not have the option on. Maps add to the picture, they are not a reason for a flat base colour.
+- **The painted light counts twice.** With maps the lamps make real highlights and shade over the painted ones. Leave form, dark gaps and worn edges in the picture, and give the maps what is small or moves with
+  the light: serrations, checkering, stamps, screws, the shine of bare steel. How much weaker points 4 and 5 [above](#what-to-paint-in) should be painted then is not known yet.
+- **The normal map is relative to the surface** (tangent space), x in red, y in green and *down* in the picture. Blender's bakes and the `_Normal.png` of a `.glb` have green up: turn it over, or set the bake's green
+  to -Y. The normals that `bake.py` and the `build_*.py` scripts keep for the paint are those of the whole gun and cannot be used as they are.
+- **The specular map is not a roughness map.** Its colour is the strength of the highlight, black for none, its alpha the gloss, 0 dull to 255 sharp. Begin dark: about 150 for bare metal, 40 for cloth, blued steel and wood between
+  them or below. From a roughness *r*, an alpha of `-102 * log2(r)`, at most 255, is a place to start (0.7: 52, 0.5: 102, 0.25: 204).
+- **Format:** BC5 (`ATI2`, not a `DX10` file) for the normal map, BC3 (DXT5) for the specular map with its gloss. With their smaller copies each takes about 5.3 MB at 2048×2048; 32 bits, which also work, take 21 MB.
+- **Save all the smaller copies in the file.** `tools/mips.py` switches them on for the picture only.
+- **Spend them on the first-person model.** At a carried gun's distance little of them is left.
+- **No script here makes, writes or checks them yet.** `weapon_check.py` does not mention one that is missing or misnamed; the game's `log.txt` says when it cannot use one, and why. They have no
+  [cache](#6-tables-texts-pack-test) to delete.
 
 ## The tables
 
@@ -769,6 +793,7 @@ The item's name is a text number, in every language. Take one that is free in th
 | First person: draw, aim, fire, last round, reload, jam, put away | Part names, origins, sights, fingers on the grip, barrel and magazine not black |
 | Third person: fire and reload | `flash`, `blsdum`, `cardum`, magazine |
 | Walk away 5, 12, 25, 40 m | The levels change without a jump |
+| With normal and specular maps: the option on and off, under a lamp, in the sun and in the shade, turning around | Bumps and not dents (or green is upside down), no glare, a picture that is right without them |
 | Mounted: get in, both ends of every angle, fire, reload, get out; destroy it | Rig, limits, cameras, companion files |
 | Save and load; a multiplayer game with a second player | Item number, both tables |
 | `OpenHD2.RPT` | Files that were not found |
@@ -777,6 +802,7 @@ Begin with the meshes on a donor (A1), before any table is changed: if that look
 
 ## What is not known yet
 
+- Normal and specular maps on a weapon of ours: how much of the light to take out of the picture, and what the maps of a whole package cost. The engine has been tried with generated maps, also on the rifle in the hands.
 - Tried so far: 23,000 to 28,000 vertices with textures of 2048×2048 (the MG 34s and MG 42s) in the original game; the M1919A4 too, on its tripod and on the Jeep, and about 11,000 with 2048×2048 (Readher's
   pistols) in OpenHD2. The PaK 40 with 52,000 vertices and the leFH 18/40 with 58,000, each with four textures of 2048×2048 on its nearest level.
 - Hullyeah's lower levels were made for three models, but none has been textured and seen in the game.

@@ -68,6 +68,12 @@ For a vehicle `la_x`:
 - **Textures:** the game's have 22 to 35 for each vehicle, mostly 64×64 to 256×256. Fewer and larger is better for us: one of 2048×2048 for the body, one for wheels and chassis, one of
   1024×1024 for the inside, a small one for the far levels, and one with holes or glass. Mean brightness of the game's: 0.23, most between 0.13 and 0.44. As for the weapons, light and dirt are
   painted in. Glass and lamps' glow have an opacity map (`alpha_map`); no vehicle uses the material's own opacity.
+- **Normal and specular maps** work in OpenHD2 as for the weapons, and [the same rules](Weapon_Pipeline.md#normal-and-specular-maps) hold: an option that is off by default, two `.dds` files beside the picture, a picture that looks right without
+  them. No vehicle of ours has any yet. What is different here:
+  - **They go by the picture's name, so each paint needs its own.** The four of `mods/Flak36` have nine or so pictures each: the same normal map would be there four times, on the disk and, for paints that meet in a mission, on the graphics card.
+    A picture that all paints share, such as the wheels', needs one.
+  - **Begin with the body's nearest texture,** where rivets, welds, hinges and louvres are seen up close, then the inside of an open car. Leave out the far levels and the wreck.
+  - **Paint is dull, bare metal is not.** Keep the body's highlight weak, dust and whitewash weaker still, and leave the shine to worn edges, tools and tracks.
 - A new name should have **as many letters as the donor's** at first. Then a mission's files can be changed with nothing else moving, by any tool.
 
 ## The steps
@@ -655,6 +661,7 @@ Try it in the original game **and** in OpenHD2.
 
 ## What is not known yet
 
+- Normal and specular maps on a vehicle of ours. The engine has been tried with generated ones, on a jeep, trucks, a tank and the Flak 38.
 - How many vertices and textures a mission with many new vehicles bears in the original game. Tried so far: a Jeep of 32,000 and one of 60,000, both on the same map.
 - What `AI00` and `AI01` are for, and `HEAD` and `BALLAST`, which the code knows and no vehicle has.
 - The meaning of the other driving values.
