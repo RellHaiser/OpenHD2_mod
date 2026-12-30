@@ -189,7 +189,8 @@ VEHICLES = [
     ("la_Ju52Af", "Junkers Ju 52, Africa", True, "Axis", "Germany", None),
     ("la_Ju88", "Junkers Ju 88", True, "Axis", "Germany", None),
     ("la_ju87", "Junkers Ju 87", True, "Axis", "Germany", None),
-    ("la_Bf109Let", "Messerschmitt Bf 109", True, "Axis", "Germany", None),
+    ("la_Bf109Let", "Messerschmitt Bf 109", True, "Axis", "Germany", "la_Bf109Let"),
+    ("la_ma200_let", "Macchi C.200", True, "Axis", "Italy", "la_ma200_let"),
     ("la_Bf 110", "Messerschmitt Bf 110", True, "Axis", "Germany", None),
     ("la_spitfire", "Supermarine Spitfire", True, "Allies", "United Kingdom", None),
     ("la_spitfireE", "Supermarine Spitfire", True, "Allies", "United Kingdom", None),
@@ -410,6 +411,8 @@ def vehicle_note(model):
     sys.path.insert(0, str(HERE))
     import hd2_4ds as h4
     frames = h4.load(str(path))["frames"]
+    if any(f["name"] == "bluur" for f in frames):
+        return "Attacks from the air; nobody can board it."
     seats = [f["name"] for f in frames if f["name"].upper().startswith("SEAT")]
     guns = [f["name"] for f in frames if f["name"].upper().startswith("HORT")]
     bits = []
