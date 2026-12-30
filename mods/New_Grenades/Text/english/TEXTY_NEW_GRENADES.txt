@@ -1,4 +1,7 @@
 31410	"Grenade SRCM 35"		;
 31430	"Grenade Mk 2"		;
-31431	"Grenade F1"		;
+31431	"Soviet F1 grenade"		;
 31432	"Eihandgranate 39"		;
+31452	"French F1 grenade"		;
+31453	"Grenade RGD-33"		;
+31454	"RGD-33 with jacket"		;

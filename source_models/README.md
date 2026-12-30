@@ -26,14 +26,14 @@ The models the weapons in [`mods`](../mods) are made from, at full detail.
 | `M1911A1`, `TT33`, `P08`, `P08_silenced`, `EnfieldNo2`, `NambuType14`, `WebleyNo1Mk3` | Pistols | `Pistols` |
 | `BerettaM1934`, `P38`, `HiPower`, `Modele1935A` | Pistols | `New_Pistols` |
 | `MP40`, `ThompsonM1A1`, `StenMk2`, `StenMk2S`, `PPSh41`, `PPS43` | Submachine guns | `Submachine_Guns` |
-| `ThompsonM1928A1`, `StenMk5`, `StenMk6S`, `Type100`, `BerettaM1938A`, `MAS38` | Submachine guns | `New_Submachine_Guns` |
+| `ThompsonM1928A1`, `StenMk5`, `StenMk6S`, `Type100`, `BerettaM1938A`, `MAS38`, `M3` | Submachine guns | `New_Submachine_Guns` |
 | `Karabiner98k`, `Karabiner98k_ZF`, `LeeEnfieldNo4`, `LeeEnfieldNo4T`, `DeLisle`, `M1903A1`, `M1903A1_Unertl`, `Mosin9130`, `ArisakaType38`, `ArisakaType97`, `M1Garand`, `M1Carbine`, `MP44`, `M30Drilling`, `Gewehr43`, `MAS36` | Rifles, and the shotgun | `Rifles` |
-| `LeeEnfieldNo5`, `SMLE`, `M1903A3`, `M1903A4`, `MosinPU`, `M1A1Carbine`, `M2Carbine`, `CarcanoM9138`, `CarcanoM91`, `CarcanoM91_Amigues` | Rifles | `New_Rifles` |
+| `LeeEnfieldNo5`, `SMLE`, `M1903A3`, `M1903A4`, `MosinPU`, `M1A1Carbine`, `M2Carbine`, `CarcanoM9138`, `CarcanoM91`, `CarcanoM91_Amigues`, `SVT40` | Rifles | `New_Rifles` |
 | `ZB26`, `BrenMk1`, `DP28`, `BAR_M1918` | Light machine guns | `Light_Machine_Guns` |
 | `Type99`, `BrenMk3`, `FM2429` | Light machine guns | `New_Light_Machine_Guns` |
 | `FairbairnSykes`, `Nahkampfmesser42` | Knives | `Knives` |
 | `Stielhandgranate24`, `MillsNo36`, `GrenadeNo69`, `GrenadeType97` | Grenades | `Grenades` |
-| `SRCM35`, `GrenadeMk2`, `GrenadeF1`, `Eihandgranate39` | Grenades | `New_Grenades` |
+| `SRCM35`, `GrenadeMk2`, `GrenadeF1` (Soviet), `GrenadeF1French`, `Eihandgranate39`, `RGD33`, `RGD33_Jacket` | Grenades | `New_Grenades` |
 | `GammonNo82` | No. 82 Gammon bomb with its fuze, the cap on | `Gammon_Bomb` |
 | `Hafthohlladung3` | Hafthohlladung 3 kg with its magnets and igniter | `Hafthohlladung` |
 | `SMine35`, `Tellermine42`, `Limpet`, `Clam`, `Dynamite`, `ExplosivesBag` | Mines and charges | `Explosives` |

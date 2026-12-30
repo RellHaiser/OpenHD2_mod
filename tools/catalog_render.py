@@ -48,7 +48,7 @@ SPARE = {"ramecek", "ammoframe", "nabojnice", "kulka", "bullet", "bullet01", "bu
 # "ammo" is the rocket of a launcher and the cylinder load of the Enfield; on these it is a spare clip.
 SPARE_AMMO = {4, 12, 13, 16, 263, 433, 435, 447}
 # Meshes that do not lie muzzle +Z, sights +Y. Proper rotations only, a mirror would move the bolt.
-MUZZLE_BACK = {12, 16, 18, 21, 22, 23, 25, 261, 262, 263, 406, 423, 425, 442}
+MUZZLE_BACK = {12, 16, 18, 21, 22, 23, 25, 261, 262, 263, 406, 423, 425, 442, 450}
 MUZZLE_SIDE = {6, 7, 14, 15, 17, 405, 426, 458, 460, 461}
 TURN_BACK = np.array([[-1.0, 0, 0], [0, 1, 0], [0, 0, -1]])
 TURN_SIDE = np.array([[0.0, -1, 0], [0, 0, 1], [-1, 0, 0]])

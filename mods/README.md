@@ -41,14 +41,14 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`Pistols`](Pistols) | New models for the game's M1911A1, TT-33, P08s, Enfield No.2, Nambu Type 14 and Webley signal pistol | the game's |
 | [`New_Pistols`](New_Pistols) | Beretta M1934, Walther P38, Browning Hi-Power, Modèle 1935 A | 411, 413, 415, 421 |
 | [`Submachine_Guns`](Submachine_Guns) | New models for the game's MP 40, M1A1 Thompson, Sten Mk 2 and Mk 2(S), PPSh-41, PPS-43 | the game's |
-| [`New_Submachine_Guns`](New_Submachine_Guns) | Thompson M1928A1, Sten Mk 5, Sten Mk 6(S), Type 100, Beretta M1938A, MAS-38 | 462, 406, 423, 425, 436, 442 |
+| [`New_Submachine_Guns`](New_Submachine_Guns) | Thompson M1928A1, Sten Mk 5, Sten Mk 6(S), Type 100, Beretta M1938A, MAS-38, M3 | 462, 406, 423, 425, 436, 442, 450 |
 | [`Rifles`](Rifles) | New models for the game's rifles, its MP 44 and its shotgun: 16 guns | the game's |
-| [`New_Rifles`](New_Rifles) | Lee-Enfield No.5, SMLE, M1903A3, M1903A4, Mosin-Nagant PU, M1A1 and M2 Carbine, Carcano M91/38, the long M91 and its sniper's with a telescope. Needs `Rifles` | 405, 458, 460, 461, 426, 409, 407, 433, 447, 435 |
+| [`New_Rifles`](New_Rifles) | Lee-Enfield No.5, SMLE, M1903A3, M1903A4, Mosin-Nagant PU, M1A1 and M2 Carbine, Carcano M91/38, the long M91 and its sniper's with a telescope, SVT-40. Needs `Rifles` | 405, 458, 460, 461, 426, 409, 407, 433, 447, 435, 448 |
 | [`Light_Machine_Guns`](Light_Machine_Guns) | New models for the game's ZB vz. 26, Bren Mk 1, DP-28 and BAR | the game's |
 | [`New_Light_Machine_Guns`](New_Light_Machine_Guns) | Type 99, Bren Mk 3, FM 24/29 | 427, 424, 440 |
 | [`Knives`](Knives) | New models for the game's Fairbairn-Sykes and German close-combat knife | the game's |
 | [`Grenades`](Grenades) | New models for the game's No.69, Stielhandgranate 24, Mills No.36 and Type 97 | the game's |
-| [`New_Grenades`](New_Grenades) | SRCM Mod. 35, Mk 2, F1, Eihandgranate 39 | 410, 430, 431, 432 |
+| [`New_Grenades`](New_Grenades) | SRCM Mod. 35, Mk 2, Soviet and French F1, Eihandgranate 39, RGD-33 without and with its jacket | 410, 430, 431, 452, 432, 453, 454 |
 | [`Gammon_Bomb`](Gammon_Bomb) | No. 82 Gammon bomb, the British anti-tank grenade, with animations of its own | 444 |
 | [`Hafthohlladung`](Hafthohlladung) | The German magnetic hollow charge against tanks, placed by hand like the game's Clam | 445 |
 | [`Explosives`](Explosives) | New models for the game's mines and charges: S-mine, Tellermine 42, limpet, Clam, dynamite, bag | the game's |

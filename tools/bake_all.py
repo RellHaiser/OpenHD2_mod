@@ -45,6 +45,8 @@ JOBS["t99"] = ("guns/japan/type99.py", "t99", {})
 JOBS["fm"] = ("guns/french/fm2429.py", "fm", {}); JOBS["m38"] = ("guns/french/mas38.py", "m38", {})
 JOBS["b38"] = ("guns/beretta/beretta.py", "b38", {}); JOBS["car"] = ("guns/carcano/carcano.py", "car", {}); JOBS["carsn"] = ("guns/carcano/carcano.py", "carsn", {"CAR_VARIANT": "amigues"})
 JOBS["car91"] = ("guns/carcano/carcano.py", "car91", {"CAR_VARIANT": "m91"}); JOBS["car91s"] = ("guns/carcano/carcano.py", "car91s", {"CAR_VARIANT": "m91sn"})
+JOBS["svt"] = ("guns/svt40/svt40.py", "svt40", {}); JOBS["m3g"] = ("guns/m3_grease/m3.py", "m3", {})
+JOBS.update({v: ("guns/grenades/more_grenades.py", "gren_" + v, {"GREN2_VARIANT": v}) for v in ("f1fr", "rgd33", "rgd33j")})
 JOBS["b30"] = ("guns/breda30/breda30.py", "b30", {})
 
 
