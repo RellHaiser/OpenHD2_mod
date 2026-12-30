@@ -27,7 +27,7 @@ JOBS.update({"mp40": ("guns/mp40/mp40.py", "mp40", {}), "ppsh": ("guns/ppsh41/pp
 JOBS.update({"cb_" + v: ("guns/carbine/carbine.py", "cb_" + v, {"CB_VARIANT": v}) for v in ("m1", "m1a1", "m2")})
 JOBS.update({"k98_" + v: ("guns/k98k/k98k.py", "k98_" + v, {"K98_VARIANT": v}) for v in ("k98", "zf")})
 JOBS.update({"le_" + v: ("guns/lee_enfield/lee_enfield.py", v, {"LE_VARIANT": v}) for v in ("no4", "no4t", "no5", "smle", "delisle")})
-JOBS.update({"sp_" + v: ("guns/springfield/springfield.py", "sp_" + v, {"SP_VARIANT": v}) for v in ("m1903", "unertl", "a3", "a4")})
+JOBS.update({"sp_" + v: ("guns/springfield/springfield.py", "sp_" + v, {"SP_VARIANT": v}) for v in ("m1903", "unertl", "a3", "a4", "a1", "a1un")})
 JOBS.update({"mos": ("guns/mosin/mosin.py", "mos", {"MOS_VARIANT": "m9130"}), "mos_pu": ("guns/mosin/mosin.py", "mos_pu", {"MOS_VARIANT": "pu"})})
 JOBS["g43"] = ("guns/g43/g43.py", "g43", {})
 JOBS["mas"] = ("guns/mas36/mas36.py", "mas", {})
@@ -44,6 +44,7 @@ JOBS["t100"] = ("guns/japan/type100.py", "t100", {})
 JOBS["t99"] = ("guns/japan/type99.py", "t99", {})
 JOBS["fm"] = ("guns/french/fm2429.py", "fm", {}); JOBS["m38"] = ("guns/french/mas38.py", "m38", {})
 JOBS["b38"] = ("guns/beretta/beretta.py", "b38", {}); JOBS["car"] = ("guns/carcano/carcano.py", "car", {}); JOBS["carsn"] = ("guns/carcano/carcano.py", "carsn", {"CAR_VARIANT": "amigues"})
+JOBS["car91"] = ("guns/carcano/carcano.py", "car91", {"CAR_VARIANT": "m91"}); JOBS["car91s"] = ("guns/carcano/carcano.py", "car91s", {"CAR_VARIANT": "m91sn"})
 JOBS["b30"] = ("guns/breda30/breda30.py", "b30", {})
 
 

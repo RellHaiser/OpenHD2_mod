@@ -6,8 +6,8 @@ Item  Gun                                        Models: first person, carried  
 6     Lee-Enfield No.4                           w_LeeFPV, w_lee                      #FPVLee*, #FPVDeisle*
 17    Lee-Enfield No.4 (T)                       w_LeesFPV, w_lees                    #FPVLee*, #FPVDeisle*
 7     De Lisle                                   w_delisFPV, w_delisle                #FPVDeisle*
-14    Springfield M1903                          w_springFPV, w_spring                #FPVSpringf*
-15    Springfield M1903 with the Unertl          w_springoFPV, w_springo              #FPVSpringf*
+14    Springfield M1903A1                        w_springFPV, w_spring                #FPVSpringf*
+15    Springfield M1903A1 with the Unertl        w_springoFPV, w_springo              #FPVSpringf*
 8     Mosin-Nagant 91/30                         w_mosnagfpv, w_mosnag                #FPVMosin*
 12    Arisaka Type 38                            w_arisFPV, w_arisaka                 #FPVArisaka*
 16    Arisaka Type 97, the sniper's Type 38      w_s_arisFPV, w_s_arisaka             #FPVArisaka*
@@ -19,7 +19,7 @@ Item  Gun                                        Models: first person, carried  
 263   MAS-36 (Sabre Squadron)                    w_masfpv, w_MAS                      d_#FPVMAS36*
 
 They replace the game's files of the same names. No item changes, so everybody in a network game can have them or not. All were carried, aimed, fired and
-reloaded in the game in single player. Not tried: the reload of the M1903 with the Unertl, multiplayer, the guns in other soldiers' hands from close by, and Tables.
+reloaded in the game in single player. Not tried: multiplayer, the guns in other soldiers' hands from close by, and Tables.
 
 Models     carried ones with four levels each. Models and animations belong together: both hands lie on our guns
 Maps       first person 2048, carried 1024

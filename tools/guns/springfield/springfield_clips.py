@@ -1,4 +1,4 @@
-"""springfield_clips.py : hands and clips of springfield.py. Three sets, chosen by SP_VARIANT: m1903 / unertl = the game's own names #FPVSpringf... (items 14 and 15), a3 = #FPVSprAt... (460), a4 = #FPVSprAf... (461):
+"""springfield_clips.py : hands and clips of springfield.py. Three sets, chosen by SP_VARIANT: a1 / a1un = the game's own names #FPVSpringf... (items 14 and 15; m1903 / unertl, retired, had them before), a3 = #FPVSprAt... (460), a4 = #FPVSprAf... (461):
 the A3 aims through a peep at another height, the A4 has another grip.
     springfield_clips.py left | fit | way (m1903 and unertl each) | make      left hand (left_SET.json), right hand (fingers_SET.json), the right hand's way round the stock (way_SET.json), clips into the pack
 Changed against the game's:
@@ -33,8 +33,8 @@ import springfield as M
 import weapon_kit as wk
 
 BASE = "#FPVSpringf"
-SET = {"m1903": "m1903", "unertl": "m1903", "a3": "a3", "a4": "a4"}[M.VAR]
-NAME = {"m1903": BASE, "a3": "#FPVSprAt", "a4": "#FPVSprAf"}[SET]
+SET = {"m1903": "m1903", "unertl": "m1903", "a3": "a3", "a4": "a4", "a1": "a1", "a1un": "a1"}[M.VAR]
+NAME = {"m1903": BASE, "a3": "#FPVSprAt", "a4": "#FPVSprAf", "a1": BASE}[SET]
 ORIG = config.UNPACKED_MODELS_DIR
 F = np.array([[0, 0, -1, 0], [-1, 0, 0, 0], [0, 1, 0, 0], [.0100, 0, 0, 1.0]])                   # from the clips' gun axes to the script's (metres)
 FI = np.linalg.inv(F)
@@ -285,7 +285,7 @@ if __name__ == "__main__":
         HF.fit(spec, FILE("fingers"))
     if "way" in sys.argv:
         import right_way
-        evs = {"m1903": ("Shot", "AimS", "Reload"), "a3": ("Shot", "AimS", "Reload"), "unertl": ("OShot", "OReload"), "a4": ("OShot", "OReload")}[M.VAR]      # the scoped rifles' own clips are fitted round the telescope
+        evs = {"m1903": ("Shot", "AimS", "Reload"), "a3": ("Shot", "AimS", "Reload"), "unertl": ("OShot", "OReload"), "a4": ("OShot", "OReload"), "a1": ("Shot", "AimS", "Reload"), "a1un": ("OShot", "OReload")}[M.VAR]      # the scoped rifles' own clips are fitted round the telescope
         new = HERE / "work" / ("way_%s.json" % M.VAR)
         right_way.find("springfield_clips", evs, new, HERE / "work" / ("noway_" + M.VAR))
         FILE("way").write_text(json.dumps({**load("way", {}), **json.loads(new.read_text())}))

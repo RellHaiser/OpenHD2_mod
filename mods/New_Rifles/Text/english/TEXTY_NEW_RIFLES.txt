@@ -4,8 +4,9 @@
 31409	"M1A1 Carbine"		;
 31426	"Mosin-Nagant PU"		;
 31433	"Carcano M91/38"		;
-31434	"Ammunition - Carcano M91/38"		;
-31435	"Carcano Amigues"		;
+31434	"Ammunition - Carcano"		;
+31435	"Carcano M91 sniper"		;
+31447	"Carcano M91"		;
 31458	"SMLE No.1 Mk III"		;
 31460	"Springfield M1903A3"		;
 31461	"Springfield M1903A4"		;

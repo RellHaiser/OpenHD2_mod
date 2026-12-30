@@ -6,6 +6,7 @@ Changed against the game's:
 - clip and rounds go into the rifle together and the clip stays there. The game's soldier then takes the empty clip and throws it away: frames 57 to 73 of the reload are taken out, his hand goes from the rounds straight to the bolt (donor());
 - the sniper's rifle (CAR_VARIANT=amigues, #FPVCarS...) has the same shot and reload under the names of the scoped Kar 98k (OShot, OReload): its telescope lies beside the action, so the clip goes in as well; hands and way round the stock are shared, the reload is held further forward and left (LOADING);
 - the empty case comes out on the bolt's face and is thrown to the right;
+- the long rifle M91 (CAR_VARIANT=m91 #FPVCarL..., m91sn #FPVCarT...) has the same movements with its own hands and ways (*_91.json): its handle stands out straight and is turned up from there;
 - aimed, the rifle stands at the height of our sights, AHEAD mm further forward, and is tipped by 0.75 degrees: the real sights' line slopes."""
 import functools
 import json
@@ -31,7 +32,7 @@ import own_clips as OC
 import shapes as SH
 import weapon_kit as wk
 
-BASE, NAME = "#FPVK98", "#FPVCarS" if M.SN else "#FPVCarc"
+BASE, NAME = "#FPVK98", {"m38": "#FPVCarc", "amigues": "#FPVCarS", "m91": "#FPVCarL", "m91sn": "#FPVCarT"}[M.VAR]
 GAME = config.UNPACKED_MODELS_DIR
 ORIG = HERE / "work" / ("clips_sn" if M.SN else "clips")                                                                    # the game's clips that a rifle without a telescope uses, the reload without the thrown clip
 EVENTS = ("Arm", "Disarm", "Idle1", "Jammed", "Oaim", "ODaim", "OReload", "OShot") if M.SN else ("Aim", "AimShot", "Arm", "Daim", "Disarm", "Idle1", "Jammed", "Reload", "Shot")
@@ -41,7 +42,7 @@ F = FI = np.eye(4)
 GLB = HERE / "work" / (M.TAG + ".glb")
 PULL, AHEAD = 9.0, 100.0                                                                          # degrees the trigger turns; mm the rifle lies further forward when aimed
 PIN = M.A(M.PIN_AT)
-FILE = lambda n: HERE / (n + ".json")
+FILE = lambda n: HERE / (n + ("_91" if M.L else "") + ".json")                                   # the long rifle has its own hands
 load = lambda n, d: json.loads(FILE(n).read_text()) if FILE(n).exists() else d
 AWAY = {"shot": [(3, 0), (8, 1), (29, 1), (34, 0)], "reload": [(0, 0), (5, 1), (84, 1), (90, 0)]}  # the right hand is off the grip
 KNOB_ = {"shot": [(8, 0), (12, 1), (28, 1), (31, 0)], "reload": [(5, 0), (9, 1), (17, 1), (21, 0), (68, 0), (75, 1), (83, 1), (87, 0)]}      # it has the knob
@@ -296,7 +297,7 @@ def make(out):
     pull = [(0, .6), (1, 1), (3, 1), (7, 0)]
     fj = FILE("fingers")
     raw = Path(out).name.startswith("noway")                                                      # for right_way.py: under the game's name
-    tmp = HERE / "work" / (("made_raw" if raw else "made") + ("_sn" if M.SN else ""))
+    tmp = HERE / "work" / (("made_raw" if raw else "made") + ("_91" if M.L else "") + ("_sn" if M.SN else ""))
     shutil.rmtree(tmp, ignore_errors=True)
     tmp.mkdir(parents=True)
     done = OC.make(tmp, BASE, {"cock": REST["cock"][3, :3]}, pull=(None, 1.0, 1), squeeze={e: pull for e in ("Shot", "AimShot", "OShot") if e in EVENTS}, fingers=fj if fj.exists() else None, flip=F, grip=(0, .002, -.290), firm=True, still=2.5,
@@ -317,6 +318,6 @@ if __name__ == "__main__":
         HF.fit(spec, FILE("fingers"))
     if "way" in sys.argv:
         import right_way
-        right_way.find("carcano_clips", ("OShot", "OReload") if M.SN else ("Shot", "AimShot", "Reload"), FILE("way_sn" if M.SN else "way"), HERE / "work" / ("noway_sn" if M.SN else "noway"))
+        right_way.find("carcano_clips", ("OShot", "OReload") if M.SN else ("Shot", "AimShot", "Reload"), FILE("way_sn" if M.SN else "way"), HERE / "work" / ("noway" + ("_91" if M.L else "") + ("_sn" if M.SN else "")))
     if "make" in sys.argv:
         print(*make(config.BUILD_PACK_DIR / "Models"))

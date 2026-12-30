@@ -8,7 +8,7 @@
 1008	"Mosin-Nagant 91/30"		;
 1012	"Arisaka Type 38"		;
 1013	"Karabiner 98k ZF"		;
-1014	"Springfield M1903"		;
+1014	"Springfield M1903A1"		;
 1015	"Springfield (USMC)"		;
 1016	"Arisaka Type 97"		;
 1017	"Lee-Enfield No.4 (T)"		;
@@ -91,8 +91,8 @@
 31431	"Grenade F1"		;
 31432	"Eihandgranate 39"		;
 31433	"Carcano M91/38"		;
-31434	"Munitions - Carcano M91/38"		;
-31435	"Carcano Amigues"		;
+31434	"Munitions - Carcano"		;
+31435	"Carcano M91 sniper"		;
 31436	"Beretta M1938A"		;
 31437	"Munitions - Beretta M1938A"		;
 31438	"Breda Mod. 30"		;
@@ -101,6 +101,7 @@
 31441	"Munitions - FM 24/29"		;
 31442	"MAS-38"		;
 31443	"Munitions - MAS-38"		;
+31447	"Carcano M91"		;
 31458	"SMLE No.1 Mk III"		;
 31460	"Springfield M1903A3"		;
 31461	"Springfield M1903A4"		;

@@ -34,7 +34,7 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`Submachine_Guns`](Submachine_Guns) | New models for the game's MP 40, M1A1 Thompson, Sten Mk 2 and Mk 2(S), PPSh-41, PPS-43 | the game's |
 | [`New_Submachine_Guns`](New_Submachine_Guns) | Thompson M1928A1, Sten Mk 5, Sten Mk 6(S), Type 100, Beretta M1938A, MAS-38 | 462, 406, 423, 425, 436, 442 |
 | [`Rifles`](Rifles) | New models for the game's rifles, its MP 44 and its shotgun: 16 guns | the game's |
-| [`New_Rifles`](New_Rifles) | Lee-Enfield No.5, SMLE, M1903A3, M1903A4, Mosin-Nagant PU, M1A1 and M2 Carbine, Carcano M91/38 and the same with a telescope. Needs `Rifles` | 405, 458, 460, 461, 426, 409, 407, 433, 435 |
+| [`New_Rifles`](New_Rifles) | Lee-Enfield No.5, SMLE, M1903A3, M1903A4, Mosin-Nagant PU, M1A1 and M2 Carbine, Carcano M91/38, the long M91 and its sniper's with a telescope. Needs `Rifles` | 405, 458, 460, 461, 426, 409, 407, 433, 447, 435 |
 | [`Light_Machine_Guns`](Light_Machine_Guns) | New models for the game's ZB vz. 26, Bren Mk 1, DP-28 and BAR | the game's |
 | [`New_Light_Machine_Guns`](New_Light_Machine_Guns) | Type 99, Bren Mk 3, FM 24/29 | 427, 424, 440 |
 | [`Knives`](Knives) | New models for the game's Fairbairn-Sykes and German close-combat knife | the game's |

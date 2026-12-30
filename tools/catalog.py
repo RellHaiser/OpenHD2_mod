@@ -32,7 +32,7 @@ ORIGINAL = {
 OURS = {
     309, 361, 362, 363, 364, 365, 366, 367, 368,
     405, 406, 407, 409, 410, 411, 413, 415, 421, 423, 424, 425, 426, 427,
-    430, 431, 432, 433, 435, 436, 438, 440, 442, 458, 460, 461, 462,
+    430, 431, 432, 433, 435, 436, 438, 440, 442, 447, 458, 460, 461, 462,
 }
 
 # Group, country. Faction comes from the table's team, with a note where the gun is mounted.
@@ -48,7 +48,7 @@ META = {
     15: ("rifles", "United States"), 16: ("rifles", "Japan"), 17: ("rifles", "United Kingdom"),
     26: ("rifles", "Germany"), 262: ("rifles", "Germany"), 263: ("rifles", "France"),
     405: ("rifles", "United Kingdom"), 407: ("rifles", "United States"), 409: ("rifles", "United States"),
-    426: ("rifles", "Soviet Union"), 433: ("rifles", "Italy"), 435: ("rifles", "Italy"),
+    426: ("rifles", "Soviet Union"), 433: ("rifles", "Italy"), 435: ("rifles", "Italy"), 447: ("rifles", "Italy"),
     458: ("rifles", "United Kingdom"), 460: ("rifles", "United States"), 461: ("rifles", "United States"),
     18: ("smg", "Germany"), 20: ("smg", "United States"), 21: ("smg", "United Kingdom"),
     22: ("smg", "United Kingdom"), 24: ("smg", "Soviet Union"), 25: ("smg", "Soviet Union"),
@@ -86,7 +86,7 @@ CARRIED = {
     15: ("w_springo", "w_springoFPV"), 16: ("w_s_arisaka", "w_s_arisFPV"), 17: ("w_lees", "w_LeesFPV"),
     26: ("w_44mp", "w_44mpFPV"), 262: ("w_g43", "w_g43fpv"), 263: ("w_MAS", "w_masfpv"),
     405: ("w_no5", "w_no5fpv"), 407: ("w_m2car", "w_m2carfpv"), 409: ("w_m1a1", "w_m1a1fpv"),
-    426: ("w_mospu", "w_mospuFPV"), 433: ("w_carcano", "w_carcanofpv"), 435: ("w_carcanos", "w_carcanosfpv"),
+    426: ("w_mospu", "w_mospuFPV"), 433: ("w_carcano", "w_carcanofpv"), 435: ("w_car91s", "w_car91sfpv"), 447: ("w_car91", "w_car91fpv"),
     458: ("w_smle", "w_smlefpv"), 460: ("w_spr03a3", "w_spr03a3FPV"), 461: ("w_spr03a4", "w_spr03a4FPV"),
     18: ("w_40mp", "w_40mpfpv"), 20: ("w_thom", "w_thomFPV"), 21: ("w_sten", "w_stenfpv"),
     22: ("w_stensil", "w_s_stenFPV"), 24: ("w_spagin", "w_spaginFPV"), 25: ("w_ppsh", "w_PPShFPV"),
