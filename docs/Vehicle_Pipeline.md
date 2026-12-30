@@ -491,7 +491,7 @@ Texts for `name`: 7100 driver, 7101 and 7102 gunners, 7103 co-driver, 7104 to 71
 | `EXHAUST` | Place of the exhaust smoke, which leaves along its z |
 | `SMOKE_MOTOR` dummy | Smoke of a damaged engine |
 | `LIGHTIN00`, `LIGHTBI00`, `LIGHTBR00`, `LIGHTBA00` | Indicator in front; rear lamp that is indicator and brake light; brake light; reversing lamp. The side comes from its x. The mesh `BILLBOARD..` below is the glow, shown while it is lit |
-| `LIGHTRE00` | Headlight. **Nothing in the game's code switches headlights on**, so its glow and its `PROJECTOR` (two lamps below it, three textures in the property) are never seen. Keep them as the donor has them |
+| `LIGHTRE00`, `LIGHTRE01` | Headlights. In OpenHD2 the driver switches them with a key, L at first (the original never does). Their `BILLBOARD` shows the glow. The beam comes from the dummy `PROJECTOR00` (three textures in the property), and **only when exactly two `LIGHT..` frames hang below it**: with any other parent they glow and light nothing. Keep each lamp's own x too, left below 0: when one is broken it says which half goes dark. The models in `Patch.dta` are not always right here (`la_citroen`), and `vehicle_check.py` warns about it |
 | `DOOR0`, `DOOR1` ... meshes | Seat 0 has the first door, and so on. **Nothing in the code opens a door**: people pass through a closed one. It dents and falls off. Its inside is seen all the same |
 
 ### What breaks

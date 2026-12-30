@@ -294,6 +294,33 @@ def wreck(a, donor, world, material, work):
     h.save(model, os.path.join(a.out, 'Models', 'c' + MODEL + '.4ds'))
 
 
+def beam(donor):
+    """The two headlamps below the PROJECTOR again, where they stand. The game makes a beam only for one with exactly two lamps below it. The first la_citroen had them there; the one
+    of Patch.dta has them on the headlamps' meshes, so its lamps would glow and light nothing."""
+    F = donor['frames']
+    world = vehicle_check.VehicleChecker.matrices(F)
+    at = next(i for i, f in enumerate(F) if f['name'] == 'PROJECTOR00')
+    lamps = [i for i, f in enumerate(F) if f['name'].startswith('LIGHTRE')]
+    moved = [i for i, f in enumerate(F) if i in lamps or f['parent'] - 1 in lamps]
+    assert len(lamps) == 2 and all('LIGHT' not in F[i]['name'] or i in lamps for i in moved)
+    back = np.linalg.inv(np.array(world[at][0]))
+    for i in lamps:
+        axes = np.array(world[i][0]) @ back
+        size = np.linalg.norm(axes, axis=1)
+        turn = Matrix((axes / size[:, None]).tolist()).to_quaternion()                # (as the file turns)
+        F[i].update(parent=at + 1, scale=tuple(size.tolist()), rot=(turn.x, turn.y, turn.z, turn.w),
+                    pos=tuple(((np.array(world[i][1]) - np.array(world[at][1])) @ back).tolist()))
+    assert not any(f.get('instance') for f in F)
+    order = [i for i in range(at + 1) if i not in moved] + moved + [i for i in range(at + 1, len(F)) if i not in moved]       # (a frame comes after the one it hangs on)
+    new = {o: n for n, o in enumerate(order)}
+    for f in F:
+        f['parent'] = new[f['parent'] - 1] + 1 if f['parent'] else 0
+    donor['frames'] = [F[i] for i in order]
+    now = vehicle_check.VehicleChecker.matrices(donor['frames'])
+    for o, n in new.items():                            # nothing has moved
+        assert np.allclose(world[o][0], now[n][0], atol=1e-4) and np.allclose(world[o][1], now[n][1], atol=1e-4), F[o]['name']
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--game', required=True)
@@ -310,6 +337,7 @@ def main():
     for d in (work, os.path.join(a.out, 'Models'), os.path.join(a.out, 'Maps')):
         os.makedirs(d, exist_ok=True)
     donor = h.load(os.path.join(a.game, MODEL + '.4ds'))
+    beam(donor)
     world = vehicle_check.VehicleChecker.matrices(donor['frames'])
     for i, f in enumerate(donor['frames']):
         if f['name'] in LAMPS:                          # (the wing they hang on is not turned)
