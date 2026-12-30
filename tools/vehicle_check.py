@@ -10,6 +10,7 @@ Exit code 1 when a model has an ERROR: something the game drops, does not find o
 A WARN costs an effect, or breaks our own limits.
 """
 import argparse
+import glob
 import math
 import os
 import re
@@ -119,6 +120,26 @@ class VehicleChecker(w.Checker):
             if cut:
                 self.warn('camera "%s" cuts open what is nearer than %.1f m: %s' % (self.frames[i - 1]['name'], near, ', '.join(cut)))
 
+    def shots(self):
+        """A shot (*_fNN_NN.5DS) sets the whole place of what it moves: it has to begin and end with the part as the model has it, or the gun stays askew after the first shot."""
+        for path in sorted(glob.glob(glob.escape(os.path.splitext(self.path)[0]) + '_f[0-9][0-9]_[0-9][0-9].5DS')):
+            name, anim = os.path.basename(path), h5.load(path)
+            for o in anim['objects']:
+                f = next((f for f in self.frames if f['name'] == o['name']), None)
+                if f is None:
+                    self.error('%s moves "%s", which the model does not have' % (name, o['name']))
+                    continue
+                for kind, (when, at) in h5.tracks(anim, o).items():
+                    n = {'rot': 4, 'pos': 3, 'scale': 3}[kind]
+                    for k, moment in ((0, 'begins'), (len(when) - 1, 'ends')):
+                        q = struct.unpack_from('<%df' % n, anim['raw'], at + k * 4 * n)
+                        if kind == 'rot':
+                            off = math.degrees(2 * math.acos(min(1.0, abs(sum(a * b for a, b in zip(q, f['rot']))))))
+                            if off > 2.0:
+                                self.error('%s %s with "%s" turned by %.0f degrees against the model' % (name, moment, f['name'], off))
+                        elif kind == 'pos' and math.dist(q, f['pos']) > 0.01:
+                            self.warn('%s %s with "%s" %.0f mm from its place in the model' % (name, moment, f['name'], math.dist(q, f['pos']) * 1000))
+
     @staticmethod
     def crosses(t, near, w, h_):
         """Whether a triangle, seen from a camera, goes through the plane at `near` inside the rectangle."""
@@ -163,6 +184,7 @@ class VehicleChecker(w.Checker):
         self.volumes()
         self.parts()
         self.lamps()
+        self.shots()
         for start, loss in (('EXHAUST', 'exhaust smoke'), ('SMOKE_MOTOR', 'smoke of a damaged engine')):
             found = [i for i in self.named(start, VIS + DUMMY if start == 'EXHAUST' else DUMMY)]
             if not found:
