@@ -626,9 +626,16 @@ one without an animator:
 - **Its item is laid out differently from a gun's:** in `items.sav` a grenade's short name is at 172, the speed of the throw at 192, the blast's effect, sound, damage and radius at 220, 224, 228 and 232. Copy a
   grenade's item, never a gun's. With `fuse_time` 0 it goes off when it hits.
 - **What it does to vehicles** is `explosion_damage` times one less the part of the radius that lies between, less what the plate takes off (50 to 3500, by its material). Below about 1,500 it does nothing to tanks.
-- **A soldier's hand is a fixed fist round the frame `HW1`,** made for the No. 69, 58 mm thick, and the carried model hangs there by its own middle. A thicker grenade comes out through the back of the
-  hand. Move its mesh into the palm (`IN_PALM` in `build_gammon82.py`), and look at it in the hand of a soldier's model (`EN01.4ds`).
+- **A soldier's hand is a fixed fist round the frame `HW1`,** made for the No. 69, 58 mm thick, and the carried model hangs there by its own middle. The game turns it first: its +z goes
+  towards the fingertips, its +x into the palm, +y stays. Then it shifts it until the position of the dummy `RW` is in the fist (its rotation counts for nothing). A thicker grenade comes out through the back of
+  the hand: move `RW` (`GRIP` in `build_gammon82.py`), and look at it in the hand of a soldier's model (`EN01.4ds`), turned as the game does.
 - **A part that leaves for good** (the cap) shrinks to 0.001 where the hand has gone out of the picture, and stays so in `ShotLST`.
+
+**A charge that sticks to a vehicle** (`tools/guns/hafthohlladung`, from item 66, the Clam) is an item with the behaviour `sticky_charge`. The vehicle is wrecked after 15 seconds (`vehicles.toml`, `[charge]`).
+
+- **On the hull the carried model's own 0 lies on the plate and its +z points into it.** Only the root's mesh is copied, so everything that shall be seen there is in it, and the magnets' poles are at 0.
+- **First person needs three clips only:** `Idle1`, `Arm` and `Disarm`. The game takes the charge out of the hand the moment it is placed, and never plays a clip of placing it.
+- `holster_slot = 10` in its `items.toml` gives it the Clam's bag on the hip.
 
 ## Textures
 

@@ -35,6 +35,7 @@ The models the weapons in [`mods`](../mods) are made from, at full detail.
 | `Stielhandgranate24`, `MillsNo36`, `GrenadeNo69`, `GrenadeType97` | Grenades | `Grenades` |
 | `SRCM35`, `GrenadeMk2`, `GrenadeF1`, `Eihandgranate39` | Grenades | `New_Grenades` |
 | `GammonNo82` | No. 82 Gammon bomb with its fuze, the cap on | `Gammon_Bomb` |
+| `Hafthohlladung3` | Hafthohlladung 3 kg with its magnets and igniter | `Hafthohlladung` |
 | `SMine35`, `Tellermine42`, `Limpet`, `Clam`, `Dynamite`, `ExplosivesBag` | Mines and charges | `Explosives` |
 | `BazookaM9`, `Panzerschreck`, `Panzerfaust60` | Anti-tank weapons, with their rockets | `Launchers` |
 
