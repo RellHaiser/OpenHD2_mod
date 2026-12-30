@@ -23,6 +23,7 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`Panzer_III_J`](Panzer_III_J) | Panzer III Ausf. J, in grey and under whitewash with the 5 cm gun L/42, for the desert with the long L/60, and their wrecks: three new vehicles, for missions to place | 365, 366 |
 | [`Panzer_IV_G`](Panzer_IV_G) | Panzer IV Ausf. G, in grey, for the desert and under whitewash with the 7.5 cm gun L/43, and a late one with the longer L/48 and plates round hull and turret, and their wrecks: four new vehicles, for missions to place | 367, 368 |
 | [`Opel_Blitz`](Opel_Blitz) | New model for the game's seven Opel Blitz lorries: grey, desert and winter, with canvas, open, and with our Flak 38 on the bed, and their wrecks | |
+| [`Bedford_OYD`](Bedford_OYD) | New model for the game's Bedford lorry, an OYD with canvas over the bed, and its wreck; the first vehicle with normal and specular maps for OpenHD2 | |
 | [`SdKfz_251`](SdKfz_251) | New model for the game's two Sd.Kfz. 251 half-tracks, grey for Europe and in desert camouflage for Africa, with a crew compartment, new tracks and their wrecks | |
 | [`Sherman`](Sherman) | New model for the game's three Shermans, an M4A1 in olive drab, in earth brown for Africa and under whitewash, and their wrecks | |
 | [`Panther_A`](Panther_A) | New model for the game's Panther, an Ausf. A in three colours with Zimmerit, in the real tank's size, and its wreck | |
@@ -55,7 +56,7 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`First_Person_Arms`](First_Person_Arms) | New arms and hands in first person, for every soldier | |
 
 They are made with the scripts in `tools` from the models in [`source_models`](../source_models), as `docs/Weapon_Pipeline.md` describes. Our own meshes and textures are on
-the rigs of the game's weapons. The Jeeps', the Citroën's, the Opels', the Kübelwagen's, the BMW's and the Sd.Kfz. 251's bodies and the Tigers, Panzer IIIs, Panzer IVs, Shermans and the Panther are ours too, on the rigs of the game's vehicles, and so are the two attacking fighters. The Sd.Kfz. 222 has a rig of its own.
+the rigs of the game's weapons. The Jeeps', the Citroën's, the Opels', the Bedford's, the Kübelwagen's, the BMW's and the Sd.Kfz. 251's bodies and the Tigers, Panzer IIIs, Panzer IVs, Shermans and the Panther are ours too, on the rigs of the game's vehicles, and so are the two attacking fighters. The Sd.Kfz. 222 has a rig of its own.
 
 ## Installing
 
@@ -84,4 +85,4 @@ Smaller sets for OpenHD2: the MG 34, the MG 42 and the new pistols in `New_Pisto
 | `MG34_Tower` | `MG34_Ground` | `Arctic1_obj` |
 
 `mpmaplist.txt` lists these maps. Without them leave it out, or the game offers maps that are not there.
-The folders `Test_Range` in `M1919`, `M2HB`, `BredaM37`, `Type92` and `SdKfz_222` need nothing else: the game takes the rest of its Tutorial from its archives. Those of `Tiger_I`, `Panzer_III_E`, `Panzer_III_J`, `Panzer_IV_G`, `Opel_Blitz`, `Kuebelwagen`, `SdKfz_251`, `Sherman`, `Panther_A`, `BMW_R75` and `Attacking_Fighters` are Africa 5 instead, that of `Panzer_III_Wreck` is Africa 2. Use one at a time, and remove it after testing.
+The folders `Test_Range` in `M1919`, `M2HB`, `BredaM37`, `Type92` and `SdKfz_222` need nothing else: the game takes the rest of its Tutorial from its archives. Those of `Tiger_I`, `Panzer_III_E`, `Panzer_III_J`, `Panzer_IV_G`, `Opel_Blitz`, `Bedford_OYD`, `Kuebelwagen`, `SdKfz_251`, `Sherman`, `Panther_A`, `BMW_R75` and `Attacking_Fighters` are Africa 5 instead, that of `Panzer_III_Wreck` is Africa 2. Use one at a time, and remove it after testing.
