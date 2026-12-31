@@ -14,7 +14,8 @@ Jeep has a longer wheelbase than the real one (2.29 m instead of 2.03 m) and whe
 The Jeep with the M2HB (la_jeepM2H in the mod M2HB) has this body too and needs these maps. The SAS Jeep
 (la_Jeepsas in the mod M1919, la_JeepsM2 in M2HB) is built from the same source, with a sand-coloured body and maps of its own.
 
-No textures' caches to delete: the names of the maps are new.
-Tried in the game's Tutorial.
+Whoever had these Jeeps before 2026-12-31: delete the old textures' caches from the game's Maps folder (la_usjeep*, cla_usjeep*,
+la_sasjeep*, cla_sasjeep* that end in .DX1, .DX3, .DX5 or .565). The game makes them again.
+Tried in the game's Tutorial and Africa 5.
 
 Built by tools/build_jeep.py from source_models/JeepMB.sculta and JeepMB_moving.sculta.
