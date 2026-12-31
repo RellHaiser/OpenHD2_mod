@@ -401,9 +401,11 @@ KANJI = r"C:\Windows\Fonts\msgothic.ttc"
 def paint(p, n, ids, names, AO, edge, noise):
     """Arsenal blue worn at the edges, bolt and sleeve left bright, butt of two pieces, all wood under a reddish brown lacquer that is rubbed off where the rifle is held."""
     import surf as SF
+    import surface_maps
     import woods as WD
     import sculta as SC_
     noise = SF.par(noise)
+    show = surface_maps.Shown(globals().get("SHOWN"))                                                            # for the normal and the specular map (tools/hand_maps.py)
     is_ = lambda *q: np.isin(ids, [names.index(s) for s in q if s in names])
     x, y, z = p.T
     X_, Y_, Z_ = x * 1e3, y * 1e3, z * 1e3
@@ -427,28 +429,28 @@ def paint(p, n, ids, names, AO, edge, noise):
     d[k] = np.maximum(d[k], .0011)                                                           # the flat faces of a round barrel have no edges to wear
     steel = ~(wood | dark | case | bul | lens)
     c0 = c.copy()
-    c = SF.metal(c, p, n, A_, d, noise, steel, 1.05)
+    c = SF.metal(c, p, n, A_, d, noise, steel, 1.05, keep=show.kept); show.steel(steel, c0, .42, A_)
     for q, sheen, nicks, wear in ((is_("rsight", "fsight", "sbase"), .8, .25, .55), (is_("receiver", "stop", "knob") & ((n[:, 1] > .2) | (n[:, 2] < -.5)), .95, .3, .5)):      # close to the eye: calm
-        if q.any(): c = np.where(q[:, None], SF.metal(c0, p, n, A_, d, noise, q, sheen, nicks=nicks, wear=wear, halo=wear), c)
+        if q.any(): c = np.where(q[:, None], SF.metal(c0, p, n, A_, d, noise, q, sheen, nicks=nicks, wear=wear, halo=wear, keep=show.kept), c); show.steel(q, c0, .44, A_)
     if T97:
-        k = is_("scope"); m_ = SF.metal(c0, p, n, A_, d, noise, k, .9, nicks=.1, wear=.5, halo=.5)      # the telescope is cared for
+        k = is_("scope"); m_ = SF.metal(c0, p, n, A_, d, noise, k, .9, nicks=.1, wear=.5, halo=.5, keep=show.kept); show.steel(k, c0, .38, A_)      # the telescope is cared for
         c = np.where(k[:, None], m_ - .8 * np.maximum(0, m_ - m_.mean(1, keepdims=True).clip(0, 62)) * (d > .0006)[:, None], c)
-        k = is_("mount"); c = np.where(k[:, None], SF.metal(c0, p, n, A_, d, noise, k, .95, nicks=.25, wear=.45, halo=.45), c)
+        k = is_("mount"); c = np.where(k[:, None], SF.metal(c0, p, n, A_, d, noise, k, .95, nicks=.25, wear=.45, halo=.45, keep=show.kept), c); show.steel(k, c0, .42, A_)
         if lens.any():
             q = p[lens]; u, v = q[:, 0] - SC[0] * 1e-3, q[:, 1] - SC[1] * 1e-3; g = np.clip(1 - np.hypot((u + .003) / .005, (v - .003) / .004), 0, 1)
-            c[lens] = np.array([16., 22, 34]) * (1.25 - .7 * np.hypot(u, v) / .0112)[:, None] + np.array([72., 88, 112]) * (g ** 1.4)[:, None]
+            c[lens] = np.array([16., 22, 34]) * (1.25 - .7 * np.hypot(u, v) / .0112)[:, None] + np.array([72., 88, 112]) * (g ** 1.4)[:, None]; show.tell(lens, .45, .16)
     k = (is_("receiver") & (Z_ < 99) & (n[:, 1] > .2)) | (is_("bplate") & (n[:, 1] > .6)); c[k] = np.minimum(c[k], 56) * .82                              # tang in front of the eye
     k = is_("bolt", "sleeve", "extractor")                                                   # stained by powder and oil
-    c[k] *= (1 - .24 * SF.ss(.45, .78, noise(p[k], 55, 71)))[:, None] * np.array([1.0, .985, .955])
+    t = 1 - .24 * SF.ss(.45, .78, noise(p[k], 55, 71)); c[k] *= t[:, None] * np.array([1.0, .985, .955]); show.dull(k, t)
     r = np.hypot(X_, Y_ - AX)
     k = is_("fsight") & (np.abs(X_) < 1.3) & (Y_ > AX + 12.4)
-    c[k] = np.array([15., 15, 17])                                                           # the post nearly black: a grey one is lost before grey walls
-    c[is_("barrel") & (r < 3.5) & (Z_ > MUZ - 45)] = (11, 11, 12)
-    c[is_("bolt") & (r < 1.2) & (Z_ > FACE - 7)] = (14, 14, 15)
+    c[k] = np.array([15., 15, 17]); show.dull(k, .4)                                                           # the post nearly black: a grey one is lost before grey walls
+    show.hole(c, is_("barrel") & (r < 3.5) & (Z_ > MUZ - 45), (11, 11, 12))
+    show.hole(c, is_("bolt") & (r < 1.2) & (Z_ > FACE - 7), (14, 14, 15))
     k = is_("knob") & (n[:, 2] < -.7)                                                        # rings of points pressed into the end of the safety knob
     if k.any():
         t = np.arctan2(X_[k], Y_[k] - AX); q = r[k] / 1.55; i = np.floor(q); f = q - i - .5; m_ = np.maximum(np.round(i * 5.2 + 3), 4); a = (t / (2 * math.pi) * m_ + .5 * (i % 2)) % 1 - .5
-        w = np.hypot(f, a * 2 * math.pi * (i + .5) / m_); c[k] *= (1.12 - .52 * SF.ss(.20, .42, w) * (r[k] > 2.6))[:, None]
+        w = np.hypot(f, a * 2 * math.pi * (i + .5) / m_); w = SF.ss(.20, .42, w) * (r[k] > 2.6); c[k] *= (1.12 - .52 * w)[:, None]; show.deeper(k, .25 * w)
     if wood.any():
         P_, Q, a, e = p[wood], n[wood], A_[wood], d[wood]
         zz, yy = Z_[wood], Y_[wood]
@@ -460,15 +462,17 @@ def paint(p, n, ids, names, AO, edge, noise):
         W = W * (1.16, .82, .62)
         W[hg] *= (.95, .92, .90)
         g = lambda a_, b_, s: np.exp(-((zz - (a_ + b_) / 2) / ((b_ - a_) / 2)) ** 2) * s
-        W = WD.worn(W, "arisaka", not fpv, GAIN[not fpv], P_, Q, a, e, noise, 67, steel=p[steel][::7], hands=np.maximum(g(-20, 95, 1.), g(270, 470, .6)), used=.85)
-        if fpv: k = ~hg & (zz < 42) & (np.abs(yy - seam) < .22); W[k] *= .45
+        W = WD.worn(W, "arisaka", not fpv, GAIN[not fpv], P_, Q, a, e, noise, 67, steel=p[steel][::7], hands=np.maximum(g(-20, 95, 1.), g(270, 470, .6)), used=.85, keep=show.kept)
+        cut = ~hg & (zz < 42) & (np.abs(yy - seam) < .22) & fpv
+        if fpv: W[cut] *= .45
         else:                                                                                # butt plate on the levels that have none
             s_ = (zz < B0 + 2) & (Q[:, 2] < -.5); W[s_] = base * (.4 + .6 * a[s_])[:, None]
-        c[wood] = np.clip(W, 0, 235)
+        c[wood] = np.clip(W, 0, 235); show.wood(wood, A_, .25 * cut)
+        if not fpv: k = wood.copy(); k[wood] = s_; show.tell(k, .30 * A_[k] ** .8, .50)
     if case.any():
-        c[case] = np.array([176., 138, 74]) * ((.88 + .12 * noise(p[case], 260, 3)) * (.45 + .55 * A_[case]))[:, None] + (SF._studio_spec(n[case], np.full(case.sum(), .4)) * 26)[:, None]
+        c[case] = np.array([176., 138, 74]) * ((.88 + .12 * noise(p[case], 260, 3)) * (.45 + .55 * A_[case]))[:, None] + (SF._studio_spec(n[case], np.full(case.sum(), .4)) * 26)[:, None]; show.brass(case, np.broadcast_to([176., 138, 74], (case.sum(), 3)), p, A_, noise)
     if bul.any():
-        c[bul] = np.array([164., 150, 128]) * ((.88 + .12 * noise(p[bul], 260, 3)) * (.45 + .55 * A_[bul]))[:, None] + (SF._studio_spec(n[bul], np.full(bul.sum(), .4)) * 26)[:, None]      # cupro-nickel
+        c[bul] = np.array([164., 150, 128]) * ((.88 + .12 * noise(p[bul], 260, 3)) * (.45 + .55 * A_[bul]))[:, None] + (SF._studio_spec(n[bul], np.full(bul.sum(), .4)) * 26)[:, None]; show.brass(bul, np.broadcast_to([164., 150, 128], (bul.sum(), 3)), p, A_, noise)      # cupro-nickel
 
     def mark(sel, text, u, v, asp, k_=.55, col=None, font=None):
         """Struck letters; col: filled with paint."""
@@ -476,22 +480,23 @@ def paint(p, n, ids, names, AO, edge, noise):
         if s.any():
             t = SF.stamp(text, u[s], v[s], asp, *([font] if font else [])) * k_
             c[s] = c[s] * (1 - t[:, None]) + np.array((18., 18, 19) if col is None else col, float) * t[:, None]
+            show.deeper(s, .2 * t)
     if fpv:
         # on the ring, read from behind the butt: the emperor's chrysanthemum, below it "type 38" (Type 97 rifles have the same mark with 97)
         arc = np.arctan2(X_, Y_ - AX) * 16.8; ring = is_("receiver") & (Z_ > ZR0) & (Z_ < ZR1) & (n[:, 1] > .3)
         u, v = arc, Z_ - 278.2; q = np.hypot(u, v); t = np.arctan2(u, v) / (2 * math.pi) * 16; f = np.abs((t % 1) - .5) * 2; tip = 5.2 + .75 * np.sqrt(np.clip(1 - (1 - f) ** 2, 0, 1))
-        tip = 5.0 + .9 * np.sqrt(np.clip(1 - f ** 2, 0, 1)); i = ring & (q < tip) & ((f > .80) & (q > 1.5) | (np.abs(q - 1.5) < .22) | (q > tip - .32)); c[i] *= .42
+        tip = 5.0 + .9 * np.sqrt(np.clip(1 - f ** 2, 0, 1)); i = ring & (q < tip) & ((f > .80) & (q > 1.5) | (np.abs(q - 1.5) < .22) | (q > tip - .32)); c[i] *= .42; show.deeper(i, .12)
         for ch, zc in zip("三八式" if not T97 else "九七式", (269.0, 261.8, 254.4)): mark(ring, ch, arc / 6.4 + .5, (zc - Z_) / 6.4 + .5, 1.0, .72, None, KANJI)
         wl = is_("receiver") & (n[:, 0] < -.7) & (Y_ < AX + 7); mark(wl, "5 8 4 8 6 0", (236 - Z_) / 46., (AX + 5.4 - Y_) / 3.4, 13.5, .6)
         leaf = is_("rsight") & (n[:, 1] > .8) & (np.abs(X_) > 5.0) & (np.abs(X_) < 12.2) & (Y_ < SIGHT - 2)       # scale on the leaf: hundreds of metres
         for i in range(17):
-            z0 = Z3(1066) + i * 2.7; s_ = -1 if i % 2 else 1; k = leaf & (np.abs(Z_ - z0) < .16) & (X_ * s_ > 5.2); c[k] = c[k] * .5 + np.array([140., 141, 142]) * .5
+            z0 = Z3(1066) + i * 2.7; s_ = -1 if i % 2 else 1; k = leaf & (np.abs(Z_ - z0) < .16) & (X_ * s_ > 5.2); c[k] = c[k] * .5 + np.array([140., 141, 142]) * .5; show.deeper(k, .08)
             mark(leaf & (X_ * s_ > 0), str(4 + i), (X_ - s_ * 8.6 + 2.0) / 4.0, (z0 + 1.5 - Z_) / 2.2 + .5, 1.8, .6, (146, 147, 148))
         if T97:
             k = is_("mount") & (n[:, 0] < -.7); mark(k, "6172", (222 - Z_) / 13., (AX + 9.4 - Y_) / 3.4, 3.8, .6, (120, 118, 108))
             a = np.arctan2(X_ - SC[0], Y_ - SC[1]) * 12.3; k = is_("scope") & (Z_ > SX(294)) & (Z_ < SX(322))
             mark(k, "2.5 X 10", (Z_ - SX(302)) / 22., (-14.0 - a) / 3.0, 7.3, .7, (168, 164, 150)); mark(k, "No 5663", (Z_ - SX(302)) / 20., (-9.8 - a) / 3.0, 6.6, .7, (168, 164, 150))      # read with the muzzle to the right
-    c[dark] = (12, 12, 13)
+    show.hole(c, dark, (12, 12, 13))
     return np.clip(c, 0, 255)
 
 

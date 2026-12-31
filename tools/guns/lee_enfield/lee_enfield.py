@@ -567,8 +567,9 @@ def build(level):
 
 def paint(p, n, ids, names, AO, edge, noise):
     """Dark blacked steel with a little more wear on bolt and guard, oiled beech."""
-    import surf as SF, sculta as SC, woods as WD
+    import surf as SF, sculta as SC, woods as WD, surface_maps
     TAG = VAR
+    show = surface_maps.Shown(globals().get("SHOWN"))                                                            # for the normal and the specular map (tools/hand_maps.py)
     noise = SF.par(noise); is_ = lambda *q: np.isin(ids, [names.index(s) for s in q if s in names]); x, y, z = p.T
     plate, pad, lens = is_("brass_plate"), is_("pad"), is_("lens")
     wood, dark, brass, bolt, mag = is_("wood_butt", "wood_forend", "wood_hguard", "cheek"), is_("core"), is_("mag_brass", "shell_brass"), is_(*BOLT), is_("mag_body", "w_mag")
@@ -580,10 +581,11 @@ def paint(p, n, ids, names, AO, edge, noise):
     G_ = SC.load(str(_HERE / "work" / (TAG + ".glb"))); part = lambda w: [type("P", (), {"v": v, "f": f})() for q, v, f in G_ if (q.startswith("wood") or q == "cheek") == w]
     d = SF.edges(str(_HERE), part(False), p, deg=26, reach=.0014); d[wood] = SF.edges(str(_HERE), part(True), p[wood], deg=26, reach=.0014)   # apart: a screw's edge under the wood does not wear the wood
     if VAR == "smle": k = wood & (z > -.05) & (z < .15) & (y > .012); d[k] = np.maximum(d[k], .0010)             # no pale line round the inlet for the action
-    steel = ~(wood | dark | brass | plate | pad | lens); c0 = c.copy(); c = SF.metal(c, p, n, A, d, noise, steel, .98 if VAR == "smle" else 1.1, **(dict(wear=.75, halo=.75, nicks=.6) if VAR == "smle" else {}))                                      # edge wear as in the guide
-    if VAR == "no4t": k = is_("scope"); c = np.where(k[:, None], SF.metal(c0, p, n, A, d, noise, k, .9, nicks=.4, wear=.35, halo=.35), c)      # the telescope is cared for, and its ribs are all edges
-    c[is_("barrel") & (np.hypot(x, y - BORE * 1e-3) < .0043) & (z > .7)] = (11, 11, 12)
-    c[is_("bolt_head") & (np.hypot(x, y - BORE * 1e-3) < .0056) & (z > .127)] = (26, 26, 28)
+    steel = ~(wood | dark | brass | plate | pad | lens); c0 = c.copy(); c = SF.metal(c, p, n, A, d, noise, steel, .98 if VAR == "smle" else 1.1, keep=show.kept, **(dict(wear=.75, halo=.75, nicks=.6) if VAR == "smle" else {})); show.steel(steel, c0, .46 if VAR in ("no4", "no4t") else .42, A)                                      # edge wear as in the guide
+    show.dull(is_("bolt_body", "bolt_head"), .5)                                                                                             # painted bright already: with the full highlight it is white
+    if VAR == "no4t": k = is_("scope"); c = np.where(k[:, None], SF.metal(c0, p, n, A, d, noise, k, .9, nicks=.4, wear=.35, halo=.35, keep=show.kept), c); show.steel(k, c0, .40, A)      # the telescope is cared for, and its ribs are all edges
+    show.hole(c, is_("barrel") & (np.hypot(x, y - BORE * 1e-3) < .0043) & (z > .7), (11, 11, 12))
+    k = is_("bolt_head") & (np.hypot(x, y - BORE * 1e-3) < .0056) & (z > .127); c[k] = (26, 26, 28); show.dull(k, .4)
     if wood.any():
         P, Q, a, e = p[wood], n[wood], A[wood], d[wood]; bt = is_("wood_butt", "cheek")[wood]
         B = P + np.stack([noise(P, 24, 60 + k) - .5 for k in range(3)], -1) * (.016, .016, .06)                      # bent, or the grain shows the squares of its noise
@@ -591,13 +593,13 @@ def paint(p, n, ids, names, AO, edge, noise):
         hg = is_("wood_hguard")[wood]; W[hg] *= (.86, .83, .80); W[is_("cheek")[wood]] *= (.70, .68, .66)
         g = lambda a, b, s: np.exp(-((P[:, 2] - (a + b) / 2) / ((b - a) / 2)) ** 2) * s                     # held: wrist, and the forestock before the magazine
         W = W if VAR in ("no4", "no4t") else WD.settle(W, VAR, "w_mag" in names)
-        W = SF.used_wood(W, P, Q, a, e, noise, 40, steel=p[steel][::7], hands=np.maximum(g(-.135, -.045, 1.), g(.12, .27, .7)), **(dict(used=.85) if VAR == "smle" else {})); W = W if VAR in ("no4", "no4t") else WD.settle(W, VAR, "w_mag" in names); c[wood] = np.clip(W, 0, 235)      # one chocolate family (woods.py)
+        W = SF.used_wood(W, P, Q, a, e, noise, 40, steel=p[steel][::7], hands=np.maximum(g(-.135, -.045, 1.), g(.12, .27, .7)), keep=show.kept, **(dict(used=.85) if VAR == "smle" else {})); W = W if VAR in ("no4", "no4t") else WD.settle(W, VAR, "w_mag" in names); c[wood] = np.clip(W, 0, 235); show.wood(wood, A)      # one chocolate family (woods.py)
     if plate.any():                                                                                     # brass gone dull: brown patina, bright on the edges
         q = p[plate]; k = SF.ss(1.3, .1, d[plate] * 1e3)[:, None] * SF.ss(.35, .7, noise(q, 180, 71))[:, None]; h = (.62 + .5 * noise(q, 40, 70) + .12 * noise(q, 900, 72))[:, None]
-        c[plate] = (np.array([142., 112, 62]) * h * (1 - .6 * k) + np.array([206., 172, 104]) * .6 * k) * (.35 + .65 * A[plate] ** 1.2)[:, None] + (SF._studio_spec(n[plate], np.full(len(q), .5)) * 22)[:, None]
-    if pad.any(): q = p[pad]; c[pad] = np.array([36., 34, 33]) * (.75 + .45 * noise(q, 60, 73) + .15 * noise(q, 1500, 74))[:, None] * (.35 + .65 * A[pad])[:, None] + (22 * SF.ss(1.2, .1, d[pad] * 1e3) * SF.ss(.3, .7, noise(q, 200, 75)))[:, None]
-    if lens.any(): q = p[lens]; r = np.hypot(q[:, 0] + .003, q[:, 1] - .0815) / .015; g = np.clip(1 - np.hypot((q[:, 0] + .008) / .008, (q[:, 1] - .0865) / .006), 0, 1); c[lens] = np.array([16., 24, 34]) * (1.25 - .7 * r)[:, None] + np.array([70., 92, 108]) * (g ** 1.4)[:, None]
-    if brass.any(): c[brass] = np.where((is_("shell_brass") & (z > .3))[brass][:, None], (150, 98, 66), (184, 146, 78)) * ((.84 + .2 * noise(p[brass], 260, 3)) * (.45 + .55 * A[brass]))[:, None]
+        c[plate] = (np.array([142., 112, 62]) * h * (1 - .6 * k) + np.array([206., 172, 104]) * .6 * k) * (.35 + .65 * A[plate] ** 1.2)[:, None] + (SF._studio_spec(n[plate], np.full(len(q), .5)) * 22)[:, None]; show.tell(plate, np.array([1., .82, .50]) * ((.20 + .24 * k[:, 0]) * (.7 + .4 * h[:, 0]) * A[plate] ** .8)[:, None], .50 - .10 * k[:, 0])
+    if pad.any(): q = p[pad]; c[pad] = np.array([36., 34, 33]) * (.75 + .45 * noise(q, 60, 73) + .15 * noise(q, 1500, 74))[:, None] * (.35 + .65 * A[pad])[:, None] + (22 * SF.ss(1.2, .1, d[pad] * 1e3) * SF.ss(.3, .7, noise(q, 200, 75)))[:, None]; show.tell(pad, .05 * A[pad], .75)
+    if lens.any(): q = p[lens]; r = np.hypot(q[:, 0] + .003, q[:, 1] - .0815) / .015; g = np.clip(1 - np.hypot((q[:, 0] + .008) / .008, (q[:, 1] - .0865) / .006), 0, 1); c[lens] = np.array([16., 24, 34]) * (1.25 - .7 * r)[:, None] + np.array([70., 92, 108]) * (g ** 1.4)[:, None]; show.tell(lens, .45, .16)
+    if brass.any(): q = np.where((is_("shell_brass") & (z > .3))[brass][:, None], (150, 98, 66), (184, 146, 78)); show.brass(brass, q, p, A, noise); c[brass] = q * ((.84 + .2 * noise(p[brass], 260, 3)) * (.45 + .55 * A[brass]))[:, None]
     s = is_("receiver") & (n[:, 0] < -.85); (z0, y0), (z1, y1) = Z2(842, 268), Z2(968, 302); k = s & (z > z0 * 1e-3) & (z < z1 * 1e-3) & (y < y0 * 1e-3) & (y > y1 * 1e-3)
-    if k.any() and not SM: t = SF.stamp({"no5": "No5 MK I", "no4t": "No4 MK I(T)"}.get(VAR, "No4 MK I"), (z1 - z[k] * 1e3) / (z1 - z0), (y0 - y[k] * 1e3) / (y0 - y1), (z1 - z0) / (y0 - y1)); c[k] = c[k] * (1 - .55 * t[:, None]) + np.array([120., 121, 121]) * (.55 * t[:, None])
-    c[dark] = (12, 12, 13); return c
+    if k.any() and not SM: t = SF.stamp({"no5": "No5 MK I", "no4t": "No4 MK I(T)"}.get(VAR, "No4 MK I"), (z1 - z[k] * 1e3) / (z1 - z0), (y0 - y[k] * 1e3) / (y0 - y1), (z1 - z0) / (y0 - y1)); c[k] = c[k] * (1 - .55 * t[:, None]) + np.array([120., 121, 121]) * (.55 * t[:, None]); show.deeper(k, .12 * t)
+    show.hole(c, dark, (12, 12, 13)); return c
