@@ -235,9 +235,11 @@ def paint(p, n, ids, names, AO, edge, noise):
     - Glossy white glazed porcelain pull bead tucked inside hollow handle bore!
     """
     import surf as SF
+    import surface_maps
     import sculta as SC
 
     noise = SF.par(noise)
+    show = surface_maps.Shown(globals().get("SHOWN"))                                                            # for the normal and the specular map (tools/hand_maps.py)
 
     def is_(*q):
         return np.isin(ids, [names.index(s) for s in q if s in names])
@@ -262,7 +264,9 @@ def paint(p, n, ids, names, AO, edge, noise):
 
     # Multi-layer RH metal shader for painted steel head, cap & threads
     m_metal = is_head | is_cap | is_thr
-    c = SF.metal(c, p, n, AO, d, noise, m_metal, sheen=1.18)
+    c0 = c
+    c = SF.metal(c0, p, n, AO, d, noise, m_metal, sheen=1.18, keep=show.kept)
+    show.steel(m_metal, c0, .48, AO)
 
     # --- Painted Feldgrau sheet-steel weathering + iconic German 3-line white stencil on -Z (facing player!) ---
     if is_head.any():
@@ -296,6 +300,8 @@ def paint(p, n, ids, names, AO, edge, noise):
             ch[on_wall] = ch[on_wall] * (1.0 - alpha[:, None]) + ink_col * alpha[:, None]
 
         c[is_head] = np.clip(ch, 0, 255)
+        show.lacquer(is_head, AO, .75 * chip, light=.12, rough=.54)
+    show.lacquer(is_cap, AO, light=.12, rough=.52)
 
     # --- Warm Oiled European Beech / Birch Wooden Stick Handle ---
     if is_hdl.any():
@@ -303,7 +309,7 @@ def paint(p, n, ids, names, AO, edge, noise):
         dw = SF.edges(str(_HERE), [type("P", (), {"v": v, "f": f})() for q, v, f in SC.load(str(glb)) if q == "handle"], pw, deg=30, reach=0.0014)
         held = np.exp(-((pw[:, 1] - 0.012) / 0.034) ** 2)
         w = SF.walnut(pw, nw, aow, dw, noise, (0.03, 0.999, 0.03), (0.0, 0.0), 23, grain=0.45) * np.array([1.95, 1.92, 1.50])      # beech
-        w = SF.used_wood(w, pw, nw, aow, dw, noise, 61, steel=p[is_head | is_thr][::7], hands=held, used=0.75)
+        w = SF.used_wood(w, pw, nw, aow, dw, noise, 61, steel=p[is_head | is_thr][::7], hands=held, used=0.75, keep=show.kept)
         # Subtle stamped dark ink lot mark '44  5.5 SEK' on upper handle facing -Z (y in [64, 78])
         ang_h = np.arctan2(pw[:, 0], -pw[:, 2])
         mh = (pw[:, 2] < -0.006) & (np.abs(ang_h) < 0.65) & (pw[:, 1] > 0.064) & (pw[:, 1] < 0.075)
@@ -311,11 +317,13 @@ def paint(p, n, ids, names, AO, edge, noise):
             th = SF.stamp("44  5.5 SEK", (ang_h[mh] + 0.65) / 1.30, (0.075 - pw[mh, 1]) / 0.011, 20.0 / 11.0)
             w[mh] = w[mh] * (1.0 - 0.45 * th[:, None]) + np.array([32.0, 24.0, 18.0]) * (0.45 * th[:, None])
         c[is_hdl] = np.clip(w, 0, 255)
+        show.wood(is_hdl, AO)
 
     # --- Glossy White Glazed Porcelain Pull Bead ---
     if is_bead.any():
         nb, aob = n[is_bead], AO[is_bead]
         spec = np.power(np.clip(np.abs(nb[:, 1]) * 0.5 + np.abs(nb[:, 2]) * 0.5, 0.0, 1.0), 6.0) * 35.0
         c[is_bead] = np.clip((np.array([224.0, 220.0, 210.0]) + spec[:, None]) * (0.55 + 0.45 * np.maximum(aob, 0.5))[:, None], 0, 255)
+        show.tell(is_bead, .30, .16)                                                              # glazed
 
     return c

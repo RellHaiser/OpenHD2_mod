@@ -235,9 +235,11 @@ def paint(p, n, ids, names, AO, edge, noise):
     - Off-white woven linen safety tape & dark Bakelite No. 247 fuze underneath cap!
     """
     import surf as SF
+    import surface_maps
     import sculta as SC
 
     noise = SF.par(noise)
+    show = surface_maps.Shown(globals().get("SHOWN"))                                                            # for the normal and the specular map (tools/hand_maps.py)
 
     def is_(*q):
         return np.isin(ids, [names.index(s) for s in q if s in names])
@@ -274,6 +276,7 @@ def paint(p, n, ids, names, AO, edge, noise):
         col_b = (base + edge_col + spec[:, None]) * (0.40 + 0.60 * aob)[:, None]
         col_b = col_b * (1.0 - 0.35 * dirt[:, None]) + dirt_col[None, :] * (0.35 * dirt[:, None])
         c[is_bak] = np.clip(col_b, 0, 255)
+        show.tell(is_bak, .17 * (1 - .6 * dirt) * aob ** .8, .28 + .16 * mottle + .10 * np.clip(ew, 0, 1) + .2 * dirt, .03 * fine_)
 
     # --- Iconic Ring of Red 'X' Markings + Subtle Green Amatol Band + Mold Seam on Body ---
     if is_body.any():
@@ -288,6 +291,7 @@ def paint(p, n, ids, names, AO, edge, noise):
             gv = 0.80 + 0.35 * noise(pb[in_grn], 220, 2)
             g_col = np.array([48.0, 74.0, 46.0]) * gv[:, None] * (0.45 + 0.55 * aob[in_grn])[:, None]
             cb[in_grn] = cb[in_grn] * 0.35 + g_col * 0.65
+            k = is_body.copy(); k[is_body] = in_grn; show.dull(k, .7)
 
         # 2. Iconic ring of 6 crimson-pink 'X' live-HE stencil marks around upper cone (y in [21.5, 34.0] mm)!
         in_xzone = (yb > 0.0215) & (yb < 0.0345) & (np.abs(nb[:, 1]) < 0.75)
@@ -307,11 +311,13 @@ def paint(p, n, ids, names, AO, edge, noise):
                 red_col = np.array([176.0, 64.0, 62.0]) * (0.45 + 0.55 * aob[in_xzone][m_in])[:, None]
                 idx = np.where(in_xzone)[0][m_in]
                 cb[idx] = cb[idx] * (1.0 - alpha[:, None]) + red_col * alpha[:, None]
+                k = np.zeros(len(p), bool); k[np.where(is_body)[0][idx]] = True; show.dull(k, 1 - .35 * alpha)
 
         # 3. Subtle tan resin horizontal mold parting line at y = -2.2 mm (visible in Royal Armouries photo!)
         seam = np.abs(yb + 0.0022) < 0.0007
         if seam.any():
             cb[seam] = cb[seam] * 0.45 + np.array([104.0, 78.0, 56.0]) * 0.55
+            k = is_body.copy(); k[is_body] = seam; show.deeper(k, -.05)                          # a ridge
 
         c[is_body] = np.clip(cb, 0, 255)
 
@@ -320,5 +326,6 @@ def paint(p, n, ids, names, AO, edge, noise):
         pt, aot = p[is_tape], AO[is_tape]
         weave = 0.85 + 0.28 * noise(pt * np.array([1.0, 6.0, 1.0]), 320, 2)
         c[is_tape] = np.clip(np.array([196.0, 186.0, 162.0]) * weave[:, None] * (0.50 + 0.50 * np.maximum(aot, 0.5))[:, None], 0, 255)
+        show.tell(is_tape, .04, .85, .08 * (1.13 - weave) / .28)
 
     return c

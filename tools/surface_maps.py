@@ -175,6 +175,13 @@ class Shown:
             now = self.shown['light'][on]
             self.shown['light'][on] = now + np.maximum(light * ao[on, None] ** 0.8 - now, 0) * np.broadcast_to(much, len(now))[:, None]
 
+    def lacquer(self, on, ao, chip=0.0, dirt=0.0, light=0.13, rough=0.46, bare=0.36, worn=1.0):
+        """Paint on metal, instead of `steel` for the points of `on`: `chip` 0 to 1 where it is off down to the metal, which lies a little deeper, and `dirt`
+        where something covers it. `worn`: how much of the worn edges that surf.metal painted there still shows."""
+        if self.shown is not None:
+            chip = np.maximum(chip, worn * self.kept['worn'][on])
+            self.tell(on, (light * (1 - chip) + bare * chip) * (1 - 0.6 * np.asarray(dirt)) * ao[on] ** 0.8, rough - 0.04 * chip + 0.25 * np.asarray(dirt), 0.05 * chip)
+
     def dull(self, on, k):
         """Less highlight than what is there: soot, rust, the faces of the sights."""
         if self.shown is not None:

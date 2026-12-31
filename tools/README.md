@@ -98,7 +98,7 @@ python tools/paint.py tools/guns/breda30/breda30.py tools/guns/breda30/work/b30_
 blender -b --factory-startup -t 4 -P tools/hand_maps.py -- <full path>/b30_fpv.npz <full path>/b30_fpv_shown.npz <full path>/W_BREDA30FPV
 ```
 
-For finished guns whose `work` folder is gone, here the pistols, the submachine guns, the light machine guns and the rifles; it makes the shapes, takes the layout from the models in `mods`, paints, compares the picture with the one in `mods` and writes the maps to `build/pack/Maps`. Another gun needs its line in `GUNS`:
+For finished guns whose `work` folder is gone, here the pistols, the submachine guns, the light machine guns, the rifles and the grenades; it makes the shapes, takes the layout from the models in `mods`, paints, compares the picture with the one in `mods` and writes the maps to `build/pack/Maps`. Another gun needs its line in `GUNS`:
 
 ```
 python tools/gun_maps.py colt tok p08 p08sil no2 n14 web p38 b34 hp35 m35a
@@ -107,6 +107,7 @@ python tools/gun_maps.py zb bar br_mk1 dp br_mk3 t99 fm
 python tools/gun_maps.py k98_k98 k98_zf le_no4 le_no4t le_delisle sp_a1 sp_a1un mos ar_t38 ar_t97 mas
 python tools/gun_maps.py gar cb_m1 g43 mp44 dri cb_m1a1 cb_m2 svt
 python tools/gun_maps.py le_no5 le_smle sp_a3 sp_a4 mos_pu car car91 car91s
+python tools/gun_maps.py mills36 mills36b no69 type97 sth24 srcm35 mk2 f1 m39egg f1fr rgd33 rgd33j
 ```
 
 The guns with a `left.json` have a fitted left hand too; `<gun>_clips.py left fit` fits both again after the shape has changed. `thompson` and `sten` make several guns from one

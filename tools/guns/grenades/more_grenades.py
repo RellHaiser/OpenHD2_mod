@@ -291,7 +291,9 @@ def lozenge(p):
 
 def paint(p, n, ids, names, AO, edge, noise):
     import surf as SF
+    import surface_maps
     noise = SF.par(noise)
+    show = surface_maps.Shown(globals().get("SHOWN"))                                                            # for the normal and the specular map (tools/hand_maps.py)
     is_ = lambda *q: np.isin(ids, [names.index(s) for s in q if s in names])
     ss = SF.ss
     c = np.zeros(p.shape)
@@ -312,26 +314,29 @@ def paint(p, n, ids, names, AO, edge, noise):
         k = k * (1 + lip)[:, None]
         k = k * (1 - chip)[:, None] + np.array(bare, float) * (.55 + .45 * ao)[:, None] * (.8 + .4 * noise(q, 1500, seed + 6))[:, None] * chip[:, None]
         c[m] = np.clip(k, 0, 255)
+        show.lacquer(m, AO, chip, g[:, 0], light=.13, rough=.50, worn=0)
 
     if not RGD:
         c[is_("body")] = (46, 45, 43); c[is_("fuze")] = (124, 123, 120); c[is_("spoon")] = (84, 93, 101); c[is_("pin", "ring")] = (112, 98, 70); c[is_("seal")] = (38, 29, 22); c[is_("rod")] = (120, 120, 118)
         body = is_("body")
-        c = SF.metal(c, p, n, AO, CA.cast_wear(d, AO, body, p, noise, .55), noise, every, sheen=1.12)
+        c0 = c; c = SF.metal(c0, p, n, AO, CA.cast_wear(d, AO, body, p, noise, .55), noise, every, sheen=1.12, keep=show.kept); show.steel(every, c0, .46, AO)
         q, ao, e = p[body], AO[body], d[body]
-        k = c[body] * (.78 + .44 * noise(q, 640, 5))[:, None]                                  # rough cast iron under worn black paint
+        grit = noise(q, 640, 5); k = c[body] * (.78 + .44 * grit)[:, None]                                  # rough cast iron under worn black paint
         rust = np.clip((.62 * noise(q, 90, 6) + .38 * noise(q, 480, 7) - .50) * 3.2, 0, .55) * (1.15 - .6 * ao)
         k = k * (1 - rust)[:, None] + np.array([78., 50., 32.]) * (.45 + .55 * ao)[:, None] * rust[:, None]
         k = k * (1 - (g := np.clip((.60 - ao) / .38, 0, 1) * .55))[:, None] + np.array([58., 50., 38.]) * g[:, None]       # old dirt in the grooves, as in the photo
         c[body] = np.clip(k, 0, 255)
+        show.dull(body, (1 - rust) * (1 - g)); show.deeper(body, .09 * (1 - grit) + .05 * rust)
         lead = is_("fuze")
         c[lead] *= (.80 + .34 * noise(p[lead], 210, 8))[:, None]
+        show.dull(lead, .7)
         sp = is_("spoon")
         if sp.any(): enamel(sp, (82, 92, 101), (128, 126, 120), -.55, 21, (44, 40, 34))
         return np.clip(c, 0, 255)
 
     c[is_("flange", "catch")] = (74, 76, 76); c[is_("band", "slide")] = (104, 104, 100); c[is_("cover")] = (92, 92, 86); c[is_("latch")] = (136, 130, 112); c[is_("ring_band")] = (26, 28, 40)
     c[is_("head", "handle", "seam", "jacket")] = (92, 94, 52)
-    c = SF.metal(c, p, n, AO, d, noise, every, sheen=1.12)
+    c0 = c; c = SF.metal(c0, p, n, AO, d, noise, every, sheen=1.12, keep=show.kept); show.steel(every, c0, .42, AO)
     olive, steel = (116, 106, 58), (70, 65, 62)
     head = is_("head"); hand = is_("handle", "seam"); jac = is_("jacket")
     if jac.any():
@@ -349,11 +354,13 @@ def paint(p, n, ids, names, AO, edge, noise):
         w = np.exp(-((a - .05) / .16) ** 2 - ((q[:, 1] * 1000 - Y(850)) / 11.5) ** 2) + .55 * (noise(q, 260, 57) - .5)
         w = ss(.50, .62, w) * .85
         c[hand] = c[hand] * (1 - w)[:, None] + np.array(steel, float) * (.55 + .45 * AO[hand])[:, None] * w[:, None]
+        show.rubbed(hand, .8 * w, AO, .36)
     fl = is_("flange")
     if fl.any():
         q = p[fl]
         w = ss(.52, .66, .5 * noise(q, 160, 61) + .5 * noise(q, 640, 62))[:, None] * .5
         c[fl] = c[fl] * (1 - w) + np.array([88., 78., 60.]) * (.5 + .5 * AO[fl])[:, None] * w
+        show.dull(fl, 1 - w[:, 0])
     # the red mark beside the slide: it shows when the grenade is cocked
     red = is_("band") & (np.hypot(p[:, 0] - .0082, p[:, 1] - SLIDE_Y / 1000) < .0014) & (p[:, 2] < 0)
     c[red] = np.array([150., 34., 26.])

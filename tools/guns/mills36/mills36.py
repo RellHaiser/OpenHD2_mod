@@ -243,9 +243,11 @@ def paint(p, n, ids, names, AO, edge, noise):
     - Oiled/galvanized stamped sheet-steel safety spoon, split cotter pin & wire pull ring!
     """
     import surf as SF
+    import surface_maps
     import sculta as SC
 
     noise = SF.par(noise)
+    show = surface_maps.Shown(globals().get("SHOWN"))                                                            # for the normal and the specular map (tools/hand_maps.py)
 
     def is_(*q):
         return np.isin(ids, [names.index(s) for s in q if s in names])
@@ -269,7 +271,9 @@ def paint(p, n, ids, names, AO, edge, noise):
 
     # Apply multi-layer RH brushed/cast metal shader to steel & spoon parts
     d_iron = CA.cast_wear(d, AO, is_body, p, noise)
-    c = SF.metal(c, p, n, AO, d_iron, noise, ~is_brass, sheen=1.5)
+    c0 = c
+    c = SF.metal(c0, p, n, AO, d_iron, noise, ~is_brass, sheen=1.5, keep=show.kept)
+    show.steel(~is_brass, c0, .50, AO)
 
     # --- Cast-iron pineapple pebble grain, rusty groove dirt & chipped painted identification band! ---
     if is_body.any():
@@ -300,6 +304,8 @@ def paint(p, n, ids, names, AO, edge, noise):
             cb[paint_mask] = cb[paint_mask] * 0.18 + p_rgb * 0.82
 
         c[is_body] = np.clip(cb, 0, 255)
+        show.dull(is_body, (1 - .6 * in_groove) * (1 - .4 * paint_mask))
+        show.deeper(is_body, .07 * (1.10 - pebble) / .22 - .04 * paint_mask)                          # the cast skin, and the paint on it
 
     # --- Tarnished machined brass side filler plug & bottom No. 36M base plug ---
     if is_brass.any():
@@ -308,5 +314,7 @@ def paint(p, n, ids, names, AO, edge, noise):
         ew = np.exp(-dbr / 0.0014) * 32.0
         spec = np.power(np.clip(np.abs(nbr[:, 1]) * 0.5 + np.abs(nbr[:, 2]) * 0.5, 0.0, 1.0), 4.0) * 28.0
         c[is_brass] = np.clip((np.array([140.0, 112.0, 64.0]) * pat[:, None] + ew[:, None] + spec[:, None]) * (0.42 + 0.58 * aobr)[:, None], 0, 255)
+        show.brass(is_brass, np.broadcast_to([140., 112, 64], (len(pbr), 3)), p, AO, noise)
+        show.dull(is_brass, .7)
 
     return c
