@@ -223,8 +223,10 @@ def paint(p, n, ids, names, AO, edge, noise):
     """Wartime bluing gone thin: receiver black, jacket and barrel brownish grey; drum enamelled black with its stamped teeth; birch stock, stained and oily."""
     import sculta as SC
     import surf as SF
+    import surface_maps as SM
     import woods as WD
     noise = SF.par(noise)
+    show = SM.Shown(globals().get("SHOWN"))                                                            # for the normal and the specular map (tools/hand_maps.py)
     is_ = lambda *q: np.isin(ids, [names.index(s) for s in q if s in names])
     x, y, z = p[:, 0] * 1e3, p[:, 1] * 1e3, p[:, 2] * 1e3
     PX = 645 + (z + 147) / U; PY = bore(PX) - (y - AX) / U                    # the photo's pixels
@@ -239,35 +241,35 @@ def paint(p, n, ids, names, AO, edge, noise):
                  "trigger": (66, 65, 63), "lever": (66, 65, 63), "pin": (78, 77, 74), "rsight": (48, 48, 49), "leaf": (52, 52, 53), "fsight": (52, 51, 50), "drum": (48, 49, 51), "drum2": (50, 50, 50), "dpin": (56, 56, 56), "w_mag": (48, 49, 51)}.items(): c[is_(q)] = v
     rd = is_("barrel", "gas", "leg", "bipod", "jacket"); d = np.where(rd & (np.abs(n[:, 2]) < .25), np.maximum(d, .0011), d)
     metal = ~(wood | dark)
-    c[metal] = SF.metal(c[metal], p[metal], n[metal], AO[metal], d[metal], noise, np.ones(int(metal.sum()), bool), sheen=1.1, nicks=.5, wear=.6, halo=.6)
+    blank = c[metal]; c[metal] = SF.metal(blank, p[metal], n[metal], AO[metal], d[metal], noise, np.ones(int(metal.sum()), bool), sheen=1.1, nicks=.5, wear=.6, halo=.6, keep=show.kept); show.steel(metal, blank, .42, AO)
     if not fpv:                                                              # slots of the jacket
         a = np.degrees(np.arctan2(x, y - AX)); r = is_("jacket") & (np.hypot(x, y - AX) > 17)
         for X0, X1 in ((1190, 1235), (1251, 1313), (1329, 1391), (1411, 1473)):
-            for a0 in (0, 60, 120, 240, 300): u = np.abs((a - a0 + 180) % 360 - 180) * math.pi / 180 * 18.6; e = np.maximum(np.abs(PX - (X0 + X1) / 2) * U - ((X1 - X0) / 2 * U - 4.7), 0); c[r & (np.hypot(u, e) < 4.7)] *= .3
+            for a0 in (0, 60, 120, 240, 300): u = np.abs((a - a0 + 180) % 360 - 180) * math.pi / 180 * 18.6; e = np.maximum(np.abs(PX - (X0 + X1) / 2) * U - ((X1 - X0) / 2 * U - 4.7), 0); c[r & (np.hypot(u, e) < 4.7)] *= .3; show.dull(r & (np.hypot(u, e) < 4.7), .2)
     # the drum: teeth stamped into the top in two rings, a scratched rim
     top = (is_("drum") if fpv else is_("w_mag")) & (n[:, 1] > .8); r = np.hypot(x, z - DZ); a = np.arctan2(x, z - DZ)
     for R0, k, hw, hh, out in ((119.0, 49, 4.6, 5.4, 1), (91.5, 49, 4.0, 6.0, -1)):
         u = (((a / (2 * math.pi) * k) + .5) % 1 - .5) * 2 * math.pi / k * r; v = (r - R0) / hh * out; w_ = np.where(v > .1, hw, np.maximum(1.0, hw * (1 + .9 * (v - .1)))); i = top & (np.abs(v) < 1) & (np.abs(u) < w_); o = top & (np.abs(v) < 1.16) & (np.abs(u) < w_ + .8) & ~i
-        c[i] *= .38; c[o] = c[o] * 1.35 + 6
-    if fpv: i = top & (np.abs(r - 53.5) < .5); c[i] *= .7
+        c[i] *= .38; show.dull(i, .4); show.deeper(i, .4); c[o] = c[o] * 1.35 + 6
+    if fpv: i = top & (np.abs(r - 53.5) < .5); c[i] *= .7; show.deeper(i, .15)
     def mark(s, U_, V, ratio, where, k_=.7, col=(150, 150, 146)):
         i = where & (U_ > 0) & (U_ < 1) & (V > 0) & (V < 1)
-        if i.any(): t = SF.stamp(s, U_[i], V[i], ratio) * k_ * np.clip(.5 + .8 * noise(p[i], 300, 60), 0, 1); c[i] = mix(c[i], np.array(col, float) * np.ones((int(i.sum()), 1)) * (.45 + .55 * AO[i])[:, None], t)
+        if i.any(): t = SF.stamp(s, U_[i], V[i], ratio) * k_ * np.clip(.5 + .8 * noise(p[i], 300, 60), 0, 1); c[i] = mix(c[i], np.array(col, float) * np.ones((int(i.sum()), 1)) * (.45 + .55 * AO[i])[:, None], t); show.deeper(i, .12 * t)
     # year, letters and number on the flat top behind the sight (read from behind), arrow; ranges on the leaf
     up = is_("receiver", "cap") & (n[:, 1] > .8); u = (x + 9) / 18
     mark("1942", u, (Z(655) - z) / 6.4, 18 / 6.4, up, .7); mark("\u041b\u0424 417", u, (Z(634) - z) / 6.4, 18 / 6.4, up, .7); i = up & (np.abs(np.abs(x) - (Z(612) - z) * .5) < .45) & (z < Z(612)) & (z > Z(612) - 11); c[i] = c[i] * .5 + 70
     if fpv:
-        lf = is_("leaf") & (n[:, 1] > .7) & (np.abs(x) < 6.6) & (PX > 704) & (PX < 798); c[lf] = np.array((150., 149, 143)) * (.75 + .25 * AO[lf])[:, None] * (.85 + .25 * noise(p[lf], 220, 71))[:, None]; c[lf & (np.abs(x) < .4)] = (40, 40, 40)
+        lf = is_("leaf") & (n[:, 1] > .7) & (np.abs(x) < 6.6) & (PX > 704) & (PX < 798); c[lf] = np.array((150., 149, 143)) * (.75 + .25 * AO[lf])[:, None] * (.85 + .25 * noise(p[lf], 220, 71))[:, None]; show.bright(lf, p, AO, noise, .30, .42); c[lf & (np.abs(x) < .4)] = (40, 40, 40)
         for j in range(1, 16):
             zz = Z(709 + 5.8 * j); s_ = 1 if j % 2 else -1; mark(str(j), (x - (.9 if s_ > 0 else -5.6)) / 4.7, (zz + 1.9 - z) / 3.8, 4.7 / 3.8, lf, .95, (24, 24, 24)); c[lf & (x * s_ > 0) & (np.abs(z - zz - 2.4) < .2)] = (60, 60, 60)
-    i = is_("handle") & (PX > 1085) & (x > 33.4); c[i] *= np.where(((x[i] + z[i]) / 1.5 % 1 < .28) | ((x[i] - z[i]) / 1.5 % 1 < .28), .6, 1.06)[:, None]
-    q = is_("hider") & (PX > 1815) & ((x * n[:, 0] + (y - AX) * n[:, 1]) < 0); c[q] *= .5; c[is_("hider") & (np.hypot(x, y - AX) < 4.4)] = (11, 11, 12)
+    i = is_("handle") & (PX > 1085) & (x > 33.4); cut = ((x[i] + z[i]) / 1.5 % 1 < .28) | ((x[i] - z[i]) / 1.5 % 1 < .28); c[i] *= np.where(cut, .6, 1.06)[:, None]; show.deeper(i, .15 * cut)
+    q = is_("hider") & (PX > 1815) & ((x * n[:, 0] + (y - AX) * n[:, 1]) < 0); c[q] *= .5; show.dull(q, .4); show.hole(c, is_("hider") & (np.hypot(x, y - AX) < 4.4), (11, 11, 12))
     if wood.any():
         P, Q, a, e = p[wood], n[wood], AO[wood], d[wood]; B = P + np.stack([noise(P, 24, 60 + i) - .5 for i in range(3)], -1) * (.012, .012, .04)
         w_ = SF.walnut(B, Q, a, e, noise, (0, .05, 1.0), (0, .06), 13, .8) * (.90, .75, .56); w_ = WD.streaks(w_, P, noise, 91, .38); px, py = PX[wood], PY[wood]
-        g = np.minimum(np.abs(px - np.interp(py, (388, 420, 470), (152, 153, 159))) / np.where((py > 386) & (py < 474), 1, .001), np.abs(py - np.interp(px, (440, 474), (374, 412))) / np.where((px > 440) & (px < 476), 1, .001)); w_ *= (1 - .62 * np.exp(-(g / 1.5) ** 2) * (np.abs(Q[:, 0]) > .5))[:, None]      # two grooves of the wood
-        c[wood] = np.clip(WD.worn(w_, "dp28", not fpv, GAIN[not fpv], P, Q, a, e, noise, 40, steel=p[metal][::9], hands=np.zeros(len(P)) + .3, used=.8), 0, 235)
-    c[dark] = (12, 12, 13)
+        g = np.minimum(np.abs(px - np.interp(py, (388, 420, 470), (152, 153, 159))) / np.where((py > 386) & (py < 474), 1, .001), np.abs(py - np.interp(px, (440, 474), (374, 412))) / np.where((px > 440) & (px < 476), 1, .001)); g = np.exp(-(g / 1.5) ** 2) * (np.abs(Q[:, 0]) > .5); w_ *= (1 - .62 * g)[:, None]      # two grooves of the wood
+        c[wood] = np.clip(WD.worn(w_, "dp28", not fpv, GAIN[not fpv], P, Q, a, e, noise, 40, steel=p[metal][::9], hands=np.zeros(len(P)) + .3, used=.8, keep=show.kept), 0, 235); show.wood(wood, AO, .4 * g)
+    show.hole(c, dark, (12, 12, 13))
     return np.clip(c, 0, 255)
 
 

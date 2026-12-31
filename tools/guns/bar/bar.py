@@ -182,8 +182,10 @@ def paint(p, n, ids, names, AO, edge, noise):
     """Dull blue-black as Winchester's of 1918, worn; magazine darker; dark red walnut with a checkered fore-end."""
     import sculta as SC
     import surf as SF
+    import surface_maps as SM
     import woods as WD
     noise = SF.par(noise)
+    show = SM.Shown(globals().get("SHOWN"))                                                            # for the normal and the specular map (tools/hand_maps.py)
     is_ = lambda *q: np.isin(ids, [names.index(s) for s in q if s in names])
     x, y, z = p[:, 0] * 1e3, p[:, 1] * 1e3, p[:, 2] * 1e3
     PX = 476 + (z - 76) / U; PY = bore(PX) - (y - AX) / U
@@ -198,27 +200,27 @@ def paint(p, n, ids, names, AO, edge, noise):
                  "swivel": (52, 52, 53), "bplate": (62, 62, 62), "mag": (44, 45, 48), "w_mag": (44, 45, 48)}.items(): c[is_(q)] = v
     rd = is_("barrel", "gas", "hider", "band"); d = np.where(rd & (np.abs(n[:, 2]) < .25), np.maximum(d, .0011), d)
     metal = ~(wood | rnd | dark)
-    c[metal] = SF.metal(c[metal], p[metal], n[metal], AO[metal], d[metal], noise, np.ones(int(metal.sum()), bool), sheen=1.15, nicks=.5, wear=.65, halo=.65)
-    if not fpv: i = is_("receiver") & (n[:, 0] > .8) & (PX > 612) & (PX < 727) & (PY > 208) & (PY < 233); c[i] = np.array((104., 103, 99)) * (.7 + .3 * noise(p[i], 200, 5))[:, None]
+    blank = c[metal]; c[metal] = SF.metal(blank, p[metal], n[metal], AO[metal], d[metal], noise, np.ones(int(metal.sum()), bool), sheen=1.15, nicks=.5, wear=.65, halo=.65, keep=show.kept); show.steel(metal, blank, .42, AO)
+    if not fpv: i = is_("receiver") & (n[:, 0] > .8) & (PX > 612) & (PX < 727) & (PY > 208) & (PY < 233); c[i] = np.array((104., 103, 99)) * (.7 + .3 * noise(p[i], 200, 5))[:, None]; show.rubbed(i, .8, AO)
     def mark(s, U_, V, ratio, where, k_=.7, col=(150, 150, 146)):
         i = where & (U_ > 0) & (U_ < 1) & (V > 0) & (V < 1)
-        if i.any(): t = SF.stamp(s, U_[i], V[i], ratio) * k_ * np.clip(.5 + .8 * noise(p[i], 300, 60), 0, 1); c[i] = mix(c[i], np.array(col, float) * np.ones((int(i.sum()), 1)) * (.45 + .55 * AO[i])[:, None], t)
+        if i.any(): t = SF.stamp(s, U_[i], V[i], ratio) * k_ * np.clip(.5 + .8 * noise(p[i], 300, 60), 0, 1); c[i] = mix(c[i], np.array(col, float) * np.ones((int(i.sum()), 1)) * (.45 + .55 * AO[i])[:, None], t); show.deeper(i, .12 * t)
     # lettering on the flat top, read from the left; F A S at the change lever; ordnance mark on the barrel
     up = is_("receiver") & (n[:, 1] > .8)
     for j, (s, w_) in enumerate((("BROWNING MACHINE RIFLE", 50), ("U.S.MODEL OF 1918", 36), ("MAN'F'D.BY WINCHESTER", 46), ("72416", 22), ("PATENT APPLIED FOR", 40))): c0 = Z(694); mark(s, (c0 + w_ / 2 - z) / w_, (10.6 - 4.6 * j - x) / 3.3, w_ / 3.3, up, .75)
     lf = is_("receiver") & (n[:, 0] < -.8); [mark(s, (Z(X) + 2.2 - z) / 4.4, (Y(276.4, 461) - y) / 5.4, 4.4 / 5.4, lf, .9, (178, 178, 172)) for s, X in (("F", 484), ("S", 444))]; mark("W 11-18", (z - Z(1520)) / 22, (3.4 - (x + 3.4)) / 6.8 + .5, 22 / 6.8, is_("barrel") & (n[:, 1] > .7), .5)
-    c[is_("hider", "barrel") & (np.hypot(x, y - AX) < (4.4 if fpv else 9.0)) & (z > Z(1600))] = (11, 11, 12); q = is_("hider") & (PX > 1610) & ((x * n[:, 0] + (y - AX) * n[:, 1]) < 0); c[q] *= .45
-    if rnd.any(): k = rnd; b = np.where((z[k] > Z(604) + 63.5)[:, None], np.array([128.0, 96.0, 74.0]), np.array([132.0, 112.0, 70.0])); c[k] = b * (.8 + .3 * noise(p[k], 130, 3))[:, None] * (.45 + .55 * AO[k])[:, None] + (SF._studio_spec(n[k], np.full(int(k.sum()), .3)) * 58 * AO[k])[:, None]
+    show.hole(c, is_("hider", "barrel") & (np.hypot(x, y - AX) < (4.4 if fpv else 9.0)) & (z > Z(1600)), (11, 11, 12)); q = is_("hider") & (PX > 1610) & ((x * n[:, 0] + (y - AX) * n[:, 1]) < 0); c[q] *= .45; show.dull(q, .4)
+    if rnd.any(): k = rnd; b = np.where((z[k] > Z(604) + 63.5)[:, None], np.array([128.0, 96.0, 74.0]), np.array([132.0, 112.0, 70.0])); c[k] = b * (.8 + .3 * noise(p[k], 130, 3))[:, None] * (.45 + .55 * AO[k])[:, None] + (SF._studio_spec(n[k], np.full(int(k.sum()), .3)) * 58 * AO[k])[:, None]; show.brass(k, b, p, AO, noise)
     for w_, tone, seed in ((is_("wood_butt"), (.76, .54, .44), 60), (is_("wood_fore"), (.72, .52, .43), 90)):
         if w_.any():
             P, Q, a, e = p[w_], n[w_], AO[w_], d[w_]; B = P + np.stack([noise(P, 24, seed + i) - .5 for i in range(3)], -1) * (.016, .016, .05)
-            W_ = SF.walnut(B, Q, a, e, noise, (0, .10, 1.0), (0, .08), 17, .9) * tone; px, py = PX[w_], PY[w_]; cut = np.zeros(len(P), bool)
+            W_ = SF.walnut(B, Q, a, e, noise, (0, .10, 1.0), (0, .08), 17, .9) * tone; px, py = PX[w_], PY[w_]; cut = lines = np.zeros(len(P), bool)
             if seed == 90:                                                   # checkering: small pyramids in a field round the whole trough, flattened with use
                 in_ = (px > 832) & (px < 998) & (py > 244) & (Q[:, 1] < .6); cut = in_; s_ = np.where(np.abs(Q[:, 0]) > .7, P[:, 1], P[:, 0]) * 1e3; u, v = (P[:, 2] * 1e3) / 1.6 % 1, s_ / 1.6 % 1
-                if fpv: W_[in_] = W_[in_] * np.where((u[in_] < .3) | (v[in_] < .3), .5, .94)[:, None]
+                if fpv: lines = in_ & ((u < .3) | (v < .3)); W_[in_] = W_[in_] * np.where(lines[in_], .5, .94)[:, None]
                 else: W_[in_] *= .74
-            c[w_] = np.clip(WD.worn(W_, "bar", not fpv, GAIN[not fpv], P, Q, a, e, noise, 40, on=~cut, steel=p[metal][::9], hands=np.zeros(len(P)) + .3, used=.45), 0, 235)
-    c[dark] = (12, 12, 13)
+            c[w_] = np.clip(WD.worn(W_, "bar", not fpv, GAIN[not fpv], P, Q, a, e, noise, 40, on=~cut, steel=p[metal][::9], hands=np.zeros(len(P)) + .3, used=.45, keep=show.kept), 0, 235); show.wood(w_, AO, .25 * lines)
+    show.hole(c, dark, (12, 12, 13))
     return np.clip(c, 0, 255)
 
 
