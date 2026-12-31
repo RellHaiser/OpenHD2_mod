@@ -661,8 +661,10 @@ def paint(p, n, ids, names, AO, edge, noise):
     dark reddish-brown diamond-checkered bakelite grips, bare steel chamber & barrel, Colt rollmarks."""
     import surf as SF
     import sculta as SC
+    import surface_maps as SM
 
     noise = SF.par(noise)
+    show = SM.Shown(globals().get("SHOWN"))                                                            # for the normal and the specular map (tools/hand_maps.py)
     def is_(*q):
         return np.isin(ids, [names.index(s) for s in q if s in names])
 
@@ -705,7 +707,9 @@ def paint(p, n, ids, names, AO, edge, noise):
 
     # Apply RH-grade mottled patina, bold broken edge wear, scratches & baked studio specular!
     m_steel = ~(is_grip | is_br | is_bare | is_dk)
-    c = SF.metal(c, p, n, AO_eff, d, noise, m_steel, sheen=1.20)
+    blank = c.copy()
+    c = SF.metal(c, p, n, AO_eff, d, noise, m_steel, sheen=1.20, keep=show.kept)
+    show.steel(m_steel, blank, np.where(is_ctrl | is_mag, .46, .58), AO_eff)       # phosphated: duller than blued steel
 
     # Bare machined steel barrel hood / extractor / firing pin + oiled steel outer barrel!
     if is_bare.any():
@@ -713,10 +717,13 @@ def paint(p, n, ids, names, AO, edge, noise):
         muzz = is_bare & ~hood & ~in_bore
         if hood.any():
             c[hood] = SF.bare(p[hood], n[hood], AO_eff[hood], d[hood], noise) * 0.86
+            show.bright(hood, p, AO_eff, noise)
         if muzz.any():
             c[muzz] = SF.bare(p[muzz], n[muzz], AO_eff[muzz], d[muzz], noise) * 0.68
+            show.bright(muzz, p, AO_eff, noise, light=.40)
         if in_bore.any():
             c[in_bore] = (14, 14, 16)
+            show.tell(in_bore, .03, .7)
 
     # Magazine witness holes painted cleanly on both sides of the magazine!
     if is_mag.any():
@@ -727,6 +734,7 @@ def paint(p, n, ids, names, AO, edge, noise):
             dist_h = np.hypot(z - zh * 1e-3, y - yh * 1e-3)
             hole = is_mag & (np.abs(n[..., 0]) > 0.7) & (dist_h < 0.0019)
             c[hole] = (14, 14, 15)
+            show.tell(hole, .02, .8, .25)
             rim = is_mag & (np.abs(n[..., 0]) > 0.7) & (dist_h >= 0.0019) & (dist_h < 0.0025)
             c[rim] = c[rim] * 1.28
 
@@ -736,6 +744,7 @@ def paint(p, n, ids, names, AO, edge, noise):
         tip = is_br & (z > (z_rd + 7.2) * 1e-3)
         q = (0.85 + 0.20 * noise(p[is_br], 260, 3))[:, None] * (0.45 + 0.55 * AO_eff[is_br])[:, None]
         c[is_br] = np.where(tip[is_br][:, None], (162, 102, 68), (188, 148, 76)) * q
+        show.brass(is_br, np.where(tip[is_br][:, None], (162, 102, 68), (188, 148, 76)).astype(float), p, AO_eff, noise)
 
     # WW2 M1911A1 dark reddish-brown 3D-lit diamond-checkered Coltwood/Keyes bakelite grip panels!
     if is_grip.any():
@@ -762,6 +771,7 @@ def paint(p, n, ids, names, AO, edge, noise):
         edge_hi = SF.ss(0.0012, 0.0001, dg) * 0.28
         base_col = base_col * (1.0 - (tip_hi + edge_hi)[:, None]) + np.array([148.0, 98.0, 72.0]) * (tip_hi + edge_hi)[:, None]
         spec = SF._studio_spec(ng, np.full(len(pg), 0.48)) * np.clip(aog, 0, 1)
+        show.tell(is_grip, .15 * (.85 + .3 * noise(pg, 130, 9)) * aog ** .8, .46 + .10 * edge_hi, np.where(in_check, .26 * (1 - np.clip(pyr * 1.25, 0, 1)), 0))
         c[is_grip] = base_col * ((0.36 + 0.64 * np.clip(aog, 0, 1) ** 1.10) * (0.95 + 0.18 * ng[:, 1]))[:, None] + (spec * 18.0)[:, None] * np.array([1.05, 0.88, 0.72])
 
     # Vertical serration grooves on mainspring housing (rear of grip)
@@ -770,6 +780,7 @@ def paint(p, n, ids, names, AO, edge, noise):
         if km.any():
             rib = 0.72 + 0.36 * (0.5 + 0.5 * np.cos(p[km, 0] * 4800.0))
             c[km] *= rib[:, None]
+            show.deeper(km, .10 - .10 * np.cos(p[km, 0] * 4800.0))
 
     # Slide rollmarks (WW2 Colt M1911A1):
     # Left side of slide: COLT'S PT. F.A. MFG. CO. / HARTFORD, CT. U.S.A.
@@ -780,6 +791,7 @@ def paint(p, n, ids, names, AO, edge, noise):
         u_ = (a_l[0] * 1e-3 - z[kl]) / ((a_l[0] - b_l[0]) * 1e-3)
         v_ = (a_l[1] * 1e-3 - y[kl]) / ((a_l[1] - b_l[1]) * 1e-3)
         t = SF.stamp("COLT'S PT. F.A. MFG. CO.", u_, v_, (a_l[0] - b_l[0]) / (a_l[1] - b_l[1]))
+        show.deeper(kl, .10 * t)
         c[kl] = c[kl] * (1.0 - 0.35 * t[:, None]) + np.array([18.0, 19.0, 19.0]) * (0.35 * t[:, None])
 
     # Right side of frame: UNITED STATES PROPERTY / M1911A1 U.S. ARMY
@@ -790,7 +802,9 @@ def paint(p, n, ids, names, AO, edge, noise):
         u_ = (z[kr] - b_r[0] * 1e-3) / ((a_r[0] - b_r[0]) * 1e-3)
         v_ = (a_r[1] * 1e-3 - y[kr]) / ((a_r[1] - b_r[1]) * 1e-3)
         t = SF.stamp("M 1911 A1  U.S. ARMY", u_, v_, (a_r[0] - b_r[0]) / (a_r[1] - b_r[1]))
+        show.deeper(kr, .10 * t)
         c[kr] = c[kr] * (1.0 - 0.35 * t[:, None]) + np.array([18.0, 19.0, 19.0]) * (0.35 * t[:, None])
 
     c[is_dk] = (14, 14, 15)
+    show.tell(is_dk, .02, .8)
     return c

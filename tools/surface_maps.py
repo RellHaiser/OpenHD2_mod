@@ -147,6 +147,46 @@ def teller(shown):
     return tell
 
 
+class Shown:
+    """The usual materials of the guns of tools/guns, for their `paint` (surf.py): puts them into paint.py's SHOWN, or does nothing when that is None.
+    `on` is a mask of all points, `ao` the shade for all of them; lengths are millimetres."""
+    def __init__(self, shown):
+        self.shown, self.tell = shown, teller(shown)
+        self.kept = None if shown is None else {}        # the `keep` of surf.metal and surf.used_wood
+
+    def deeper(self, on, mm):
+        """On top of what is there already: a stamp, a groove."""
+        if self.shown is not None:
+            self.shown['height'][on] -= np.asarray(mm) * 1e-3
+
+    def steel(self, on, base, rough, ao):
+        """What surf.metal painted with keep=kept. `base` is the colour before it, brighter than 85 for steel that is not blued."""
+        if self.shown is None:
+            return
+        light, gloss = shine(base, rough, on, ao, self.kept)
+        self.shown['light'][on], self.shown['gloss'][on] = light[on], gloss[on]
+        self.deeper(on, 0.03 * self.kept['scratched'][on])
+
+    def bright(self, on, p, ao, noise, light=0.46, rough=0.36):
+        """Bare steel or aluminium with lengthwise grain (surf.bare)."""
+        if self.shown is not None:
+            grain = noise(p[on] * (1, 1, 0.03), 2600, 3)
+            self.tell(on, light * (0.82 + 0.32 * grain) * ao[on] ** 0.8, rough + 0.14 * (grain - 0.5))
+
+    def brass(self, on, colour, p, ao, noise):
+        """Cartridges: the highlight has their colour."""
+        if self.shown is not None:
+            tint = colour / np.maximum(colour.max(1), 1)[:, None]
+            self.tell(on, tint * (0.52 * (0.75 + 0.4 * noise(p[on], 130, 3)) * ao[on] ** 0.8)[:, None], 0.36 + 0.16 * (noise(p[on], 210, 4) - 0.5))
+
+    def wood(self, on, ao, cut=0.0):
+        """Oiled wood, from what surf.used_wood kept for just these points: dull where it is dirty or worn through."""
+        if self.shown is not None:
+            k = self.kept
+            self.tell(on, 0.14 * (0.75 + 0.5 * k['cloud']) * (1 - 0.45 * k['dirty']) * (1 - 0.5 * k['bare']) * ao[on] ** 0.8,
+                      0.50 + 0.18 * (k['cloud'] - 0.5) + 0.14 * k['bare'] + 0.10 * k['dirty'], cut + 0.05 * k['scratched'] + 0.10 * k['dented'])
+
+
 # ---- files -------------------------------------------------------------------------------------------------
 
 def blocks(c):

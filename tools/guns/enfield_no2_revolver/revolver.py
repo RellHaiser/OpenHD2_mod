@@ -250,7 +250,9 @@ def script_world(k):
 def paint(p, n, ids, names, AO, edge, noise):
     import sculta as SC
     import surf as SF
+    import surface_maps as SM
     noise = SF.par(noise)
+    show = SM.Shown(globals().get("SHOWN"))                                                            # for the normal and the specular map (tools/hand_maps.py)
     is_ = lambda *q: np.isin(ids, [names.index(s) for s in q if s in names])
     px, py = CX + (p[:, 2] * 1e3 - CZ) / K, CY + (CH - p[:, 1] * 1e3) / K
     py = py - np.maximum(0.0, px - 700) * .0147                                                       # back to the photo's pixels
@@ -274,7 +276,9 @@ def paint(p, n, ids, names, AO, edge, noise):
     c[is_("hammer", "spur", "trigger", "cam", "thumb", "latch")] = (64, 64, 67)
     c[is_("screw", "bscrew", "lscrew", "gscrew")] = (62, 61, 61)
     c[is_("loader")] = (40, 40, 42)
-    c = SF.metal(c, p, n, AO, d, noise, ~is_("grip", "round"), sheen=1.15, nicks=.9, wear=1.0)
+    blank, metal = c.copy(), ~is_("grip", "round")
+    c = SF.metal(c, p, n, AO, d, noise, metal, sheen=1.15, nicks=.9, wear=1.0, keep=show.kept)
+    show.steel(metal, blank, .46, AO)
     turned = is_("cyl") & (np.abs(px - 513) < 9) & (AO > .4)                                          # the bolt has rubbed a ring round the cylinder
     c = mix(c, c * 1.0 + np.array([26.0, 26.0, 27.0]), np.where(turned & (np.abs(px - 524) < 3.0), .75 * noise(p, 420, 31), 0.0))
     # ---- rounds: brass, dull jacket
@@ -291,6 +295,7 @@ def paint(p, n, ids, names, AO, edge, noise):
         prim = (n[k, 2] < -.8) & (u < .6)
         b = np.where((prim & (r < 2.3))[:, None], np.array([140.0, 92.0, 60.0]), b)
         b = np.where((prim & (np.abs(r - 2.45) < .16))[:, None], b * .35, b)
+        show.brass(k, b, p, AO, noise)
         c[k] = b * (.78 + .34 * noise(p[k], 130, 3))[:, None] * (.45 + .55 * AO[k])[:, None] + (SF._studio_spec(n[k], np.full(int(k.sum()), .3)) * 58 * AO[k])[:, None]
     # ---- walnut, cut with slanting grooves, smooth along the top and the foot
     k = wood
@@ -304,10 +309,13 @@ def paint(p, n, ids, names, AO, edge, noise):
         worn = ss(.46, .74, .6 * noise(q, 46, 41) + .4 * noise(q, 160, 42)) * .55
         g = np.where(t < .26, .40, np.where(t < .40, .78, np.where(t < .58, 1.34, 1.04)))
         W_ = W_ * (1 + f * (1 - worn) * (g - 1))[:, None]
+        cut = .28 * f * (1 - .5 * worn) * ss(.28, .06, np.abs(t - .14))
         for y_ in (599.0, 606.0):
+            cut = np.maximum(cut, .20 * ss(1.5, .5, np.abs(Yp - y_)) * ss(.5, .8, side) * ss(116, 126, X) * ss(284, 276, X))
             W_ *= (1 - .52 * ss(1.5, .5, np.abs(Yp - y_)) * ss(.5, .8, side) * ss(116, 126, X) * ss(284, 276, X))[:, None]
         steel = is_("frame", "gscrew") & (px < 400)
-        W_ = SF.used_wood(W_, q, n[k], a_, e_, noise, 40, steel=p[steel][::7], hands=.75 * ss(300, 380, Yp) * ss(600, 480, Yp), used=.62)
+        W_ = SF.used_wood(W_, q, n[k], a_, e_, noise, 40, steel=p[steel][::7], hands=.75 * ss(300, 380, Yp) * ss(600, 480, Yp), used=.62, keep=show.kept)
+        show.wood(k, AO, cut)
         crest = f * (t > .42) * (t < .62) * (.12 + .5 * worn)
         c[k] = np.clip(mix(W_, np.array([150.0, 108.0, 74.0]) * np.ones((len(q), 1)) * (.5 + .5 * a_)[:, None], crest * .55), 0, 235)
 
@@ -317,6 +325,7 @@ def paint(p, n, ids, names, AO, edge, noise):
         if i.any():
             q = SF.stamp(s, U[i], V[i], ratio, font) * k_ * np.clip(.5 + .8 * noise(p[i], 300, 60), 0, 1)
             c[i] = mix(c[i], np.array(col, float) * np.ones((int(i.sum()), 1)) * (.45 + .55 * AO[i])[:, None], q)
+            show.deeper(i, .12 * q)
     fr, ink = is_("frame") & right, (18, 17, 17)
     ang, rad = np.degrees(np.arctan2(px - 421, 372 - py)), np.hypot(px - 421, py - 372)
     for j, s in enumerate("ENFIELD"):

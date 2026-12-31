@@ -535,8 +535,10 @@ def paint(p, n, ids, names, AO, edge, noise):
     rich dark oiled walnut diamond-checkered grips, knurled toggle knobs, and Mauser '1941' / '42' markings."""
     import surf as SF
     import sculta as SC
+    import surface_maps as SM
 
     noise = SF.par(noise)
+    show = SM.Shown(globals().get("SHOWN"))                                                            # for the normal and the specular map (tools/hand_maps.py)
     def is_(*q):
         return np.isin(ids, [names.index(s) for s in q if s in names])
 
@@ -577,13 +579,16 @@ def paint(p, n, ids, names, AO, edge, noise):
     d = SF.edges(str(_HERE), P_parts, p, deg=22, reach=0.0014)
 
     m_steel = ~(is_grip | is_br | is_alum | is_dk)
-    c = SF.metal(c, p, n, AO_eff, d, noise, m_steel, sheen=1.25)
+    blank = c.copy()
+    c = SF.metal(c, p, n, AO_eff, d, noise, m_steel, sheen=1.25, keep=show.kept)
+    show.steel(m_steel, blank, np.where(is_supp, .60, .36), AO_eff)
 
     # Darken inside 9mm bore & suppressor aperture!
     r_bore = np.hypot(x - XC * 1e-3, y - BORE_Y * 1e-3)
     in_bore = (is_("barrel") & (r_bore < 0.0049) & (z > 0.040)) | (is_supp & (r_bore < 0.0056) & (z > 0.200))
     if in_bore.any():
         c[in_bore] = (13, 13, 15)
+        show.tell(in_bore, .03, .7)
 
     # Crisp fine diamond knurling on the Luger circular toggle knobs (side outer rims & circumference)!
     if is_knob.any():
@@ -601,6 +606,7 @@ def paint(p, n, ids, names, AO, edge, noise):
                            np.abs(((ang * 14.0 / math.pi) - pk[:, 0] * 600.0) % 1.0 - 0.5) * 2.0)
         knurl = np.where(on_rim, 0.45 + 0.85 * k_side, np.where(on_cyl, 0.48 + 0.80 * k_cyl, 1.0))
         c[is_knob] *= knurl[:, None]
+        show.deeper(is_knob, np.where(on_rim, .18 * (1 - k_side), np.where(on_cyl, .18 * (1 - k_cyl), 0)))
 
     # Subtle knurling band on rear suppressor locking collar
     if is_supp.any():
@@ -609,10 +615,12 @@ def paint(p, n, ids, names, AO, edge, noise):
             ang = np.arctan2(y[ks] - BORE_Y * 1e-3, x[ks] - XC * 1e-3)
             rib = 0.68 + 0.48 * (0.5 + 0.5 * np.cos(ang * 44.0))
             c[ks] *= rib[:, None]
+            show.deeper(ks, .10 - .10 * np.cos(ang * 44.0))
 
     # Iconic bright brushed aluminum Luger magazine base button!
     if is_alum.any():
         c[is_alum] = SF.bare(p[is_alum], n[is_alum], np.maximum(AO_eff[is_alum], 0.78), d[is_alum], noise) * 0.92
+        show.bright(is_alum, p, np.maximum(AO_eff, .78), noise, light=.42, rough=.44)
 
     # 9x19mm Parabellum brass casing + copper FMJ bullet
     if is_br.any():
@@ -620,6 +628,7 @@ def paint(p, n, ids, names, AO, edge, noise):
         tip = is_br & (z > (z_rd + 6.5) * 1e-3)
         q = (0.85 + 0.20 * noise(p[is_br], 260, 3))[:, None] * (0.45 + 0.55 * AO_eff[is_br])[:, None]
         c[is_br] = np.where(tip[is_br][:, None], (164, 104, 68), (188, 148, 76)) * q
+        show.brass(is_br, np.where(tip[is_br][:, None], (164, 104, 68), (188, 148, 76)).astype(float), p, AO_eff, noise)
 
     # Dark oiled walnut, chequered: long diamonds that run down the grip, smooth and reddish only around the screw
     if is_grip.any():
@@ -644,13 +653,15 @@ def paint(p, n, ids, names, AO, edge, noise):
         w = w * (1 - tip[:, None]) + np.array([132.0, 96.0, 70.0]) * tip[:, None]
         red = (1 - SF.ss(0.0080, 0.0112, d_sc))[:, None]
         w = w * (1 - 0.5 * red) + np.array([96.0, 50.0, 30.0]) * (0.4 + 0.6 * aog[:, None]) * 0.5 * red
-        c[is_grip] = SF.used_wood(w, pg, ng, aog, grip_edge, noise, 47, steel=p[is_("frame", "pin")][::5], used=0.55)
+        c[is_grip] = SF.used_wood(w, pg, ng, aog, grip_edge, noise, 47, steel=p[is_("frame", "pin")][::5], used=0.55, keep=show.kept)
+        show.wood(is_grip, AO_eff, .28 * chk * (1 - np.clip(h * (1.4 + .8 * worn_), 0, 1)))
 
     # Chequered heads of the takedown lever and the magazine catch
     for part_, (px, py), r in (("tdlev", (830, 436), 0.0044), ("pin", (1070, 584), 0.0050)):
         z0, y0 = G3(px, py); k = is_(part_) & (n[..., 0] < -0.75) & (np.hypot(z - z0 * 1e-3, y - y0 * 1e-3) < r)
         if k.any():
             a_, b_ = (z[k] + y[k]) / 0.0009, (z[k] - y[k]) / 0.0009
+            show.deeper(k, .15 * (1 - np.minimum(1 - np.abs(2 * (a_ % 1) - 1), 1 - np.abs(2 * (b_ % 1) - 1))))
             c[k] *= (0.45 + 0.95 * np.minimum(1 - np.abs(2 * (a_ % 1) - 1), 1 - np.abs(2 * (b_ % 1) - 1)))[:, None]
 
     # Authentic WW2 Mauser Luger P08 markings!
@@ -661,6 +672,7 @@ def paint(p, n, ids, names, AO, edge, noise):
         u_ = (x[kc] - (XC - 5.5) * 1e-3) / 0.0110
         v_ = (a_c[0] * 1e-3 - z[kc]) / ((a_c[0] - b_c[0]) * 1e-3)
         t = SF.stamp("1941", u_, v_, 11.0 / (a_c[0] - b_c[0]))
+        show.deeper(kc, .12 * t)
         c[kc] = c[kc] * (1.0 - 0.45 * t[:, None]) + np.array([115.0, 118.0, 122.0]) * (0.45 * t[:, None])
 
     # 2) "42" (Mauser Oberndorf WW2 code, matching stock w_parafpv01.bmp!) on top of front toggle link!
@@ -670,6 +682,7 @@ def paint(p, n, ids, names, AO, edge, noise):
         u_ = (x[kt] - (XC - 5.5) * 1e-3) / 0.0110
         v_ = (a_t[0] * 1e-3 - z[kt]) / ((a_t[0] - b_t[0]) * 1e-3)
         t = SF.stamp("42", u_, v_, 11.0 / (a_t[0] - b_t[0]))
+        show.deeper(kt, .12 * t)
         c[kt] = c[kt] * (1.0 - 0.45 * t[:, None]) + np.array([115.0, 118.0, 122.0]) * (0.45 * t[:, None])
 
     # 3) "38" on sideplate (classic matching last-2-digits serial number!)
@@ -679,6 +692,7 @@ def paint(p, n, ids, names, AO, edge, noise):
         u_ = (a_s[0] * 1e-3 - z[ks]) / ((a_s[0] - b_s[0]) * 1e-3)
         v_ = (a_s[1] * 1e-3 - y[ks]) / ((a_s[1] - b_s[1]) * 1e-3)
         t = SF.stamp("38", u_, v_, (a_s[0] - b_s[0]) / (a_s[1] - b_s[1]))
+        show.deeper(ks, .12 * t)
         c[ks] = c[ks] * (1.0 - 0.40 * t[:, None]) + np.array([120.0, 122.0, 124.0]) * (0.40 * t[:, None])
 
     # 4) the serial number on the left of the chamber
@@ -686,7 +700,9 @@ def paint(p, n, ids, names, AO, edge, noise):
     ks = is_("recv") & (n[..., 0] < -0.85) & (z < a_s[0] * 1e-3) & (z > b_s[0] * 1e-3) & (y < a_s[1] * 1e-3) & (y > b_s[1] * 1e-3)
     if ks.any():
         t = SF.stamp("438", (a_s[0] * 1e-3 - z[ks]) / ((a_s[0] - b_s[0]) * 1e-3), (a_s[1] * 1e-3 - y[ks]) / ((a_s[1] - b_s[1]) * 1e-3), (a_s[0] - b_s[0]) / (a_s[1] - b_s[1]))
+        show.deeper(ks, .12 * t)
         c[ks] = c[ks] * (1.0 - 0.45 * t[:, None]) + np.array([112.0, 114.0, 117.0]) * (0.45 * t[:, None])
 
     c[is_dk] = (14, 14, 15)
+    show.tell(is_dk, .02, .8)
     return c

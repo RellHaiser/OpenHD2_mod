@@ -174,7 +174,7 @@ def script_world(k):
 
 # --------------------------------------------------------------------------- paint
 
-def brass(p, n, AO, d, noise, tint):
+def brass(p, n, AO, d, noise, tint, keep=None):
     """Handled brass: brown and olive where nobody rubs, bright on edges and in scratches."""
     import surf as SF
     ss = SF.ss
@@ -193,6 +193,8 @@ def brass(p, n, AO, d, noise, tint):
     c = c * (1 - .5 * sc[:, None]) + np.array([224.0, 196.0, 132.0]) * .5 * sc[:, None]
     dk = np.clip(SF.scratches(p, n, on, 260, 14, .002, .014, .00016), 0, 1)
     c = c * (1 - .45 * dk[:, None])
+    if keep is not None:
+        keep.update(old=old, edge=e, scratched=np.maximum(sc, dk), uneven=.5 * a + .5 * f)
     spec = SF._studio_spec(n, np.full(len(p), .30)) * np.clip(AO, 0, 1) * (1 - .6 * old)
     return c * ((.30 + .70 * np.clip(AO, 0, 1) ** 1.1) * (.94 + .16 * n[:, 1]))[:, None] + (spec * 96.0)[:, None] * np.array([1.0, .84, .52])
 
@@ -200,7 +202,9 @@ def brass(p, n, AO, d, noise, tint):
 def paint(p, n, ids, names, AO, edge, noise):
     import sculta as SC
     import surf as SF
+    import surface_maps as SM
     noise = SF.par(noise)
+    show = SM.Shown(globals().get("SHOWN"))                                                            # for the normal and the specular map (tools/hand_maps.py)
     is_ = lambda *q: np.isin(ids, [names.index(s) for s in q if s in names])
     q_, nn = np.array(p, float), n                                                                    # the bake gives the places as drawn, not as FRAMES turns them
     q_[:, 0] -= np.where(q_[:, 0] > .10, SHIFT * 1e-3, 0.0)
@@ -226,12 +230,19 @@ def paint(p, n, ids, names, AO, edge, noise):
     c[is_("latch", "hammer", "spur")] = (74, 73, 72)
     c[is_("spring", "thumb")] = (46, 46, 48)
     c[is_("washer")] = (150, 149, 144)
-    c[steel] = SF.metal(c, q_, nn, AO, d, noise, steel, sheen=1.15, nicks=.9, wear=1.0)[steel]
+    blank = c.copy()
+    c[steel] = SF.metal(c, q_, nn, AO, d, noise, steel, sheen=1.15, nicks=.9, wear=1.0, keep=show.kept)[steel]
+    show.steel(steel, blank, .44, AO)
     if gold.any():
         tint = np.where((is_("barrel") & (px > 729) & (px < 829))[:, None], np.array([170.0, 118.0, 70.0]), np.where((is_("barrel") & (px >= 829))[:, None], np.array([162.0, 136.0, 66.0]), np.array([166.0, 131.0, 74.0])))
-        c[gold] = brass(q_[gold], nn[gold], AO[gold], d[gold], noise, tint[gold])
+        c[gold] = brass(q_[gold], nn[gold], AO[gold], d[gold], noise, tint[gold], show.kept)
+        if show.kept is not None:                                                                         # handled brass, dull where it is brown
+            h = show.kept
+            show.tell(gold, tint[gold] / tint[gold].max(1)[:, None] * ((.44 + .14 * h["edge"]) * (.82 + .30 * h["uneven"]) * (1 - .60 * h["old"]) * AO[gold] ** .8)[:, None],
+                      .38 + .20 * (h["uneven"] - .5) + .28 * h["old"] - .06 * h["edge"], .03 * h["scratched"])
         soot = is_("barrel") & (np.hypot(q_[:, 0], q_[:, 1] - AX * 1e-3) * 1e3 < 21) & (nn[:, 2] > -.5) & (np.hypot(nn[:, 0], nn[:, 1]) > .3) & (nn[:, 0] * q_[:, 0] + nn[:, 1] * (q_[:, 1] - AX * 1e-3) < 0)
         c = mix(c, np.array([26.0, 23.0, 19.0]) * np.ones((len(p), 1)), soot * (.55 + .35 * noise(q_, 60, 15)))      # powder in the bore
+        show.tell(soot, .05, .8)
     k = is_("round")
     if k.any():
         z = (q_[k, 2] - (CART[2] - 29.0) * 1e-3) * 1e3
@@ -250,12 +261,17 @@ def paint(p, n, ids, names, AO, edge, noise):
                 m_ = SF.stamp(s, 1 - U[i], 1 - V[i], (a1 - a0) * 25.0 / (z1 - z0)) * .85
                 b[i] = b[i] * (1 - m_[:, None]) + np.array([30.0, 24.0, 22.0]) * m_[:, None]
         rough = np.where(paper, .7, .3)
+        show.brass(k, b, q_, AO, noise)
+        paper_ = k.copy()
+        paper_[k] = paper
+        show.tell(paper_, .05 * AO[paper_], .78)
         c[k] = b * (.80 + .30 * noise(q_[k], 130, 3))[:, None] * (.45 + .55 * AO[k])[:, None] + (SF._studio_spec(nn[k], rough) * np.where(paper, 14, 56) * AO[k])[:, None]
     k = wood
     if k.any():
         W_ = SF.walnut(q_[k], nn[k], AO[k], d[k], noise, (0, .90, .43), (0, -.02), 37, 1.0) * np.array([.84, .74, .68])
         st = is_("strap", "frame", "washer")
-        c[k] = np.clip(SF.used_wood(W_, q_[k], nn[k], AO[k], d[k], noise, 46, steel=q_[st][::7], hands=.7 * ss(300, 380, py[k]) * ss(610, 520, py[k]), used=.5), 0, 235)
+        c[k] = np.clip(SF.used_wood(W_, q_[k], nn[k], AO[k], d[k], noise, 46, steel=q_[st][::7], hands=.7 * ss(300, 380, py[k]) * ss(610, 520, py[k]), used=.5, keep=show.kept), 0, 235)
+        show.wood(k, AO)
 
     def mark(s, a, b, t, u, where, col, k_, mirror=False):
         U, V = (px - a) / (b - a), (py - t) / (u - t)
@@ -264,6 +280,7 @@ def paint(p, n, ids, names, AO, edge, noise):
         if i.any():
             q = SF.stamp(s, U[i], V[i], (b - a) / (u - t)) * k_ * np.clip(.5 + .8 * noise(q_[i], 300, 60), 0, 1)
             c[i] = mix(c[i], np.array(col, float) * np.ones((int(i.sum()), 1)) * (.45 + .55 * AO[i])[:, None], q)
+            show.deeper(i, .12 * q)
     fr, fl, ink = is_("frame") & right, is_("frame") & left, (44, 33, 16)
     mark("129324", 592, 658, 295, 311, fr, ink, .85); mark("W&S", 526, 554, 313, 322, fr, ink, .8); mark("\u2191", 535, 546, 296, 311, fr, ink, .8)
     mark("WEBLEY & SCOTT LTD", 520, 640, 283, 294, fl, ink, .8, True); mark("LONDON & BIRMINGHAM", 526, 634, 297, 306, fl, ink, .8, True); mark("No1 MK III*", 545, 615, 312, 323, fl, ink, .8, True)

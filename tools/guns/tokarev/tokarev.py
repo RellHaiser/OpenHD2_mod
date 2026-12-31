@@ -682,8 +682,10 @@ def paint(p, n, ids, names, AO, edge, noise):
     Tula star + 1941 rollmarks."""
     import surf as SF
     import sculta as SC
+    import surface_maps as SM
 
     noise = SF.par(noise)
+    show = SM.Shown(globals().get("SHOWN"))                                                            # for the normal and the specular map (tools/hand_maps.py)
     def is_(*q):
         return np.isin(ids, [names.index(s) for s in q if s in names])
 
@@ -724,7 +726,9 @@ def paint(p, n, ids, names, AO, edge, noise):
 
     # Apply RH-grade mottled patina, bold broken edge wear, scratches & baked studio specular!
     m_steel = ~(is_grip | is_med | is_br | is_bare | is_dk)
-    c = SF.metal(c, p, n, AO_eff, d, noise, m_steel, sheen=1.24)
+    blank = c.copy()
+    c = SF.metal(c, p, n, AO_eff, d, noise, m_steel, sheen=1.24, keep=show.kept)
+    show.steel(m_steel, blank, np.where(is_ctrl, .38, .42), AO_eff)
 
     # Bare machined steel chamber hood + oiled blued-worn outer barrel!
     if is_bare.any():
@@ -732,10 +736,13 @@ def paint(p, n, ids, names, AO, edge, noise):
         muzz = is_bare & ~hood & ~in_bore
         if hood.any():
             c[hood] = SF.bare(p[hood], n[hood], AO_eff[hood], d[hood], noise) * 0.90
+            show.bright(hood, p, AO_eff, noise)
         if muzz.any():
             c[muzz] = SF.bare(p[muzz], n[muzz], AO_eff[muzz], d[muzz], noise) * 0.72
+            show.bright(muzz, p, AO_eff, noise, light=.40)
         if in_bore.any():
             c[in_bore] = (14, 14, 16)
+            show.tell(in_bore, .03, .7)
 
     # Magazine witness holes on both sides of the 8-round TT-33 magazine (like stock & real TT-33!)
     if is_mag.any():
@@ -746,6 +753,7 @@ def paint(p, n, ids, names, AO, edge, noise):
             dist_h = np.hypot(z - zh * 1e-3, y - yh * 1e-3)
             hole = is_mag & (np.abs(n[..., 0]) > 0.7) & (dist_h < 0.0018)
             c[hole] = (14, 14, 15)
+            show.tell(hole, .02, .8, .25)
             rim = is_mag & (np.abs(n[..., 0]) > 0.7) & (dist_h >= 0.0018) & (dist_h < 0.0024)
             c[rim] = c[rim] * 1.30
 
@@ -755,6 +763,7 @@ def paint(p, n, ids, names, AO, edge, noise):
         tip = is_br & (z > (z_rd + 8.5) * 1e-3)
         q = (0.85 + 0.20 * noise(p[is_br], 260, 3))[:, None] * (0.45 + 0.55 * AO_eff[is_br])[:, None]
         c[is_br] = np.where(tip[is_br][:, None], (164, 98, 64), (192, 152, 78)) * q
+        show.brass(is_br, np.where(tip[is_br][:, None], (164, 98, 64), (192, 152, 78)).astype(float), p, AO_eff, noise)
 
     # -------------------------------------------------------------------------
     # ICONIC SOVIET TT-33 BLACK RIBBED BAKELITE GRIP PANELS
@@ -788,6 +797,7 @@ def paint(p, n, ids, names, AO, edge, noise):
         base = np.array([42.0, 41.0, 40.0]) * (rib_val * n_var)[:, None]
         base = base * (1.0 - (crest_hi + edge_hi)[:, None]) + np.array([138.0, 134.0, 128.0]) * (crest_hi + edge_hi)[:, None]
         spec = SF._studio_spec(ng, np.full(len(pg), 0.34)) * np.clip(aog, 0, 1)
+        show.tell(is_grip, .15 * (.85 + .3 * noise(pg, 140, 7)) * aog ** .8, .40 + .10 * edge_hi, np.where(in_rib, .30 * (1 - np.clip(ridge * 1.2, 0, 1)), np.where(border_groove, .15, 0)))
         c[is_grip] = base * ((0.42 + 0.58 * np.clip(aog, 0, 1) ** 1.02) * (0.95 + 0.20 * ng[:, 1]))[:, None] + (spec * 30.0)[:, None] * np.array([0.96, 0.98, 1.02])
 
     # -------------------------------------------------------------------------
@@ -838,6 +848,7 @@ def paint(p, n, ids, names, AO, edge, noise):
         base_m = np.array([48.0, 47.0, 46.0]) * (med_v * n_var)[:, None]
         base_m = base_m * (1.0 - edge_hi[:, None]) + np.array([142.0, 138.0, 132.0]) * edge_hi[:, None]
         spec = SF._studio_spec(nm, np.full(len(pm), 0.34)) * np.clip(aom, 0, 1)
+        show.tell(is_med, .15 * aom ** .8, .40, np.where(face, .16 * (1 - np.clip((med_v - .42) / .54, 0, 1)), 0))
         c[is_med] = base_m * ((0.42 + 0.58 * np.clip(aom, 0, 1)) * (0.95 + 0.22 * nm[:, 1]))[:, None] + (spec * 32.0)[:, None]
 
     # -------------------------------------------------------------------------
@@ -851,6 +862,7 @@ def paint(p, n, ids, names, AO, edge, noise):
         v_ = (a_f[1] * 1e-3 - y[kf]) / ((a_f[1] - b_f[1]) * 1e-3)
         t = SF.stamp("PM 556  *  1941", u_, v_, (a_f[0] - b_f[0]) / (a_f[1] - b_f[1]))
         # Crisp bright-edged stamped serial (just like tt33_side.jpg!)
+        show.deeper(kf, .12 * t)
         c[kf] = c[kf] * (1.0 - 0.42 * t[:, None]) + np.array([115.0, 118.0, 120.0]) * (0.42 * t[:, None])
 
     # Top of slide behind ejection port: 1941 Tula arsenal stamp!
@@ -861,7 +873,9 @@ def paint(p, n, ids, names, AO, edge, noise):
         u_ = (z_top_a - z[kt]) / (z_top_a - z_top_b)
         v_ = (x[kt] + 0.0042) / 0.0084
         t = SF.stamp("PM 556  1941", u_, v_, (z_top_a - z_top_b) / 0.0084)
+        show.deeper(kt, .12 * t)
         c[kt] = c[kt] * (1.0 - 0.36 * t[:, None]) + np.array([18.0, 19.0, 20.0]) * (0.36 * t[:, None])
 
     c[is_dk] = (14, 14, 15)
+    show.tell(is_dk, .02, .8)
     return c

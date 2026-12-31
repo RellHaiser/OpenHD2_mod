@@ -525,7 +525,9 @@ def script_world(k):
 def paint(p, n, ids, names, AO, edge, noise):
     import sculta as SC
     import surf as SF
+    import surface_maps as SM
     noise = SF.par(noise)
+    show = SM.Shown(globals().get("SHOWN"))                                                            # for the normal and the specular map (tools/hand_maps.py)
     is_ = lambda *q: np.isin(ids, [names.index(s) for s in q if s in names])
     x, ya, za = p[:, 0] * 1e3, p[:, 1] * 1e3, p[:, 2] * 1e3                                            # the bake gives the places as drawn, before the tilt of FRAMES
     px, py = X0 + za / (K * SX), Y0 - ya / K
@@ -549,9 +551,14 @@ def paint(p, n, ids, names, AO, edge, noise):
     c[is_("barrel")] = {"p38": (50, 53, 59), "b34": (58, 58, 60), "hp35": (56, 57, 58), "m35a": (60, 60, 61)}[GUN]
     c[is_("block")] = (92, 93, 94)
     c[is_("mag", "mfloor")] = (44, 45, 48)
-    c = SF.metal(c, p, n, AO, d, noise, ~is_("grip", "medal", "round", "red"), sheen={"p38": 1.35, "b34": 1.25, "hp35": 1.05, "m35a": 1.15}[GUN], nicks=.8, wear={"p38": 1.0, "b34": 1.0, "hp35": .85, "m35a": .85}[GUN], halo={"p38": 1.0, "b34": 1.0, "hp35": .85, "m35a": .85}[GUN])
+    blank, blued = c.copy(), ~is_("grip", "medal", "round", "red")
+    c = SF.metal(c, p, n, AO, d, noise, blued, keep=show.kept, sheen={"p38": 1.35, "b34": 1.25, "hp35": 1.05, "m35a": 1.15}[GUN], nicks=.8, wear={"p38": 1.0, "b34": 1.0, "hp35": .85, "m35a": .85}[GUN], halo={"p38": 1.0, "b34": 1.0, "hp35": .85, "m35a": .85}[GUN])
+    blank[is_("block")] = 130                                                                             # bare steel
+    show.steel(blued, blank, {"p38": .40, "b34": .38, "hp35": .54, "m35a": .48}[GUN], AO)
+    show.tell(is_("red"), .13 * AO[is_("red")], .5)
     k = is_("round")
     brass = np.where((px[k] > {"p38": 861, "b34": 769, "hp35": -1, "m35a": 653}[GUN])[:, None] if SX < 0 else (px[k] < 227)[:, None], np.array([150.0, 118.0, 62.0]), np.array([138.0, 84.0, 56.0]))
+    show.brass(k, brass, p, AO, noise)
     c[k] = brass * (.8 + .3 * noise(p[k], 120, 3))[:, None] * (.42 + .58 * AO[k])[:, None] + (SF._studio_spec(n[k], np.full(int(k.sum()), .3)) * 60 * AO[k])[:, None]
     c[is_("red")] = np.array([138.0, 30.0, 24.0]) * (.5 + .5 * AO[is_("red")])[:, None]
 
@@ -570,6 +577,7 @@ def paint(p, n, ids, names, AO, edge, noise):
             t = ((Yp - 322) / 11.3) % 1.0
             rib = np.where(t < .30, .40, np.where(t < .42, .80, np.where(t < .60, 1.42, 1.06)))
             b = b * (1 + (rib - 1) * fade)[:, None]
+            cut = .32 * fade * ss(.26, .06, np.abs(t - .16))
             cup = left[k] & SH.inpoly(X, Yp, P38["slot"]); b[cup] *= .7
             col, rough, wearc = b, .30, (98.0, 60.0, 47.0)
         else:
@@ -594,6 +602,7 @@ def paint(p, n, ids, names, AO, edge, noise):
                 g = (.30 + 1.05 * np.clip(h * (1.7 + 1.2 * worn), 0, 1) ** .8) * (lit * (1 - .5 * worn) + .5 * worn)
                 w = m_ * near
                 b = b * (1 + w * (g - 1))[:, None]
+                cut = .26 * w * (1 - np.clip(h * (1.5 + .8 * worn), 0, 1))
                 tip = w * np.clip((h - .55) / .4, 0, 1) * (.10 + .30 * worn)
                 b = mix(b, np.array([104.0, 102.0, 98.0]) * np.ones((len(b), 1)), tip)
             else:                                                                                     # Beretta: grained like leather, P.B. in a ring
@@ -601,18 +610,21 @@ def paint(p, n, ids, names, AO, edge, noise):
                 inner = SH.inpoly(X, Yp, B34["inner"]) & (side > .7)
                 b = b * np.where(inner, .62 + .55 * g1 + .28 * g2, 1.0)[:, None]
                 rad = np.hypot(X - 937, Yp - 655) * K
+                cut = inner * (.11 * (1 - g1) + .05 * (1 - g2))
                 m_ = is_("medal")[k]
                 b[m_ & (rad > 7.2) & (rad < 8.0)] *= .45
+                cut = np.where(m_, .20 * ss(.40, .15, np.abs(rad - 7.6)), cut)
                 b[m_ & (rad < 7.2)] *= (.8 + .3 * g1[m_ & (rad < 7.2)])[:, None]
                 u = np.where(left[k], (X - 937) * K / 10.0 + .5, .5 - (X - 937) * K / 10.0); v = (Yp - 655) * K / 8.6 + .5
                 i = m_ & (rad < 7.2) & (u > 0) & (u < 1) & (v > 0) & (v < 1)
                 if i.any():
-                    t = SF.stamp("PB", u[i], v[i], 10.0 / 8.6); b[i] = mix(b[i], np.array([98.0, 96.0, 92.0]) * np.ones((int(i.sum()), 1)), .62 * t)
+                    t = SF.stamp("PB", u[i], v[i], 10.0 / 8.6); cut[i] -= .15 * t; b[i] = mix(b[i], np.array([98.0, 96.0, 92.0]) * np.ones((int(i.sum()), 1)), .62 * t)
             col, rough, wearc = b, .34 if GUN != "hp35" else .30, (112.0, 109.0, 104.0)
         e = ss(1.0, .1, dd) * ss(.34, .62, .6 * noise(q, 90, 18) + .4 * noise(q, 380, 19))
         col = mix(col, np.array(wearc) * np.ones((len(q), 1)), .55 * e)
         sc = SF.scratches(q, n[k], np.ones(len(q), bool), 420, 20, .003, .018, .00013); col = mix(col, np.array(wearc) * .9 * np.ones((len(q), 1)), .42 * sc)
         dust = ss(.62, .28, AO[k]) * .5; col = mix(col, np.array([58.0, 50.0, 40.0]) * np.ones((len(q), 1)), dust * .5)
+        show.tell(k, .15 * (1 - .5 * dust) * (1 - .3 * e) * AO[k] ** .8, {"p38": .36, "b34": .44, "hp35": .44, "m35a": .46}[GUN] + .12 * (noise(q, 160, 12) - .5) + .12 * e + .2 * dust, cut + .03 * sc)
         c[k] = col * ((.34 + .66 * AO[k]) * (.95 + .14 * n[k, 1]))[:, None] + (SF._studio_spec(n[k], np.full(len(q), rough)) * 40.0 * AO[k])[:, None] * np.array([1.0, .98, .95])
 
     # ---- markings, by the photos' pixels
@@ -624,6 +636,7 @@ def paint(p, n, ids, names, AO, edge, noise):
         if i.any():
             q = SF.stamp(s, U[i], V[i], (b - a) / (u - t)) * k_ * np.clip(.45 + .9 * noise(p[i], 300, 60), 0, 1)
             c[i] = mix(c[i], np.array(col, float) * np.ones((int(i.sum()), 1)) * (.45 + .55 * AO[i])[:, None], q)
+            show.deeper(i, .12 * q)
     sl, fr = is_("slide") & left, is_("frame") & left
     if GUN == "p38":
         g_, w_ = (150, 152, 156), (138, 140, 144)

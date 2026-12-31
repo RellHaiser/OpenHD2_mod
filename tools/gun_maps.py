@@ -1,0 +1,133 @@
+"""gun_maps.py : normal and specular maps for finished guns of tools/guns, beside the pictures and models they have (docs/Weapon_Pipeline.md, "Normal and specular maps").
+
+    python tools/gun_maps.py b34 p38 ... [--stage shape,bake,paint,maps] [--half fpv|world] [--rounded MM]
+
+The names are those of bake_all.py. No `work` folder of the first build is needed: the shapes are made again, and bake.py takes the texture's layout from the
+packaged model. The gun's `paint` paints its picture once more and tells in SHOWN what the maps are made of. The new picture must look like the package's:
+`paint` prints how far they are apart (0 to 255) and stops at more than SAME. Hairline scratches lie elsewhere (surf.scratches picks them by the number of
+texels) and stamps may have another font; wear, dirt and grooves are in the same places. Results in config.BUILD_PACK_DIR/Maps; copy only the .dds files
+into the mod: its pictures stay.
+First person gets both maps, the carried model a specular one.
+"""
+import argparse
+import os
+import struct
+import subprocess
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import numpy as np
+
+sys.dont_write_bytecode = True
+ROOT = Path(__file__).resolve().parent
+sys.path[:0] = [str(ROOT)]
+import bake_all                                                              # noqa: E402
+import config                                                                # noqa: E402
+import hd2_4ds                                                               # noqa: E402
+
+# job: the mod's folder, its first-person and its carried model
+GUNS = {"colt": ("Pistols", "w_coltfpv", "w_colt"), "tok": ("Pistols", "w_tokarevfpv", "w_tokarev"), "p08": ("Pistols", "w_paraFPV", "w_para"),
+        "p08sil": ("Pistols", "w_parasil_fpv", "w_parasil"), "no2": ("Pistols", "w_enfieldfpv", "w_enfield"), "n14": ("Pistols", "w_taishofpv", "w_taisho"),
+        "web": ("Pistols", "w_flaregunfpv", "w_flare")}
+GUNS.update({g: ("New_Pistols", "w_%sFPV" % g, "w_" + g) for g in ("p38", "b34", "hp35", "m35a")})
+SAME = 3.0
+
+
+def paths(job, half):
+    """The packaged model, its picture, and the beginning of the names in the gun's `work` folder."""
+    mod, fpv, world = GUNS[job]
+    model = ROOT.parent / "mods" / mod / "Models" / ((fpv if half == "fpv" else world) + ".4ds")
+    m, count = hd2_4ds.load(str(model)), {}
+    for f in m["frames"]:
+        for g in (g for l in f.get("lods") or [] for g in l["groups"]):
+            count[g["material"]] = count.get(g["material"], 0) + len(g["faces"])
+    name = m["materials"][max(count, key=count.get) - 1]["diffuse_map"]      # most of the gun has it
+    picture = next(p for p in (ROOT.parent / "mods" / mod / "Maps").iterdir() if p.name.lower() == name.lower())
+    path, tag, env = bake_all.JOBS[job]
+    return model, picture, (ROOT / path).parent / "work" / ("%s_%s" % (tag, half))
+
+
+def ran(what, r, log):
+    log.write_text(r.stdout + "\n" + r.stderr, encoding="utf-8")
+    if r.returncode:
+        raise SystemExit("%s failed: %s" % (what, (r.stderr or r.stdout)[-900:]))
+    return r.stdout
+
+
+def bake(job, half):
+    model, _, w = paths(job, half)
+    path, _, env = bake_all.JOBS[job]
+    r = subprocess.run([str(config.BLENDER_EXE), "-b", "--factory-startup", "-t", "5", "-P", str(ROOT / "bake.py"), "--", str(ROOT / path), "%s.npz" % w, "%s_maps.npz" % w,
+                        "2048" if half == "fpv" else "1024", half, "--layout", str(model)], env={**os.environ, **env}, capture_output=True, text=True, errors="replace")
+    out = ran("bake", r, Path("%s_bake.log" % w))
+    if "LAYOUT of" not in out or "BAKED" not in out:
+        raise SystemExit("bake %s %s: %s" % (job, half, (r.stderr or out)[-900:]))
+    return "layout of " + model.name
+
+
+def pixels(path):
+    d = Path(path).read_bytes()
+    at, = struct.unpack_from("<I", d, 10)
+    w, h = struct.unpack_from("<ii", d, 18)
+    return np.frombuffer(d, "u1", w * h * 3, at).reshape(h, w, 3).astype(int)
+
+
+def painted(job, half):
+    _, picture, w = paths(job, half)
+    path, _, env = bake_all.JOBS[job]
+    r = subprocess.run([sys.executable, "-B", str(ROOT / "paint.py"), str(ROOT / path), "%s_maps.npz" % w, "%s.bmp" % w, "--maps", "%s_shown.npz" % w], env={**os.environ, **env}, capture_output=True, text=True, errors="replace")
+    ran("paint", r, Path("%s_paint.log" % w))
+    d = np.abs(pixels("%s.bmp" % w) - pixels(picture)).max(2)
+    if d.mean() > SAME:
+        raise SystemExit("%s %s: painted again it is not %s (mean %.2f of 255)" % (job, half, picture.name, d.mean()))
+    return "%s: mean difference %.3f, %.2f%% of the texels by more than 8" % (picture.name, d.mean(), 100 * (d > 8).mean())
+
+
+def maps(job, half, rounded):
+    _, picture, w = paths(job, half)
+    r = subprocess.run([str(config.BLENDER_EXE), "-b", "--factory-startup", "-t", "5", "-P", str(ROOT / "hand_maps.py"), "--", "%s.npz" % w, "%s_shown.npz" % w,
+                        str(config.BUILD_PACK_DIR.resolve() / "Maps" / picture.stem), *(["--specular-only"] if half == "world" else ["--apart", "--rounded", str(rounded)])], capture_output=True, text=True, errors="replace")
+    out = ran("hand_maps", r, Path("%s_dds.log" % w))
+    said = [l for l in out.splitlines() if "highlight" in l]
+    if not said:
+        raise SystemExit("hand_maps %s %s: %s" % (job, half, (r.stderr or out)[-900:]))
+    return said[-1]
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("jobs", nargs="+", choices=list(GUNS))
+    p.add_argument("--stage", default="shape,bake,paint,maps")
+    p.add_argument("--half", default="fpv,world")
+    p.add_argument("--rounded", type=float, default=1.0, help="millimetres, the edges in the normal map")
+    a = p.parse_args()
+    stages = a.stage.split(",")
+    for j in a.jobs:
+        ((ROOT / bake_all.JOBS[j][0]).parent / "work").mkdir(exist_ok=True)
+    if "shape" in stages:
+        for j in a.jobs:
+            _, code, err = bake_all.shapes(j)
+            if code:
+                sys.exit("shape %s: %s" % (j, err))
+            print("shape", j, flush=True)
+    steps = {"bake": bake, "paint": painted, "maps": lambda j, h: maps(j, h, a.rounded)}
+
+    def one(q):
+        try:
+            for s in ("bake", "paint", "maps"):
+                if s in stages:
+                    t = time.time()
+                    said = steps[s](*q)
+                    print("%-5s %s %s, %.0f s: %s" % (s, *q, time.time() - t, said), flush=True)
+        except SystemExit as e:
+            print("FAILED", *q, e, flush=True)
+            return 1
+        return 0
+    with ThreadPoolExecutor(3) as ex:
+        sys.exit(sum(ex.map(one, [(j, h) for h in a.half.split(",") for j in a.jobs])) > 0)
+
+
+if __name__ == "__main__":
+    main()
