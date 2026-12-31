@@ -162,7 +162,7 @@ VEHICLES = [
     ("la_OpelFAf", "Opel Blitz, Africa, with Flak", True, "Axis", "Germany", "la_OpelFAf"),
     ("la_hakl_Af", "Sd.Kfz. 251, Africa", True, "Axis", "Germany", "la_hakl_Af"),
     ("la_hakl_Ev", "Sd.Kfz. 251, Europe", True, "Axis", "Germany", "la_hakl_Ev"),
-    ("la_puma", "Sd.Kfz. 234 Puma", True, "Axis", "Germany", None),
+    ("la_puma", "Sd.Kfz. 234 Puma", True, "Axis", "Germany", "la_puma"),
     ("la_kfz222", "Sd.Kfz. 222, Europe", False, "Axis", "Germany", "la_kfz222"),
     ("la_kfz222af", "Sd.Kfz. 222, Africa", False, "Axis", "Germany", "la_kfz222af"),
     ("la_kfz222gr", "Sd.Kfz. 222, grey", False, "Axis", "Germany", "la_kfz222gr"),

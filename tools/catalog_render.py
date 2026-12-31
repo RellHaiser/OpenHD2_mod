@@ -30,11 +30,12 @@ SKIP = {"flash", "lw", "rw", "blsdum", "shdum", "cardum", "backlink"}
 # Game helpers, not parts of the thing: light flares, sight reticles, the "stand here" mark.
 SKIP_PREFIX = ("billboard", "zamerovac", "stupacka")
 # Vision-port overlays and the commander's view box of the tanks and half-tracks. The Flak's VIEW00 is its real sight.
-TANK = ("la_panzer", "la_panther", "la_tiger", "la_hakl", "la_sherman", "la_isu152")
+TANK = ("la_panzer", "la_panther", "la_tiger", "la_hakl", "la_sherman", "la_isu152", "la_puma")
 TANK_SKIP = {"view00", "view01", "view02", "view03", "chamferbox01", "chamferbox02", "chamferbox03"}
-# How far the game lets the motorcycle's wheels down on their springs: in the file they are pushed right up. The front one slides along the fork.
+# How far the game lets the motorcycle's and the Puma's wheels down on their springs: in the file they are pushed right up. The motorcycle's front one slides along the fork.
 HANGS = {"la_bmwr75": {"DWHL00": (0.0, -0.0788, 0.0455), "DWHL01": (0.0, -0.084, 0.0), "DWHR01": (0.0, -0.093, 0.0)}}
 HANGS["la_bmwr75m"] = HANGS["la_bmwr75"]
+HANGS["la_puma"] = {"DWH%s%02d" % (side, i): (0.0, -0.109, 0.0) for side in "LR" for i in range(4)}
 # The bunker gun's telescope picture and its 3 m case hose swamp a catalog frame; the turret's is its sight.
 SKIP_MODEL = {"la_m_bunkr01": {"view00", "cylinder06"}, "la_m_bunkr02": {"cylinder06"},
               "la_pancer_vez": {"view00"}}
@@ -151,6 +152,8 @@ def let_down(frames, wm, hangs):
             wm[i] = wm[i].copy()
             wm[i][3, :3] += hangs[frames[k]["name"]]
     for name in ("AXISL0a", "AXISL0b"):
+        if name not in index:                       # (the motorcycle's fork)
+            continue
         i = index[name]
         end = np.array([float(q) for q in frames[i]["params"].strip("[]").split()]) / 100              # from the wheel's middle, in the handlebar's directions
         to = wm[index["WHL00"]][3, :3] + end @ wm[index["SWHEEL"]][:3, :3]
