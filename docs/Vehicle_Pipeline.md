@@ -479,6 +479,17 @@ The Tigers were built twice, the second time with 110,000 to 120,000 vertices ne
 - **A letter needs the whole plate.** Check numbers and crosses from straight aside: the turret's front edge leans back and cut the first figure.
 - **A check can overflow too.** More than 65,535 vertices in a level do not fit the 16-bit numbers of the file's faces, once a script adds up all parts. A test for holes then reported some that were not there.
 
+### A gun in a casemate: the ISU-152
+
+`tools/build_isu152.py` makes `mods/ISU_152`: the game's `la_Isu152` on `build_panzer3.py`'s steps, with 58,600 vertices of the 60,000, tracks included, and surface maps.
+
+- **Measure the game's model before you trust its size.** This one was about a tenth too large. In its real size every place moves: wheels, hit zones, collision boxes, eyes, exhausts, gun. Only `CENTRE` stays, as the driving values count the
+  centre of mass from it. The hit zones move piece by piece, from the game's planes to the plates of the new hull; one scale for all of them does not fit.
+- **What is cast round the gun belongs to the gun.** The game's shield hung on the body and stood still. Below `VERT01` it moves along, and then the whole swing has to be tried: at the lowest aim its rear edge came through the sheet above it.
+- **The sight's place is a choice.** From the real hole, 19 cm beside the barrel, the barrel covers a corner of the picture. It stays as far beside it as the game's.
+- **Bend a wreck's sheets along their length only.** Fenders pushed about in all directions got warped faces that one could see through from below.
+- **The wreck's track needs the living track's numbers,** see [the wreck](#the-wreck). Its bars are only painted here, and the vertices that the game moves stay as loose ones: 480 more than the 8,000 for a wreck.
+
 ### On two wheels and a third: the BMW R 75
 
 `tools/build_bmw.py` makes `mods/BMW_R75`, the game's motorcycle with its sidecar. `tools/build_bmw_mg34.py` makes a second one from it, with our MG 34 on the sidecar.
@@ -627,6 +638,9 @@ When the vehicle blows up, each of its meshes is replaced by the one **of the sa
 - **A pane (`[DEFORM GLASS]`) must not share its material with anything else in the wreck.** When glass cracks, the game changes the texture of the pane's first material. The vehicle's
   panes get a copy of their own, the wreck's do not: the whole body of our first Jeep wreck turned into white, see-through glass. Leave the pane out, as most of the game's wrecks do, or
   give each its own material. `vehicle_check.py` finds this.
+- **The wreck's track must have the vertices that follow the wheels under the same numbers, at the same places.** The game notes the numbers once, from the living `STRIPL` and `STRIPR`, and goes on moving them in the wreck's mesh. If that
+  one is shorter, the game writes outside it; if the order differs, the track is torn. Our first M3 half-track had a shorter one. Put these vertices first in the living track, and give the wreck all of them, drawn or not (`belts` in
+  `tools/build_isu152.py` and `build_halftrack.py`). `vehicle_check.py` compares the two.
 - A gun keeps the direction in which the gunner left it. A barrel that droops in the wreck droops from there, so try it at the lowest aim too.
 - A part that fell off before stays off.
 
@@ -746,7 +760,7 @@ Try it in the original game **and** in OpenHD2.
 
 ## What is not known yet
 
-- What the normal and specular maps of many different vehicles in one mission cost. Only the Bedford, the Krupp and the M3 half-track (34 MB each: two files of 5.6 MB for each of three pictures, the M3 with two small ones more) and the Chariot (25 MB) have them so far.
+- What the normal and specular maps of many different vehicles in one mission cost. Only the Bedford, the Krupp, the M3 half-track and the ISU-152 (34 MB each: two files of 5.6 MB for each of three pictures, the last two with two small ones more) and the Chariot (25 MB) have them so far.
 - How many vertices and textures a mission with many new vehicles bears in the original game. Tried so far: a Jeep of 32,000 and one of 60,000, both on the same map.
 - What `AI00` and `AI01` are for, and `HEAD` and `BALLAST`, which the code knows and no vehicle has.
 - The meaning of the other driving values.
