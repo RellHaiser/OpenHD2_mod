@@ -294,8 +294,10 @@ def paint(p, n, ids, names, AO, edge, noise):
     """Thin black-blue worn to grey on the edges, muzzle and housing rubbed; bright bolt; the stock a warm orange brown gone black round the steel, the butt's lower board lighter and of another grain."""
     import sculta as SC
     import surf as SF
+    import surface_maps as SM
     import woods as WD
     noise = SF.par(noise)
+    show = SM.Shown(globals().get("SHOWN"))                                                            # for the normal and the specular map (tools/hand_maps.py)
     is_ = lambda *q: np.isin(ids, [names.index(s) for s in q if s in names])
     x, y, z = p[:, 0] * 1e3, p[:, 1] * 1e3, p[:, 2] * 1e3
     px = XT - (z - ZT) / K
@@ -319,28 +321,29 @@ def paint(p, n, ids, names, AO, edge, noise):
     for q, v in {"pin": (72, 71, 69), "trigger": (62, 61, 60), "bolt": (120, 121, 120), "handle": (92, 90, 86), "mag": (42, 44, 48), "w_mag": (42, 44, 48)}.items(): c[is_(q)] = v
     near = is_("cap", "rsight", "tang") | (is_("tube") & (z < Z(690)) & (n[:, 1] > .2))              # close to the eye: calm
     for k, nicks, wear in ((near, .22, .75), (metal & ~near & ~mag, .75, 1.05), (mag, .6, .95)):
-        if k.any(): c[k] = SF.metal(c[k], p[k], n[k], AO[k], d[k], noise, np.ones(int(k.sum()), bool), sheen=1.3, nicks=nicks, wear=wear, halo=wear)
+        if k.any(): blank = c[k]; c[k] = SF.metal(blank, p[k], n[k], AO[k], d[k], noise, np.ones(int(k.sum()), bool), sheen=1.3, nicks=nicks, wear=wear, halo=wear, keep=show.kept); show.steel(k, blank, .42, AO)
     # ---- blueing rubbed thin in long streaks; browned and bare round the muzzle, where housing and sleeve are gripped
     k = is_("tube", "sleeve", "collar", "jacket", "band", "comp", "hous", "guard", "nose", "mag", "w_mag") & (AO > .45)
     if k.any():
         q = np.stack([p[k, 0] * .82 + p[k, 1] * .57, p[k, 1] * .82 - p[k, 0] * .57 + p[k, 2] * .05, p[k, 2] * .28 + p[k, 0] * .11], -1)
         f = noise(q, 70, 31) * .45 + noise(q * 1.07 + .013, 150, 32) * .33 + noise(q * .93 + .031, 310, 33) * .22
         t = ss(.53, .80, f) * .24 + is_("comp", "band")[k] * (.10 + .34 * ss(.42, .75, f)) + is_("hous")[k] * ss(.45, .75, f) * .22 + (mag[k] * ss(.5, .8, f) * .10)
-        c[k] = mix(c[k], np.array([112.0, 108.0, 100.0]) * (.42 + .58 * AO[k])[:, None], np.clip(t, 0, .55))
+        c[k] = mix(c[k], np.array([112.0, 108.0, 100.0]) * (.42 + .58 * AO[k])[:, None], np.clip(t, 0, .55)); show.rubbed(k, np.clip(t, 0, .55), AO)
     k = is_("sleeve", "hous", "fsight", "band") & ((np.abs(z - Z(376)) < 7) & (y > AX + 4) | (is_("hous") & (x > -21)) | (is_("fsight") & (y < Y(23))) | (is_("band") & (y > AX + 12) & (np.abs(z - Z(115)) < 14)))      # rough welds
     if k.any():
         f = noise(p[k], 420, 41) * .6 + noise(p[k], 900, 42) * .4
-        c[k] = mix(c[k], np.array([104.0, 101.0, 96.0]) * (.4 + .6 * AO[k])[:, None], ss(.50, .72, f) * .55) * (.86 + .26 * f)[:, None]
+        c[k] = mix(c[k], np.array([104.0, 101.0, 96.0]) * (.4 + .6 * AO[k])[:, None], ss(.50, .72, f) * .55) * (.86 + .26 * f)[:, None]; show.deeper(k, .15 * (1 - f))
     k = is_("bolt"); c[k] *= (.86 + .20 * noise(p[k] * (1, 1, .1), 900, 36))[:, None]
-    k = is_("barrel") & (r < 6.2) & (z < FACE + 6); c[k] = np.minimum(c[k], 40)
-    c[is_("comp") & (r < 4.6) & (z > Z(30))] = (15, 15, 16)
-    c[is_("fsight") & (np.abs(x) < 1.0) & (y > AX + 20.5)] = (15, 15, 17)                             # the post nearly black: a grey one is lost before grey walls
-    k = is_("rsight") & (np.hypot(x, y - AX - H) < 3.75); c[k] = np.minimum(c[k], 34)
+    k = is_("barrel") & (r < 6.2) & (z < FACE + 6); c[k] = np.minimum(c[k], 40); show.dull(k, .3)
+    show.hole(c, is_("comp") & (r < 4.6) & (z > Z(30)), (15, 15, 16))
+    show.hole(c, is_("fsight") & (np.abs(x) < 1.0) & (y > AX + 20.5), (15, 15, 17))                             # the post nearly black: a grey one is lost before grey walls
+    k = is_("rsight") & (np.hypot(x, y - AX - H) < 3.75); c[k] = np.minimum(c[k], 34); show.dull(k, .4)
     if rnd.any():
         q = p[rnd]; far = np.hypot(x[rnd] - XM, z[rnd] - ZM0 - RM_)
         bullet = far < RM_ - 6.6
         b = np.where(bullet[:, None], np.array([162.0, 118.0, 84.0]), np.array([168.0, 134.0, 70.0]))
         c[rnd] = b * (.8 + .3 * noise(q, 130, 3))[:, None] * (.45 + .55 * AO[rnd])[:, None] + (SF._studio_spec(n[rnd], np.full(int(rnd.sum()), .3)) * 55 * AO[rnd])[:, None]
+        show.brass(rnd, b, p, AO, noise)
     # ---- wood
     if wood.any():
         P, Q, a, e = p[wood], n[wood], AO[wood], d[wood]
@@ -354,19 +357,21 @@ def paint(p, n, ids, names, AO, edge, noise):
         W = WD.pale_grain(W, B, noise, 71, .22)
         g = lambda X, w, s: np.exp(-((zz - Z(X)) / w) ** 2) * s
         steel = p[metal & ~mag][::7]
-        W = WD.worn(W, "type100", carried, GAIN[carried], P, Q, a, e, noise, 40, steel=steel, hands=np.clip(g(885, 42, .9) + g(560, 60, .55), 0, 1), used=.9)
+        W = WD.worn(W, "type100", carried, GAIN[carried], P, Q, a, e, noise, 40, steel=steel, hands=np.clip(g(885, 42, .9) + g(560, 60, .55), 0, 1), used=.9, keep=show.kept)
         soot = SF.ss(.0070, .0008, SF.close_to(P, steel, .009, .0015)) * ss(.30, .62, noise(P, 95, 77)) + ss(.62, .80, noise(B * (1, 1, .45), 34, 78)) * .55        # oil and dirt burnt in black, round the steel and in patches
         W = W * (1 - np.clip(soot, 0, 1)[:, None] * (.44, .48, .50))
         if not carried: k = (zz < Z(897)) & (np.abs(yy - seam) < .24); W[k] *= .42
         c[wood] = np.clip(W, 0, 235)
-    c[dark] = (10, 10, 11)
+        show.wood(wood, AO); show.dull(wood, 1 - .4 * np.clip(soot, 0, 1))
+        if not carried: i = wood.copy(); i[wood] = k; show.deeper(i, .25)
+    show.hole(c, dark, (10, 10, 11))
     # ---- the farther levels have no holes: painted on (the nearest one has them)
     if carried:
         k = is_("jacket") & (r > 11.5); ang = np.degrees(np.arctan2(x, y - AX))
         for a_, X0, m in ROWS:
             s = np.radians((ang - a_ + 180) % 360 - 180) * RJ
-            for i in range(m): c[k & (np.hypot(s, z - Z(X0 + 20.55 * i)) < 4.8)] = (13, 13, 14)
-        s = np.radians((ang - 60 + 180) % 360 - 180) * RC2; c[is_("comp") & (r > 9) & (np.abs(s) < 4.6) & (z > Z(77)) & (z < Z(37.4))] = (13, 13, 14)
+            for i in range(m): show.hole(c, k & (np.hypot(s, z - Z(X0 + 20.55 * i)) < 4.8), (13, 13, 14))
+        s = np.radians((ang - 60 + 180) % 360 - 180) * RC2; show.hole(c, is_("comp") & (r > 9) & (np.abs(s) < 4.6) & (z > Z(77)) & (z < Z(37.4)), (13, 13, 14))
 
     # ---- stamps
     def mark(s, U, V, ratio, where, k_=.7, col=(148, 147, 142), font=None):
@@ -374,15 +379,16 @@ def paint(p, n, ids, names, AO, edge, noise):
         if i.any():
             t = SF.stamp(s, U[i], V[i], ratio, font) * k_ * np.clip(.5 + .8 * noise(p[i], 300, 60), 0, 1)
             c[i] = mix(c[i], np.array(col, float) * np.ones((int(i.sum()), 1)) * (.45 + .55 * AO[i])[:, None], t)
+            show.deeper(i, .12 * t)
     side = is_("tube") & (x < -8)
     h_ = np.degrees(np.arctan2(y - AX, -x)) * math.pi / 180 * RT                                  # height along the round side
     for i, s in enumerate("3184"): mark(s, (px - 717 - 8.4 * i) / 3.0, (5.6 - h_) / 3.4, .66, side, .85)
-    q = np.hypot((px - 751) * K, h_ - 3.9); k = side & (np.abs(q - 2.6) < .22) | side & (np.abs(np.hypot((px - 751) * K, h_ - 4.6) - 1.6) < .2); c[k] = c[k] * .4 + np.array([148.0, 147.0, 142.0]) * .5
+    q = np.hypot((px - 751) * K, h_ - 3.9); k = side & (np.abs(q - 2.6) < .22) | side & (np.abs(np.hypot((px - 751) * K, h_ - 4.6) - 1.6) < .2); c[k] = c[k] * .4 + np.array([148.0, 147.0, 142.0]) * .5; show.deeper(k, .1)
     top, w_ = is_("cap") & (y > AX + 8), np.arctan2(x, y - AX) * RCAP
     for i, s in enumerate("一〇〇式"): mark(s, (px - 790 - 9.4 * i) / 6.6, (2.6 - w_) / 5.2, 1.0, top, .8, font=KANJI)
     k = np.zeros(len(p), bool)
     for X in (784, 806, 832):                                                                     # staked rivets
         for s in (-1, 1): k |= is_("cap") & (np.abs(np.hypot((px - X) * K, np.arctan2(s * x, y - AX) * RCAP - 16.5) - 2.1) < .2)
-    c[k] *= .5
+    c[k] *= .5; show.deeper(k, .1)
     mark("184", (z - ZM0 - 52) / 15.0, (AX + 2.6 - y) / 5.2, 2.9, mag & (np.hypot(x - XM, z - ZM0 - RM_) > RM_ + MD - 1.0), .6)
     return np.clip(c, 0, 255)

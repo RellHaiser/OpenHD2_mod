@@ -276,7 +276,9 @@ def paint(p, n, ids, names, AO, edge, noise):
     """Worn blued steel all over, black ribbed grip."""
     import sculta as SC
     import surf as SF
+    import surface_maps as SM
     noise = SF.par(noise)
+    show = SM.Shown(globals().get("SHOWN"))                                                            # for the normal and the specular map (tools/hand_maps.py)
     is_ = lambda *q: np.isin(ids, [names.index(s) for s in q if s in names])
     x, y, z = p[:, 0] * 1e3, p[:, 1] * 1e3, p[:, 2] * 1e3
     px, py = 46 + (567 - z) / K, 144 - (y - 95.5) / K
@@ -299,19 +301,21 @@ def paint(p, n, ids, names, AO, edge, noise):
     d = np.where(tb, d + .0008 * ss(.56, .36, .6 * noise(p * (1, 1, .5), 60, 81) + .4 * noise(p, 210, 82)), d)
     eye = is_("cap", "frame") & (z < 26)                                                             # right before the eye when aiming: no bright specks
     for k, sheen, nicks, wear in ((eye, 1.25, .12, .8), (tb, 1.25, .6, .6), (metal & ~tb & ~eye, 1.25, .8, 1.0)):
-        c[k] = SF.metal(c[k], p[k], n[k], AO[k], d[k], noise, np.ones(int(k.sum()), bool), sheen=sheen, nicks=nicks, wear=wear, halo=wear)
+        blank = c[k]; c[k] = SF.metal(blank, p[k], n[k], AO[k], d[k], noise, np.ones(int(k.sum()), bool), sheen=sheen, nicks=nicks, wear=wear, halo=wear, keep=show.kept); show.steel(k, blank, .42, AO)
     # ---- extractor and its groove in the port, knurled muzzle nut, button and screw head with fine cross cuts
     k = is_("bolt") & (z > 268) & (z < 314) & (y > 103.6) & (y < 108.4) & (x > 0); c[k] *= .52
     k = is_("muzzle") & (np.hypot(x, y - AX) > 8.6)
-    a = np.degrees(np.arctan2(y[k] - AX, x[k])); c[k] *= np.where(((a / 6 + z[k] / 1.05) % 1 < .3) | ((a / 6 - z[k] / 1.05) % 1 < .3), .62, 1.12)[:, None]
+    a = np.degrees(np.arctan2(y[k] - AX, x[k])); cut = ((a / 6 + z[k] / 1.05) % 1 < .3) | ((a / 6 - z[k] / 1.05) % 1 < .3); c[k] *= np.where(cut, .62, 1.12)[:, None]; show.deeper(k, .15 * cut)
     k = is_("button") & (x < -15.6) & (np.hypot(px - 689, py - 210) * K < 7.9) & (np.hypot(px - 689, py - 210) * K > 2.4)
-    c[k] *= np.where((((px[k] + py[k]) * K / 1.0) % 1 < .32) | (((px[k] - py[k]) * K / 1.0) % 1 < .32), .60, 1.10)[:, None]
-    k = is_("hinge") & (x < -16.6) & (np.hypot(px - HINGE[0], py - HINGE[1]) * K < 8.0); c[k] *= np.where((((px[k] + py[k]) * K / 1.0) % 1 < .32) | (((px[k] - py[k]) * K / 1.0) % 1 < .32), .62, 1.10)[:, None]
+    cross = (((px + py) * K / 1.0) % 1 < .32) | (((px - py) * K / 1.0) % 1 < .32)
+    c[k] *= np.where(cross[k], .60, 1.10)[:, None]; show.deeper(k, .15 * cross[k])
+    k = is_("hinge") & (x < -16.6) & (np.hypot(px - HINGE[0], py - HINGE[1]) * K < 8.0); c[k] *= np.where(cross[k], .62, 1.10)[:, None]; show.deeper(k, .15 * cross[k])
     # ---- cartridge
     k = rnd
     if k.any():
         b = np.where((z[k] > 307.5)[:, None], np.array([146.0, 96.0, 66.0]), np.array([164.0, 130.0, 70.0]))
         c[k] = b * (.8 + .3 * noise(p[k], 130, 3))[:, None] * (.45 + .55 * AO[k])[:, None] + (SF._studio_spec(n[k], np.full(int(k.sum()), .3)) * 58 * AO[k])[:, None]
+        show.brass(k, b, p, AO, noise)
     # ---- grip: black, 31 ribs across, smooth round the screw and along the edge
     k = grip
     if k.any():
@@ -327,13 +331,15 @@ def paint(p, n, ids, names, AO, edge, noise):
         e = ss(1.0, .1, dd) * ss(.34, .62, .6 * noise(q, 90, 18) + .4 * noise(q, 380, 19)); b = mix(b, np.array([104.0, 102.0, 99.0]) * np.ones((len(q), 1)), .55 * e)
         dust = ss(.62, .28, AO[k]) * .25; b = mix(b, np.array([52.0, 47.0, 40.0]) * np.ones((len(q), 1)), dust)
         c[k] = b * ((.34 + .66 * AO[k]) * (.95 + .14 * n[k, 1]))[:, None] + (SF._studio_spec(n[k], np.full(len(q), .34)) * 38.0 * AO[k])[:, None]
-    c[dark] = (12, 12, 13)
+        show.tell(k, .15 * (.85 + .3 * tone) * (1 - 2 * dust) * AO[k] ** .8, .40 + .10 * worn + .08 * e + .6 * dust, .24 * f * np.where(t < .26, 1, np.where(t < .40, .5, 0)))
+    show.hole(c, dark, (12, 12, 13))
     # ---- stamps
     def mark(s, U, V, ratio, where, col, k_):
         i = where & (U > 0) & (U < 1) & (V > 0) & (V < 1)
         if i.any():
             t = SF.stamp(s, U[i], V[i], ratio) * k_ * np.clip(.5 + .8 * noise(p[i], 300, 60), 0, 1)
             c[i] = mix(c[i], np.array(col, float) * np.ones((int(i.sum()), 1)) * (.45 + .55 * AO[i])[:, None], t)
+            show.deeper(i, .12 * t)
     top, left, lt = is_("cap") & (n[:, 1] > .4), n[:, 0] < -.5, (150, 151, 152)
     mark("MP40", (x + 8) / 16, (Z(1196) - z) / 5.0, 16 / 5.0, top, lt, .8); mark("ayf 43", (x + 5.5) / 11, (Z(1217) - z) / 3.2, 11 / 3.2, top, lt, .75)
     box = lambda a, b, t, u: ((px - a) / (b - a), (py - t) / (u - t), (b - a) / (u - t))

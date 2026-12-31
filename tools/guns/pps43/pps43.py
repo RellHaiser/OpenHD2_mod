@@ -343,7 +343,9 @@ def paint(p, n, ids, names, AO, edge, noise):
     """Blue-black sheet steel, worn grey on edges and where it is handled; bare bolt and handle; stock and plate a little greyer; black plastic grip with fine chequering; pale scratches on the magazine."""
     import sculta as SC
     import surf as SF
+    import surface_maps as SM
     noise = SF.par(noise)
+    show = SM.Shown(globals().get("SHOWN"))                                                            # for the normal and the specular map (tools/hand_maps.py)
     is_ = lambda *q: np.isin(ids, [names.index(s) for s in q if s in names])
     x, y, z = p[:, 0] * 1e3, p[:, 1] * 1e3, p[:, 2] * 1e3
     px = XT + (z - ZT) / K
@@ -370,7 +372,7 @@ def paint(p, n, ids, names, AO, edge, noise):
     eye = is_("cap", "rsight") & (z < Z(845)) & (n[:, 1] > .2)
     for k, nicks, wear in ((eye, .2, .85), (metal & ~eye & ~mag, .8, 1.05), (mag, .8, 1.1)):
         if k.any():
-            c[k] = SF.metal(c[k], p[k], n[k], AO[k], d[k], noise, np.ones(int(k.sum()), bool), sheen=1.35, nicks=nicks, wear=wear, halo=wear)
+            blank = c[k]; c[k] = SF.metal(blank, p[k], n[k], AO[k], d[k], noise, np.ones(int(k.sum()), bool), sheen=1.35, nicks=nicks, wear=wear, halo=wear, keep=show.kept); show.steel(k, blank, .42, AO)
     # ---- blueing rubbed thin, drawn out along the gun
     k = is_("upper", "cap", "lower", "stock", "butt", "nose", "hinge", "guard", "well") & (AO > .5)
     if k.any():
@@ -378,23 +380,24 @@ def paint(p, n, ids, names, AO, edge, noise):
         q = np.stack([q[:, 0] * .82 + q[:, 1] * .57, q[:, 1] * .82 - q[:, 0] * .57 + q[:, 2] * .05, q[:, 2] * .30 + q[:, 0] * .11], -1)
         f = noise(q, 70, 31) * .45 + noise(q * 1.07 + .013, 150, 32) * .33 + noise(q * .93 + .031, 310, 33) * .22
         t = ss(.52, .78, f) * (.20 + .10 * is_("stock", "butt", "hinge")[k]) + is_("nose")[k] * ss(Z(1500), Z(1570), z[k]) * (.12 + .3 * f)      # powder at the muzzle
-        c[k] = mix(c[k], np.array([112.0, 113.0, 113.0]) * (.42 + .58 * AO[k])[:, None], np.clip(t, 0, .6))
+        c[k] = mix(c[k], np.array([112.0, 113.0, 113.0]) * (.42 + .58 * AO[k])[:, None], np.clip(t, 0, .6)); show.rubbed(k, np.clip(t, 0, .6), AO)
     if mag.any():
         q = p[mag]
         f = noise(q, 60, 34) * .5 + noise(q * 1.1 + .02, 160, 35) * .5
         g = SF.scratches(q, n[mag], np.ones(len(q), bool), 150, 41, .004, .022, .00016) if "mag" in names else np.zeros(len(q))
         lo = ss(Y(800, 1040), Y(1000, 1120), y[mag])                                                       # most of them where it is gripped and set down
         t = ss(.45, .8, f) * .10 + np.clip(g, 0, 1) * (.18 + .34 * lo) * (np.abs(n[mag][:, 0]) > .8)
-        c[mag] = mix(c[mag], np.array([124.0, 126.0, 126.0]) * (.45 + .55 * AO[mag])[:, None], np.clip(t, 0, .6))
+        c[mag] = mix(c[mag], np.array([124.0, 126.0, 126.0]) * (.45 + .55 * AO[mag])[:, None], np.clip(t, 0, .6)); show.rubbed(mag, np.clip(t, 0, .6), AO)
     k = is_("bolt"); c[k] *= (.88 + .18 * noise(p[k] * (1, 1, .1), 900, 36))[:, None]
     k = is_("handle")
     if k.any():
         f = noise(p[k], 420, 37) * .6 + noise(p[k] * 1.1, 900, 38) * .4
-        c[k] = mix(c[k], np.array([74.0, 62.0, 52.0]), ss(.60, .74, f) * .55)                               # specks of rust
+        c[k] = mix(c[k], np.array([74.0, 62.0, 52.0]), ss(.60, .74, f) * .55); show.dull(k, 1 - .6 * ss(.60, .74, f))                               # specks of rust
     if rnd.any():
         zr = Z(1019)
         b = np.where((z[rnd] > zr + 8.0)[:, None], np.array([150.0, 96.0, 64.0]), np.array([168.0, 134.0, 70.0]))
         c[rnd] = b * (.8 + .3 * noise(p[rnd], 130, 3))[:, None] * (.45 + .55 * AO[rnd])[:, None] + (SF._studio_spec(n[rnd], np.full(int(rnd.sum()), .3)) * 58 * AO[rnd])[:, None]
+        show.brass(rnd, b, p, AO, noise)
     # ---- grip: black plastic, plain border, chequered field, screws in smooth rings
     if grp.any():
         P, N, a = p[grp], n[grp], AO[grp]
@@ -422,17 +425,18 @@ def paint(p, n, ids, names, AO, edge, noise):
             t = SF.stamp("C", U, (y0 + 3.4 - y[grp][i]) / 6.8, 5.4 / 6.8, None)
             g[i] = mix(g[i], np.array([104.0, 102.0, 98.0]) * np.ones((int(i.sum()), 1)), t * .8)
         c[grp] = g
-    c[dark] = (10, 10, 11)
+        show.tell(grp, .15 * a ** .8, .38 + .10 * (noise(P, 90, 50) - .5), np.where(field, .22 * gr, np.where(flat & (dia < .62), .10, 0)))
+    show.hole(c, dark, (10, 10, 11))
     # ---- farther levels have no openings: dark places instead (the nearest one has real ones)
     if "w_mag" in names:
         r = np.hypot(x, y - AX)
         k = is_("upper") & (np.abs(n[:, 0]) > .3) & (np.abs(x) > 11)
         for X, Yy, r_ in HOLES:
-            z0, y0 = G((X, Yy)); c[k & (np.hypot(z - z0, y - y0) < r_ * K)] = (15, 15, 17)
+            z0, y0 = G((X, Yy)); show.hole(c, k & (np.hypot(z - z0, y - y0) < r_ * K), (15, 15, 17))
         for X, r_ in HOLES_TOP:
-            c[is_("upper") & (n[:, 1] > .4) & (y > AX + 8) & (np.hypot(z - Z(X), x) < r_ * K)] = (15, 15, 17)
+            show.hole(c, is_("upper") & (n[:, 1] > .4) & (y > AX + 8) & (np.hypot(z - Z(X), x) < r_ * K), (15, 15, 17))
         out = is_("upper") & (x > 0) & (np.abs(x) + (y - AX) > 12)
-        c[out & (px > 632) & (px < 943) & (np.abs(y - Y(651.6, 786)) < 3.0) & (x > 12.5)] = (18, 18, 20)
+        show.hole(c, out & (px > 632) & (px < 943) & (np.abs(y - Y(651.6, 786)) < 3.0) & (x > 12.5), (18, 18, 20))
         c[out & (px > 957) & (px < 1053) & (y > AX + 4) & (x > 4)] = np.array([112, 113, 113])
     # ---- stamps
     def mark(s, U, V, ratio, where, k_=.7, col=(150, 150, 147)):
@@ -440,6 +444,7 @@ def paint(p, n, ids, names, AO, edge, noise):
         if i.any():
             t = SF.stamp(s, U[i], V[i], ratio, None) * k_ * np.clip(.5 + .8 * noise(p[i], 300, 60), 0, 1)
             c[i] = mix(c[i], np.array(col, float) * np.ones((int(i.sum()), 1)) * (.45 + .55 * AO[i])[:, None], t)
+            show.deeper(i, .12 * t)
     top = is_("upper") & (n[:, 1] > .5)
     zf = Z(957) - 2.4
     for s, a, h, w in (("C", 0, 11, 8.0), ("1945 г", 13.4, 5.4, 15.0), ("ПК", 23.6, 4.8, 6.6), ("318", 34.0, 5.0, 11.0)):

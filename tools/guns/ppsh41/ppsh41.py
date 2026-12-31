@@ -268,7 +268,9 @@ def paint(p, n, ids, names, AO, edge, noise):
     """Dark blued sheet steel, worn grey on edges and where it is handled; bright handle; reddish varnished birch with years of use; the drum black-blue."""
     import sculta as SC
     import surf as SF
+    import surface_maps as SM
     noise = SF.par(noise)
+    show = SM.Shown(globals().get("SHOWN"))                                                            # for the normal and the specular map (tools/hand_maps.py)
     is_ = lambda *q: np.isin(ids, [names.index(s) for s in q if s in names])
     x, y, z = p[:, 0] * 1e3, p[:, 1] * 1e3, p[:, 2] * 1e3
     px = XT + (z - ZT) / K
@@ -296,7 +298,7 @@ def paint(p, n, ids, names, AO, edge, noise):
     eye = is_("cap", "rsight") & (z < Z(660)) & (n[:, 1] > .2)
     for k, nicks, wear in ((eye, .2, .85), (metal & ~eye & ~drum, .8, 1.05), (drum, .7, .9)):
         if k.any():
-            c[k] = SF.metal(c[k], p[k], n[k], AO[k], d[k], noise, np.ones(int(k.sum()), bool), sheen=1.35, nicks=nicks, wear=wear, halo=wear)
+            blank = c[k]; c[k] = SF.metal(blank, p[k], n[k], AO[k], d[k], noise, np.ones(int(k.sum()), bool), sheen=1.35, nicks=nicks, wear=wear, halo=wear, keep=show.kept); show.steel(k, blank, .42, AO)
     # ---- blueing rubbed thin on the round parts, drawn out along the gun; the drum round its rim
     k = is_("upper", "jacket", "cap", "frame", "guard") & (AO > .5)
     if k.any():
@@ -304,17 +306,18 @@ def paint(p, n, ids, names, AO, edge, noise):
         q = np.stack([q[:, 0] * .82 + q[:, 1] * .57, q[:, 1] * .82 - q[:, 0] * .57 + q[:, 2] * .05, q[:, 2] * .30 + q[:, 0] * .11], -1)
         f = noise(q, 70, 31) * .45 + noise(q * 1.07 + .013, 150, 32) * .33 + noise(q * .93 + .031, 310, 33) * .22
         t = ss(.52, .78, f) * .26 + is_("jacket")[k] * ss(Z(1405), Z(1470), z[k]) * (.18 + .3 * f)            # powder and handling at the muzzle
-        c[k] = mix(c[k], np.array([116.0, 115.0, 111.0]) * (.42 + .58 * AO[k])[:, None], np.clip(t, 0, .6))
+        c[k] = mix(c[k], np.array([116.0, 115.0, 111.0]) * (.42 + .58 * AO[k])[:, None], np.clip(t, 0, .6)); show.rubbed(k, np.clip(t, 0, .6), AO)
     if drum.any():
         q = p[drum]; rr = np.hypot(q[:, 0], q[:, 1] - CD[1] * 1e-3)
         f = noise(q, 60, 34) * .5 + noise(q * 1.1 + .02, 160, 35) * .5
         t = ss(.066, .0755, rr) * (.35 + .65 * ss(.30, .75, f)) * .20 + ss(.45, .8, f) * .05
-        c[drum] = mix(c[drum], np.array([112.0, 112.0, 110.0]) * (.45 + .55 * AO[drum])[:, None], t)
+        c[drum] = mix(c[drum], np.array([112.0, 112.0, 110.0]) * (.45 + .55 * AO[drum])[:, None], t); show.rubbed(drum, np.clip(t, 0, 1), AO)
     k = is_("bolt"); c[k] *= (.88 + .18 * noise(p[k] * (1, 1, .1), 900, 36))[:, None]
     if rnd.any():
         zt = CD[0] - math.tan(math.radians(-TILT)) * 76
         b = np.where((z[rnd] > zt + 6.9)[:, None], np.array([150.0, 96.0, 64.0]), np.array([168.0, 134.0, 70.0]))
         c[rnd] = b * (.8 + .3 * noise(p[rnd], 130, 3))[:, None] * (.45 + .55 * AO[rnd])[:, None] + (SF._studio_spec(n[rnd], np.full(int(rnd.sum()), .3)) * 58 * AO[rnd])[:, None]
+        show.brass(rnd, b, p, AO, noise)
     # ---- wood
     if wood.any():
         P, Q, a, e = p[wood], n[wood], AO[wood], d[wood]
@@ -322,27 +325,29 @@ def paint(p, n, ids, names, AO, edge, noise):
         W_ = SF.walnut(B, Q, a, e, noise, (0, .10, 1), (0, -.02), 17, .9) * (1.12, .78, .60)
         Zm = P[:, 2] * 1e3
         g = np.exp(-((Zm - Z(455)) / 34) ** 2) * .9 + np.exp(-((Zm - Z(690)) / 70) ** 2) * ss(.2, -.6, Q[:, 1]) * .5
-        W_ = SF.used_wood(W_, P, Q, a, e, noise, 40, steel=p[metal & ~drum][::7], hands=np.clip(g, 0, 1), used=.8)
+        W_ = SF.used_wood(W_, P, Q, a, e, noise, 40, steel=p[metal & ~drum][::7], hands=np.clip(g, 0, 1), used=.8, keep=show.kept)
         c[wood] = np.clip(W_, 0, 235)
-        zs, ys = G((303, 386)); k = wood & (x < -8) & (np.abs(y - ys) < 7.4) & ((np.abs(z - zs - 5) < 3.4) | (np.abs(z - zs + 5) < 3.4)); c[k] = (14, 11, 9)
-    c[dark] = (10, 10, 11)
+        show.wood(wood, AO)
+        zs, ys = G((303, 386)); k = wood & (x < -8) & (np.abs(y - ys) < 7.4) & ((np.abs(z - zs - 5) < 3.4) | (np.abs(z - zs + 5) < 3.4)); show.hole(c, k, (14, 11, 9), .3)
+    show.hole(c, dark, (10, 10, 11))
     # the farther levels have no slots: dark places instead (the nearest one has holes there)
     k = is_("jacket") & (np.hypot(x, y - AX) > 11) & (np.abs(n[:, 0]) > .3)
     if "w_mag" in names:
         for a_, b_ in SLOTS + [(1409, 1459)]:
             c0, r_ = (Z(a_) + Z(b_)) / 2, 9.3
             hz_ = np.maximum(np.abs(z - c0) - ((Z(b_) - Z(a_)) / 2 - r_), 0)
-            c[k & (np.hypot(hz_, y - AX) < r_)] = (15, 15, 17)
+            show.hole(c, k & (np.hypot(hz_, y - AX) < r_), (15, 15, 17))
     # ---- stamps
     def mark(s, U, V, ratio, where, k_=.7, col=(150, 149, 144)):
         i = where & (U > 0) & (U < 1) & (V > 0) & (V < 1)
         if i.any():
             t = SF.stamp(s, U[i], V[i], ratio, None) * k_ * np.clip(.5 + .8 * noise(p[i], 300, 60), 0, 1)
             c[i] = mix(c[i], np.array(col, float) * np.ones((int(i.sum()), 1)) * (.45 + .55 * AO[i])[:, None], t)
+            show.deeper(i, .12 * t)
     top = is_("upper") & (n[:, 1] > .75)
     mark("H 3922", (z - Z(764)) / (Z(797) - Z(764)), (4 - x) / 5.4, 19.2 / 5.4, top)
     mark("1943", (z - Z(960)) / 13, (4 - x) / 5.0, 13 / 5.0, top & (z > Z(955)))
     lf = is_("frame") & (n[:, 0] < -.8)
     mark("H 3922", 1 - (px - 806) / 34, (py - 296) / 9.5, 34 / 9.5, lf)
-    q_ = lf & (np.abs(np.hypot((px - 822), (py - 316) * 1.0) - 6.2) < .9); c[q_] = c[q_] * .5 + np.array([140.0, 139.0, 134.0]) * .35
+    q_ = lf & (np.abs(np.hypot((px - 822), (py - 316) * 1.0) - 6.2) < .9); c[q_] = c[q_] * .5 + np.array([140.0, 139.0, 134.0]) * .35; show.deeper(q_, .1)
     return np.clip(c, 0, 255)

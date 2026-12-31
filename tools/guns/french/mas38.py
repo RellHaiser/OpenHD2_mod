@@ -254,8 +254,10 @@ def paint(p, n, ids, names, AO, edge, noise):
     """Grey-green black finish on the receiver, brushed along; barrel polished by the hand; magazine blotched; golden brown walnut with dark figure, the grip redder."""
     import sculta as SC
     import surf as SF
+    import surface_maps as SM
     import woods as WD
     noise = SF.par(noise)
+    show = SM.Shown(globals().get("SHOWN"))                                                            # for the normal and the specular map (tools/hand_maps.py)
     is_ = lambda *q: np.isin(ids, [names.index(s) for s in q if s in names])
     x, y, z = p[:, 0] * 1e3, p[:, 1] * 1e3, p[:, 2] * 1e3
     PX, PY = XT + (z - ZT) / S, 156.3 - (y - AX) / S
@@ -274,28 +276,29 @@ def paint(p, n, ids, names, AO, edge, noise):
     rd = is_("barrel"); d = np.where(rd & (np.abs(n[:, 2]) < .25), np.maximum(d, .0011), d)
     near = is_("rsight") | (is_("upper", "neck") & (n[:, 1] > .25) & (z < Z(470)))
     for k, nicks, wear in ((near, .18, .5), (metal & ~near & ~mag, .45, .8), (mag, .5, .85)):
-        if k.any(): c[k] = SF.metal(c[k], p[k], n[k], AO[k], d[k], noise, np.ones(int(k.sum()), bool), sheen=1.2, nicks=nicks, wear=wear, halo=wear)
+        if k.any(): blank = c[k]; c[k] = SF.metal(blank, p[k], n[k], AO[k], d[k], noise, np.ones(int(k.sum()), bool), sheen=1.2, nicks=nicks, wear=wear, halo=wear, keep=show.kept); show.steel(k, blank, .46, AO)
     k = is_("upper", "frame", "handle", "neck", "flap") & (AO > .35); c[k] *= (.90 + .20 * noise(p[k] * (1, 1, .06), 1300, 34))[:, None]                      # brushed lengthwise
     k = is_("upper", "frame", "handle", "neck", "mag", "w_mag", "barrel", "collar") & (AO > .4)
     q = p[k] @ np.array([[.36, .48, -.80], [-.80, .60, 0], [.48, .64, .60]]).T
     f = noise(q, 60, 31) * .45 + noise(q * 1.07 + .013, 140, 32) * .33 + noise(q * .93 + .031, 420, 33) * .22
     c[k] = mix(c[k], np.array([102.0, 95.0, 86.0]) * (.40 + .60 * AO[k])[:, None], np.clip(ss(.50, .74, f) * (.18 + .20 * mag[k]), 0, .5)); c[k] *= (1 - ss(.50, .30, f) * (.14 + .18 * mag[k]))[:, None]
-    k = is_("barrel", "fsight"); c[k] = mix(c[k], np.array([138.0, 137, 132]) * (.4 + .6 * AO[k])[:, None], ss(.36, .70, noise(p[k] * (1, 1, .18), 120, 35)) * .26)
+    show.rubbed(k, ss(.50, .74, f) * (.18 + .20 * mag[k]), AO); show.dull(k, 1 - ss(.50, .30, f) * (.14 + .18 * mag[k]))
+    k = is_("barrel", "fsight"); c[k] = mix(c[k], np.array([138.0, 137, 132]) * (.4 + .6 * AO[k])[:, None], ss(.36, .70, noise(p[k] * (1, 1, .18), 120, 35)) * .26); show.rubbed(k, .35, AO)
     k = is_("bolt"); c[k] *= (.84 + .24 * noise(p[k] * (1, 1, .1), 900, 36))[:, None]
-    c[is_("barrel") & (np.hypot(x, y - AX) < 6.0) & (PX < 556)] = (24, 24, 24); c[is_("barrel", "fsight") & (np.hypot(x, y - AX) < 4.9) & (PX > 824)] = (13, 13, 14)
+    show.hole(c, is_("barrel") & (np.hypot(x, y - AX) < 6.0) & (PX < 556), (24, 24, 24)); show.hole(c, is_("barrel", "fsight") & (np.hypot(x, y - AX) < 4.9) & (PX > 824), (13, 13, 14))
     if not carried:
-        k = is_("fsight") & (y > AX + 15) & (n[:, 2] < -.3); c[k] = np.minimum(c[k], 20); c[k & (np.abs(x - OFF()) < .22)] = (120, 118, 110)                    # the post nearly black, with its fine line
-        k = is_("rsight") & (np.abs(z - Z(RS)) < 1.8) & (n[:, 2] < -.5); c[k] = np.minimum(c[k], 40)
-        lf = is_("rsight") & (x < -9.6); c[lf] *= np.where((((y + z) / 1.3) % 1 < .5) ^ (((y - z) / 1.3) % 1 < .5), 1.25, .7)[lf][:, None]                      # checkering on the leaves' left edge
-    elif rd.any(): c[is_("inner") & (z > MUZ - 2)] = (10, 10, 11)
+        k = is_("fsight") & (y > AX + 15) & (n[:, 2] < -.3); c[k] = np.minimum(c[k], 20); show.dull(k, .3); c[k & (np.abs(x - OFF()) < .22)] = (120, 118, 110)                    # the post nearly black, with its fine line
+        k = is_("rsight") & (np.abs(z - Z(RS)) < 1.8) & (n[:, 2] < -.5); c[k] = np.minimum(c[k], 40); show.dull(k, .4)
+        lf = is_("rsight") & (x < -9.6); up = (((y + z) / 1.3) % 1 < .5) ^ (((y - z) / 1.3) % 1 < .5); c[lf] *= np.where(up, 1.25, .7)[lf][:, None]; show.deeper(lf, .15 * ~up[lf])                      # checkering on the leaves' left edge
+    elif rd.any(): show.hole(c, is_("inner") & (z > MUZ - 2), (10, 10, 11))
 
     def mark(s, U_, V, ratio, where, k_=.8, col=(140, 138, 130)):
         i = where & (U_ > 0) & (U_ < 1) & (V > 0) & (V < 1)
-        if i.any(): t = SF.stamp(s, U_[i], V[i], ratio) * k_ * np.clip(.5 + .7 * noise(p[i], 300, 60), 0, 1); c[i] = mix(c[i], np.array(col, float) * np.ones((int(i.sum()), 1)) * (.45 + .55 * AO[i])[:, None], t)
+        if i.any(): t = SF.stamp(s, U_[i], V[i], ratio) * k_ * np.clip(.5 + .7 * noise(p[i], 300, 60), 0, 1); c[i] = mix(c[i], np.array(col, float) * np.ones((int(i.sum()), 1)) * (.45 + .55 * AO[i])[:, None], t); show.deeper(i, .12 * t)
     lt = is_("upper") & (n[:, 0] < -.4); LX = 12 + (MUZ - z) / SL; hv = (y - Y(HB(PX))) / (Y(HT(PX)) - Y(HB(PX)))                # along the housing's left side, muzzle at the left
     for s, a, b, q in (("CAL. 7,65 L", 345, 389, 5.8), ("MAS", 436, 458, 3.0), ("Mle 1938", 466, 503, 4.7), ("F 27119", 532, 566, 4.4)): mark(s, (LX - a) / (b - a), (.72 - hv) / .36, q, lt)
     if rnd.any():
-        k = rnd; b = np.where((PX[k] > 500.4 - 6.4 + 28.4 + 3.6)[:, None], np.array([158.0, 114.0, 80.0]), np.array([164.0, 132.0, 70.0])); c[k] = b * (.8 + .3 * noise(p[k], 130, 3))[:, None] * (.45 + .55 * AO[k])[:, None] + (SF._studio_spec(n[k], np.full(int(k.sum()), .3)) * 56 * AO[k])[:, None]
+        k = rnd; b = np.where((PX[k] > 500.4 - 6.4 + 28.4 + 3.6)[:, None], np.array([158.0, 114.0, 80.0]), np.array([164.0, 132.0, 70.0])); c[k] = b * (.8 + .3 * noise(p[k], 130, 3))[:, None] * (.45 + .55 * AO[k])[:, None] + (SF._studio_spec(n[k], np.full(int(k.sum()), .3)) * 56 * AO[k])[:, None]; show.brass(k, b, p, AO, noise)
         k = is_("rsight") & (n[:, 2] < -.8) & (np.abs(z - Z(RS)) < 1.8); mark("200", (x + 9.0) / 9.4, (_r[1] - 5.2 - y) / 4.4, 2.1, k, .9)
     st = p[metal & ~mag][::9]
     for w_, kind, up, sc in ((is_("wood_butt"), "mas38", 0, 37), (is_("wood_grip"), "mas38g", 1, 43)):
@@ -303,7 +306,8 @@ def paint(p, n, ids, names, AO, edge, noise):
             P, Q, a, e = p[w_], n[w_], AO[w_], d[w_]; P2, Q2 = (P[:, [0, 2, 1]], Q[:, [0, 2, 1]]) if up else (P, Q)
             B_ = P2 + np.stack([noise(P2, 20, 60 + i) - .5 for i in range(3)], -1) * (.006, .006, .03)
             W = SF.walnut(B_, Q2, a, e, noise, (0, .17 if not up else .06, .98), (.01, .11), sc, .9); W = WD.streaks(W, B_, noise, 83, .50, 48, 210)
-            W = WD.worn(W, kind, carried, GAIN[carried], P, Q, a, e, noise, 40, steel=st, hands=np.zeros(len(P)) + (.2 if not up else .5), used=.75)
-            c[w_] = np.clip(W * (1 - ss(.0065, .0008, SF.close_to(P, st, .008, .0015)) * ss(.3, .62, noise(P, 95, 77)) * .38)[:, None], 0, 235)
-    c[dark] = (12, 12, 13)
+            W = WD.worn(W, kind, carried, GAIN[carried], P, Q, a, e, noise, 40, steel=st, hands=np.zeros(len(P)) + (.2 if not up else .5), used=.75, keep=show.kept)
+            soot = ss(.0065, .0008, SF.close_to(P, st, .008, .0015)) * ss(.3, .62, noise(P, 95, 77)) * .38
+            c[w_] = np.clip(W * (1 - soot)[:, None], 0, 235); show.wood(w_, AO); show.dull(w_, 1 - soot)
+    show.hole(c, dark, (12, 12, 13))
     return np.clip(c, 0, 255)

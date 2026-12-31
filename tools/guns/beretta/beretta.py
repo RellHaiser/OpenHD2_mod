@@ -278,8 +278,10 @@ def paint(p, n, ids, names, AO, edge, noise):
     """Blue-black receiver and jacket worn to grey, brown on muzzle and plate; bright bolt; warm red-brown beech with short pale flecks across the grain."""
     import sculta as SC
     import surf as SF
+    import surface_maps as SM
     import woods as WD
     noise = SF.par(noise)
+    show = SM.Shown(globals().get("SHOWN"))                                                            # for the normal and the specular map (tools/hand_maps.py)
     is_ = lambda *q: np.isin(ids, [names.index(s) for s in q if s in names])
     x, y, z = p[:, 0] * 1e3, p[:, 1] * 1e3, p[:, 2] * 1e3
     px = XT - (z - ZT) / K
@@ -301,22 +303,23 @@ def paint(p, n, ids, names, AO, edge, noise):
     for q, v in {"pin": (74, 73, 71), "trigger": (92, 92, 92), "trigger1": (66, 66, 68), "bolt": (124, 125, 124), "handle": (50, 52, 56), "mag": (43, 42, 46), "w_mag": (43, 42, 46), "spring": (112, 112, 108)}.items(): c[is_(q)] = v
     near = is_("cap", "rsight") | (is_("tube") & (z < Z(800)) & (n[:, 1] > .2))                     # close to the eye: calm
     for k, nicks, wear in ((near, .15, .38), (is_("guard", "ring", "pin", "trigger", "trigger1"), .3, .4), (metal & ~near & ~mag & ~is_("guard", "ring", "pin", "trigger", "trigger1"), .6, .75), (mag, .5, .75)):
-        if k.any(): c[k] = SF.metal(c[k], p[k], n[k], AO[k], d[k], noise, np.ones(int(k.sum()), bool), sheen=1.3, nicks=nicks, wear=wear, halo=wear)
+        if k.any(): blank = c[k]; c[k] = SF.metal(blank, p[k], n[k], AO[k], d[k], noise, np.ones(int(k.sum()), bool), sheen=1.3, nicks=nicks, wear=wear, halo=wear, keep=show.kept); show.steel(k, blank, .40, AO)
     k = is_("tube", "jacket", "comp", "band", "guard", "plate", "mag", "w_mag", "fsight", "ring") & ~near & (AO > .45)      # blueing rubbed thin in long streaks
     if k.any():
         q = np.stack([p[k, 0] * .82 + p[k, 1] * .57, p[k, 1] * .82 - p[k, 0] * .57 + p[k, 2] * .05, p[k, 2] * .28 + p[k, 0] * .11], -1)
         f = noise(q, 70, 31) * .45 + noise(q * 1.07 + .013, 150, 32) * .33 + noise(q * .93 + .031, 310, 33) * .22
         t = ss(.53, .80, f) * .22 + is_("comp", "band", "plate", "fsight")[k] * (.08 + .30 * ss(.42, .75, f)) + mag[k] * ss(.5, .8, f) * .12
-        c[k] = mix(c[k], np.array([110.0, 105.0, 98.0]) * (.42 + .58 * AO[k])[:, None], np.clip(t, 0, .5))
+        c[k] = mix(c[k], np.array([110.0, 105.0, 98.0]) * (.42 + .58 * AO[k])[:, None], np.clip(t, 0, .5)); show.rubbed(k, np.clip(t, 0, .5), AO)
     k = is_("bolt"); c[k] *= (.86 + .20 * noise(p[k] * (1, 1, .1), 900, 36))[:, None]
-    c[is_("barrel") & (r < 6.2) & (z < FACE + 6)] = (22, 22, 23); c[is_("comp") & (r < 6.7) & (z > Z(40))] = (14, 14, 15)
-    c[is_("fsight") & (np.abs(x) < 1.3) & (y > AX + 20)] = (15, 15, 17)                            # the blade nearly black
-    k = is_("rsight") & (z < ZN + 2.5) & (n[:, 2] < -.2); c[k] = np.minimum(c[k], 30)               # and the notch's face
-    k = is_("handle") & (np.abs(x - RAIL + .5) < .25) & (z > Z(668)) & (z < Z(612)) & (np.abs(y - AX - 1.9) < 4.2); c[k] = c[k] * .35 + np.array([92.0, 82, 74]) * .65 * (.8 + .4 * noise(p[k], 260, 37))[:, None]      # the little plate on the slide, browned
+    show.hole(c, is_("barrel") & (r < 6.2) & (z < FACE + 6), (22, 22, 23)); show.hole(c, is_("comp") & (r < 6.7) & (z > Z(40)), (14, 14, 15))
+    show.hole(c, is_("fsight") & (np.abs(x) < 1.3) & (y > AX + 20), (15, 15, 17))                            # the blade nearly black
+    k = is_("rsight") & (z < ZN + 2.5) & (n[:, 2] < -.2); c[k] = np.minimum(c[k], 30); show.dull(k, .4)               # and the notch's face
+    k = is_("handle") & (np.abs(x - RAIL + .5) < .25) & (z > Z(668)) & (z < Z(612)) & (np.abs(y - AX - 1.9) < 4.2); c[k] = c[k] * .35 + np.array([92.0, 82, 74]) * .65 * (.8 + .4 * noise(p[k], 260, 37))[:, None]; show.dull(k, .5)      # the little plate on the slide, browned
     if rnd.any():
         zc = np.array([MZ(v) for v in y[rnd]]); bullet = z[rnd] > zc + 5.3
         b = np.where(bullet[:, None], np.array([160.0, 116.0, 82.0]), np.array([168.0, 134.0, 70.0]))
         c[rnd] = b * (.8 + .3 * noise(p[rnd], 130, 3))[:, None] * (.45 + .55 * AO[rnd])[:, None] + (SF._studio_spec(n[rnd], np.full(int(rnd.sum()), .3)) * 55 * AO[rnd])[:, None]
+        show.brass(rnd, b, p, AO, noise)
     if wood.any():
         P, Q, a, e = p[wood], n[wood], AO[wood], d[wood]
         zz, yy, xx = z[wood], y[wood], x[wood]
@@ -328,7 +331,7 @@ def paint(p, n, ids, names, AO, edge, noise):
         W *= (1 - .16 * ss(.58, .74, noise(P * (1, 1, .14), 900, 84)))[:, None]
         g = lambda X, w, s: np.exp(-((zz - Z(X)) / w) ** 2) * s
         steel = p[metal & ~mag][::7]
-        W = WD.worn(W, "beretta", carried, GAIN[carried], P, Q, a, e, noise, 40, steel=steel, hands=np.clip(g(1110, 42, .9) + g(515, 50, .7), 0, 1), used=.9)
+        W = WD.worn(W, "beretta", carried, GAIN[carried], P, Q, a, e, noise, 40, steel=steel, hands=np.clip(g(1110, 42, .9) + g(515, 50, .7), 0, 1), used=.9, keep=show.kept)
         soot = SF.ss(.0060, .0008, SF.close_to(P, steel, .008, .0015)) * ss(.36, .66, noise(P, 95, 77)) * .8
         W = W * (1 - np.clip(soot, 0, 1)[:, None] * (.44, .48, .50))
         if carried:                                                                              # grooves and sling opening, only painted there
@@ -337,19 +340,21 @@ def paint(p, n, ids, names, AO, edge, noise):
             W[(X_ > 448) & (X_ < 581) & (np.abs(Y_ - 104.6) < 14.5) & (np.abs(Q[:, 0]) > .5)] *= .74
         c[wood] = np.clip(W, 0, 235)
         c[wood] = WD.settle(c[wood], "beretta", carried, GAIN[carried]).clip(0, 235)
-    c[dark] = (10, 10, 11)
+        show.wood(wood, AO); show.dull(wood, 1 - .4 * np.clip(soot, 0, 1))
+    show.hole(c, dark, (10, 10, 11))
     if carried:                                                                                  # the holes and slots are only painted on
         k = is_("jacket") & (r > 12); ang = np.degrees(np.arctan2(x, y - AX))
         for a_, X0, m in ROWS:
             s = np.radians((ang - a_ + 180) % 360 - 180) * RJ
-            for i in range(m): c[k & (np.hypot(s, z - Z(X0 + PITCH * i)) < 6.0)] = (13, 13, 14)
-        for a_, b_ in SLOTS: c[is_("comp") & (r > 11) & (z < Z(a_)) & (z > Z(b_)) & (y > AX - 1.6)] = (13, 13, 14)
+            for i in range(m): show.hole(c, k & (np.hypot(s, z - Z(X0 + PITCH * i)) < 6.0), (13, 13, 14))
+        for a_, b_ in SLOTS: show.hole(c, is_("comp") & (r > 11) & (z < Z(a_)) & (z > Z(b_)) & (y > AX - 1.6), (13, 13, 14))
 
     def mark(s, U, V, ratio, where, k_=.7, col=(148, 147, 142)):
         i = where & (U > 0) & (U < 1) & (V > 0) & (V < 1)
         if i.any():
             t = SF.stamp(s, U[i], V[i], ratio) * k_ * np.clip(.5 + .8 * noise(p[i], 300, 60), 0, 1)
             c[i] = mix(c[i], np.array(col, float) * np.ones((int(i.sum()), 1)) * (.45 + .55 * AO[i])[:, None], t)
+            show.deeper(i, .12 * t)
     top, w_ = is_("tube") & (r > RT - .6) & (y > AX + 4), np.arctan2(x, y - AX) * RT                 # on top, read from the left with the muzzle at the left
     mark("MOSCHETTO AUT-MOD. 38A-CAL. 9-BREVET. N 828-428", (px - 806) / 158.0, (-6.6 - w_) / 3.0, 32.0, top, .8)
     mark("P. BERETTA-GARDONE V.T.-ITALIA-1942-XX", (px - 818) / 128.0, (-10.8 - w_) / 3.0, 26.0, top, .8)
@@ -358,5 +363,7 @@ def paint(p, n, ids, names, AO, edge, noise):
         k = np.zeros(len(p), bool); k[wood] = n[wood][:, 0] < -.5
         for i, s in enumerate("4417"):
             i_ = k & (np.abs(px - 1503) < 9) & (np.abs(y - Y(252 - 25 * i, 1503)) < 5)
-            if i_.any(): c[i_] *= (1 - .5 * SF.stamp(s, np.clip((Y(252 - 25 * i, 1503) + 4 - y[i_]) / 8.0, 0, 1) if False else np.clip((y[i_] - Y(252 - 25 * i, 1503) + 4) / 8.0, 0, 1), np.clip((px[i_] - 1494) / 18.0, 0, 1), .72))[:, None]
+            if i_.any():
+                t = SF.stamp(s, np.clip((Y(252 - 25 * i, 1503) + 4 - y[i_]) / 8.0, 0, 1) if False else np.clip((y[i_] - Y(252 - 25 * i, 1503) + 4) / 8.0, 0, 1), np.clip((px[i_] - 1494) / 18.0, 0, 1), .72)
+                c[i_] *= (1 - .5 * t)[:, None]; show.deeper(i_, .2 * t)
     return np.clip(c, 0, 255)

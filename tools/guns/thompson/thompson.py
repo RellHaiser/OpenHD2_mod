@@ -408,8 +408,10 @@ def paint(p, n, ids, names, AO, edge, noise):
     """M1A1: parkerized, worn to grey brown. M1928A1: dark blued. Reddish walnut with years of use."""
     import sculta as SC
     import surf as SF
+    import surface_maps as SM
     import woods as WD
     noise = SF.par(noise)
+    show = SM.Shown(globals().get("SHOWN"))                                                            # for the normal and the specular map (tools/hand_maps.py)
     is_ = lambda *q: np.isin(ids, [names.index(s) for s in q if s in names])
     x, y, z = p[:, 0] * 1e3, p[:, 1] * 1e3, p[:, 2] * 1e3
     px = 632 + (z - 4) / K
@@ -437,19 +439,21 @@ def paint(p, n, ids, names, AO, edge, noise):
     eye = is_("upper", "rsight") & (z < -110) & (n[:, 1] > .2)                                          # before the eye when aiming
     for k, nicks, wear in ((eye, .15, .8), (metal & ~eye, .8, 1.0)):
         if k.any():
-            c[k] = SF.metal(c[k], p[k], n[k], AO[k], d[k], noise, np.ones(int(k.sum()), bool), sheen=1.15 if M1 else 1.3, nicks=nicks, wear=wear, halo=wear)
+            blank = c[k]; c[k] = SF.metal(blank, p[k], n[k], AO[k], d[k], noise, np.ones(int(k.sum()), bool), sheen=1.15 if M1 else 1.3, nicks=nicks, wear=wear, halo=wear, keep=show.kept); show.steel(k, blank, .54 if M1 else .40, AO)
     # ---- checkered catch, holes that count the rounds, cartridge
     k = is_("lever") & (n[:, 0] < -.7) & (x < -WFR - 2.2)
     oz, oy = G(L(582, 343)); k &= np.hypot((z - oz) / 9.2, (y - oy) / 6.4) < .92
-    c[k] *= np.where((((z[k] + y[k]) / 1.15) % 1 < .32) | (((z[k] - y[k]) / 1.15) % 1 < .32), .56, 1.12)[:, None]
+    cut = (((z[k] + y[k]) / 1.15) % 1 < .32) | (((z[k] - y[k]) / 1.15) % 1 < .32)
+    c[k] *= np.where(cut, .56, 1.12)[:, None]; show.deeper(k, .15 * cut)
     hz = 126 + (982 - px) / .882
     hy = 132 + (hz - 130) * .0133 + (py - top(px)) / .882
     for i in range(5):
-        k = mag & (n[:, 0] < -.8) & (np.hypot(hz - (365 - 2.5 * i), hy - (275 + 91 * i)) * .33 < 1.7); c[k] = (9, 9, 10)
+        k = mag & (n[:, 0] < -.8) & (np.hypot(hz - (365 - 2.5 * i), hy - (275 + 91 * i)) * .33 < 1.7); show.hole(c, k, (9, 9, 10), .25)
     k = rnd
     if k.any():
         b = np.where((z[k] > Z(748) + 22.5)[:, None], np.array([150.0, 98.0, 68.0]), np.array([164.0, 130.0, 70.0]))
         c[k] = b * (.8 + .3 * noise(p[k], 130, 3))[:, None] * (.45 + .55 * AO[k])[:, None] + (SF._studio_spec(n[k], np.full(int(k.sum()), .3)) * 58 * AO[k])[:, None]
+        show.brass(k, b, p, AO, noise)
     # ---- wood
     if wood.any():
         P, Q, a, e = p[wood], n[wood], AO[wood], d[wood]
@@ -458,15 +462,17 @@ def paint(p, n, ids, names, AO, edge, noise):
         W_ = np.where(bt[:, None], SF.walnut(B, Q, a, e, noise, (0, .27, .96), (0, .10), 17, .9), np.where(gr[:, None], SF.walnut(B, Q, a, e, noise, (0, .86, .5), (0, -.03), 29, .9), SF.walnut(B, Q, a, e, noise, (0, .015, 1), (.018, .07), 23, .9)))
         W_ = W_ * ((.86, .70, .62) if M1 else (1.02, .72, .60))
         g = np.where(gr, .9, 0.) + np.where(bt, np.exp(-((P[:, 2] + .16) / .05) ** 2) * .7, 0.) + np.where(~bt & ~gr, np.exp(-((P[:, 2] - .22) / .07) ** 2) * .7, 0.)
-        W_ = WD.worn(W_, "th_" + VAR, "w_mag" in names, GAIN["w_mag" in names], P, Q, a, e, noise, 40, steel=p[metal][::7], hands=np.clip(g, 0, 1), used=.7)
+        W_ = WD.worn(W_, "th_" + VAR, "w_mag" in names, GAIN["w_mag" in names], P, Q, a, e, noise, 40, steel=p[metal][::7], hands=np.clip(g, 0, 1), used=.7, keep=show.kept)
         c[wood] = np.clip(W_, 0, 235)
-    c[dark] = (12, 12, 13)
+        show.wood(wood, AO)
+    show.hole(c, dark, (12, 12, 13))
     # ---- stamps
     def mark(s, U, V, ratio, where, k_=.72, col=(148, 147, 142), font=None):
         i = where & (U > 0) & (U < 1) & (V > 0) & (V < 1)
         if i.any():
             t = SF.stamp(s, U[i], V[i], ratio, font) * k_ * np.clip(.5 + .8 * noise(p[i], 300, 60), 0, 1)
             c[i] = mix(c[i], np.array(col, float) * np.ones((int(i.sum()), 1)) * (.45 + .55 * AO[i])[:, None], t)
+            show.deeper(i, .12 * t)
     lf, rt, tp = n[:, 0] < -.6, n[:, 0] > .6, n[:, 1] > .7
     lb = lambda a, b, t, u: ((hz - a) / (b - a), (hy - t) / (u - t), (b - a) / (u - t))
     rb = lambda a, b, t, u: ((px - a) / (b - a), (py - t) / (u - t), (b - a) / (u - t))

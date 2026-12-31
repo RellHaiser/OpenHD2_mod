@@ -12,6 +12,8 @@ Item  Gun                Ammunition             Made from the item of
 Models     w_stenmk5, w_stenmk6s, w_thom28, w_type100, w_beretta38, w_mas38, w_m3: first person (fpv) and carried, four levels each
            #FPVSt5* (both Stens), #FPVTh28*, #FPVT100*, #FPVBer38*, #FPVMAS38*, #FPVM3GG*  their first-person animations: the game's for the Sten, the Thompson, the PPSh and the PPS-43, changed to fit each gun
 Maps       first person 2048, carried 1024; wi_*, ii_* the pictures for the inventory, 256 x 128
+           *_normal.dds, *_specular.dds   relief and shine for OpenHD2, with its option "Normal and specular maps" (off by default) and the SDL_GPU or OpenGL
+                                     renderer; the carried guns have the specular map only. Nothing else needs them (85 MB)
 Tables     OpenHD2\items.toml   the items for OpenHD2
            items.sav             the same for the original game and OpenHD2 up to 1.13.1: the game's own table with these items added
            FpvAnims.sav          the game's own table with the animations of 406, 423, 425, 436, 442, 450 and 462 added. Everybody needs it
@@ -21,8 +23,7 @@ Tables_with_MGs_and_pistols   OpenHD2\items.toml and FpvAnims.sav with the items
                               in place of the ones in Tables when those guns are installed too. With the rifles and light machine guns as well: mods/Tables_All
 
 Damage, speed and rate of fire are those of the game's guns named above; the weights are their own.
-All but the M3 were carried, aimed, fired and reloaded in the game in single player, with items.sav. The M3 has not been in the game yet: its models, sights, hands and
-animations were looked at in rendered pictures only. Not tried: items.toml, multiplayer.
+All were carried, aimed, fired and reloaded in the game in single player: with items.sav all but the M3, with items.toml all of them. Not tried: multiplayer.
 In multiplayer everyone needs the same item table.
 
 Sights     M1928A1: the Lyman sight folded down, with its open notch. Mk 5: the winged front sight on the barrel. Mk 6(S): a single blade at the front of the
@@ -42,4 +43,4 @@ M3         with its cocking crank, the stock pulled out. The cover of the ejecti
 
 in_game.jpg shows the Thompson and the Stens with the wood they had before
 
-Made by the scripts in tools/guns/thompson, tools/guns/sten, tools/guns/japan, tools/guns/beretta, tools/guns/french and tools/guns/m3_grease from the shapes in source_models.
+Made by the scripts in tools/guns/thompson, tools/guns/sten, tools/guns/japan, tools/guns/beretta, tools/guns/french and tools/guns/m3_grease from the shapes in source_models, the relief and shine by tools/gun_maps.py.
