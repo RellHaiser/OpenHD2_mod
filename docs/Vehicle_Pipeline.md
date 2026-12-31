@@ -653,7 +653,10 @@ The material says how much of a hit is lost on a plate; what is left comes off t
 - **Compare a rebuilt texture's sharpness with the released one.** The body of the rebuilt Jeep was a third coarser, though nothing about it had changed: Sculta had drawn out three flat pieces, one of them lay across the whole
   picture, and everything else was made small to fit it. The log says it (`24% of the texture used`; good is 45% and more). `undistorted` lays such pieces out anew.
 - **Blender's baked shade can have false dark places on flat faces,** when the mesh has normals of its own: one wheel box had a dark smudge, the same one opposite had none. `plain_normals` bakes on a copy without them.
-- Both are switched on by `MENDED` in `build_jeep.py`, for the Jeeps only, so that the finished vehicles come out as they were. Set `j.MENDED = True` for a new vehicle.
+- **Look down on the far levels from behind, too.** The winter hood's roof ended at the last bow there, and a slit was open above its back.
+- **`build_jeep.py --jeep hood` makes `mods/US_Jeep_Hood`:** the game's `la_JeepK`, the same Jeep in olive drab. The game's two have the same frames, panes and hit zones and even the same wreck; only the pictures differ. So a vehicle that no mission
+  has can be a few lines: a `Look` and an entry in `JEEPS`.
+- `undistorted` and `plain_normals` are switched on by `MENDED` in `build_jeep.py`, for the Jeeps only, so that the finished vehicles come out as they were. Set `j.MENDED = True` for a new vehicle.
 - **Its wreck keeps to 8,000 vertices** (`light`), the older Jeeps' have 15,000: small parts go (`gone`), and thin sheets and springs are thinned out (`thinned`). Do not leave out a part that is a frame of its own, only make it simpler.
 - **When a script shared by several vehicles changes, build one of the old ones before and after** from the same source and compare the files: here they came out the same, byte by byte.
 
@@ -791,7 +794,7 @@ Try it in the original game **and** in OpenHD2.
 
 ## What is not known yet
 
-- What the normal and specular maps of many different vehicles in one mission cost. Only the Bedford, the Krupp, the Puma, the winter Jeep, the M3 half-track and the ISU-152 (34 MB each: two files of 5.6 MB for each of three pictures, the last two with two small ones more) and the Chariot (25 MB) have them so far.
+- What the normal and specular maps of many different vehicles in one mission cost. Only the Bedford, the Krupp, the Puma, the two Jeeps with the hood up, the M3 half-track and the ISU-152 (34 MB each: two files of 5.6 MB for each of three pictures, the last two with two small ones more) and the Chariot (25 MB) have them so far.
 - How many vertices and textures a mission with many new vehicles bears in the original game. Tried so far: a Jeep of 32,000 and one of 60,000, both on the same map.
 - What `AI00` and `AI01` are for, and `HEAD` and `BALLAST`, which the code knows and no vehicle has.
 - The meaning of the other driving values.

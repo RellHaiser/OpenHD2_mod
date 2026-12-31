@@ -3,15 +3,17 @@
     us      la_jeepuvj, the US Jeep
     sas     la_Jeepsas, the SAS's desert Jeep, still with the game's old gun: tools/build_m1919.py puts ours on it
     winter  la_JeepW, the US Jeep under whitewash with its hood up, and with normal and specular maps
+    hood    la_JeepK, the same in olive drab, without the snow
 
-    SCULTA_EXE=.../sculta blender -b --factory-startup -P tools/build_jeep.py -- --source source_models --game MODELS --out DIR [--jeep sas|winter]
+    SCULTA_EXE=.../sculta blender -b --factory-startup -P tools/build_jeep.py -- --source source_models --game MODELS --out DIR [--jeep sas|winter|hood]
 
 --source  holds JeepMB.sculta (what stands still, as it stands in the game), JeepMB_moving.sculta (wheel, steering
-          wheel, axle, each about its own frame), JeepSAS.sculta and JeepWinter.sculta (what only those have). All are written with a level L, 0 near to 3 far.
---game    the unpacked game's la_jeepuvj.4ds, la_Jeepsas.4ds (the one in Patch.dta: the game loads that) or la_JeepW.4ds, whose frames stay exactly as they are
+          wheel, axle, each about its own frame), JeepSAS.sculta and JeepWinter.sculta (what only those have; the hood of both that have it up). All are written with a level L, 0 near to 3 far.
+--game    the unpacked game's la_jeepuvj.4ds, la_Jeepsas.4ds (the one in Patch.dta: the game loads that), la_JeepW.4ds or la_JeepK.4ds, whose frames stay exactly as they are
 --out     gets Models/<model>.4ds, c<model>.4ds and Maps/la_usjeep.bmp (body), la_usjeepm.bmp (wheels, seats, mechanics),
           la_usjeepl.bmp (levels 1 to 3), cla_usjeep.bmp (the wreck); for the SAS Jeep la_sasjeep.bmp ..., for the winter
-          Jeep la_usjeepw.bmp ... and la_usjeepwh.bmp (its hood), the near ones also as _normal.dds and _specular.dds
+          Jeep la_usjeepw.bmp ... and la_usjeepwh.bmp (its hood), the near ones also as _normal.dds and _specular.dds; for the green one with
+          its hood up the same with la_usjeepk
 
 The hit zones and the shadow stay the game's own: the outline is the same.
 A part is named <frame of the game>__<part>. docs/Vehicle_Pipeline.md explains the steps.
@@ -31,7 +33,7 @@ from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_mg34 as b       # noqa: E402
-from jeep_paint import painted, burnt, US, DESERT, WINTER      # noqa: E402  (what is painted where)
+from jeep_paint import painted, burnt, US, DESERT, WINTER, HOODED      # noqa: E402  (what is painted where)
 import hd2_4ds as h          # noqa: E402
 import paint                 # noqa: E402
 import sculta                # noqa: E402
@@ -65,6 +67,9 @@ JEEPS = {
     # The hood up on its bows, not folded behind the seats, and the windscreen higher.
     'winter': Jeep('la_JeepW', 'usjeepw', 'JeepWinter', ('Box09__frame', 'Box09__rib', 'Box09__wipers', 'telo__bow'), ('sklo01', 'sklo02'), (), WINTER,
                    (0.325, 0.205, 0.330, 0.095, 0.375), 0.336 / 0.3405, hood=('Roof',), surface=True, far=2048, light=True),
+    # The same without the whitewash: the game's two differ in nothing but their pictures.
+    'hood': Jeep('la_JeepK', 'usjeepk', 'JeepWinter', ('Box09__frame', 'Box09__rib', 'Box09__wipers', 'telo__bow'), ('sklo01', 'sklo02'), (), HOODED,
+                 (0.185, 0.150, 0.203, 0.095, 0.290), 0.336 / 0.3405, hood=('Roof',), surface=True, far=2048, light=True),
 }
 WHEELS = {'WHL00': 0, 'WHL01': 0, 'WHR00': 180, 'WHR01': 180}
 AWAY = 50.0                             # moving parts are laid out beside the vehicle, metres apart

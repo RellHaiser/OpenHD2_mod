@@ -1,0 +1,8 @@
+# The US Jeep with its hood up: no mission of the game has it, so OpenHD2 has no type for it.
+#
+# This file belongs at Tables\OpenHD2\vehicle_types.toml. With it `spawnvehicle jeepk` in the console gives a Jeep that drives as the
+# game's others do. Only one vehicle_types.toml is read in the game's folder: put these lines into the one there is, if there is one.
+# A mission that has the Jeep has its driving values itself and does not need this.
+
+[models.la_jeepk]
+type = "jeep"
