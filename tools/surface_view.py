@@ -81,7 +81,19 @@ def sample(levels, uv, which):
     return out / 255
 
 
-def seen(tris, eye, axes, zoom, width, height):
+def solid(path):
+    """Where a texture with a colour key (its palette's first) is not empty, or None."""
+    with open(path, 'rb') as f:
+        d = f.read()
+    start, = struct.unpack_from('<I', d, 10)
+    w, height, _, bits = struct.unpack_from('<iiHH', d, 18)
+    if bits != 8:
+        return None
+    px = np.frombuffer(d, np.uint8, (w + 3) // 4 * 4 * abs(height), start).reshape(abs(height), -1)[:, :w]
+    return (px[::-1] if height > 0 else px) != 0
+
+
+def seen(tris, eye, axes, zoom, width, height, masks):
     """Which triangle each pixel shows (-1: none) and its share of each corner, by a depth buffer."""
     p = (tris[:, :, :3] - eye) @ axes.T
     number, depth = np.full((height, width), -1), np.full((height, width), 1e9)
@@ -100,6 +112,9 @@ def seen(tris, eye, axes, zoom, width, height):
         z = 1 / np.where(total == 0, 1, total)
         part = np.s_[lo[t, 1]:hi[t, 1] + 1, lo[t, 0]:hi[t, 0] + 1]
         hit = (w >= 0).all(-1) & (z < depth[part])
+        if masks[t] is not None:
+            u, v = np.moveaxis((w * z[..., None]) @ tris[t, :, 6:], -1, 0)
+            hit &= masks[t][np.floor(v * masks[t].shape[0]).astype(int) % masks[t].shape[0], np.floor(u * masks[t].shape[1]).astype(int) % masks[t].shape[1]]
         if hit.any():
             depth[part][hit], number[part][hit], share[part][hit] = z[hit], t, (w * z[..., None])[hit]
     return number, share, s, area
@@ -129,12 +144,20 @@ def main():
     a = ap.parse_args()
     model = h.load(a.model)
     tris, material = mesh(model, a.lod, {n.lower() for n in a.hide})
+    files = {f.lower(): os.path.join(d, f) for d in reversed(a.maps) for f in os.listdir(d)}
+    flags = np.array([0] + [m['flags'] for m in model['materials']])[material]
+    both = (flags & 0x10000000) != 0                     # drawn from behind too
+    tris, material = np.concatenate((tris, tris[both][:, ::-1])), np.concatenate((material, material[both]))
+    empty = {0: None}
+    for k, m in enumerate(model['materials'], 1):
+        name = (m['diffuse_map'] or '').lower()
+        empty[k] = solid(files[name]) if m['flags'] & 0x20000000 and name in files else None
     ahead = unit(a.at - a.eye)
     right = unit(np.cross((0, 1, 0), ahead))
     axes = np.stack((right, np.cross(ahead, right), ahead))
     more = 2                                             # pixels each way for one of the picture
     width, height = (int(x) * more for x in a.size)
-    number, share, screen, area = seen(tris, a.eye, axes, width / 2 / math.tan(math.radians(a.fov / 2)), width, height)
+    number, share, screen, area = seen(tris, a.eye, axes, width / 2 / math.tan(math.radians(a.fov / 2)), width, height, [empty[k] for k in material])
     on = number >= 0
     t, w = number[on], share[on]
     corner = tris[t]
@@ -147,7 +170,6 @@ def main():
     along_u, along_v = ((across2 * e1[:, k:k + 1] + across1 * e2[:, k:k + 1]) * side for k in (6, 7))
     longest = np.sqrt(np.maximum(np.maximum((along_u ** 2).sum(1), (along_v ** 2).sum(1)), 1e-30))[:, None]
 
-    files = {f.lower(): os.path.join(d, f) for d in reversed(a.maps) for f in os.listdir(d)}
     colour = np.full((len(t), 3), 0.25)
     bent, light, power = n.copy(), np.zeros((len(t), 3)), np.zeros(len(t))
     texels = np.abs(np.cross(e1[:, 6:], e2[:, 6:])) / np.maximum(area[t], 1e-9)      # of the texture's area, for a pixel
