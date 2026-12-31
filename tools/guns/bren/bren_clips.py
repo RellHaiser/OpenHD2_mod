@@ -46,7 +46,7 @@ def ease(f, k):
 
 
 DONOR = "#FPVThomIdle1"                                                  # our Thompson's left hand: palm up under a fore-end, four fingers up its right side, the thumb on the left
-DROP, PALM = (0.0, -72.0), 352.0                                                             # where along the gun the middle of its knuckles lies
+DROP, PALM = (0.0, -72.0), 352.0 if M.M3 else 240.0                                                             # where along the gun the middle of its knuckles lies. The Mk 1's further back: there our ZB 26 has its receiver too, which the game's table gives the Bren's Idle1up, Shot, Arm and Disarm (zb26/on_bren.py)
 
 
 def arm_pose():
@@ -130,6 +130,17 @@ def under(q):
                               HF.plate(_p([(62, -59), (384, -58.6), (384, -45), (62, -45)]), q, -13.4, 13.4, .6), HF.plate(_p([(396, -45), (398, -55), (408, -62.6), (422, -61), (431, -47)]), q, -12.6, 12.6, .6)])
 
 
+def under_zb(q):
+    """The ZB 26's there: rail, front body, lower strip. Its bore lies where the Bren's does."""
+    p = lambda L: np.array(L, float)
+    return np.minimum.reduce([HF.plate(p([(-86, 12.8), (245, 12.8), (245, 29), (-86, 29)]), q, -20.6, 20.6, 1.0), HF.plate(p([(242, 11.5), (312, 11.5), (316, 18), (316, 32), (242, 32)]), q, -17.4, 17.4, 2.0),
+                              HF.plate(p([(-86, 6.8), (300, 6.8), (310, 13), (-86, 13)]), q, -13.6, 13.6, .8)])
+
+
+def both(q):
+    return under(q) if M.M3 else np.minimum(under(q), under_zb(q))
+
+
 def body(q):
     """The gun above: barrel, folded handle, magazine housing, latch."""
     return np.minimum.reduce([handle(q), HF.plate(_p([(-90, -15), (268, -15), (240, 19), (194, 30), (-90, 18)]), q, -M.WR, M.WR, 1.0), np.hypot(q[:, 0], q[:, 1] - M.AX) - 13.8, HF.plate(_p([(204, -66), (223, -66), (223, 18), (204, 18)]), q, -25.4, -20, 1.0)])
@@ -150,7 +161,7 @@ HOLDS = json.loads((HERE / "holds.json").read_text()) if (HERE / "holds.json").e
 def held():
     rest = wk.rel_pose(GAME + "Idle1", 0, models_dir=CLIPS)[0]["magazine"] @ F
     G = {k: {a: tuple(b) if isinstance(b, list) else b for a, b in v.items()} for k, v in HOLDS.items()}
-    return LH.Held(GAME, str(CLIPS), F, rest, grips={"under": LH.Grip(under, body, **G["under"]), "mag": LH.Grip(mag, rest_of, moves=True, **G["mag"])}, holds={"Idle1": {"under": [0]}, "Reload": {"mag": [16]}}, pin=True)
+    return LH.Held(GAME, str(CLIPS), F, rest, grips={"under": LH.Grip(both, body, **G["under"]), "mag": LH.Grip(mag, rest_of, moves=True, **G["mag"])}, holds={"Idle1": {"under": [0]}, "Reload": {"mag": [16]}}, pin=True)
 
 
 def weights(ev, f):

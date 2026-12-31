@@ -1,8 +1,9 @@
-"""zb26_clips.py : hands and clips of zb26.py (item 19), under names of their own, #FPVZb26...
-    zb26_clips.py left | fit | way | make      left hand (left.json), right hand (fingers.json), clips into the pack
+"""zb26_clips.py : hands and clips of zb26.py (item 19), under the game's name #FPVZ26, which has only Aim, AimShot, Daim and Reload there; Idle1, Shot, Arm and Disarm are for the scripts only
+    zb26_clips.py left | fit | way | make      left hand (left.json), right hand (fingers.json), clips into source/
 The game's ZB 26 borrows the Bren's clips for standing, firing and drawing (our Bren's hands lie elsewhere) and has its own for aiming and reloading: SOURCE puts both together. It is held with one hand there;
 ours has the left one under the front of the receiver, as our Bren (arm_pose). Its cocking handle does not fold out (the game shows the Bren's): it goes straight back, 125 mm further back than the game's; the right hand is led there.
-The trigger moves; aimed, gun and arms are levelled together on the line of our sights."""
+The trigger moves; aimed, gun and arms are levelled together on the line of our sights.
+This is the gun in a hold of its own, in source/. The finished clips, which go with the Bren's as in the game, are made from it by on_bren.py."""
 import functools
 import json
 import os
@@ -29,7 +30,7 @@ import own_clips as OC
 import shapes as SH
 import weapon_kit as wk
 
-GAME = BASE = "#FPVZb26"
+GAME = BASE = "#FPVZ26"
 ORIG = config.UNPACKED_MODELS_DIR
 SOURCE = HERE / "work" / "source"                                        # the game's clips, all under our name
 FROM = {"Idle1": "#FPVBrenIdle1up", "Shot": "#FPVBrenShot", "Arm": "#FPVBrenArm", "Disarm": "#FPVBrenDisarm", **{e: "#FPVZ26" + e for e in ("Aim", "AimShot", "Daim", "Reload")}}
@@ -38,8 +39,8 @@ PULL, AHEAD = 10.0, float(os.environ.get("ZB_AHEAD", 45))                 # degr
 F = np.eye(4)
 LO, HI = (-34.0, -106.0, -70.0), (34.0, 60.0, 130.0)
 ON = {**{e: [(0, 1), (99, 1)] for e in ("Idle1", "Shot", "Aim", "AimShot", "Daim", "Arm", "Disarm")}, "Reload": [(0, 1), (5, 0), (37, 0), (45, 1)]}                # when the left hand is under the gun
-if not SOURCE.exists():
-    SOURCE.mkdir(parents=True)
+if not (SOURCE / (GAME + "Aim.5DS")).exists():
+    SOURCE.mkdir(parents=True, exist_ok=True)
     for e, n in FROM.items():
         for x in (".4ds", ".5DS"):
             shutil.copy2(wk._find_ci(ORIG, n + x), SOURCE / (GAME + e + x))
@@ -258,4 +259,4 @@ if __name__ == "__main__":
         import right_way
         right_way.find("zb26_clips", ("Reload",), HERE / "way.json", HERE / "work" / "noway")
     if "make" in sys.argv:
-        print(*make(config.BUILD_PACK_DIR / "Models"))
+        print(*make(HERE / "source"))

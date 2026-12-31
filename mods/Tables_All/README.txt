@@ -2,7 +2,7 @@ One set of tables for everything in this repository that needs a table: the game
 
 OpenHD2\items.toml   every new item: the machine guns, vehicles' guns, pistols, submachine guns, rifles, light machine guns (the Breda Mod. 30 and the FM 24/29 too) and grenades, and the front sights of the game's guns made again
 OpenHD2\sounds.toml  the sound of the Breda Mod. 30's reload
-FpvAnims.sav          the first-person animations of all of them, and the ZB 26's and DP-28's own
+FpvAnims.sav          the first-person animations of all of them
 anim.sav              the gunner's pose for the lying Browning M1919A4 (mods/M1919)
 items.sav             the items for the original game, without what only OpenHD2 has (holsters, front sights)
 IngameSounds.def      the Breda's reload sound for the original game

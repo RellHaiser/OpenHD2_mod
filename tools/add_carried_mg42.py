@@ -3,7 +3,7 @@
     python tools/add_carried_mg42.py FROM/Tables TO/Tables
 
 Adds item ITEM to items.sav and its first-person animations to FpvAnims.sav: the carried MG 34 (tools/add_carried_mg34.py) with the MG 42's own name, picture, text,
-sound, speed and weight, and a reload of its own. Item DRUM is its ammunition, the game's MG 42 belt (216) as a drum of 50 rounds. The belt itself, which the
+sound, speed and weight, and animations of its own. Item DRUM is its ammunition, the game's MG 42 belt (216) as a drum of 50 rounds. The belt itself, which the
 stationary MG 42s and the aircraft's guns use, stays, and so does all else. The MG 34 does not have to be there.
 """
 import os
@@ -42,7 +42,7 @@ def add_item(data):
 
 
 def add_animations(data):
-    return mg34.add_animations(data, ITEM, b'#FPVmg42Reload.I3D\0')
+    return mg34.add_animations(data, ITEM, b'#FPVmg42')
 
 
 def main():

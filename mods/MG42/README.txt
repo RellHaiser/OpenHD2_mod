@@ -8,7 +8,7 @@ Models/w_mg42*_f00_00.5DS          their shots: recoil, the belt moves on, a lit
 Maps/w_mg42laf, w_mg42lafm, w_mg42laflod (Lafette), w_mg42gnd, w_mg42tri, w_mg42gndlod (the others), w_mg42belt (all)
 
 Carried, new: item 362
-Models/w_mg42FPV.4ds, w_mg42.4ds, #FPVmg42Reload.5DS
+Models/w_mg42FPV.4ds, w_mg42.4ds, #FPVmg42*.5DS   the reload is ours, the others are copies of the game's Degtyarev's, whose names our DP-28 has
 Maps/w_mg42gun, w_mg42drum, w_mg42lod, wi_ge-mg42.bmp (the picture; the game's own MG 42 item uses that name too)
 
 Relief and shine, for OpenHD2 with its option "Normal and specular maps" (off by default) and the SDL_GPU or OpenGL renderer

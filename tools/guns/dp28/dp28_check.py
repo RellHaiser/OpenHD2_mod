@@ -15,7 +15,7 @@ import hands as HD
 import weapon_kit as wk
 
 STOCK = "-" in sys.argv
-D, B = (C.SOURCE, C.BASE) if STOCK else (config.BUILD_PACK_DIR / "Models", C.BASE)
+D, B = (C.ORIG, C.BASE) if STOCK else (config.BUILD_PACK_DIR / "Models", C.BASE)
 
 
 def _pick(m):

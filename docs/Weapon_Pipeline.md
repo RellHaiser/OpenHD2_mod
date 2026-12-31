@@ -580,7 +580,12 @@ one pair stays `LWS` and `RWS`.
 
 ## Animations
 
-Use the donor's. An entry in `FpvAnims.sav` names a file, so several weapons can share one set. It works when:
+**A gun of the original's keeps the original's animation names,** those that its entry in the game's own `FpvAnims.sav` has. So its new model works in the original game without a changed table.
+Then a new gun must not play files that one of our models replaces: they fit that model. `mods/MG34` and `mods/MG42` have copies of the Degtyarev's under their own names, since our DP-28 has the game's.
+Two guns of the original's can share files too: the game's table gives the ZB 26 the Bren's idle, shot, draw and put away. So our two are held alike, the left hand where both have their receiver,
+and the ZB 26's trigger has its frame where the Bren's is (`tools/guns/zb26/on_bren.py`). Whoever changes the Bren's hold runs that script again and looks at both guns.
+
+For a new gun, use the donor's. An entry in `FpvAnims.sav` names a file, so several weapons can share one set. It works when:
 
 - the parts have the donor's names, origins and place below `fpv_weapon`;
 - the grip and the fore-end are where the donor's are, since the animation also moves the hands (`Bip01 …`). More than a centimetre or two

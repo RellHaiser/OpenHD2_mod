@@ -1,6 +1,5 @@
-"""dp28_clips.py : hands and clips of dp28.py (item 31), under names of their own, #FPVDp28...
+"""dp28_clips.py : hands and clips of dp28.py (item 31), under the game's names #FPVDekt, so that they need no table of ours (the MG 34 and MG 42 with a drum, which had borrowed them, have copies of the game's: build_mg34_reload.py)
     dp28_clips.py left | fit | make      left hand (left.json), right hand (fingers.json), clips into the pack
-The game's are #FPVDekt; the MG 34 and MG 42 with a drum (items 309, 362) borrow them, so they have to stay as they are.
 The game holds it with one hand; ours has the left one under the receiver, as our Bren and ZB 26 (arm_pose). Changing the drum is the game's, moved to our drum; there its right hand leaves the gun and does not come back: ours stays on the stock.
 The trigger moves; aimed, the gun lies M's line of sight before the eye, AHEAD mm further away than the game's."""
 import functools
@@ -29,22 +28,15 @@ import own_clips as OC
 import shapes as SH
 import weapon_kit as wk
 
-GAME = BASE = "#FPVDp28"
+GAME = BASE = "#FPVDekt"
 ORIG = config.UNPACKED_MODELS_DIR
-SOURCE = HERE / "work" / "source"                                        # the game's clips under our name
+SOURCE = ORIG
 FROM = ("Idle1", "Shot", "Arm", "Disarm", "Aim", "AimShot", "Daim", "Reload")
 CLIPS = HERE / "work" / "clips_held"
 PULL, AHEAD = 10.0, float(os.environ.get("DP_AHEAD", 60))                 # degrees the trigger turns; mm the gun lies further from the eye when aimed
 F = np.eye(4)
 LO, HI = (-34.0, -100.0, -330.0), (34.0, 40.0, -50.0)
 ON = {**{e: [(0, 1), (99, 1)] for e in ("Idle1", "Shot", "Aim", "AimShot", "Daim", "Arm", "Disarm")}, "Reload": [(0, 1), (6, 0), (66, 0), (74, 1)]}                # when the left hand is under the gun
-if not SOURCE.exists():
-    SOURCE.mkdir(parents=True)
-    for e in FROM:
-        for x in (".4ds", ".5DS"):
-            shutil.copy2(wk._find_ci(ORIG, "#FPVDekt" + e + x), SOURCE / (GAME + e + x))
-
-
 def ease(f, k):
     t = float(np.interp(f, *zip(*k)))
     return t * t * (3 - 2 * t)

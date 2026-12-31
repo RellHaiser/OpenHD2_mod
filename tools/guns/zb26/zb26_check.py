@@ -18,6 +18,13 @@ STOCK = "-" in sys.argv
 D, B = (C.ORIG, C.BASE) if STOCK else (config.BUILD_PACK_DIR / "Models", C.BASE)
 
 
+SHARED = {"Idle1": "Idle1up", "Shot": "Shot", "Arm": "Arm", "Disarm": "Disarm"}      # played from the Bren's set
+
+
+def name(ev):
+    return "#FPVBren" + SHARED[ev] if ev in SHARED and not STOCK else B + ev
+
+
 def _pick(m):
     """The workers import this file anew, without the arguments."""
     global C, B
@@ -34,10 +41,10 @@ def one(ev):
     R, L = (np.nonzero(np.char.find(w, s) >= 0)[0] for s in (" r finger", " l finger"))
     thumb, idx = np.char.find(w[R], "finger0") >= 0, np.char.find(w[R], "finger1") >= 0
     j, wt, P = vj[:, 0], vj[:, 1] / 256.0, np.c_[v[:len(vj), :3], np.ones(len(vj))]
-    _, mx = wk.pose_clip(B + ev, 0, models_dir=D)
+    _, mx = wk.pose_clip(name(ev), 0, models_dir=D)
     o = dict(thumb=(0, 0), index=(0, 0), others=(0, 0), guard=(0, 0), left=(0, 0))
     for k in range(mx + 1):
-        N, _ = wk.pose_clip(B + ev, k, models_dir=D)
+        N, _ = wk.pose_clip(name(ev), k, models_dir=D)
         I = np.linalg.inv(N["fpv_weapon"]) @ C.F
         n = {a.lower(): N[a] @ I for a in N}
         A = np.array([np.eye(4)] + [inv[i] @ n[a] for i, a in enumerate(low)])
@@ -53,7 +60,7 @@ def one(ev):
 
 
 if __name__ == "__main__":
-    evs = sorted(p.name[len(B):-4] for p in Path(D).iterdir() if p.name.lower().startswith(B.lower()) and p.suffix.lower() == ".5ds")
+    evs = sorted(p.name[len(B):-4] for p in Path(D).iterdir() if p.name.lower().startswith(B.lower()) and p.suffix.lower() == ".5ds") + ([] if STOCK else list(SHARED))
     pick = [a for a in sys.argv[1:] if a[0] != "-"]
     with ProcessPoolExecutor(5, initializer=_pick, initargs=(C.__name__,)) as ex:
         for ev, mx, o in ex.map(one, [e for e in evs if not pick or e in pick]):

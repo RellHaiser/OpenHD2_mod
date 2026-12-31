@@ -50,7 +50,7 @@ BUILT = {
     'Gammon_Bomb': {'items.sav': add_gammon82.add_items, 'FpvAnims.sav': add_gammon82.add_animations},
     'Hafthohlladung': {'items.sav': add_hafthohlladung.add_items, 'FpvAnims.sav': add_hafthohlladung.add_animations},
 }
-TAKEN = ('New_Pistols', 'New_Submachine_Guns', 'New_Rifles', 'New_Light_Machine_Guns', 'New_Grenades', 'Light_Machine_Guns')
+TAKEN = ('New_Pistols', 'New_Submachine_Guns', 'New_Rifles', 'New_Light_Machine_Guns', 'New_Grenades')
 # Sets for some of the packages: for those who do not want all
 SETS = {'New_Pistols/Tables_with_MGs': ('New_Pistols', 'MG34', 'MG42'),
         'New_Submachine_Guns/Tables_with_MGs_and_pistols': ('New_Submachine_Guns', 'New_Pistols', 'MG34', 'MG42')}
