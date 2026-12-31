@@ -31,6 +31,8 @@ DESERT = Look(paint=(137, 116, 84), inside=(124, 106, 77), chassis=(82, 71, 53),
               dust=(158.0, 136, 101), marks=0.16, under=1.0, grime=0.42, sprayed=('SWHEEL__column',), bars=((-0.200, 0.014),))
 # The Ardennes: whitewash over the olive drab, by brush and round the number, which boots, hands and rain take off again.
 WINTER = Look(**{**US.__dict__, 'white': 1.0, 'dusty': 0.50, 'dust': (100.0, 91, 76), 'canvas': (112, 104, 76), 'number': 'U.S.A. 20394716', 'bumper': 'HQ-21'})
+# The one with its hood up in summer (la_JeepK): the US Jeep's paint, cloth that sun and rain have bleached unevenly.
+HOODED = Look(**{**US.__dict__, 'canvas': (108, 104, 76), 'number': 'U.S.A. 20215377', 'bumper': 'HQ-9'})
 # The hood (source_models/JeepWinter.sculta): z, and the height of its lower edge at the sides
 HOOD_EDGE = np.array([(-1.616, 1.598), (-1.500, 1.592), (-1.230, 1.566), (-1.080, 1.566), (-0.930, 1.578), (-0.780, 1.594), (-0.610, 1.558), (-0.450, 1.530), (-0.280, 1.505), (-0.110, 1.481),
                       (0.050, 1.465), (0.200, 1.447), (0.336, 1.434)])
@@ -398,8 +400,9 @@ def hood(p, n, part, level, noise, look):
     # ---- the cloth
     weave = 0.5 + 0.25 * np.sin((x + z * 0.6) * 2900) + 0.25 * np.sin((y + z * 0.8) * 2500)
     c = np.array(look.canvas, float) * (0.80 + 0.16 * mid + 0.10 * grit + 0.10 * weave)[:, None]
-    c = mix(c, (86, 88, 62), 0.40 * ss(0.42, 0.66, big))                         # greener where the sun has not bleached it
-    c = mix(c, (62, 56, 40), 0.40 * ss(0.52, 0.74, 0.6 * mid + 0.4 * noise(p, 9, 88)))
+    stains, light = (0.40, 0.28) if look.white else (0.17, 0.13)               # (bare cloth with all of it looks like a camouflage print)
+    c = mix(c, (86, 88, 62), stains * ss(0.42, 0.66, big))                      # greener where the sun has not bleached it
+    c = mix(c, (62, 56, 40), stains * ss(0.52, 0.74, 0.6 * mid + 0.4 * noise(p, 9, 88)))
     # ---- whitewash: thinner on cloth than on sheet, cracked off along the folds, seams and hems
     crease = np.exp(-((fold - 0.5) / 0.035) ** 2)
     strokes = noise(np.stack((x * 0.30, y, z), 1), 55, 89)
@@ -408,7 +411,7 @@ def hood(p, n, part, level, noise, look):
     c = mix(c, np.array((196.0, 195, 185)) * (0.88 + 0.10 * mid + 0.10 * fine)[:, None], 0.86 * wash)
     c = mix(c, (78, 72, 56), 0.30 * ss(0.62, 0.84, noise(np.stack((x * 2, y * 0.12, z * 2), 1), 24, 91)) * back * ~inner)       # rain that ran down
     # ---- light on the folds, dark below laps, thread
-    c *= (0.86 + 0.28 * ss(0.30, 0.70, fold) - 0.13 * pull)[:, None]
+    c *= (1 - light / 2 + light * ss(0.30, 0.70, fold) - 0.13 * pull)[:, None]
     c = mix(c, (44, 40, 30), 0.50 * np.clip(lap, 0, 1) * ~strap)
     c = mix(c, np.where(inner[:, None], (96.0, 90, 66), (150.0, 145, 122)), 0.75 * stitch)
     c[inner] *= (0.86, 0.83, 0.75)                          # (and the shade under it comes on top)

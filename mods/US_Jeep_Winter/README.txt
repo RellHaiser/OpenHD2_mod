@@ -13,7 +13,8 @@ The game's own and unchanged: frames, driving values, seats, wheels' size, hit z
 It has the body of the US Jeep (mod US_Jeep), but needs nothing of that mod. The windscreen is higher here, as in the game's, and the rear window is an open hole, as there.
 The game has it in one mission: Ardens1_obj, in multiplayer. There everyone should have the same files.
 
-No textures' caches to delete: the names of the maps are new.
+Whoever had this Jeep before 2026-12-31: delete the old textures' caches from the game's Maps folder, if there are any (la_usjeepw* and cla_usjeepw* that end in .DX1, .DX3,
+.DX5 or .565). The game makes them again.
 
 Test_Range
     Missions/AFRICA5 and Scripts/AFRICA5: no enemies, no scripts of the mission. Three of these Jeeps on the runway, the team behind them.
