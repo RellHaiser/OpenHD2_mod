@@ -37,6 +37,9 @@ GUNS.update({"mp40": ("Submachine_Guns", "w_40mpfpv", "w_40mp"), "th_m1a1": ("Su
 GUNS.update({j: ("New_Submachine_Guns", "w_%sfpv" % g, "w_" + g) for j, g in {"th_m1928": "thom28", "st_mk5": "stenmk5", "st_mk6s": "stenmk6s", "t100": "type100", "b38": "beretta38", "m38": "mas38", "m3g": "m3"}.items()})
 GUNS.update({"zb": ("Light_Machine_Guns", "w_26ZBfpv", "w_26ZB"), "bar": ("Light_Machine_Guns", "w_barFPV", "w_Bar"), "br_mk1": ("Light_Machine_Guns", "w_brenFPV", "w_bren"), "dp": ("Light_Machine_Guns", "w_degFPV", "w_deg"),
              "br_mk3": ("New_Light_Machine_Guns", "w_bren3fpv", "w_bren3"), "t99": ("New_Light_Machine_Guns", "w_type99fpv", "w_type99"), "fm": ("New_Light_Machine_Guns", "w_fm2429fpv", "w_fm2429")})
+GUNS.update({j: ("Rifles", f, w) for j, (f, w) in {"k98_k98": ("w_98KFPV", "w_98k"), "k98_zf": ("w_98ksFPV", "w_98ks"), "le_no4": ("w_LeeFPV", "w_lee"), "le_no4t": ("w_LeesFPV", "w_lees"), "le_delisle": ("w_delisFPV", "w_delisle"),
+             "sp_a1": ("w_springFPV", "w_spring"), "sp_a1un": ("w_springoFPV", "w_springo"), "mos": ("w_mosnagfpv", "w_mosnag"), "ar_t38": ("w_arisFPV", "w_arisaka"), "ar_t97": ("w_s_arisFPV", "w_s_arisaka"),
+             "mas": ("w_masfpv", "w_MAS")}.items()})
 SAME = 2.5
 
 

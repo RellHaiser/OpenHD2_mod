@@ -23,6 +23,8 @@ reloaded in the game in single player. Not tried: multiplayer, the guns in other
 
 Models     carried ones with four levels each. Models and animations belong together: both hands lie on our guns
 Maps       first person 2048, carried 1024
+           *_normal.dds, *_specular.dds   relief and shine for OpenHD2, with its option "Normal and specular maps" (off by default) and the SDL_GPU or OpenGL
+                                     renderer; the carried guns have the specular map only. So far the bolt-action rifles have them. Nothing else needs them (132 MB)
 Tables     OpenHD2\items.toml  only for OpenHD2 and its option "Aimed weapon tilt": how far the new front sights are from the eye. If there is an items.toml
            already, put these entries into it
 
@@ -36,4 +38,4 @@ Real, and not
   Shotgun    The game's is carried by a German pilot. It is now the gun German pilots had, with two smooth barrels over a rifled one; the third barrel does not fire
 
 Photos: the head of each script names what it was drawn from. None are in this repository.
-Made by the scripts in tools/guns (k98k, lee_enfield, springfield, mosin, arisaka, garand, carbine, mp44, drilling, g43, mas36) from the shapes in source_models.
+Made by the scripts in tools/guns (k98k, lee_enfield, springfield, mosin, arisaka, garand, carbine, mp44, drilling, g43, mas36) from the shapes in source_models, the relief and shine by tools/gun_maps.py.
