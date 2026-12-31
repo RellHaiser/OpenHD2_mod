@@ -10,6 +10,8 @@ They replace the game's files of the same names; no item changes. All were carri
 
 Models     carried ones with four levels each. Models and animations belong together
 Maps       first person 2048, carried 1024
+           *_normal.dds, *_specular.dds   relief and shine for OpenHD2, with its option "Normal and specular maps" (off by default) and the SDL_GPU or OpenGL
+                                     renderer; the carried guns have the specular map only. Nothing else needs them (49 MB)
 Tables     FpvAnims.sav          NEEDED: the game's own with two entries changed, so that the ZB 26 and the DP-28 have animations of their own. The game's ZB 26 borrows the
                                  Bren's, in which the hands lie on our Bren now; our MG 34 and MG 42 with a drum borrow the game's DP-28's, #FPVDekt*, which must stay
                                  as they are: delete those of an older version of this folder. With other mods of this repository take the one in mods/Tables_All instead
@@ -24,4 +26,4 @@ Real, and not
   Sights     The Bren's drum sight is 8 mm higher and its front sight 6 mm lower than the real ones, or the magazine and the sight hide the target
   BAR        The M1918 of 1918: no legs, no shoulder rest
 
-Made by the scripts in tools/guns (zb26, bar, bren, dp28) from the shapes in source_models.
+Made by the scripts in tools/guns (zb26, bar, bren, dp28) from the shapes in source_models, the relief and shine by tools/gun_maps.py.

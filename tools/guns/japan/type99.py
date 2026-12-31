@@ -355,8 +355,10 @@ def paint(p, n, ids, names, AO, edge, noise):
     """Blueing gone thin and brownish grey, bare on the edges; flash hider stained by powder; butt and grip warm brown, the carrying handle more orange."""
     import sculta as SC
     import surf as SF
+    import surface_maps as SM
     import woods as WD
     noise = SF.par(noise)
+    show = SM.Shown(globals().get("SHOWN"))                                                            # for the normal and the specular map (tools/hand_maps.py)
     is_ = lambda *q: np.isin(ids, [names.index(s) for s in q if s in names])
     x, y, z = p[:, 0] * 1e3, p[:, 1] * 1e3, p[:, 2] * 1e3
     PX, PY, r = 327 + (z - ZR) / S3, 402 - (y - AX) / S3, np.hypot(x, y - AX)
@@ -376,40 +378,43 @@ def paint(p, n, ids, names, AO, edge, noise):
     d = np.where(is_("fins"), np.where(r > np.interp(z, (FIN0, FIN1, FIN3), (17.6, 13.4, 12.3)) - .7, .0004, .003), d) if fpv else d
     near = is_("rsight", "cap") | (is_("upper") & (n[:, 1] > .3))
     for k, nicks, wear in ((near, .25, .6), (metal & ~near, .5, .8)):
-        if k.any(): c[k] = SF.metal(c[k], p[k], n[k], AO[k], d[k], noise, np.ones(int(k.sum()), bool), sheen=1.15, nicks=nicks, wear=wear, halo=wear)
+        if k.any(): blank = c[k]; c[k] = SF.metal(blank, p[k], n[k], AO[k], d[k], noise, np.ones(int(k.sum()), bool), sheen=1.15, nicks=nicks, wear=wear, halo=wear, keep=show.kept); show.steel(k, blank, .44, AO)
     # blueing worn thin in patches, brown between them
     k = is_("upper", "well", "front", "bblock", "rail", "cover", "frame", "slide", "handle", "mag", "w_mag", "harm", "hider", "bplate") & (AO > .4)
     q = p[k] @ np.array([[.36, .48, -.80], [-.80, .60, 0], [.48, .64, .60]]).T
     f = noise(q, 60, 31) * .45 + noise(q * 1.07 + .013, 140, 32) * .33 + noise(q * .93 + .031, 420, 33) * .22
-    c[k] = mix(c[k], np.array([106.0, 99.0, 88.0]) * (.40 + .60 * AO[k])[:, None], np.clip(ss(.50, .74, f) * (.30 + .10 * is_("slide", "handle", "cover")[k]) + is_("hider")[k] * ss(.40, .70, f) * .22, 0, .6))
+    t = np.clip(ss(.50, .74, f) * (.30 + .10 * is_("slide", "handle", "cover")[k]) + is_("hider")[k] * ss(.40, .70, f) * .22, 0, .6)
+    c[k] = mix(c[k], np.array([106.0, 99.0, 88.0]) * (.40 + .60 * AO[k])[:, None], t); show.rubbed(k, t, AO, .36)
+    show.dull(k, 1 - ss(.52, .30, f) * .16)
     c[k] *= (1 - ss(.52, .30, f) * .16)[:, None] * np.array([1.02, 1.0, .97])
-    if not fpv: k = is_("fins") & (z > FIN0) & ((z < FIN1) | (z > FIN2)); t = ((z[k] - np.where(z[k] < FIN1, FIN0, FIN2) - 3) / PITCH) % 1; c[k] *= np.where((t < .2) | (t > .8), 1.35, .5)[:, None]
+    if not fpv: k = is_("fins") & (z > FIN0) & ((z < FIN1) | (z > FIN2)); t = ((z[k] - np.where(z[k] < FIN1, FIN0, FIN2) - 3) / PITCH) % 1; c[k] *= np.where((t < .2) | (t > .8), 1.35, .5)[:, None]; show.dull(k, np.where((t < .2) | (t > .8), 1, .35))
     if fpv:                                                                  # cuts in the collar are real; four gas holes, knurling of drum and foot
-        for X in (1090, 1101, 1112, 1123): c[is_("gas") & (np.hypot(y - GY + 0, z - ZA(X)) < 1.6) & (np.abs(n[:, 0]) > .6)] = (10, 10, 11)
-        cc = D4((1354, 404)); a = np.arctan2(y - cc[1], z - cc[0]); k = is_("drum") & (np.hypot(y - cc[1], z - cc[0]) > 22.0); c[k] *= np.where(((a[k] * 60 / (2 * math.pi) + x[k] / 2.4) % 1 < .5) ^ ((a[k] * 60 / (2 * math.pi) - x[k] / 2.4) % 1 < .5), 1.22, .74)[:, None]
+        for X in (1090, 1101, 1112, 1123): show.hole(c, is_("gas") & (np.hypot(y - GY + 0, z - ZA(X)) < 1.6) & (np.abs(n[:, 0]) > .6), (10, 10, 11))
+        cc = D4((1354, 404)); a = np.arctan2(y - cc[1], z - cc[0]); k = is_("drum") & (np.hypot(y - cc[1], z - cc[0]) > 22.0); up = ((a[k] * 60 / (2 * math.pi) + x[k] / 2.4) % 1 < .5) ^ ((a[k] * 60 / (2 * math.pi) - x[k] / 2.4) % 1 < .5); c[k] *= np.where(up, 1.22, .74)[:, None]; show.deeper(k, .15 * ~up)
         a0, b0 = np.array(A1((140, 599))), np.array(A1((290, 556))); u = (b0 - a0) / np.linalg.norm(b0 - a0); L_ = (z - a0[0]) * u[0] + (y - a0[1]) * u[1]; v = -(z - a0[0]) * u[1] + (y - a0[1]) * u[0]; a = np.arctan2(x, v) * 7.1
-        k = is_("mono") & (L_ > 34.4) & (L_ < 78); c[k] *= np.where((((a[k] + L_[k]) / 1.8) % 1 < .5) ^ (((a[k] - L_[k]) / 1.8) % 1 < .5), 1.2, .72)[:, None]
-    q = is_("hider") & (z > ZA(1569)); c[q & ((x * n[:, 0] + (y - AX) * n[:, 1]) < 0)] *= .5; c[is_("gas") & (np.hypot(x, y - GY) < 4.4) & (z > ZA(1371))] = (13, 13, 14)
-    c[is_("fsight") & (np.abs(x - OFF()) < 1.2) & (y > AX + H - 9) & (np.abs(z - ZA(1327)) < 6)] = (15, 15, 17)      # the blade nearly black
+        k = is_("mono") & (L_ > 34.4) & (L_ < 78); up = (((a[k] + L_[k]) / 1.8) % 1 < .5) ^ (((a[k] - L_[k]) / 1.8) % 1 < .5); c[k] *= np.where(up, 1.2, .72)[:, None]; show.deeper(k, .15 * ~up)
+    q = is_("hider") & (z > ZA(1569)); q &= (x * n[:, 0] + (y - AX) * n[:, 1]) < 0; c[q] *= .5; show.dull(q, .4); show.hole(c, is_("gas") & (np.hypot(x, y - GY) < 4.4) & (z > ZA(1371)), (13, 13, 14))
+    show.hole(c, is_("fsight") & (np.abs(x - OFF()) < 1.2) & (y > AX + H - 9) & (np.abs(z - ZA(1327)) < 6), (15, 15, 17))      # the blade nearly black
     # marks on the front body: arsenal, "type 99", number, year 19 of Showa
     def mark(s, U_, V, ratio, where, k_=.8, col=(168, 160, 138), font=None):
         i = where & (U_ > 0) & (U_ < 1) & (V > 0) & (V < 1)
-        if i.any(): t = SF.stamp(s, U_[i], V[i], ratio, font) * k_ * np.clip(.5 + .8 * noise(p[i], 300, 60), 0, 1); c[i] = mix(c[i], np.array(col, float) * np.ones((int(i.sum()), 1)) * (.45 + .55 * AO[i])[:, None], t)
+        if i.any(): t = SF.stamp(s, U_[i], V[i], ratio, font) * k_ * np.clip(.5 + .8 * noise(p[i], 300, 60), 0, 1); c[i] = mix(c[i], np.array(col, float) * np.ones((int(i.sum()), 1)) * (.45 + .55 * AO[i])[:, None], t); show.deeper(i, .12 * t)
     rt = is_("front") & (n[:, 0] > .8)
     for s, X in (("九", 1240), ("九", 1275), ("式", 1310)): mark(s, (PX - X) / 24, (PY - 466) / 24, 1.0, rt, font=KANJI)
-    q = np.hypot(PX - 1212, PY - 478); k = rt & ((np.abs(q - 9.5) < 1.2) | (np.abs(q - 5) < 1.0)); c[k] = c[k] * .35 + np.array([168., 160, 138]) * .55
+    q = np.hypot(PX - 1212, PY - 478); k = rt & ((np.abs(q - 9.5) < 1.2) | (np.abs(q - 5) < 1.0)); c[k] = c[k] * .35 + np.array([168., 160, 138]) * .55; show.deeper(k, .1)
     mark("14823", (PX - 1225) / 92, (PY - 526) / 20, 4.6, rt); mark("昭", (PX - 1200) / 20, (PY - 551) / 20, 1.0, rt, font=KANJI); mark("19.8", (PX - 1225) / 62, (PY - 552) / 19, 3.3, rt)
     if rnd.any():
-        k = rnd; zb = MAGP[7][0] + 2.6; b = np.where((z[k] > zb + 57.4)[:, None], np.array([150.0, 138.0, 118.0]), np.array([152.0, 124.0, 70.0])); c[k] = b * (.8 + .3 * noise(p[k], 130, 3))[:, None] * (.45 + .55 * AO[k])[:, None] + (SF._studio_spec(n[k], np.full(int(k.sum()), .3)) * 58 * AO[k])[:, None]
+        k = rnd; zb = MAGP[7][0] + 2.6; b = np.where((z[k] > zb + 57.4)[:, None], np.array([150.0, 138.0, 118.0]), np.array([152.0, 124.0, 70.0])); c[k] = b * (.8 + .3 * noise(p[k], 130, 3))[:, None] * (.45 + .55 * AO[k])[:, None] + (SF._studio_spec(n[k], np.full(int(k.sum()), .3)) * 58 * AO[k])[:, None]; show.brass(k, b, p, AO, noise)
     st = p[metal & ~mag][::9]
     for w_, kind, up, sc in ((is_("wood_butt"), "type99", 0, 17), (is_("wood_grip"), "type99", 1, 23), (is_("wood_handle"), "type99h", 0, 15)):
         if w_.any():
             P, Q, a, e = p[w_], n[w_], AO[w_], d[w_]; P2, Q2 = (P[:, [0, 2, 1]], Q[:, [0, 2, 1]]) if up else (P, Q)
             B = P2 + np.stack([noise(P2, 24, 60 + i) - .5 for i in range(3)], -1) * (.016, .016, .05)
             W = WD.pale_grain(SF.walnut(B, Q2, a, e, noise, (0, .26 if not up else .1, .97), (.02, .10), sc, .8) * (1.0, .80, .62), B, noise, 71, .2)
-            W = WD.worn(W, kind, not fpv, GAIN[not fpv], P, Q, a, e, noise, 40, steel=st, hands=np.zeros(len(P)) + (.25 if not up else .5), used=.85)
+            W = WD.worn(W, kind, not fpv, GAIN[not fpv], P, Q, a, e, noise, 40, steel=st, hands=np.zeros(len(P)) + (.25 if not up else .5), used=.85, keep=show.kept)
             if kind == "type99h": W = W * np.where(AO[w_] < .62, .72, 1.0)[:, None]
-            c[w_] = np.clip(W * (1 - ss(.0065, .0008, SF.close_to(P, st, .008, .0015)) * ss(.3, .62, noise(P, 95, 77)) * .42)[:, None], 0, 235)
-    if not fpv: k = is_("wood_butt") & (z < ZA(100)); c[k] = base * .95 * (.45 + .55 * AO[k])[:, None]
-    c[dark] = (12, 12, 13)
+            soot = ss(.0065, .0008, SF.close_to(P, st, .008, .0015)) * ss(.3, .62, noise(P, 95, 77)) * .42
+            c[w_] = np.clip(W * (1 - soot)[:, None], 0, 235); show.wood(w_, AO); show.dull(w_, 1 - soot)
+    if not fpv: k = is_("wood_butt") & (z < ZA(100)); c[k] = base * .95 * (.45 + .55 * AO[k])[:, None]; show.tell(k, .15 * AO[k] ** .8, .45)
+    show.hole(c, dark, (12, 12, 13))
     return np.clip(c, 0, 255)

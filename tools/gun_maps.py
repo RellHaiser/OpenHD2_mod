@@ -4,7 +4,7 @@
 
 The names are those of bake_all.py. No `work` folder of the first build is needed: the shapes are made again, and bake.py takes the texture's layout from the
 packaged model. The gun's `paint` paints its picture once more and tells in SHOWN what the maps are made of. The new picture must look like the package's:
-`paint` prints how far they are apart (0 to 255) and stops at more than SAME. Hairline scratches lie elsewhere (surf.scratches picks them by the number of
+`paint` prints how far they are apart (0 to 255) on the gun itself, without the filler between the pieces, and stops at more than SAME. Hairline scratches lie elsewhere (surf.scratches picks them by the number of
 texels) and stamps may have another font; wear, dirt and grooves are in the same places. Results in config.BUILD_PACK_DIR/Maps; copy only the .dds files
 into the mod: its pictures stay.
 First person gets both maps, the carried model a specular one.
@@ -35,7 +35,9 @@ GUNS.update({g: ("New_Pistols", "w_%sFPV" % g, "w_" + g) for g in ("p38", "b34",
 GUNS.update({"mp40": ("Submachine_Guns", "w_40mpfpv", "w_40mp"), "th_m1a1": ("Submachine_Guns", "w_thomFPV", "w_thom"), "st_mk2": ("Submachine_Guns", "w_stenfpv", "w_sten"),
              "st_mk2s": ("Submachine_Guns", "w_s_stenFPV", "w_stensil"), "ppsh": ("Submachine_Guns", "w_spaginFPV", "w_spagin"), "pps": ("Submachine_Guns", "w_PPShFPV", "w_ppsh")})
 GUNS.update({j: ("New_Submachine_Guns", "w_%sfpv" % g, "w_" + g) for j, g in {"th_m1928": "thom28", "st_mk5": "stenmk5", "st_mk6s": "stenmk6s", "t100": "type100", "b38": "beretta38", "m38": "mas38", "m3g": "m3"}.items()})
-SAME = 3.0
+GUNS.update({"zb": ("Light_Machine_Guns", "w_26ZBfpv", "w_26ZB"), "bar": ("Light_Machine_Guns", "w_barFPV", "w_Bar"), "br_mk1": ("Light_Machine_Guns", "w_brenFPV", "w_bren"), "dp": ("Light_Machine_Guns", "w_degFPV", "w_deg"),
+             "br_mk3": ("New_Light_Machine_Guns", "w_bren3fpv", "w_bren3"), "t99": ("New_Light_Machine_Guns", "w_type99fpv", "w_type99"), "fm": ("New_Light_Machine_Guns", "w_fm2429fpv", "w_fm2429")})
+SAME = 2.5
 
 
 def paths(job, half):
@@ -83,6 +85,9 @@ def painted(job, half):
     r = subprocess.run([sys.executable, "-B", str(ROOT / "paint.py"), str(ROOT / path), "%s_maps.npz" % w, "%s.bmp" % w, "--maps", "%s_shown.npz" % w], env={**os.environ, **env}, capture_output=True, text=True, errors="replace")
     ran("paint", r, Path("%s_paint.log" % w))
     d = np.abs(pixels("%s.bmp" % w) - pixels(picture)).max(2)
+    m = np.load("%s_maps.npz" % w)["mask"]
+    k = len(m) // len(d)
+    d = d[m.reshape(len(d), k, len(d), k).all((1, 3))[::-1]]                 # the bake is finer, and its first row is the picture's top
     if d.mean() > SAME:
         raise SystemExit("%s %s: painted again it is not %s (mean %.2f of 255)" % (job, half, picture.name, d.mean()))
     return "%s: mean difference %.3f, %.2f%% of the texels by more than 8" % (picture.name, d.mean(), 100 * (d > 8).mean())

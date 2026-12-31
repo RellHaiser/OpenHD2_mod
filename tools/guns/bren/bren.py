@@ -363,8 +363,10 @@ def paint(p, n, ids, names, AO, edge, noise):
     """Mk 1: blue-black steel, worn on the edges, bright gas block. Mk 3: grey phosphate, more worn. Dark reddish wood."""
     import sculta as SC
     import surf as SF
+    import surface_maps as SM
     import woods as WD
     noise = SF.par(noise)
+    show = SM.Shown(globals().get("SHOWN"))                                                            # for the normal and the specular map (tools/hand_maps.py)
     is_ = lambda *q: np.isin(ids, [names.index(s) for s in q if s in names])
     x, y, z = p[:, 0] * 1e3, p[:, 1] * 1e3 - AX, p[:, 2] * 1e3 - DZ
     mix = lambda a, b, k: a * (1 - k[:, None]) + b * k[:, None]
@@ -387,15 +389,15 @@ def paint(p, n, ids, names, AO, edge, noise):
     eye = (is_("upper", "cap", "rsight", "drum") & (z < 30) & (n[:, 1] > .2)) | is_("drum")
     d = np.where(is_("drum") & (np.hypot(z + 7, y - 16.4) < 23.0), np.maximum(d, .0007), d)                   # the drum's rings are hardly worn
     for k, nicks, wear in ((eye, .15, .85), (metal & ~eye, .8 if M3 else .6, 1.1 if M3 else .95)):
-        if k.any(): c[k] = SF.metal(c[k], p[k], n[k], AO[k], d[k], noise, np.ones(int(k.sum()), bool), sheen=1.15, nicks=nicks, wear=wear, halo=wear)
-    if rubber.any(): c[rubber] = np.array([40., 40, 41]) * ((.8 + .35 * noise(p[rubber], 90, 5)) * (.35 + .65 * AO[rubber]))[:, None] + (SF._studio_spec(n[rubber], np.full(int(rubber.sum()), .5)) * 9)[:, None]
-    c[is_("barrel") & (np.hypot(x, y) < 5.0) & (z > 600)] = (11, 11, 12)
-    q = is_("barrel") & (z > MUZ - 58) & ((x * n[:, 0] + y * n[:, 1]) < 0) & (np.hypot(x, y) >= 5.0); c[q] = c[q] * .55
+        if k.any(): blank = c[k]; c[k] = SF.metal(blank, p[k], n[k], AO[k], d[k], noise, np.ones(int(k.sum()), bool), sheen=1.15, nicks=nicks, wear=wear, halo=wear, keep=show.kept); show.steel(k, blank, .54 if M3 else .42, AO)
+    if rubber.any(): c[rubber] = np.array([40., 40, 41]) * ((.8 + .35 * noise(p[rubber], 90, 5)) * (.35 + .65 * AO[rubber]))[:, None] + (SF._studio_spec(n[rubber], np.full(int(rubber.sum()), .5)) * 9)[:, None]; show.tell(rubber, .05 * AO[rubber], .75)
+    show.hole(c, is_("barrel") & (np.hypot(x, y) < 5.0) & (z > 600), (11, 11, 12))
+    q = is_("barrel") & (z > MUZ - 58) & ((x * n[:, 0] + y * n[:, 1]) < 0) & (np.hypot(x, y) >= 5.0); c[q] = c[q] * .55; show.dull(q, .4)
     for i in range(5):
-        for yy in (-21.4, -26): c[is_("gfront") & (np.hypot(z - (437 - 6.6 * i), y - yy) < 1.7) & (np.abs(x) < WL - .4)] = (11, 11, 12)
+        for yy in (-21.4, -26): show.hole(c, is_("gfront") & (np.hypot(z - (437 - 6.6 * i), y - yy) < 1.7) & (np.abs(x) < WL - .4), (11, 11, 12))
     if rnd.any():
         k = rnd; b = np.where((z[k] > 122)[:, None], np.array([128.0, 96.0, 74.0]), np.array([132.0, 112.0, 70.0]))
-        c[k] = b * (.8 + .3 * noise(p[k], 130, 3))[:, None] * (.45 + .55 * AO[k])[:, None] + (SF._studio_spec(n[k], np.full(int(k.sum()), .3)) * 58 * AO[k])[:, None]
+        c[k] = b * (.8 + .3 * noise(p[k], 130, 3))[:, None] * (.45 + .55 * AO[k])[:, None] + (SF._studio_spec(n[k], np.full(int(k.sum()), .3)) * 58 * AO[k])[:, None]; show.brass(k, b, p, AO, noise)
     for w_, tone, grain, sc in ((butt_, (.84, .66, .56) if not M3 else (.64, .52, .46), (.016, .016, .05), 17), (is_("wood_grip"), (.78, .60, .51) if not M3 else (.60, .48, .43), (.016, .05, .016), 17), (is_("wood_handle"), (.70, .53, .46) if not M3 else (.58, .46, .41), (.016, .016, .05), 15)):
         if w_.any():
             P, Q, a, e = p[w_], n[w_], AO[w_], d[w_]
@@ -403,16 +405,16 @@ def paint(p, n, ids, names, AO, edge, noise):
             else: P2, Q2 = P, Q
             B = P2 + np.stack([noise(P2, 24, 60 + i) - .5 for i in range(3)], -1) * (.016, .016, .05)
             W_ = SF.walnut(B, Q2, a, e, noise, (0, .22, .97), (0, .10), sc, .9) * tone
-            c[w_] = np.clip(WD.worn(W_, "bren3" if M3 else "bren1", "w_mag" in names, GAIN["w_mag" in names], P, Q, a, e, noise, 40, steel=p[metal][::9], hands=np.zeros(len(P)) + .25, used=.7), 0, 235)
+            c[w_] = np.clip(WD.worn(W_, "bren3" if M3 else "bren1", "w_mag" in names, GAIN["w_mag" in names], P, Q, a, e, noise, 40, steel=p[metal][::9], hands=np.zeros(len(P)) + .25, used=.7, keep=show.kept), 0, 235); show.wood(w_, AO)
     if M3:                                                                # round trap in the butt plate
-        q = np.hypot(x, y + 46); i = is_("bplate") & (n[:, 2] < -.6) & (q < 10.4); c[i] *= np.where(q[i] < 8.6, .38, np.where(q[i] < 9.6, 1.5, .55))[:, None]
-    c[dark] = (12, 12, 13)
+        q = np.hypot(x, y + 46); i = is_("bplate") & (n[:, 2] < -.6) & (q < 10.4); c[i] *= np.where(q[i] < 8.6, .38, np.where(q[i] < 9.6, 1.5, .55))[:, None]; show.deeper(i, .4 * (q[i] < 8.6)); show.dull(i, np.where(q[i] < 8.6, .5, 1))
+    show.hole(c, dark, (12, 12, 13))
 
     def mark(s, U, V, ratio, where, k_=.7, col=(150, 150, 146), font=None):
         i = where & (U > 0) & (U < 1) & (V > 0) & (V < 1)
         if i.any():
             t = SF.stamp(s, U[i], V[i], ratio, font) * k_ * np.clip(.5 + .8 * noise(p[i], 300, 60), 0, 1)
-            c[i] = mix(c[i], np.array(col, float) * np.ones((int(i.sum()), 1)) * (.45 + .55 * AO[i])[:, None], t)
+            c[i] = mix(c[i], np.array(col, float) * np.ones((int(i.sum()), 1)) * (.45 + .55 * AO[i])[:, None], t); show.deeper(i, .12 * t)
     lf, rt = n[:, 0] < -.6, n[:, 0] > .6
     L = lambda z1, z0, y0, y1: ((z1 - z) / (z1 - z0), (y1 - y) / (y1 - y0), (z1 - z0) / (y1 - y0))            # left side: from z1 (front) back to z0
     R = lambda z0, z1, y0, y1: ((z - z0) / (z1 - z0), (y1 - y) / (y1 - y0), (z1 - z0) / (y1 - y0))

@@ -288,8 +288,10 @@ def paint(p, n, ids, names, AO, edge, noise):
     """Blued steel worn grey at the edges, gas tube and front collar left bright, trigger group turned reddish; dark walnut."""
     import sculta as SC
     import surf as SF
+    import surface_maps as SM
     import woods as WD
     noise = SF.par(noise)
+    show = SM.Shown(globals().get("SHOWN"))                                                            # for the normal and the specular map (tools/hand_maps.py)
     is_ = lambda *q: np.isin(ids, [names.index(s) for s in q if s in names])
     x, y, z = p[:, 0] * 1e3, p[:, 1] * 1e3, p[:, 2] * 1e3
     PX, PY = 709 + (z - 50) / U, 311 - (y - AX) / U                           # the photo's pixels
@@ -310,29 +312,30 @@ def paint(p, n, ids, names, AO, edge, noise):
     rd = is_("barrel", "gas", "leg", "bipod", "gblock", "collar"); d = np.where(rd & (np.abs(n[:, 2]) < .25), np.maximum(d, .0011), d)
     d = np.where(is_("fins"), np.where(np.hypot(x, y - AX) > np.interp(PX, (1000, 1200, 1440, 1720), (15.8, 14.4, 13.4, 12.6)) - .7, .0004, .003), d) if fpv else d
     metal = ~(wood | rnd | dark)
-    c[metal] = SF.metal(c[metal], p[metal], n[metal], AO[metal], d[metal], noise, np.ones(int(metal.sum()), bool), sheen=1.15, nicks=.45, wear=.6, halo=.6)
-    if not fpv: k = is_("fins") & ~((PX > 1132) & (PX < 1200)); t = ((PX[k] - FIN0) / FINP) % 1; c[k] *= np.where((t < .22) | (t > .82), 1.35, .5)[:, None]
+    blank = c[metal]; c[metal] = SF.metal(blank, p[metal], n[metal], AO[metal], d[metal], noise, np.ones(int(metal.sum()), bool), sheen=1.15, nicks=.45, wear=.6, halo=.6, keep=show.kept); show.steel(metal, blank, .42, AO)
+    if fpv: k = is_("frame") & (PX < 260); show.tell(k, .05 * AO[k], .72)
+    if not fpv: k = is_("fins") & ~((PX > 1132) & (PX < 1200)); t = ((PX[k] - FIN0) / FINP) % 1; c[k] *= np.where((t < .22) | (t > .82), 1.35, .5)[:, None]; show.dull(k, np.where((t < .22) | (t > .82), 1, .35))
     if fpv:                                                                  # holes in the gas tube
         r = np.arctan2(p[:, 0] * 1e3, y - Y(357))
-        for X in (1302.6, 1312.4, 1322.6, 1477, 1487, 1496.6): c[is_("gas") & (np.hypot((((r / (math.pi / 4)) + .5) % 1 - .5) * (math.pi / 4) * 11.6, z - Z(X)) < 1.5)] = (10, 10, 11)
+        for X in (1302.6, 1312.4, 1322.6, 1477, 1487, 1496.6): show.hole(c, is_("gas") & (np.hypot((((r / (math.pi / 4)) + .5) % 1 - .5) * (math.pi / 4) * 11.6, z - Z(X)) < 1.5), (10, 10, 11))
     # marks: maker at the left, model at the right, number on the latch
     def mark(s, U_, V, ratio, where, k_=.7, col=(150, 150, 146)):
         i = where & (U_ > 0) & (U_ < 1) & (V > 0) & (V < 1)
-        if i.any(): t = SF.stamp(s, U_[i], V[i], ratio) * k_ * np.clip(.5 + .8 * noise(p[i], 300, 60), 0, 1); c[i] = mix(c[i], np.array(col, float) * np.ones((int(i.sum()), 1)) * (.45 + .55 * AO[i])[:, None], t)
+        if i.any(): t = SF.stamp(s, U_[i], V[i], ratio) * k_ * np.clip(.5 + .8 * noise(p[i], 300, 60), 0, 1); c[i] = mix(c[i], np.array(col, float) * np.ones((int(i.sum()), 1)) * (.45 + .55 * AO[i])[:, None], t); show.deeper(i, .12 * t)
     lf, rt = is_("upper") & (n[:, 0] < -.6), is_("upper") & (n[:, 0] > .6)
     for s, a, b, y0, y1 in (("\u010cESKOSLOVENSK\u00c1 ZBROJOVKA, A.S.", 1253, 1428, 1047, 1058), ("BRNO", 1324, 1358, 1064, 1076)): mark(s, (LX - a) / (b - a), (LY - y0) / (y1 - y0), (b - a) / (y1 - y0), lf, .6)
     mark("LEHK\u00dd KULOMET ZB VZ. 26.", (PX - 586) / 98, (PY - 319) / 10, 9.8, rt, .6); mark("3355", (LY - 1070) / 30, (1042 - LX) / 13, 30 / 13, is_("latch") & (n[:, 0] < -.6), .8, (180, 178, 172))
-    c[is_("hider") & (np.hypot(x, y - AX) < 5.0) & (n[:, 2] > -.5) & (z > Z(1830)) & (AO < .3)] = (11, 11, 12)
-    q = is_("hider") & (z > Z(1822)) & ((x * n[:, 0] + (y - AX) * n[:, 1]) < 0); c[q] *= .55
+    show.hole(c, is_("hider") & (np.hypot(x, y - AX) < 5.0) & (n[:, 2] > -.5) & (z > Z(1830)) & (AO < .3), (11, 11, 12))
+    q = is_("hider") & (z > Z(1822)) & ((x * n[:, 0] + (y - AX) * n[:, 1]) < 0); c[q] *= .55; show.dull(q, .4)
     for i in range(5):                                                       # holes of the flash hider
-        zz = Z(1829 + 12.2 * i); a = np.arctan2(y - AX, x); r = np.hypot(x, y - AX); s_ = np.abs(((a / (math.pi / 4) + .5 * (i % 2)) + .5) % 1 - .5) * (math.pi / 4) * r; c[is_("hider") & (np.hypot(s_, z - zz) < 1.45) & (n[:, 0] * x + n[:, 1] * (y - AX) > 0)] = (10, 10, 11)
-    if rnd.any(): k = rnd; b = np.where((z[k] > Z(738) + 58)[:, None], np.array([128.0, 96.0, 74.0]), np.array([132.0, 112.0, 70.0])); c[k] = b * (.8 + .3 * noise(p[k], 130, 3))[:, None] * (.45 + .55 * AO[k])[:, None] + (SF._studio_spec(n[k], np.full(int(k.sum()), .3)) * 58 * AO[k])[:, None]
+        zz = Z(1829 + 12.2 * i); a = np.arctan2(y - AX, x); r = np.hypot(x, y - AX); s_ = np.abs(((a / (math.pi / 4) + .5 * (i % 2)) + .5) % 1 - .5) * (math.pi / 4) * r; show.hole(c, is_("hider") & (np.hypot(s_, z - zz) < 1.45) & (n[:, 0] * x + n[:, 1] * (y - AX) > 0), (10, 10, 11))
+    if rnd.any(): k = rnd; b = np.where((z[k] > Z(738) + 58)[:, None], np.array([128.0, 96.0, 74.0]), np.array([132.0, 112.0, 70.0])); c[k] = b * (.8 + .3 * noise(p[k], 130, 3))[:, None] * (.45 + .55 * AO[k])[:, None] + (SF._studio_spec(n[k], np.full(int(k.sum()), .3)) * 58 * AO[k])[:, None]; show.brass(k, b, p, AO, noise)
     for w_, tone, grain, sc in ((is_("wood_butt"), (.74, .57, .49), 0, 17), (is_("wood_grip"), (.70, .53, .45), 1, 17), (is_("wood_handle"), (.70, .50, .42), 0, 15)):
         if w_.any():
             P, Q, a, e = p[w_], n[w_], AO[w_], d[w_]; P2, Q2 = (P[:, [0, 2, 1]], Q[:, [0, 2, 1]]) if grain else (P, Q)
             B = P2 + np.stack([noise(P2, 24, 60 + i) - .5 for i in range(3)], -1) * (.016, .016, .05)
-            c[w_] = np.clip(WD.worn(SF.walnut(B, Q2, a, e, noise, (0, .22, .97), (0, .10), sc, .9) * tone, "zb26", not fpv, GAIN[not fpv], P, Q, a, e, noise, 40, steel=p[metal][::9], hands=np.zeros(len(P)) + .25, used=.7), 0, 235)
-    c[dark] = (12, 12, 13)
+            c[w_] = np.clip(WD.worn(SF.walnut(B, Q2, a, e, noise, (0, .22, .97), (0, .10), sc, .9) * tone, "zb26", not fpv, GAIN[not fpv], P, Q, a, e, noise, 40, steel=p[metal][::9], hands=np.zeros(len(P)) + .25, used=.7, keep=show.kept), 0, 235); show.wood(w_, AO)
+    show.hole(c, dark, (12, 12, 13))
     return np.clip(c, 0, 255)
 
 
