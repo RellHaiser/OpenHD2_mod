@@ -8,6 +8,8 @@ Models     first person: w_40mpfpv, w_thomFPV, w_stenfpv, w_s_stenFPV, w_spaginF
            #FPVTMP40*, #FPVThom*, #FPVSten*, #FPVSpag*, #FPVPps43*  the game's first-person animations, changed to fit our guns: both hands lie on the gun and
            the finger on the trigger. Models and animations belong together
 Maps       first person 2048, carried 1024
+           *_normal.dds, *_specular.dds   relief and shine for OpenHD2, with its option "Normal and specular maps" (off by default) and the SDL_GPU or OpenGL
+                                     renderer; the carried guns have the specular map only. Nothing else needs them (73 MB)
 
 Must go    in Maps: the game's copies of the old pictures, <name>_<number>.565 and .DX*, of every texture in this folder
 Goes with  First_Person_Arms: the hands were fitted to those arms
@@ -20,4 +22,4 @@ Real, and not
   MP 40      steel all over, without the brown grips and fore-end of the real one: a choice
 
 Photos the shapes were drawn from include, from Wikimedia Commons, "MP 40 AYF 2.JPG" and "PPSh-41 from soviet.jpg". None are in this repository.
-Made by the scripts in tools/guns from the shapes in source_models.
+Made by the scripts in tools/guns from the shapes in source_models, the relief and shine by tools/gun_maps.py.

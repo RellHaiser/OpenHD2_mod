@@ -32,6 +32,9 @@ GUNS = {"colt": ("Pistols", "w_coltfpv", "w_colt"), "tok": ("Pistols", "w_tokare
         "p08sil": ("Pistols", "w_parasil_fpv", "w_parasil"), "no2": ("Pistols", "w_enfieldfpv", "w_enfield"), "n14": ("Pistols", "w_taishofpv", "w_taisho"),
         "web": ("Pistols", "w_flaregunfpv", "w_flare")}
 GUNS.update({g: ("New_Pistols", "w_%sFPV" % g, "w_" + g) for g in ("p38", "b34", "hp35", "m35a")})
+GUNS.update({"mp40": ("Submachine_Guns", "w_40mpfpv", "w_40mp"), "th_m1a1": ("Submachine_Guns", "w_thomFPV", "w_thom"), "st_mk2": ("Submachine_Guns", "w_stenfpv", "w_sten"),
+             "st_mk2s": ("Submachine_Guns", "w_s_stenFPV", "w_stensil"), "ppsh": ("Submachine_Guns", "w_spaginFPV", "w_spagin"), "pps": ("Submachine_Guns", "w_PPShFPV", "w_ppsh")})
+GUNS.update({j: ("New_Submachine_Guns", "w_%sfpv" % g, "w_" + g) for j, g in {"th_m1928": "thom28", "st_mk5": "stenmk5", "st_mk6s": "stenmk6s", "t100": "type100", "b38": "beretta38", "m38": "mas38", "m3g": "m3"}.items()})
 SAME = 3.0
 
 

@@ -25,7 +25,8 @@ def mesh(z, apart=False):
     for key in z.files:
         if key.startswith('v|'):
             v.append(z[key] + np.r_[2.0 * apart * len(v), np.zeros(7)])
-            f.append(z['f' + key[1:]][:, ::-1] + n)
+            t = z['f' + key[1:]]
+            f.append(t[(t != np.roll(t, 1, 1)).all(1)][:, ::-1] + n)                     # some guns have a few with the same corner twice: Blender may crash on them
             n += len(v[-1])
     v, f = np.concatenate(v), np.concatenate(f)
     me = bpy.data.meshes.new('gun')

@@ -520,8 +520,10 @@ def paint(p, n, ids, names, AO, edge, noise):
     """Black paint over phosphate, rubbed through on the edges (Mk 2 and the silenced ones); the Mk 5 worn to bare grey steel, as in the photos. Canvas, reddish wood, brass."""
     import sculta as SC
     import surf as SF
+    import surface_maps as SM
     import woods as WD
     noise = SF.par(noise)
+    show = SM.Shown(globals().get("SHOWN"))                                                            # for the normal and the specular map (tools/hand_maps.py)
     is_ = lambda *q: np.isin(ids, [names.index(s) for s in q if s in names])
     x, y, z = p[:, 0] * 1e3, p[:, 1] * 1e3, p[:, 2] * 1e3
     px = XT + (z - ZT) / K
@@ -560,7 +562,7 @@ def paint(p, n, ids, names, AO, edge, noise):
     m2 = metal & ~brass
     for k, nicks, wear in ((eye & m2, .15, .8), (m2 & ~eye, .85, 1.05)):
         if k.any():
-            c[k] = SF.metal(c[k], p[k], n[k], AO[k], d[k], noise, np.ones(int(k.sum()), bool), sheen=1.2 if grey else 1.35, nicks=nicks, wear=wear, halo=wear)
+            blank = c[k]; c[k] = SF.metal(blank, p[k], n[k], AO[k], d[k], noise, np.ones(int(k.sum()), bool), sheen=1.2 if grey else 1.35, nicks=nicks, wear=wear, halo=wear, keep=show.kept); show.steel(k, blank, .46, AO)
     # ---- hands and slings rub the high round parts: long worn stretches on casing, sleeve and stock
     k = is_("casing", "sleeve", "nut", "guard", "sil", "socket", "stock") & (AO > .5)
     if k.any():
@@ -570,10 +572,10 @@ def paint(p, n, ids, names, AO, edge, noise):
         st_ = is_("stock")[k]
         up_ = np.clip(n[k][:, 1] * .5 + .5, 0, 1)                                                     # the upper sides rubbed brighter
         t = np.where(st_, .20 + ss(.30, .74, f) * .26 + ss(.45, .9, up_) * .16, ss(.53, .78, f) * (.30 if grey else .24))
-        c[k] = mix(c[k], np.where(st_[:, None], np.array([128.0, 127.0, 124.0]), np.array([112.0, 111.0, 107.0])) * (.42 + .58 * AO[k])[:, None], t)
+        c[k] = mix(c[k], np.where(st_[:, None], np.array([128.0, 127.0, 124.0]), np.array([112.0, 111.0, 107.0])) * (.42 + .58 * AO[k])[:, None], t); show.rubbed(k, t, AO)
     k = is_("weld")
     if k.any():
-        c[k] *= (.78 + .5 * noise(p[k], 520, 34))[:, None]
+        f = noise(p[k], 520, 34); c[k] *= (.78 + .5 * f)[:, None]; show.deeper(k, .15 * (1 - f))
     # ---- bolt: turned steel, oiled
     k = is_("bolt"); c[k] *= (.86 + .2 * noise(p[k] * (1, 1, .1), 900, 35))[:, None]
     if brass.any():
@@ -581,12 +583,14 @@ def paint(p, n, ids, names, AO, edge, noise):
         b = np.array([130.0, 101.0, 58.0]) * (.62 + .62 * noise(q, 60, 41))[:, None] * (.45 + .55 * AO[brass])[:, None]
         b = mix(b, np.array([186.0, 156.0, 92.0]), .55 * ss(.0011, .0003, d[brass]))
         c[brass] = b + (SF._studio_spec(n[brass], np.full(int(brass.sum()), .35)) * 34 * AO[brass])[:, None]
+        show.tell(brass, np.array([1.0, .82, .50]) * (.36 * (.7 + .5 * noise(q, 60, 41)) * AO[brass] ** .8)[:, None], .46)
     if rnd.any():
         b = np.where((z[rnd] > MZ0 + 21.3)[:, None], np.array([156.0, 100.0, 66.0]), np.array([168.0, 134.0, 70.0]))
         c[rnd] = b * (.8 + .3 * noise(p[rnd], 130, 3))[:, None] * (.45 + .55 * AO[rnd])[:, None] + (SF._studio_spec(n[rnd], np.full(int(rnd.sum()), .3)) * 58 * AO[rnd])[:, None]
+        show.brass(rnd, b, p, AO, noise)
     # ---- magazine: counting holes along the rear edge
     for i in range(6):
-        k = mag & (n[:, 1] > .8) & (np.hypot(z - (MZ0 + 5.0), x - (-92 - 24.0 * i)) < 1.5); c[k] = (9, 9, 10)
+        k = mag & (n[:, 1] > .8) & (np.hypot(z - (MZ0 + 5.0), x - (-92 - 24.0 * i)) < 1.5); show.hole(c, k, (9, 9, 10), .25)
     # ---- canvas: weave, folds rubbed light, oil from the hand, hems with a double seam, brass eyelets
     if cloth.any():
         q, a, zz = p[cloth], an[cloth], z[cloth]
@@ -609,9 +613,14 @@ def paint(p, n, ids, names, AO, edge, noise):
             g = np.hypot(np.radians(dd - s * 11.5) * 22.4, zz - ey[i] - 1.2 * s)
             t = (g > 1.4) & (g < 2.7); w[t] = np.array([142.0, 88.0, 52.0]) * (.6 + .6 * noise(q[t], 700, 56))[:, None]; w[g <= 1.4] = (20, 17, 14)
         c[cloth] = w
+        g = np.hypot(np.radians(np.abs(dd) - 11.5) * 22.4, zz - ey[i] - 1.2 * np.sign(dd))              # the eyelets: small rings of brass
+        ring = (g > 1.4) & (g < 2.7)
+        show.tell(cloth, np.where(ring[:, None], np.array([.26, .17, .10]), .035) * AO[cloth, None], np.where(ring, .5, .85),
+                  np.where(ring, 0, np.where(g <= 1.4, .5, .12 + .35 * (1.17 - weave) + .30 * (np.abs(arc_) < 1.7))))
     if cord.any():
         q = p[cord]; tw = .80 + .20 * np.sin((q[:, 2] * 1.0 + q[:, 0] * .8 - q[:, 1] * .6) * 2 * math.pi / .0011)
         c[cord] = np.array([148.0, 130.0, 94.0]) * (tw * (.7 + .5 * noise(q, 150, 57)) * (.5 + .5 * AO[cord]))[:, None]
+        show.tell(cord, .04 * AO[cord], .82, .30 * (1 - tw))
     # ---- wood
     if wood.any():
         P, Q, a, e = p[wood], n[wood], AO[wood], d[wood]
@@ -620,15 +629,17 @@ def paint(p, n, ids, names, AO, edge, noise):
         W_ = np.where(bt[:, None], SF.walnut(B, Q, a, e, noise, (0, .22, .97), (0, .02), 17, .9), SF.walnut(B, Q, a, e, noise, (0, .97, .1), (0, -.05), 29, .9))
         W_ = W_ * ((.62, .53, .52) if grey else (.98, .68, .58))
         g = np.where(gr, .9, 0.) + np.where(bt, np.exp(-((P[:, 2] + .20) / .06) ** 2) * .6, 0.)
-        W_ = WD.worn(W_, "sten5" if grey else "sten6", "w_mag" in names, GAIN["w_mag" in names], P, Q, a, e, noise, 40, steel=p[metal][::7], hands=np.clip(g, 0, 1), used=.8)
+        W_ = WD.worn(W_, "sten5" if grey else "sten6", "w_mag" in names, GAIN["w_mag" in names], P, Q, a, e, noise, 40, steel=p[metal][::7], hands=np.clip(g, 0, 1), used=.8, keep=show.kept)
         c[wood] = np.clip(W_, 0, 235)
-    c[dark] = (10, 10, 11)
+        show.wood(wood, AO)
+    show.hole(c, dark, (10, 10, 11))
     # ---- stamps
     def mark(s, U, V, ratio, where, k_=.7, col=(150, 149, 144), font=None):
         i = where & (U > 0) & (U < 1) & (V > 0) & (V < 1)
         if i.any():
             t = SF.stamp(s, U[i], V[i], ratio, font) * k_ * np.clip(.5 + .8 * noise(p[i], 300, 60), 0, 1)
             c[i] = mix(c[i], np.array(col, float) * np.ones((int(i.sum()), 1)) * (.45 + .55 * AO[i])[:, None], t)
+            show.deeper(i, .12 * t)
     h = is_("hous") & (n[:, 1] > .8)                                                                   # top of the magazine housing, read from the left
     zc = lambda a, b: (z - a) / (b - a)
     xl = lambda a, b: (x - a) / (b - a)

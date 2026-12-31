@@ -304,7 +304,9 @@ def paint(p, n, ids, names, AO, edge, noise):
     """Dull grey-brown phosphate over sheet steel, darker and browner where it was handled; magazine smooth and blue-black; the wire of the stock rubbed to the bare brownish metal."""
     import sculta as SC
     import surf as SF
+    import surface_maps as SM
     noise = SF.par(noise)
+    show = SM.Shown(globals().get("SHOWN"))                                                            # for the normal and the specular map (tools/hand_maps.py)
     is_ = lambda *q: np.isin(ids, [names.index(s) for s in q if s in names])
     x, y, z = p[:, 0] * 1e3, p[:, 1] * 1e3, p[:, 2] * 1e3
     PX, PY = XT + (z - ZT) / S, 195 - (y - AX) / S
@@ -322,39 +324,39 @@ def paint(p, n, ids, names, AO, edge, noise):
     wire = is_("barrel", "stock", "guard"); d = np.where(wire & (np.abs(n[:, 2]) < .3), np.maximum(d, .0011), d); d = np.where(is_("nut") & (PX > 1322), np.maximum(d, .0011), d)
     near = is_("rsight", "hinge") | (is_("tube") & (n[:, 1] > .2))
     for k, sheen, nicks, wear in ((near, .85, .15, .3), (metal & ~near & ~mag, .9, .25, .42), (mag, 1.15, .4, .5)):
-        if k.any(): c[k] = SF.metal(c[k], p[k], n[k], AO[k], d[k], noise, np.ones(int(k.sum()), bool), sheen=sheen, nicks=nicks, wear=wear, halo=wear)
+        if k.any(): blank = c[k]; c[k] = SF.metal(blank, p[k], n[k], AO[k], d[k], noise, np.ones(int(k.sum()), bool), sheen=sheen, nicks=nicks, wear=wear, halo=wear, keep=show.kept); show.steel(k, blank, .60 if sheen < 1 else .42, AO)
     # phosphate: fine grain, cloudy, brown where it is thin; the hands polish it round grip, housing and magazine well
     ph = metal & ~mag & ~is_("bolt", "stock") & (AO > .3); q = p[ph]
     c[ph] *= (.93 + .14 * noise(q, 1500, 34))[:, None]
     f = noise(q, 45, 31) * .5 + noise(q * 1.07 + .013, 130, 32) * .32 + noise(q * .93 + .031, 420, 33) * .18
     c[ph] = mix(c[ph], np.array([82.0, 68.0, 52.0]) * (.40 + .60 * AO[ph])[:, None], ss(.52, .78, f) * .20); c[ph] *= (1 - ss(.48, .30, f) * .07)[:, None]
     g = lambda a, b, e, h: np.exp(-((PX - a) / b) ** 2 - ((PY - e) / h) ** 2)
-    k = ph & (n[:, 1] < .5); h = np.clip(g(380, 90, 470, 150) + g(800, 170, 380, 60) * .8 + g(1120, 80, 400, 90), 0, 1) * ss(.38, .66, noise(p, 70, 37)); c[k] = mix(c[k], np.array([96.0, 90.0, 76.0]) * (.4 + .6 * AO[k])[:, None], .32 * h[k])
-    k = is_("stock"); w = ss(.36, .66, noise(p[k] * (1, 1, .22), 110, 35)); c[k] = mix(c[k], np.array([128.0, 112.0, 82.0]) * (.4 + .6 * AO[k])[:, None], w * .50)
-    k = is_("crank") & (x > 26); c[k] = mix(c[k], np.array([128.0, 122, 108]) * np.ones((int(k.sum()), 1)), .45 * ss(.35, .7, noise(p[k], 200, 38)))
+    k = ph & (n[:, 1] < .5); h = np.clip(g(380, 90, 470, 150) + g(800, 170, 380, 60) * .8 + g(1120, 80, 400, 90), 0, 1) * ss(.38, .66, noise(p, 70, 37)); c[k] = mix(c[k], np.array([96.0, 90.0, 76.0]) * (.4 + .6 * AO[k])[:, None], .32 * h[k]); show.rubbed(k, .6 * h[k], AO)
+    k = is_("stock"); w = ss(.36, .66, noise(p[k] * (1, 1, .22), 110, 35)); c[k] = mix(c[k], np.array([128.0, 112.0, 82.0]) * (.4 + .6 * AO[k])[:, None], w * .50); show.rubbed(k, .6 * w, AO)
+    k = is_("crank") & (x > 26); c[k] = mix(c[k], np.array([128.0, 122, 108]) * np.ones((int(k.sum()), 1)), .45 * ss(.35, .7, noise(p[k], 200, 38))); show.rubbed(k, .6 * ss(.35, .7, noise(p[k], 200, 38)), AO)
     k = is_("bolt"); c[k] *= (.84 + .24 * noise(p[k] * (1, 1, .1), 900, 36))[:, None]
     # knurling of the nut, its marks cut across
     a = np.arctan2(y - AX, x) * 28.5; k = is_("nut") & (PX > 1300.6) & (PX < 1318) & (np.hypot(x, y - AX) > 28.0)
-    if k.any(): u, v = (a + z) / 1.5, (a - z) / 1.5; c[k] *= np.where((np.abs(u % 1 - .5) > .30) | (np.abs(v % 1 - .5) > .30), .62, 1.22)[k][:, None]
+    if k.any(): u, v = (a + z) / 1.5, (a - z) / 1.5; cut = ((np.abs(u % 1 - .5) > .30) | (np.abs(v % 1 - .5) > .30))[k]; c[k] *= np.where(cut, .62, 1.22)[:, None]; show.deeper(k, .18 * cut)
     # grip: rows of small raised diamonds inside a plain border
     t = is_("grip") & (np.abs(x) > GW + .1); gz, gy = z - G0[0], y - G0[1]; u, v = gz * _c - gy * _s, gz * _s + gy * _c; u = u - v * .135
     if t.any():
         A_, B_ = (u / 3.1 + v / 4.6), (u / 3.1 - v / 4.6); fa, fb = A_ % 1, B_ % 1; h = np.minimum(np.minimum(fa, 1 - fa), np.minimum(fb, 1 - fb)) * 2; up = ((fa + 1 - fb) / 2 - .5)
-        c[t] *= np.clip(.52 + 1.05 * h + .55 * up * (h < .8), .4, 1.5)[t][:, None]
+        c[t] *= np.clip(.52 + 1.05 * h + .55 * up * (h < .8), .4, 1.5)[t][:, None]; show.deeper(t, .35 * (1 - np.clip(1.3 * h, 0, 1))[t])
     # bore, holes, sights
-    c[is_("barrel") & (np.hypot(x, y - AX) < 6.75) & (PX > 1700)] = (12, 12, 13); c[is_("barrel") & (np.hypot(x, y - AX) < 7.0) & (PX < 1200)] = (22, 22, 22)
-    k = is_("fsight") & (y > AX + 28) & (n[:, 2] < -.2); c[k] = np.minimum(c[k], 20)
-    if not carried: k = is_("rsight") & (n[:, 2] < -.5) & (PY < 112); c[k] = np.minimum(c[k], 38); k = is_("rsight") & (np.hypot(x, y - _r[1]) < 3.0) & (PX < 326); c[k] = np.minimum(c[k], 22)
+    show.hole(c, is_("barrel") & (np.hypot(x, y - AX) < 6.75) & (PX > 1700), (12, 12, 13)); show.hole(c, is_("barrel") & (np.hypot(x, y - AX) < 7.0) & (PX < 1200), (22, 22, 22))
+    k = is_("fsight") & (y > AX + 28) & (n[:, 2] < -.2); c[k] = np.minimum(c[k], 20); show.dull(k, .3)
+    if not carried: k = is_("rsight") & (n[:, 2] < -.5) & (PY < 112); c[k] = np.minimum(c[k], 38); show.dull(k, .4); k = is_("rsight") & (np.hypot(x, y - _r[1]) < 3.0) & (PX < 326); c[k] = np.minimum(c[k], 22); show.dull(k, .3)
 
     def mark(s, U_, V, ratio, where, k_=.6, col=(24, 24, 22), light=False):
         i = where & (U_ > 0) & (U_ < 1) & (V > 0) & (V < 1)
-        if i.any(): t_ = SF.stamp(s, U_[i], V[i], ratio) * k_ * np.clip(.55 + .7 * noise(p[i], 300, 60), 0, 1); c[i] = mix(c[i], np.array(col, float) * np.ones((int(i.sum()), 1)), t_)
+        if i.any(): t_ = SF.stamp(s, U_[i], V[i], ratio) * k_ * np.clip(.55 + .7 * noise(p[i], 300, 60), 0, 1); c[i] = mix(c[i], np.array(col, float) * np.ones((int(i.sum()), 1)), t_); show.deeper(i, .12 * t_)
     lt = is_("well") & (n[:, 0] < -.8) & (x < -WW + .6)
     for s, a0, a1, v0, v1 in (("SUB-MACH. GUN", 1157, 1062, 262, 270.5), ("CAL. .45 M3", 1155, 1080, 275, 283.5), ("Guide", 1156, 1116, 372, 386), ("U.S. NO.", 1146, 1092, 434, 442), ("0174338", 1150, 1088, 447, 456)): mark(s, (a0 - PX) / (a0 - a1), (PY - v0) / (v1 - v0), (a0 - a1) / (v1 - v0), lt)
-    u, v = PX - 1118, PY - 411; k = lt & ((np.abs(np.hypot(u, v) - 11.5) < .9) | ((np.hypot(u, v + 0) < 6.4) & (np.hypot(u, v) > 4.6)) | ((np.abs(u) < 1.0) & (v < -5) & (v > -11))); c[k] = c[k] * .55 + 10
+    u, v = PX - 1118, PY - 411; k = lt & ((np.abs(np.hypot(u, v) - 11.5) < .9) | ((np.hypot(u, v + 0) < 6.4) & (np.hypot(u, v) > 4.6)) | ((np.abs(u) < 1.0) & (v < -5) & (v > -11))); c[k] = c[k] * .55 + 10; show.deeper(k, .1)
     fl = is_("plate") & (n[:, 1] < -.8); mark("C153498", (PX - 700) / 90, (x + 4.0) / 8.0, 90 * S / 8, fl, .5)
-    if case.any(): c[case] = np.array([168.0, 134.0, 72.0]) * ((.82 + .26 * noise(p[case], 130, 3)) * (.45 + .55 * AO[case]))[:, None] + (SF._studio_spec(n[case], np.full(int(case.sum()), .3)) * 52 * AO[case])[:, None]
-    if bul.any(): c[bul] = np.array([160.0, 112.0, 78.0]) * ((.82 + .26 * noise(p[bul], 130, 3)) * (.45 + .55 * AO[bul]))[:, None] + (SF._studio_spec(n[bul], np.full(int(bul.sum()), .3)) * 48 * AO[bul])[:, None]
-    if felt.any(): c[felt] = np.array([30.0, 30, 31]) * (.75 + .5 * noise(p[felt], 1400, 5))[:, None]
-    c[dark] = (12, 12, 13)
+    if case.any(): c[case] = np.array([168.0, 134.0, 72.0]) * ((.82 + .26 * noise(p[case], 130, 3)) * (.45 + .55 * AO[case]))[:, None] + (SF._studio_spec(n[case], np.full(int(case.sum()), .3)) * 52 * AO[case])[:, None]; show.brass(case, np.array([[168.0, 134.0, 72.0]]), p, AO, noise)
+    if bul.any(): c[bul] = np.array([160.0, 112.0, 78.0]) * ((.82 + .26 * noise(p[bul], 130, 3)) * (.45 + .55 * AO[bul]))[:, None] + (SF._studio_spec(n[bul], np.full(int(bul.sum()), .3)) * 48 * AO[bul])[:, None]; show.brass(bul, np.array([[160.0, 112.0, 78.0]]), p, AO, noise)
+    if felt.any(): c[felt] = np.array([30.0, 30, 31]) * (.75 + .5 * noise(p[felt], 1400, 5))[:, None]; show.tell(felt, .02, .85)
+    show.hole(c, dark, (12, 12, 13))
     return np.clip(c, 0, 255)

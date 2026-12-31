@@ -160,12 +160,30 @@ class Shown:
             self.shown['height'][on] -= np.asarray(mm) * 1e-3
 
     def steel(self, on, base, rough, ao):
-        """What surf.metal painted with keep=kept. `base` is the colour before it, brighter than 85 for steel that is not blued."""
+        """What surf.metal painted with keep=kept, all points or only those of `on`. `base` is the colour before it, brighter than 85 for steel that is not blued."""
         if self.shown is None:
             return
-        light, gloss = shine(base, rough, on, ao, self.kept)
-        self.shown['light'][on], self.shown['gloss'][on] = light[on], gloss[on]
-        self.deeper(on, 0.03 * self.kept['scratched'][on])
+        only = lambda a: a[on] if len(a) == len(on) else a
+        kept = {k: only(v) for k, v in self.kept.items()}
+        base = only(base)
+        self.shown['light'][on], self.shown['gloss'][on] = shine(base, np.broadcast_to(rough, len(on))[on], np.ones(len(base), bool), ao[on], kept)
+        self.deeper(on, 0.03 * kept['scratched'])
+
+    def rubbed(self, on, much, ao, light=0.46):
+        """Blueing worn thin on top of `steel`: `much` 0 to 1, for the points of `on`."""
+        if self.shown is not None:
+            now = self.shown['light'][on]
+            self.shown['light'][on] = now + np.maximum(light * ao[on, None] ** 0.8 - now, 0) * np.broadcast_to(much, len(now))[:, None]
+
+    def dull(self, on, k):
+        """Less highlight than what is there: soot, rust, the faces of the sights."""
+        if self.shown is not None:
+            self.shown['light'][on] *= np.broadcast_to(k, int(on.sum()))[:, None]
+
+    def hole(self, c, on, colour, mm=0.0):
+        """Paints a dark opening into the colours `c`, map or no map; nothing shines there."""
+        c[on] = colour
+        self.tell(on, 0.03, 0.75, mm)
 
     def bright(self, on, p, ao, noise, light=0.46, rough=0.36):
         """Bare steel or aluminium with lengthwise grain (surf.bare)."""
