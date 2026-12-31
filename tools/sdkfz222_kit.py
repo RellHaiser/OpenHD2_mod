@@ -52,12 +52,12 @@ def toggle(s, L, T, u, v, w=0.0, k=1.0):
             s.rod([T.at(u + a * k, v + b * k, w + 13) for a, b in ((-12, -14), (-12, 32), (-8, 38), (8, 38), (12, 32), (12, -14))], 2.6, 4)]
 
 
-def padlock(s, L, T, u, v, w):
+def padlock(s, L, T, u, v, w, sides=12):
     n = out_of(T)
     o = T.at(u, v, w)
     up = T.at(u, v + 1, w) - o
     side = T.at(u + 1, v, w) - o
-    return [s.turned([(0, 0), (15, 0), (18, 3), (18, 9), (15, 12), (0, 12)], o, n, 12), s.rod([o + side * 9 * np.cos(t) + up * (13 + 14 * np.sin(t)) + n * 6 for t in np.linspace(0, np.pi, 6)], 3, 5)]
+    return [s.turned([(0, 0), (15, 0), (18, 3), (18, 9), (15, 12), (0, 12)], o, n, sides), s.rod([o + side * 9 * np.cos(t) + up * (13 + 14 * np.sin(t)) + n * 6 for t in np.linspace(0, np.pi, sides // 2)], 3, 5 if sides > 8 else 4)]
 
 
 def grab(s, T, u, v, wide, high, r=7, along='u', n=6):
@@ -101,12 +101,12 @@ def can(s, L, T, u0=0.0, v0=0.0, turn=0.0):
     return out
 
 
-def skin(s, rows):
-    """A closed solid through rings of points (as many in each); both ends are closed flat."""
+def skin(s, rows, mids=None):
+    """A closed solid through rings of points (as many in each); both ends are closed flat, as fans about their middle or about the points `mids`."""
     n, P = len(rows[0]), [a_(p, float) for r in rows for p in r]
     F = [t for i in range(len(rows) - 1) for j in range(n) for a, b, d, e in [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j)] for t in ((a, b, d), (a, d, e))]
     for i, way in ((0, 1), (len(rows) - 1, -1)):
-        P.append(np.mean(rows[i], 0))
+        P.append(np.mean(rows[i], 0) if mids is None else a_(mids[min(i, 1)], float))
         F += [(len(P) - 1, i * n + (j + 1) % n, i * n + j)[::way] for j in range(n)]
     if sum(P[a] @ np.cross(P[b], P[d]) for a, b, d in F) < 0:                # (its volume tells which side is out)
         F = [t[::-1] for t in F]

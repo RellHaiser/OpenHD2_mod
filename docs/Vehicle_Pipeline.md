@@ -490,6 +490,18 @@ The Tigers were built twice, the second time with 110,000 to 120,000 vertices ne
 - **Bend a wreck's sheets along their length only.** Fenders pushed about in all directions got warped faces that one could see through from below.
 - **The wreck's track needs the living track's numbers,** see [the wreck](#the-wreck). Its bars are only painted here, and the vertices that the game moves stay as loose ones: 480 more than the 8,000 for a wreck.
 
+### Eight wheels and a turret: the Puma
+
+`tools/build_puma.py` makes `mods/Puma`: the game's `la_puma`, an Sd.Kfz. 234/2, on the ISU-152's steps, with 51,000 vertices, 7,300 of them the gun and what turns with it, and surface maps. Without the gun that is 43,700: with eight wheels it was made to a lorry's 50,000,
+not a car's 40,000.
+
+- **A vehicle that replaces the game's fires what its missions carry.** The real one had the 5 cm KwK 39, and we have that gun (item 366). But it loads shell 207, and `czech6_mp_zone` puts 12 shells 214 in the Puma: it fired once. So it keeps the game's
+  gun, item 51. Look into the missions' `items.dat` before you change a gun. A new vehicle is free, as the Panzer III Ausf. J was.
+- **Lay flat sheet out plane by plane.** Boxes, lids, fenders and guards with the usual layout can leave a whole side almost no room in the picture; it shows as one dark patch (`planes` and `face_on` in `build_panzer3j.py`).
+- **Hundreds of tiny pieces eat a picture's room,** as each keeps its margin. Cans, springs, slats and caps moved from the hull's picture to that of the small things, laid out from the front: the hull now fills 51% of its picture instead of 39%.
+- **Look out of every window that has a man behind it.** Bolts, flaps and welds that nobody sees from outside hang in the driver's. Take away only what faces him (`bare_window`), not all that is in the way: that also took the gun's underside and the rim of a hatch.
+- **All eight wheels hang on their springs** (`DWH...`), 11 cm lower in the game than in the file. `HANGS` in `catalog_render.py` lets them down for the pictures.
+
 ### On two wheels and a third: the BMW R 75
 
 `tools/build_bmw.py` makes `mods/BMW_R75`, the game's motorcycle with its sidecar. `tools/build_bmw_mg34.py` makes a second one from it, with our MG 34 on the sidecar.
@@ -760,7 +772,7 @@ Try it in the original game **and** in OpenHD2.
 
 ## What is not known yet
 
-- What the normal and specular maps of many different vehicles in one mission cost. Only the Bedford, the Krupp, the M3 half-track and the ISU-152 (34 MB each: two files of 5.6 MB for each of three pictures, the last two with two small ones more) and the Chariot (25 MB) have them so far.
+- What the normal and specular maps of many different vehicles in one mission cost. Only the Bedford, the Krupp, the Puma, the M3 half-track and the ISU-152 (34 MB each: two files of 5.6 MB for each of three pictures, the last two with two small ones more) and the Chariot (25 MB) have them so far.
 - How many vertices and textures a mission with many new vehicles bears in the original game. Tried so far: a Jeep of 32,000 and one of 60,000, both on the same map.
 - What `AI00` and `AI01` are for, and `HEAD` and `BALLAST`, which the code knows and no vehicle has.
 - The meaning of the other driving values.
