@@ -328,8 +328,10 @@ def paint(p, n, ids, names, AO, edge, noise):
     """Black-blue steel polished by hands; carrier and knob plum brown, as the bluing of these went; birch under orange shellac with long dark streaks."""
     import sculta as SC_
     import surf as SF
+    import surface_maps
     import woods as WD
     noise = SF.par(noise)
+    show = surface_maps.Shown(globals().get("SHOWN"))                                                            # for the normal and the specular map (tools/hand_maps.py)
     is_ = lambda *q: np.isin(ids, [names.index(s) for s in q if s in names])
     x, y, z = p.T
     X_, Y_, Z_ = x * 1e3, y * 1e3, z * 1e3
@@ -356,19 +358,19 @@ def paint(p, n, ids, names, AO, edge, noise):
     d[k] = np.maximum(d[k], .0010)                                                           # the flat faces of a round part have no edges to wear
     steel = ~(wood | dark | case | bul)
     c0 = c.copy()
-    c = SF.metal(c, p, n, A_, d, noise, steel, 1.0, nicks=.5, wear=.42, halo=.42)
+    c = SF.metal(c, p, n, A_, d, noise, steel, 1.0, nicks=.5, wear=.42, halo=.42, keep=show.kept); show.steel(steel, c0, .38, A_)
     for q, sheen, nicks, wear in ((is_("rsight", "fsight"), .75, .2, .35), (is_("cover", "receiver"), .95, .25, .32), (plum, .95, .3, .35)):      # close to the eye: calm
-        if q.any(): c = np.where(q[:, None], SF.metal(c0, p, n, A_, d, noise, q, sheen, nicks=nicks, wear=wear, halo=wear), c)
+        if q.any(): c = np.where(q[:, None], SF.metal(c0, p, n, A_, d, noise, q, sheen, nicks=nicks, wear=wear, halo=wear, keep=show.kept), c); show.steel(q, c0, .40, A_)
     if plum.any():                                                                          # brown is stronger here and thinner there; the ridge a little lighter, rubbed copper on the knob
         t = noise(p[plum], 34, 71)[:, None]; c[plum] = c[plum] * (.90 + .20 * t) * np.array([1.0, .985, .98])
-        k = is_("knob"); t = SF.ss(.5, .8, noise(p[k], 60, 75))[:, None] * .35; c[k] = c[k] * (1 - t) + np.array([112., 88, 76]) * t
+        k = is_("knob"); t = SF.ss(.5, .8, noise(p[k], 60, 75))[:, None] * .35; c[k] = c[k] * (1 - t) + np.array([112., 88, 76]) * t; show.rubbed(k, t[:, 0], A_)
     k = steel & is_("shroud", "band", "gas", "brake", "guard", "barrel")              # polished steel, thinly blued: grey in places
-    t = SF.ss(.52, .74, .6 * noise(p[k] * (1, 1, .5), 38, 72) + .4 * noise(p[k], 150, 73))[:, None]; c[k] = c[k] * (1 - .16 * t) + np.array([92., 94, 98]) * .16 * t * A_[k][:, None]
+    t = SF.ss(.52, .74, .6 * noise(p[k] * (1, 1, .5), 38, 72) + .4 * noise(p[k], 150, 73))[:, None]; c[k] = c[k] * (1 - .16 * t) + np.array([92., 94, 98]) * .16 * t * A_[k][:, None]; show.rubbed(k, .4 * t[:, 0], A_)
     r = np.hypot(X_, Y_ - AX)
     k = is_("fsight") & (np.abs(X_) < 1.9) & (Y_ > AX + HOOD[0] - HOOD[1] + 1.4) & (Y_ < SIGHT + .4) & (np.abs(Z_ - ZF) < 2)
-    c[k] = np.array([15., 15, 17])                                                           # the post nearly black
-    k = is_("fsight") & (np.hypot(X_, Y_ - AX - HOOD[0]) < HOOD[1] - 1.0) & ~k; c[k] *= .55
-    c[is_("brake") & (r < 7.8) & (Z_ > Z(1166)) & (Z_ < Z(1212))] = (17, 17, 18); c[is_("brake") & (r < 4.9) & (Z_ > Z(1200))] = (11, 11, 12)
+    c[k] = np.array([15., 15, 17]); show.dull(k, .4)                                                           # the post nearly black
+    k = is_("fsight") & (np.hypot(X_, Y_ - AX - HOOD[0]) < HOOD[1] - 1.0) & ~k; c[k] *= .55; show.dull(k, .5)
+    show.hole(c, is_("brake") & (r < 7.8) & (Z_ > Z(1166)) & (Z_ < Z(1212)), (17, 17, 18)); show.hole(c, is_("brake") & (r < 4.9) & (Z_ > Z(1200)), (11, 11, 12))
     if wood.any():
         P_, Q, a, e = p[wood], n[wood], A_[wood], d[wood]
         zz, yy = Z_[wood], Y_[wood]
@@ -379,15 +381,16 @@ def paint(p, n, ids, names, AO, edge, noise):
         W = W * (1.14, .90, .68) * (1 - blot * np.array([.38, .47, .50]))                    # shellac on birch: narrower streaks than on the Mosin
         g = lambda a_, b_, s: np.exp(-((zz - (a_ + b_) / 2) / ((b_ - a_) / 2)) ** 2) * s
         W = WD.settle(W, "svt40", not fpv, GAIN[not fpv])
-        W = SF.used_wood(W, P_, Q, a, e, noise, 69, steel=p[steel][::7], hands=np.maximum(g(Z(215), Z(310), 1.), g(Z(560), Z(760), .6)), used=.85)
+        W = SF.used_wood(W, P_, Q, a, e, noise, 69, steel=p[steel][::7], hands=np.maximum(g(Z(215), Z(310), 1.), g(Z(560), Z(760), .6)), used=.85, keep=show.kept)
         W = WD.settle(W, "svt40", not fpv, GAIN[not fpv])                                    # orange shellac (woods.py)
         k = (np.abs(yy - AX + 6) < 7.4) & (zz > Z(551)) & (zz < Z(673)) & (np.abs(Q[:, 1]) < .8) & (yy < AX + 1.2); W[k] *= .90      # grime in the finger groove
         if not fpv: s_ = (zz < B0 + 9) & (Q[:, 2] < -.5); W[s_] = base * (.4 + .6 * a[s_])[:, None]
-        c[wood] = np.clip(W, 0, 235)
+        c[wood] = np.clip(W, 0, 235); show.wood(wood, A_)
+        if not fpv: k = wood.copy(); k[wood] = s_; show.tell(k, .30 * A_[k] ** .8, .50)
     if case.any():
-        c[case] = np.array([150., 108, 72]) * ((.88 + .12 * noise(p[case], 260, 3)) * (.45 + .55 * A_[case]))[:, None] + (SF._studio_spec(n[case], np.full(case.sum(), .4)) * 24)[:, None]      # copper-washed steel
+        c[case] = np.array([150., 108, 72]) * ((.88 + .12 * noise(p[case], 260, 3)) * (.45 + .55 * A_[case]))[:, None] + (SF._studio_spec(n[case], np.full(case.sum(), .4)) * 24)[:, None]; show.brass(case, np.broadcast_to([150., 108, 72], (case.sum(), 3)), p, A_, noise)      # copper-washed steel
     if bul.any():
-        c[bul] = np.array([158., 112, 78]) * ((.88 + .12 * noise(p[bul], 260, 3)) * (.45 + .55 * A_[bul]))[:, None] + (SF._studio_spec(n[bul], np.full(bul.sum(), .4)) * 26)[:, None]
+        c[bul] = np.array([158., 112, 78]) * ((.88 + .12 * noise(p[bul], 260, 3)) * (.45 + .55 * A_[bul]))[:, None] + (SF._studio_spec(n[bul], np.full(bul.sum(), .4)) * 26)[:, None]; show.brass(bul, np.broadcast_to([158., 112, 78], (bul.sum(), 3)), p, A_, noise)
 
     def mark(sel, text, u, v, asp, k_=.55, col=None):
         """Struck letters; col: filled with paint."""
@@ -395,26 +398,27 @@ def paint(p, n, ids, names, AO, edge, noise):
         if s.any():
             t = SF.stamp(text, u[s], v[s], asp) * k_
             c[s] = c[s] * (1 - t[:, None]) + np.array((20., 20, 21) if col is None else col, float) * t[:, None]
+            show.deeper(s, .2 * t)
 
     def ringed(sel, u, v, w):
         """An inspector's mark: a small ring round a letter."""
-        k = sel & (np.abs(np.hypot(u, v) - w) < .16); c[k] = c[k] * .4 + 28
+        k = sel & (np.abs(np.hypot(u, v) - w) < .16); c[k] = c[k] * .4 + 28; show.deeper(k, .12)
     if not fpv:                                                                              # holes and slots are only painted on the carried model
         sh = is_("shroud") & (np.abs(n[:, 0]) > .3)
         for xs, y0, r_ in ((TOPH, 15.2, 4.1), (MIDH, -.7, 4.2)):
-            for q in xs: c[sh & (np.hypot(Z_ - Z(q), Y_ - Y(y0)) < r_)] = (13, 13, 14)
+            for q in xs: show.hole(c, sh & (np.hypot(Z_ - Z(q), Y_ - Y(y0)) < r_), (13, 13, 14))
         an = np.degrees(np.arctan2(np.abs(X_), -(Y_ - AX - 1)))
-        for q in LOWH: c[is_("shroud") & (Y_ < SEAM) & (np.hypot(Z_ - Z(q), np.radians(an - 42) * 13.8) < 4.2)] = (13, 13, 14)
+        for q in LOWH: show.hole(c, is_("shroud") & (Y_ < SEAM) & (np.hypot(Z_ - Z(q), np.radians(an - 42) * 13.8) < 4.2), (13, 13, 14))
         h = is_("wood_hguard")
-        for q in (737, 773, 809.5, 845): c[h & (np.abs(Z_ - Z(q)) < 11.4) & (np.abs(Y_ - Y(17.3)) < 2.9)] = (14, 12, 11)
+        for q in (737, 773, 809.5, 845): show.hole(c, h & (np.abs(Z_ - Z(q)) < 11.4) & (np.abs(Y_ - Y(17.3)) < 2.9), (14, 12, 11))
         b = is_("brake") & (r > 8.5) & (Y_ > Y(-3.6)) & (np.abs(X_) > 2.4)
-        for q in (1172, 1178.3, 1184.6, 1190.9, 1197.2, 1203.5): c[b & (np.abs(Z_ - Z(q)) < 1.4)] = (13, 13, 14)
+        for q in (1172, 1178.3, 1184.6, 1190.9, 1197.2, 1203.5): show.hole(c, b & (np.abs(Z_ - Z(q)) < 1.4), (13, 13, 14))
     if fpv:
         # Tula's arrow in its oval and the year on the ring's flat, read from behind; inspectors' marks beside it; number on the sight's base and the arm
         flat = is_("receiver") & (n[:, 1] > .8) & (np.abs(X_) < 6.4) & (Z_ > Z(546.4)) & (Z_ < Z(561))
         mark(flat, "1941", (X_ + 3.6) / 7.2, (Z(550.6) - Z_) / 3.0, 2.3, .62, (112, 112, 112))
-        u, v = X_, Z_ - Z(555.6); k = flat & (np.abs(np.hypot(u / 2.0, v / 4.0) - 1) < .075); c[k] = c[k] * .35 + 74
-        k = flat & (((np.abs(u) < .17) & (np.abs(v) < 2.5)) | ((np.abs(np.abs(u) - (2.5 - v) * .62) < .20) & (v > .9) & (v < 2.6)) | ((np.abs(np.abs(u) - .85) < .15) & (v > -2.6) & (v < -1.0)) | ((np.abs(v + 2.5) < .15) & (np.abs(u) < .95))); c[k] = c[k] * .35 + 74
+        u, v = X_, Z_ - Z(555.6); k = flat & (np.abs(np.hypot(u / 2.0, v / 4.0) - 1) < .075); c[k] = c[k] * .35 + 74; show.deeper(k, .12)
+        k = flat & (((np.abs(u) < .17) & (np.abs(v) < 2.5)) | ((np.abs(np.abs(u) - (2.5 - v) * .62) < .20) & (v > .9) & (v < 2.6)) | ((np.abs(np.abs(u) - .85) < .15) & (v > -2.6) & (v < -1.0)) | ((np.abs(v + 2.5) < .15) & (np.abs(u) < .95))); c[k] = c[k] * .35 + 74; show.deeper(k, .12)
         base_ = is_("receiver") & (n[:, 1] > .8) & (Z_ > Z(561.4)) & (Z_ < Z(570)); mark(base_, "DE1204", (X_ + 6.4) / 10., (Z(567.4) - Z_) / 2.6, 3.8, .6, (118, 118, 116))
         sh = is_("receiver") & (X_ > 10) & (Z_ > Z(546.4)) & (Z_ < Z(566))
         for q, t in ((549.6, "K"), (555.0, "B"), (560.6, "O")): u, v = Y_ - Y(11.4), Z_ - Z(q); ringed(sh, u, v, 1.35); mark(sh, t, (1.0 - u) / 2.0, (v + .9) / 1.8, 1.0, .6)
@@ -422,9 +426,9 @@ def paint(p, n, ids, names, AO, edge, noise):
         cv = is_("cover") & (n[:, 1] > .5) & (np.abs(X_) < 6); mark(cv, "DE1204", (X_ + 5.0) / 10., (Z(449) - Z_) / 2.8, 3.6, .5)
         leaf = is_("rsight") & (n[:, 1] > .8) & (np.abs(X_) < 4.5) & (Z_ > Z(583.5)) & (Z_ < Z(624))      # range scale: hundreds of metres
         for i in range(14):
-            z0 = Z(586) + i * 2.6; s_ = -1 if i % 2 else 1; k = leaf & (np.abs(Z_ - z0) < .17) & (X_ * s_ > (.6 if i % 2 == 0 else 2.2)); c[k] = c[k] * .5 + np.array([140., 141, 142]) * .5
+            z0 = Z(586) + i * 2.6; s_ = -1 if i % 2 else 1; k = leaf & (np.abs(Z_ - z0) < .17) & (X_ * s_ > (.6 if i % 2 == 0 else 2.2)); c[k] = c[k] * .5 + np.array([140., 141, 142]) * .5; show.deeper(k, .08)
             if i % 2 == 0: mark(leaf & (X_ < 0), str(1 + i), (X_ + 3.0) / 2.8, (z0 + 1.0 - Z_) / 2.0, 1.4, .6, (146, 147, 148))
-    c[dark] = (12, 12, 13)
+    show.hole(c, dark, (12, 12, 13))
     return np.clip(c, 0, 255)
 
 

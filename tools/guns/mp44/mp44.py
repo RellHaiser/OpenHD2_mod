@@ -292,8 +292,10 @@ def paint(p, n, ids, names, AO, edge, noise):
     """Grey-green phosphated sheet steel, rubbed bright on every stamped edge; blued magazine; brown grips with cross ribs; reddish beech butt."""
     import sculta as SC
     import surf as SF
+    import surface_maps
     import woods as WD
     noise = SF.par(noise)
+    show = surface_maps.Shown(globals().get("SHOWN"))                                                            # for the normal and the specular map (tools/hand_maps.py)
     is_ = lambda *q: np.isin(ids, [names.index(s) for s in q if s in names])
     x, y, z = p[:, 0] * 1e3, p[:, 1] * 1e3, p[:, 2] * 1e3
     px, py = 1205 - (z - 70) / K, 672 - (y - AX) / K
@@ -316,31 +318,31 @@ def paint(p, n, ids, names, AO, edge, noise):
     metal = ~(wood | rnd | dark | gr)
     eye = is_("upper", "saddle", "cap", "rsight") & (z < 200) & (n[:, 1] > .2)
     for k, nicks, wear in ((eye, .15, .85), (metal & ~eye, .7, 1.0)):
-        if k.any(): c[k] = SF.metal(c[k], p[k], n[k], AO[k], d[k], noise, np.ones(int(k.sum()), bool), sheen=1.15, nicks=nicks, wear=wear, halo=wear)
-    c[is_("barrel") & (np.hypot(x, y - AX) < 4.4) & (z > 600)] = (11, 11, 12)
-    for X in (540, 590, 640, 690): c[is_("hguard") & (np.hypot(px - X, py - 681) < 4.6) & (np.abs(x) < 16.6) & (np.abs(n[:, 0]) > .5)] = (11, 11, 12)
+        if k.any(): blank = c[k]; c[k] = SF.metal(blank, p[k], n[k], AO[k], d[k], noise, np.ones(int(k.sum()), bool), sheen=1.15, nicks=nicks, wear=wear, halo=wear, keep=show.kept); show.steel(k, blank, np.where(mag | is_("bolt"), .42, .54), AO)
+    show.hole(c, is_("barrel") & (np.hypot(x, y - AX) < 4.4) & (z > 600), (11, 11, 12))
+    for X in (540, 590, 640, 690): show.hole(c, is_("hguard") & (np.hypot(px - X, py - 681) < 4.6) & (np.abs(x) < 16.6) & (np.abs(n[:, 0]) > .5), (11, 11, 12))
     if rnd.any():
         k = rnd; b = np.where((z[k] > Z(1019) + 30.5)[:, None], np.array([128.0, 96.0, 74.0]), np.array([112.0, 104.0, 84.0]))
-        c[k] = b * (.8 + .3 * noise(p[k], 130, 3))[:, None] * (.45 + .55 * AO[k])[:, None] + (SF._studio_spec(n[k], np.full(int(k.sum()), .3)) * 58 * AO[k])[:, None]
+        c[k] = b * (.8 + .3 * noise(p[k], 130, 3))[:, None] * (.45 + .55 * AO[k])[:, None] + (SF._studio_spec(n[k], np.full(int(k.sum()), .3)) * 58 * AO[k])[:, None]; show.brass(k, b, p, AO, noise)
     if wood.any():
         P, Q, a, e = p[wood], n[wood], AO[wood], d[wood]
         B = P + np.stack([noise(P, 24, 60 + i) - .5 for i in range(3)], -1) * (.016, .016, .05)
         W_ = SF.walnut(B, Q, a, e, noise, (0, .22, .97), (0, .10), 17, .9) * (.90, .76, .65)
-        c[wood] = np.clip(WD.worn(W_, "mp44", "w_mag" in names, GAIN["w_mag" in names], P, Q, a, e, noise, 40, steel=p[metal][::7], hands=np.exp(-((P[:, 2] + .11) / .05) ** 2) * .6, used=.7), 0, 235)
+        c[wood] = np.clip(WD.worn(W_, "mp44", "w_mag" in names, GAIN["w_mag" in names], P, Q, a, e, noise, 40, steel=p[metal][::7], hands=np.exp(-((P[:, 2] + .11) / .05) ** 2) * .6, used=.7, keep=show.kept), 0, 235); show.wood(wood, AO)
     if gr.any():                                                          # wood or bakelite, brown, 27 ribs across
         q, a = p[gr], AO[gr]; h = .74 + .36 * noise(q, 50, 91) + .12 * noise(q, 900, 92); s_ = np.abs(n[gr][:, 0]) > .8
-        inn = SF.ss(.0004, .0012, d[gr]); u = ((py[gr] + (px[gr] - 1350) * .12) / 5.6) % 1; ribs = np.where(s_ & (inn > .4), .62 + .62 * np.clip(np.sin(u * 2 * np.pi) * .5 + .5, 0, 1), 1.0)
+        inn = SF.ss(.0004, .0012, d[gr]); u = ((py[gr] + (px[gr] - 1350) * .12) / 5.6) % 1; rise = np.clip(np.sin(u * 2 * np.pi) * .5 + .5, 0, 1); ribs = np.where(s_ & (inn > .4), .62 + .62 * rise, 1.0)
         r = SF.ss(1.2, .1, d[gr] * 1e3) * SF.ss(.3, .7, noise(q, 190, 93))
-        c[gr] = np.array([82., 50, 33]) * (h * ribs)[:, None] * (.35 + .65 * a)[:, None] + np.array([46., 34, 24]) * r[:, None] + (SF._studio_spec(n[gr], np.full(len(q), .45)) * 18 * a)[:, None]
-    c[dark] = (12, 12, 13)
-    i = is_("block") & (np.hypot(px - 1061, py - 701) < 8.6); c[i] *= .45                                       # round dimple behind the long rib
-    i = wood & (np.abs(n[:, 0]) > .5) & (py > 634); c[i] *= (1 - .5 * np.exp(-((px[i] - 1515) / 2.4) ** 2))[:, None]            # step where the butt's neck begins
+        c[gr] = np.array([82., 50, 33]) * (h * ribs)[:, None] * (.35 + .65 * a)[:, None] + np.array([46., 34, 24]) * r[:, None] + (SF._studio_spec(n[gr], np.full(len(q), .45)) * 18 * a)[:, None]; show.tell(gr, .12 * h * a ** .8, .48, np.where(s_, .35 * inn * (1 - rise), 0))
+    show.hole(c, dark, (12, 12, 13))
+    i = is_("block") & (np.hypot(px - 1061, py - 701) < 8.6); c[i] *= .45; show.dull(i, .5)                                       # round dimple behind the long rib
+    i = wood & (np.abs(n[:, 0]) > .5) & (py > 634); t = np.exp(-((px[i] - 1515) / 2.4) ** 2); c[i] *= (1 - .5 * t)[:, None]; show.deeper(i, .3 * t)            # step where the butt's neck begins
 
     def mark(s, U, V, ratio, where, k_=.7, col=(150, 150, 146), font=None):
         i = where & (U > 0) & (U < 1) & (V > 0) & (V < 1)
         if i.any():
             t = SF.stamp(s, U[i], V[i], ratio, font) * k_ * np.clip(.5 + .8 * noise(p[i], 300, 60), 0, 1)
-            c[i] = mix(c[i], np.array(col, float) * np.ones((int(i.sum()), 1)) * (.45 + .55 * AO[i])[:, None], t)
+            c[i] = mix(c[i], np.array(col, float) * np.ones((int(i.sum()), 1)) * (.45 + .55 * AO[i])[:, None], t); show.deeper(i, .17 * t)
     lf = n[:, 0] < -.6
     b = lambda X0, X1, Y0, Y1: ((px - X0) / (X1 - X0), (py - Y0) / (Y1 - Y0), (X1 - X0) / (Y1 - Y0))
     mark("MP44", *b(1229, 1261, 632, 642), is_("upper") & lf); mark("7481 n/44", *b(933, 1010, 712, 722.5), is_("block") & lf); mark("F", *b(1270, 1277, 751, 760), is_("lower") & lf); mark("E", *b(1146, 1156, 706, 715), is_("lower") & lf)

@@ -24,7 +24,7 @@ reloaded in the game in single player. Not tried: multiplayer, the guns in other
 Models     carried ones with four levels each. Models and animations belong together: both hands lie on our guns
 Maps       first person 2048, carried 1024
            *_normal.dds, *_specular.dds   relief and shine for OpenHD2, with its option "Normal and specular maps" (off by default) and the SDL_GPU or OpenGL
-                                     renderer; the carried guns have the specular map only. So far the bolt-action rifles have them. Nothing else needs them (132 MB)
+                                     renderer; the carried guns have the specular map only. Nothing else needs them (192 MB)
 Tables     OpenHD2\items.toml  only for OpenHD2 and its option "Aimed weapon tilt": how far the new front sights are from the eye. If there is an items.toml
            already, put these entries into it
 

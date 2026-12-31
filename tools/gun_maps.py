@@ -40,6 +40,8 @@ GUNS.update({"zb": ("Light_Machine_Guns", "w_26ZBfpv", "w_26ZB"), "bar": ("Light
 GUNS.update({j: ("Rifles", f, w) for j, (f, w) in {"k98_k98": ("w_98KFPV", "w_98k"), "k98_zf": ("w_98ksFPV", "w_98ks"), "le_no4": ("w_LeeFPV", "w_lee"), "le_no4t": ("w_LeesFPV", "w_lees"), "le_delisle": ("w_delisFPV", "w_delisle"),
              "sp_a1": ("w_springFPV", "w_spring"), "sp_a1un": ("w_springoFPV", "w_springo"), "mos": ("w_mosnagfpv", "w_mosnag"), "ar_t38": ("w_arisFPV", "w_arisaka"), "ar_t97": ("w_s_arisFPV", "w_s_arisaka"),
              "mas": ("w_masfpv", "w_MAS")}.items()})
+GUNS.update({"gar": ("Rifles", "w_garandfpv", "w_garand"), "cb_m1": ("Rifles", "w_m1carabFPV", "w_m1carab"), "g43": ("Rifles", "w_g43fpv", "w_g43"), "mp44": ("Rifles", "w_44mpFPV", "w_44mp"),
+             "dri": ("Rifles", "w_sidebysideFPV", "w_sidebyside"), "cb_m1a1": ("New_Rifles", "w_m1a1fpv", "w_m1a1"), "cb_m2": ("New_Rifles", "w_m2carfpv", "w_m2car"), "svt": ("New_Rifles", "w_svt40fpv", "w_svt40")})
 SAME = 2.5
 
 

@@ -20,6 +20,9 @@ Models     w_no5, w_m2car, w_m1a1, w_mospu, w_smle, w_spr03a3, w_spr03a4, w_carc
            #FPVLee*, #FPVDeisle*  the No.5 and the SMLE use the No.4's and the De Lisle's: the same files as in mods/Rifles. They move the hands of the game's No.4
            and De Lisle too, so take mods/Rifles with them
 Maps       first person 2048, carried 1024; wi_*, ii_* the pictures for the inventory, 256 x 128
+           *_normal.dds, *_specular.dds   relief and shine for OpenHD2, with its option "Normal and specular maps" (off by default) and the SDL_GPU or OpenGL
+                                     renderer; the carried guns have the specular map only. So far the M2 and M1A1 Carbine and the SVT-40 have them. Nothing
+                                     else needs them (36 MB)
 Tables     OpenHD2\items.toml   the items for OpenHD2
            items.sav             the same for the original game and OpenHD2 up to 1.13.1: the game's own table with these items added
            FpvAnims.sav          the game's own table with their animations added. Everybody needs it
@@ -29,8 +32,8 @@ Text       english: the names, texts 31405 to 31461. Other languages: mods/Weapo
 Must go    in Maps: the game's copies of the old pictures, <name>_<number>.565 and .DX*, of every texture in this folder
 Goes with  First_Person_Arms: the hands were fitted to those arms
 
-All but the SVT-40 were carried, aimed, fired and reloaded in the game in single player, with items.sav. The SVT-40 has not been in the game yet: its models, sights, hands and
-animations were looked at in rendered pictures only. Not tried: items.toml, multiplayer. In multiplayer everyone needs the same item table.
+All were carried, aimed, fired and reloaded in the game in single player: the SVT-40 with items.toml, the M2 and M1A1 Carbine with items.toml and items.sav, the others with
+items.sav. Not tried: multiplayer. In multiplayer everyone needs the same item table.
 The PU rifle is loaded with single rounds, because the telescope is in the way of a clip.
 
 Carcanos   The clip goes into the rifle with its rounds and stays there, so they are loaded only when they are empty, like the game's M1 Garand.
@@ -38,4 +41,4 @@ Carcanos   The clip goes into the rifle with its rounds and stays there, so they
            1939, 83 of them with this telescope. The scoped M91/38 that item 435 was before is gone: on the short rifle a telescope was only tried.
            The telescope is made after a drawing; its length is an estimate, 298 mm
 
-Made by the scripts in tools/guns (lee_enfield, springfield, mosin, carbine, carcano, svt40) from the shapes in source_models.
+Made by the scripts in tools/guns (lee_enfield, springfield, mosin, carbine, carcano, svt40) from the shapes in source_models, the relief and shine by tools/gun_maps.py.
