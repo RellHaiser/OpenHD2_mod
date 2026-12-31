@@ -526,6 +526,24 @@ class VehicleChecker(w.Checker):
             if others:
                 self.error('%s: the pane "%s" shares its material with %d other parts, which turn into cracked glass when it cracks' % (
                     name, burnt[n]['name'], len(others)))
+        # The game notes the numbers of the track's vertices that follow the wheels once, in the living mesh, and moves the same numbers in the wreck's.
+        for side in 'LR':
+            for i in self.named('STRIP' + side, VIS):
+                n = self.frames[i - 1]['name'].lower()
+                if n not in burnt or not self.frames[i - 1].get('lods'):
+                    continue
+                points = list(self.points(self.frames[i - 1], self.world[i - 1]))
+                holders = [self.world[self.frames[v[0][0] - 1]['parent'] - 1][1] for (s, _), v in self.wheel_list().items() if s == side]
+                follow = [k for k, p in enumerate(points) if any(abs(p[2] - at[2]) < STRIP_REACH and p[1] < at[1] for at in holders)]
+                there = len(burnt[n]['lods'][0]['vertices']) // 32
+                out = [k for k in follow if k >= there]
+                if out:
+                    self.error('%s: "%s" has %d vertices, but the game moves number %d of it with the wheels: it writes outside the mesh' % (name, burnt[n]['name'], there, max(out)))
+                    continue
+                now = list(self.points(burnt[n], self.world[i - 1]))
+                off = max((math.dist(points[k], now[k]) for k in follow), default=0)
+                if off > 0.05:
+                    self.warn('%s: "%s" has other vertices under the numbers that follow the wheels (%.2f m off): the track is torn' % (name, burnt[n]['name'], off))
         # The game takes only the wreck's mesh, and puts it on the vehicle's own frame.
         places, moved = self.matrices(frames), []
         for i, f in enumerate(frames):

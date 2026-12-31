@@ -350,6 +350,41 @@ def by_name(places, donor):
     return {f['name']: q for f, q in zip(donor['frames'], places)}
 
 
+def belts(wheels, side):
+    """tracks.mesh, and the wreck's: [(vertices, triangles)] twice. The game notes the numbers of the vertices below the wheels once, in the living vehicle's track (vehicle_setup.cpp), and moves the same numbers
+    in the wreck's. So those come first in the second part, then what else the wreck shows of it (one layer and the guides), and the wreck has the living track's vertices up to there."""
+    solid, (V, F) = tracks.mesh(wheels, side)
+    kept = tracks.LAYERS, tracks.RIBS
+    tracks.LAYERS, tracks.RIBS = tracks.LAYERS[-1:], 0
+    few, (W, G) = tracks.mesh(wheels, side)
+    tracks.LAYERS, tracks.RIBS = kept
+    assert np.array_equal(few[0], solid[0]) and np.array_equal(few[1], solid[1])
+    number = {v.tobytes(): i for i, v in reversed(list(enumerate(V)))}
+    shown = np.array([number[v.tobytes()] for v in W])       # (every one of them is the living track's)
+    rank = np.full(len(V), 2)
+    rank[shown] = 1
+    for i, (z, y, _) in wheels[side].items():
+        rank[(np.abs(V[:, 2] - z) < 0.0505) & (V[:, 1] < y)] = 0
+    order = np.argsort(rank, kind='stable')
+    new = np.argsort(order)
+    V = V[order]
+    return [solid, (V, new[F])], [solid, (V[:(rank < 2).sum()], new[shown][G])]
+
+
+def put_tracks(model, world, wheels, solid, keyed, wreck=False):
+    """build_tiger's, with these belts."""
+    for f in model['frames']:
+        if f['name'] in STRIPS:
+            data, groups, n = b'', [], 0
+            for (V, F), material in zip(belts(wheels, STRIPS[f['name']])[wreck], (solid, keyed)):
+                v, q = j.packed(V, F + n, place=world[f['name']])
+                assert len(v) == 32 * len(V)
+                data += v
+                n += len(V)
+                groups.append({'faces': q, 'material': material})
+            f['lods'] = [{'distance': 0.0, 'unk': 0, 'vertices': data, 'groups': groups}]
+
+
 def assembled(a):
     donor, places, wheels = donor_of(a)
     n, plain = len(donor['materials']), opel.solid(donor)
@@ -358,7 +393,7 @@ def assembled(a):
     work = os.path.join(a.out, 'work')
     sets = [(np.load(os.path.join(work, s + '.npy'), allow_pickle=True)[0], n + 1 + i) for i, s in enumerate(SETS)]
     out = j.assembled(donor, sets, places, METRES, tuple(STRIPS), 1.0)
-    t.put_tracks(out, by_name(places, donor), wheels, n + 5, n + 6)
+    put_tracks(out, by_name(places, donor), wheels, n + 5, n + 6)
     filled(out, wheels)
     out = h.without_unused_materials(out)
     print(MODEL)
@@ -397,10 +432,7 @@ def wreck(a):
     have = {k[0] for k in mine}
     gone = [f['name'] for f in donor['frames'] if f.get('lods') and source_of(f['name'])[0] not in have and f['name'] not in STRIPS and not f['name'].startswith('BILLBOARD')]
     m = j.assembled(donor, [(mine, n + 1)], places, (0, 24.0, 55.0, 0.0), tuple(STRIPS) + tuple(gone), 1.0)
-    kept = tracks.LAYERS, tracks.RIBS
-    tracks.LAYERS, tracks.RIBS = tracks.LAYERS[-1:], 0
-    t.put_tracks(m, by_name(places, donor), wheels, n + 2, n + 3)
-    tracks.LAYERS, tracks.RIBS = kept
+    put_tracks(m, by_name(places, donor), wheels, n + 2, n + 3, True)
     filled(m, wheels)
     for f in m['frames']:
         if f['name'] in gone:
