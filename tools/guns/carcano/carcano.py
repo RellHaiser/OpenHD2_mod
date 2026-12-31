@@ -648,9 +648,11 @@ def script_world(k):
 def paint(p, n, ids, names, AO, edge, noise):
     """Blued steel gone brown on guard and nose, bright bolt, cocking piece and safety; rosy beech with short dark flecks, which no other of our guns has."""
     import surf as SF
+    import surface_maps
     import sculta as SC
     import woods as WD
     noise = SF.par(noise)
+    show = surface_maps.Shown(globals().get("SHOWN"))                                                            # for the normal and the specular map (tools/hand_maps.py)
     is_ = lambda *q: np.isin(ids, [names.index(s) for s in q if s in names])
     x, y, z = p.T
     mm = lambda v: v * 1e3
@@ -679,24 +681,25 @@ def paint(p, n, ids, names, AO, edge, noise):
     d[k] = np.maximum(d[k], .00165)
     steel = ~(wood | dark | case | bul | is_("lens"))
     c0 = c.copy()
-    c = SF.metal(c, p, n, A_, d, noise, steel, 1.1)
+    c = SF.metal(c, p, n, A_, d, noise, steel, 1.1, keep=show.kept); show.steel(steel, c0, np.where(is_("bolt", "handle", "cocking", "safety"), .42, .46), A_)
     k = is_("rsight")                                                                         # close to the eye: calm
-    c = np.where(k[:, None], SF.metal(c0, p, n, A_, d, noise, k, .8, nicks=.25, wear=.55, halo=.55), c)
+    c = np.where(k[:, None], SF.metal(c0, p, n, A_, d, noise, k, .8, nicks=.25, wear=.55, halo=.55, keep=show.kept), c); show.steel(k, c0, .50, A_)
     if SN:                                                                                   # the telescope is cared for
-        k = is_("scope"); m_ = SF.metal(c0, p, n, A_, d, noise, k, .9, nicks=.1, wear=.5, halo=.5)
+        k = is_("scope"); m_ = SF.metal(c0, p, n, A_, d, noise, k, .9, nicks=.1, wear=.5, halo=.5, keep=show.kept); show.steel(k, c0, .38, A_)
         c = np.where(k[:, None], m_ - .8 * np.maximum(0, m_ - m_.mean(1, keepdims=True).clip(0, 62)) * (d > .0006)[:, None], c)
         for q, s_, w_ in (("mount", .95, .45), ("brass", .8, .25)):
-            k = is_(q); c = np.where(k[:, None], SF.metal(c0, p, n, A_, d, noise, k, s_, nicks=.2, wear=w_, halo=w_), c)
+            k = is_(q); c = np.where(k[:, None], SF.metal(c0, p, n, A_, d, noise, k, s_, nicks=.2, wear=w_, halo=w_, keep=show.kept), c); show.steel(k, c0, .44, A_)
+            if q == "brass": show.brass(k, np.broadcast_to([122., 98, 52], (k.sum(), 3)), p, A_, noise)
         k = is_("lens"); q = p[k]; u, v = q[:, 0] - TUBE[0] * 1e-3, q[:, 1] - TUBE[1] * 1e-3; g_ = np.clip(1 - np.hypot((u + .004) / .006, (v - .004) / .005), 0, 1)
-        c[k] = np.array([16., 22, 34]) * (1.25 - .7 * np.hypot(u, v) / .0156).clip(.3)[:, None] + np.array([72., 88, 112]) * (g_ ** 1.4)[:, None]
+        c[k] = np.array([16., 22, 34]) * (1.25 - .7 * np.hypot(u, v) / .0156).clip(.3)[:, None] + np.array([72., 88, 112]) * (g_ ** 1.4)[:, None]; show.tell(k, .45, .16)
     k = is_("guard", "nose", "lug", "bands")                                                  # brown where the blueing is gone, as on the photos
     t = SF.ss(.46, .74, .6 * noise(p, 34, 71) + .4 * noise(p, 120, 72))[:, None] * k[:, None] * .5
-    c = c * (1 - t) + c * np.array([1.16, .97, .80]) * t
+    c = c * (1 - t) + c * np.array([1.16, .97, .80]) * t; show.dull(k, 1 - .7 * t[k, 0])
     k = is_("fsight") & (y > (FRONT - 4.6) * 1e-3) & (np.abs(x) < .0017)
-    c[k] = np.array([15., 15, 17])                                                           # the post nearly black, without worn edges
+    c[k] = np.array([15., 15, 17]); show.dull(k, .4)                                                           # the post nearly black, without worn edges
     r = np.hypot(x, y - AX * 1e-3)
-    c[is_("barrel") & (r < .0036) & (z > (MUZ - 45) * 1e-3)] = (11, 11, 12)
-    c[is_("bolt") & (r < .0011) & (z > (FACE - 7) * 1e-3)] = (14, 14, 15)
+    show.hole(c, is_("barrel") & (r < .0036) & (z > (MUZ - 45) * 1e-3), (11, 11, 12))
+    show.hole(c, is_("bolt") & (r < .0011) & (z > (FACE - 7) * 1e-3), (14, 14, 15))
     if wood.any():
         P_, Q, a, e = p[wood], n[wood], A_[wood], d[wood]
         g = lambda a_, b_, s: np.exp(-((mm(P_[:, 2]) - (a_ + b_) / 2) / ((b_ - a_) / 2)) ** 2) * s
@@ -705,7 +708,7 @@ def paint(p, n, ids, names, AO, edge, noise):
         W *= (1 - (.10 if L else .24) * SF.ss(.58, .72, f1) - (.10 if L else .14) * SF.ss(.58, .74, f2))[:, None]
         if L: W = WD.streaks(W, P_, noise, 61, .34)                                           # walnut: long dark figure
         W *= (1 + .16 * (noise(P_ * (1, 1, .12), 26, 93) - .5))[:, None]
-        W = WD.worn(W, "carcano91" if L else "carcano", not fpv, GAIN[not fpv], P_, Q, a, e, noise, 44, steel=p[steel][::7], hands=np.maximum(g(ZA(820), ZA(1130), 1.), g(ZA(1780), ZA(2300), .7)), used=.95)
+        W = WD.worn(W, "carcano91" if L else "carcano", not fpv, GAIN[not fpv], P_, Q, a, e, noise, 44, steel=p[steel][::7], hands=np.maximum(g(ZA(820), ZA(1130), 1.), g(ZA(1780), ZA(2300), .7)), used=.95, keep=show.kept)
         hg = is_("wood_hguard")[wood]
         W[hg] *= (.93, .90, .88)
         W = WD.settle(W, "carcano91" if L else "carcano", not fpv, GAIN[not fpv])
@@ -714,7 +717,7 @@ def paint(p, n, ids, names, AO, edge, noise):
         if not fpv and not L:                                                                # the sling's opening and the grooves are only painted on the carried model
             X_, Y_ = XZ(zz), 424.4 - (yy - AX) / K
             s_ = (X_ > 334) & (X_ < 421) & (Y_ > 646) & (Y_ < 750) & (Q[:, 0] < -.5)
-            W[s_] *= .28
+            W[s_] *= .28; slot = s_
             s_ = s_ & (np.abs(X_ - (351 + (Y_ - 632) * .16)) < 6)
             W[s_] = (70, 70, 70)
             s_ = (X_ > 1800) & (X_ < 2286) & (np.abs(yy - np.array([YA(v, 491.5) for v in np.linspace(1800, 2286, 40)])[np.clip(((X_ - 1800) / 12.46).astype(int), 0, 39)]) < 5.6) & (np.abs(Q[:, 0]) > .5)
@@ -724,17 +727,20 @@ def paint(p, n, ids, names, AO, edge, noise):
         if not fpv and L:
             s_ = (zz < np.interp(yy, *zip(*_ZI)) + 1.0) & (XZ(zz) < 230)                      # the butt plate on the levels that have none
             W[s_] = np.array([74., 74, 72]) * (.35 + .65 * a[s_])[:, None]
-        c[wood] = np.clip(W, 0, 235)
+        c[wood] = np.clip(W, 0, 235); show.wood(wood, A_)
+        if not fpv: k = wood.copy(); k[wood] = s_; show.tell(k, .30 * A_[k] ** .8, .50)
+        if not fpv and not L: k = wood.copy(); k[wood] = slot; show.dull(k, .3)
     if case.any():
-        c[case] = np.array([176., 138, 74]) * ((.88 + .12 * noise(p[case], 260, 3)) * (.45 + .55 * A_[case]))[:, None] + (SF._studio_spec(n[case], np.full(case.sum(), .4)) * 26)[:, None]
+        c[case] = np.array([176., 138, 74]) * ((.88 + .12 * noise(p[case], 260, 3)) * (.45 + .55 * A_[case]))[:, None] + (SF._studio_spec(n[case], np.full(case.sum(), .4)) * 26)[:, None]; show.brass(case, np.broadcast_to([176., 138, 74], (case.sum(), 3)), p, A_, noise)
     if bul.any():
-        c[bul] = np.array([150., 140, 128]) * ((.88 + .12 * noise(p[bul], 260, 3)) * (.45 + .55 * A_[bul]))[:, None] + (SF._studio_spec(n[bul], np.full(bul.sum(), .4)) * 26)[:, None]      # cupro-nickel jacket
+        c[bul] = np.array([150., 140, 128]) * ((.88 + .12 * noise(p[bul], 260, 3)) * (.45 + .55 * A_[bul]))[:, None] + (SF._studio_spec(n[bul], np.full(bul.sum(), .4)) * 26)[:, None]; show.brass(bul, np.broadcast_to([150., 140, 128], (bul.sum(), 3)), p, A_, noise)      # cupro-nickel jacket
 
     def mark(sel, text, u, v, asp, k_=.55, col=(140, 142, 144)):
         s = sel & (u > 0) & (u < 1) & (v > 0) & (v < 1)
         if s.any():
             t = SF.stamp(text, u[s], v[s], asp)
             c[s] = c[s] * (1 - k_ * t[:, None]) + np.array(col, float) * (k_ * t[:, None])
+            show.deeper(s, .12 * t)
     if fpv:
         X_, Y_, Z_ = mm(x), mm(y), mm(z)
         ch = is_("barrel", "chamber") & (Z_ > ZA(1772)) & (Z_ < ZA(1852))
@@ -749,9 +755,9 @@ def paint(p, n, ids, names, AO, edge, noise):
                 for i, q in enumerate(D_):
                     z_ = ZA(1984) + 1.2 + i * (7.6 if s_ > 0 else 9.0); h_ = 5.0
                     mark(top & (X_ * s_ > 0), q, (X_ - s_ * 8.9) / (2.3 * len(q)) + .5, (z_ + h_ - Z_) / 4.0, .72 * len(q), .8)
-                    k = top & (X_ * s_ > 0) & (np.abs(Z_ - z_ + .6) < .22); c[k] = c[k] * .4 + np.array([140., 142, 144]) * .6
+                    k = top & (X_ * s_ > 0) & (np.abs(Z_ - z_ + .6) < .22); c[k] = c[k] * .4 + np.array([140., 142, 144]) * .6; show.deeper(k, .08)
         mark(ch & (X_ > 0) & (not L), "1940 XVIII", (Z_ - ZA(1776)) / 20.0, (12.4 - ang) / 3.6, 5.5)
         mark(ch & (X_ < 0) & (not L), "AV 3817", (ZA(1836) - Z_) / 15.0, (ang - 29.6) / 3.6, 4.2)
         mark(ch & (not L), "TERNI", (X_ + 4.6) / 9.2, (ZA(1806) - Z_) / 3.4 + .5, 2.7)
-    c[dark] = (12, 12, 13)
+    show.hole(c, dark, (12, 12, 13))
     return c

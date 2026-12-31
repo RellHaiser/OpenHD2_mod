@@ -108,6 +108,7 @@ python tools/gun_maps.py mp40 th_m1a1 st_mk2 st_mk2s ppsh pps th_m1928 st_mk5 st
 python tools/gun_maps.py zb bar br_mk1 dp br_mk3 t99 fm
 python tools/gun_maps.py k98_k98 k98_zf le_no4 le_no4t le_delisle sp_a1 sp_a1un mos ar_t38 ar_t97 mas
 python tools/gun_maps.py gar cb_m1 g43 mp44 dri cb_m1a1 cb_m2 svt
+python tools/gun_maps.py le_no5 le_smle sp_a3 sp_a4 mos_pu car car91 car91s
 ```
 
 The guns with a `left.json` have a fitted left hand too; `<gun>_clips.py left fit` fits both again after the shape has changed. `thompson` and `sten` make several guns from one

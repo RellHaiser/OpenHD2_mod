@@ -21,8 +21,7 @@ Models     w_no5, w_m2car, w_m1a1, w_mospu, w_smle, w_spr03a3, w_spr03a4, w_carc
            and De Lisle too, so take mods/Rifles with them
 Maps       first person 2048, carried 1024; wi_*, ii_* the pictures for the inventory, 256 x 128
            *_normal.dds, *_specular.dds   relief and shine for OpenHD2, with its option "Normal and specular maps" (off by default) and the SDL_GPU or OpenGL
-                                     renderer; the carried guns have the specular map only. So far the M2 and M1A1 Carbine and the SVT-40 have them. Nothing
-                                     else needs them (36 MB)
+                                     renderer; the carried guns have the specular map only. Nothing else needs them (132 MB)
 Tables     OpenHD2\items.toml   the items for OpenHD2
            items.sav             the same for the original game and OpenHD2 up to 1.13.1: the game's own table with these items added
            FpvAnims.sav          the game's own table with their animations added. Everybody needs it
@@ -32,8 +31,8 @@ Text       english: the names, texts 31405 to 31461. Other languages: mods/Weapo
 Must go    in Maps: the game's copies of the old pictures, <name>_<number>.565 and .DX*, of every texture in this folder
 Goes with  First_Person_Arms: the hands were fitted to those arms
 
-All were carried, aimed, fired and reloaded in the game in single player: the SVT-40 with items.toml, the M2 and M1A1 Carbine with items.toml and items.sav, the others with
-items.sav. Not tried: multiplayer. In multiplayer everyone needs the same item table.
+All were carried, aimed, fired and reloaded in the game in single player with items.toml, all but the SVT-40 with items.sav too. Not tried: multiplayer. In multiplayer
+everyone needs the same item table.
 The PU rifle is loaded with single rounds, because the telescope is in the way of a clip.
 
 Carcanos   The clip goes into the rifle with its rounds and stays there, so they are loaded only when they are empty, like the game's M1 Garand.
