@@ -61,6 +61,7 @@ comments are in [OpenHD2_game](https://github.com/RellHaiser/OpenHD2_game).
 | `add_mounted_mg34.py`, `add_carried_mg42.py` | Add those guns to the game's item tables, and place the MG 34 in a mission |
 | `build_m1919_sight.py`, `build_bunker_sight.py`, `build_halftrack_mg42.py` | Changes to the game's own models: the Browning's front sight, the bunker gun's sight, a halftrack with an MG 42 |
 | `build_shadows.py` | Shadow models |
+| `new_body.py` | Puts a rebuilt body into a finished vehicle and leaves its guns, frames and places as they are |
 | `own_shadow.py` | The shadow (`s<model>.6ds`) of a finished vehicle, from its simplest level |
 | `config.py` | Where the scripts below find the unpacked game, Blender and Sculta |
 | `cast.py`, `outline.py`, `solids.py` | Shapes for Sculta from the outlines of a photo |

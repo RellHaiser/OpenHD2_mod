@@ -646,8 +646,14 @@ The material says how much of a hit is lost on a plate; what is left comes off t
 - **Whitewash and snow** are two things: the wash is thin, worn at edges and brushed round the number; snow lies only on what looks up. Keep both off the seats' canvas and the bows, and take the brightness down: white that is right in the picture alone was
   too bright beside the game's.
 - **Take the far levels' cloth in a little.** With fewer corners its lower edge stood out past the body.
-- **A square plate in a round corner stands out through it.** Two inner plates did, as small wedges at the rear corners, on all of our Jeeps. `JeepMB.sculta` is right now. The models of the mods `US_Jeep`, `M1919` and `M2HB` are from before and have them until
-  they are built again.
+- **A square plate in a round corner stands out through it.** Two inner plates did, as small wedges at the rear corners, on all of our Jeeps. `JeepMB.sculta` is right now, and
+  the other Jeeps have been built again from it.
+- **A finished model with guns gets a new body with `tools/new_body.py`,** not by running the whole chain again: today's scripts lay the guns' textures out otherwise than the released pictures. It puts the new meshes
+  in only where the model still has exactly the old body's.
+- **Compare a rebuilt texture's sharpness with the released one.** The body of the rebuilt Jeep was a third coarser, though nothing about it had changed: Sculta had drawn out three flat pieces, one of them lay across the whole
+  picture, and everything else was made small to fit it. The log says it (`24% of the texture used`; good is 45% and more). `undistorted` lays such pieces out anew.
+- **Blender's baked shade can have false dark places on flat faces,** when the mesh has normals of its own: one wheel box had a dark smudge, the same one opposite had none. `plain_normals` bakes on a copy without them.
+- Both are switched on by `MENDED` in `build_jeep.py`, for the Jeeps only, so that the finished vehicles come out as they were. Set `j.MENDED = True` for a new vehicle.
 - **Its wreck keeps to 8,000 vertices** (`light`), the older Jeeps' have 15,000: small parts go (`gone`), and thin sheets and springs are thinned out (`thinned`). Do not leave out a part that is a frame of its own, only make it simpler.
 - **When a script shared by several vehicles changes, build one of the old ones before and after** from the same source and compare the files: here they came out the same, byte by byte.
 

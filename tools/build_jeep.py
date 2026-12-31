@@ -89,6 +89,8 @@ LAST = {p: k for k, names in LAST.items() for p in names.split()}
 PACK = 'CONCAVE'                         # 'CONVEX' uses a little less of the texture, but never takes minutes
 MARGIN = 'FRACTION'                      # Blender's way to keep the pieces apart; with many round ones that search can take forever: then 'SCALED'
 SHARP = 38                               # degrees between two faces that make a sharp edge
+MENDED = False                           # flat pieces laid out anew where Sculta drew them out, and no false dark places in the baked shade; main()
+                                         # sets it for the Jeeps. Off elsewhere, so that a finished vehicle comes out as it was
 ROUND = ('WHEEL__lugs',)                  # no sharp edges: vertices that share their normal are shared
 # Texels for a metre, against the others'
 TEXELS = {'telo__gauges': 2.4, 'telo__compass': 2.4, 'telo__plates': 2.4, 'telo__dash': 1.5, 'telo__grille': 1.25, 'Object03__bonnet': 1.2, 'SWHEEL__rim': 1.4,
@@ -233,6 +235,53 @@ def open_lugs(o):
     bm.free()
 
 
+def undistorted(o, most=3.0):
+    """Lays flat pieces out as they are where their layout is drawn out more than `most` times: one such piece can end up
+    longer than all the others, and the whole texture is then made to fit it."""
+    me = o.data
+    uv = me.uv_layers.active.data
+    root = list(range(len(me.polygons)))
+
+    def top(i):
+        while root[i] != i:
+            root[i] = root[root[i]]
+            i = root[i]
+        return i
+    seen = {}
+    for p in me.polygons:
+        for l in p.loop_indices:
+            k = (me.loops[l].vertex_index, round(uv[l].uv.x, 6), round(uv[l].uv.y, 6))
+            root[top(p.index)] = top(seen.setdefault(k, p.index))
+    pieces = {}
+    for p in me.polygons:
+        pieces.setdefault(top(p.index), []).append(p)
+    count = 0
+    for piece in pieces.values():
+        big = max(piece, key=lambda p: p.area)
+        n = big.normal.copy()
+        if big.area < 1e-5 or any(p.normal.dot(n) < 0.9995 for p in piece if p.area > 1e-8):
+            continue
+        a, b_, c = [me.vertices[me.loops[l].vertex_index].co for l in big.loop_indices][:3]
+        x = (b_ - a).normalized()
+        y = n.cross(x)
+        flat = np.array([[(b_ - a).dot(x), (c - a).dot(x)], [(b_ - a).dot(y), (c - a).dot(y)]])
+        t = [uv[l].uv for l in big.loop_indices][:3]
+        size = np.linalg.svd(np.array([[t[1].x - t[0].x, t[2].x - t[0].x], [t[1].y - t[0].y, t[2].y - t[0].y]]) @ np.linalg.inv(flat), compute_uv=False)
+        if size[0] <= most * size[1]:
+            continue
+        # along the longest side, so that it packs well
+        ends = max(((me.vertices[me.loops[i].vertex_index].co, me.vertices[me.loops[j].vertex_index].co) for p in piece
+                    for i, j in zip(p.loop_indices, list(p.loop_indices)[1:] + [p.loop_indices[0]])), key=lambda e: (e[0] - e[1]).length)
+        x = (ends[1] - ends[0]).normalized()
+        y = n.cross(x)
+        for p in piece:
+            for l in p.loop_indices:
+                v = me.vertices[me.loops[l].vertex_index].co - a
+                uv[l].uv = v.dot(x), v.dot(y)
+        count += 1
+    print('  %d flat pieces of %d laid out anew' % (count, len(pieces)))
+
+
 def layout(o, margin):
     """Sculta has cut the surfaces open; here the pieces get their sizes and places."""
     for x in bpy.context.selected_objects:
@@ -247,6 +296,8 @@ def layout(o, margin):
         for f in ops:
             f()
         bpy.ops.object.mode_set(mode='OBJECT')
+    if MENDED:
+        undistorted(o)
     edit(lambda: bpy.ops.uv.average_islands_scale())
     uv = o.data.uv_layers.active.data
     for p, t in zip(o.data.polygons, [v.value for v in o.data.attributes['texels'].data]):
@@ -351,8 +402,40 @@ def maps(o, size):
     return turn(pos), turn(nrm), ids
 
 
+def plain_normals(o):
+    """A copy of `o` that looks the same without normals of its own (cut open at the sharp edges): with them the baked shade has
+    false dark places, such as on the lid of one wheel box."""
+    c = o.copy()
+    c.data = o.data.copy()
+    bpy.context.collection.objects.link(c)
+    n = [x.vector.copy() for x in c.data.corner_normals]
+    bm = bmesh.new()
+    bm.from_mesh(c.data)
+    at = lambda l: {l.vert.index: n[l.index], l.link_loop_next.vert.index: n[l.link_loop_next.index]}      # noqa: E731
+    cut = []
+    for e in bm.edges:
+        if len(e.link_loops) == 2:
+            p, q = (at(l) for l in e.link_loops)
+            if any(p[k].dot(q[k]) < 0.9999 for k in p):
+                cut.append(e)
+    bmesh.ops.split_edges(bm, edges=cut)
+    bm.to_mesh(c.data)
+    bm.free()
+    for x in bpy.context.selected_objects:
+        x.select_set(False)
+    c.select_set(True)
+    bpy.context.view_layer.objects.active = c
+    bpy.ops.mesh.customdata_custom_splitnormals_clear()
+    c.data.set_sharp_from_angle(angle=math.pi)
+    return c
+
+
 def shade_map(o, size, samples=32):
     """How open each place is, 0 to 1, within half a metre."""
+    whole = o
+    if MENDED:
+        o = plain_normals(o)
+        whole.hide_render = True
     S = bpy.context.scene
     S.render.engine = 'CYCLES'
     S.cycles.samples = samples
@@ -378,6 +461,9 @@ def shade_map(o, size, samples=32):
     px = px.reshape(size, size, 4)[..., 0]
     for ax in (0, 1):
         px = (np.roll(px, 1, ax) + 2 * px + np.roll(px, -1, ax)) / 4
+    if o is not whole:
+        bpy.data.objects.remove(o)
+        whole.hide_render = False
     return np.clip(px, 0, 1)
 
 
@@ -726,6 +812,8 @@ def wreck(a, donor, world, material, work):
 
 
 def main():
+    global MENDED
+    MENDED = True
     p = argparse.ArgumentParser()
     p.add_argument('--source', required=True)
     p.add_argument('--game', required=True)
