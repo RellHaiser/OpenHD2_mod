@@ -14,6 +14,7 @@ import sculta as SC
 
 JOBS = {"p08": ("guns/p08/p08.py", "p08", {"P08_SILENCED": "0"}), "p08sil": ("guns/p08/p08.py", "p08sil", {"P08_SILENCED": "1"})}
 JOBS.update({v: ("guns/pistols/pistols.py", "pis_" + v, {"PISTOL": v}) for v in ("p38", "b34", "hp35", "m35a")})
+JOBS.update({"colt": ("guns/colt1911/colt1911.py", "colt1911", {}), "tok": ("guns/tokarev/tokarev.py", "tokarev", {})})
 JOBS["n14"] = ("guns/taisho14/nambu14.py", "n14", {})
 JOBS["web"] = ("guns/flaregun/webley.py", "web", {})
 JOBS["no2"] = ("guns/enfield_no2_revolver/revolver.py", "no2", {})

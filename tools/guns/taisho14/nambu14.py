@@ -192,7 +192,9 @@ ROWS = (287.5, 300, 311.5, 324, 336, 348, 359.5, 372, 383.5, 396, 408, 419, 431,
 def paint(p, n, ids, names, AO, edge, noise):
     import sculta as SC
     import surf as SF
+    import surface_maps as SM
     noise = SF.par(noise)
+    show = SM.Shown(globals().get("SHOWN"))                                                            # for the normal and the specular map (tools/hand_maps.py)
     is_ = lambda *q: np.isin(ids, [names.index(s) for s in q if s in names])
     # (the bake gives the places as drawn, not as FRAMES moves them)
     px, py = X0 + (p[:, 2] * 1e3 - 33.6) / K, Y0 - (p[:, 1] * 1e3 - 52.7) / K
@@ -213,7 +215,10 @@ def paint(p, n, ids, names, AO, edge, noise):
     c[is_("pin")] = (104, 104, 104)
     c[is_("mag")] = (50, 53, 59)
     c[alu] = (128, 130, 131)
-    c = SF.metal(c, p, n, AO, d, noise, ~is_("grip", "round"), sheen=1.3, nicks=.85, wear=1.0)
+    blank, metal = c.copy(), ~is_("grip", "round")
+    c = SF.metal(c, p, n, AO, d, noise, metal, sheen=1.3, nicks=.85, wear=1.0, keep=show.kept)
+    blank[is_("bolt")] = 130                                                                            # bare steel
+    show.steel(metal, blank, .38, AO)
     c[alu] = c[alu] * (.80 + .34 * noise(p[alu], 90, 5))[:, None]
     dirt = ss(.80, .35, AO) * alu
     c = mix(c, np.array([52.0, 48.0, 42.0]) * np.ones((len(p), 1)), .7 * dirt)
@@ -221,6 +226,7 @@ def paint(p, n, ids, names, AO, edge, noise):
     if k.any():
         zc = Z((mag_line(262, -24)[0] + mag_line(262, 26)[0]) / 2) * 1e-3
         b = np.where((p[k, 2] > zc + .0058)[:, None], np.array([140.0, 88.0, 60.0]), np.array([152.0, 119.0, 62.0]))
+        show.brass(k, b, p, AO, noise)
         c[k] = b * (.8 + .3 * noise(p[k], 130, 3))[:, None] * (.45 + .55 * AO[k])[:, None] + (SF._studio_spec(n[k], np.full(int(k.sum()), .3)) * 58 * AO[k])[:, None]
     # ---- walnut with 25 grooves across
     k = wood
@@ -236,7 +242,8 @@ def paint(p, n, ids, names, AO, edge, noise):
         g = np.where(np.abs(dy) < w, .34 + .30 * np.clip(dy / 3.1, 0, 1), 1.0)
         W_ = W_ * g[:, None]
         steel = is_("frame", "cap", "screw", "button")
-        W_ = SF.used_wood(W_, q, n[k], AO[k], d[k], noise, 44, steel=p[steel][::7], hands=.7 * ss(330, 400, Yp) * ss(590, 520, Yp), used=.55)
+        W_ = SF.used_wood(W_, q, n[k], AO[k], d[k], noise, 44, steel=p[steel][::7], hands=.7 * ss(330, 400, Yp) * ss(590, 520, Yp), used=.55, keep=show.kept)
+        show.wood(k, AO, .26 * (w > .3) * np.clip(1 - (dy / np.maximum(w, .3)) ** 2, 0, 1))
         lip = f * (dy > 2.8) * (dy < 4.6) * (.25 + .5 * noise(q, 150, 9))
         c[k] = np.clip(mix(W_, np.array([158.0, 112.0, 76.0]) * np.ones((len(q), 1)) * (.5 + .5 * AO[k])[:, None], .55 * lip), 0, 235)
 
@@ -248,6 +255,7 @@ def paint(p, n, ids, names, AO, edge, noise):
         if i.any():
             q = SF.stamp(s, U[i], V[i], (b - a) / (u - t), font) * k_ * np.clip(.5 + .8 * noise(p[i], 300, 60), 0, 1)
             c[i] = mix(c[i], np.array(col, float) * np.ones((int(i.sum()), 1)) * (.45 + .55 * AO[i])[:, None], q)
+            show.deeper(i, .12 * q)
     rr, rl, fr, w_ = is_("rec") & right, is_("rec") & left, is_("frame") & right, (150, 152, 156)
     mark("16146", 337, 411, 211, 231, rr, w_, .75); mark("5.10", 351, 403, 270, 287, fr, w_, .7)
     for u, v in ((322, 217), (318, 224.5), (326, 224.5)):

@@ -9,7 +9,10 @@ Game axes: +X right, +Y up, +Z forward (to the muzzle), metres.
 The maps hold positions and normals as the script draws them; only the mesh goes through `FRAMES`. A `paint` must not undo that turn.
 
 Usage:
-    blender -b --factory-startup -P tools/bake.py -- <gun.py> <out_mesh.npz> <out_maps.npz> <size> world|fpv
+    blender -b --factory-startup -P tools/bake.py -- <gun.py> <out_mesh.npz> <out_maps.npz> <size> world|fpv [--layout MODEL.4ds]
+
+--layout: for a gun that is finished. The texture's layout is not packed (that comes out differently every time) but read from its model, which must have the
+same triangles. Then `paint.py` paints the same picture again, and `hand_maps.py` makes normal and specular maps that fit it.
 """
 import math
 import os
@@ -26,6 +29,7 @@ if _PDIR not in sys.path:
 a = sys.argv[sys.argv.index("--") + 1 :]
 SIZE = int(a[3])
 FPV = a[4] == "fpv"
+LAYOUT = a[a.index("--layout") + 1] if "--layout" in a else None
 
 
 class Part:
@@ -234,6 +238,57 @@ def unfold(me):
     return cut
 
 
+def frames_of():
+    """The model's frames with the names of their parts; those without a list get what is left."""
+    FR = G["FRAMES"]["fpv" if FPV else "world"][1]
+    used = set(sum([q for q in FR.values() if q], []))
+    return {fr: [names.index(n) for n in names if (n in q if q else n not in used)] for fr, q in FR.items()}
+
+
+def take_layout(path):
+    """Every corner's place in the texture from the finished model: the same triangles in the same order, which their places prove."""
+    import hd2_4ds
+    model = [f for f in hd2_4ds.load(path)["frames"] if f.get("lods")]
+    T0 = G["FRAMES"]["fpv" if FPV else "world"][0]
+    for k, ob in enumerate(obs):
+        me = ob.data
+        me.calc_loop_triangles()
+        T = np.array([list(t.loops)[::-1] for t in me.loop_triangles])
+        pq = np.zeros(len(me.polygons))
+        me.attributes["pid"].data.foreach_get("value", pq)
+        tp = np.rint(pq[[t.polygon_index for t in me.loop_triangles]]).astype(int)
+        VI = np.zeros(len(me.loops), "i4")
+        me.loops.foreach_get("vertex_index", VI)
+        X = np.array([q.co[:] for q in me.vertices])[VI][:, [0, 2, 1]]
+        X = T0(X, np.tile([0.0, 0.0, 1.0], (len(X), 1)))[0]
+        U = np.zeros((len(me.loops), 2), "f4")
+        for fr, on in frames_of().items():
+            t = T[np.isin(tp, on)]
+            if not len(t):
+                continue
+            found = []
+            for f in sorted(model, key=lambda f: f["name"].lower() != fr.lower()):
+                if k >= len(f["lods"]):
+                    continue
+                v = np.frombuffer(f["lods"][k]["vertices"], "<f4").reshape(-1, 8)
+                q = np.concatenate([np.frombuffer(g["faces"], "<u2").reshape(-1, 3) for g in f["lods"][k]["groups"]]).astype(int)
+                if len(q) != len(t):
+                    continue
+                P, Q = X[t].reshape(-1, 3), v[q, :3].reshape(-1, 3).astype(float)
+                p0, q0 = P.mean(0), Q.mean(0)
+                u, s, w = np.linalg.svd((P - p0).T @ (Q - q0))       # a frame has its own origin, a slide's is turned, carried models are 4% larger
+                sign = np.array([1, 1, np.sign(np.linalg.det(u @ w))])
+                off = np.abs((P - p0) @ (u * sign @ w) * (s * sign).sum() / ((P - p0) ** 2).sum() - (Q - q0)).max()
+                found.append((off, f["name"]))
+                if off < 2e-5:
+                    U[t] = v[q, 6:] * [1, -1] + [0, 1]
+                    break
+            else:
+                sys.exit("%s: no frame with the triangles of %s, level %d (%d). The nearest: %s" % (path, fr, k, len(t), sorted(found)[:3]))
+        me.uv_layers[0].data.foreach_set("uv", U.ravel())
+    print("LAYOUT of", os.path.basename(path), flush=True)
+
+
 for k in range(len(REG)):
     V, F, pid = [], [], []
     for p in G["build"](-1 if FPV else k):
@@ -271,7 +326,7 @@ for k in range(len(REG)):
     me.update()
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.uv.smart_project(angle_limit=math.radians(G.get("UVANGLE", 50)), island_margin=G.get("UVMARGIN", 0.004))
-    if G.get("WEIGHTED"):
+    if G.get("WEIGHTED") and not LAYOUT:
         bpy.ops.object.mode_set(mode="OBJECT")
         unfold(me)
         bpy.ops.object.mode_set(mode="EDIT")
@@ -314,6 +369,9 @@ for k in range(len(REG)):
         me.normals_split_custom_set([tuple(q) for q in WN])
         ob["wn"] = 1
         WNS[k] = WN
+
+if LAYOUT:
+    take_layout(LAYOUT)
 
 
 def bake(sock, kind="EMIT", n=1):
@@ -375,12 +433,10 @@ for k, ob in enumerate(obs):
     me.attributes["pid"].data.foreach_get("value", pd)
     T = np.array([list(t.loops)[::-1] for t in me.loop_triangles])
     tp = pd[[t.polygon_index for t in me.loop_triangles]].astype(int)
-    T0, FR = G["FRAMES"]["fpv" if FPV else "world"]
+    T0 = G["FRAMES"]["fpv" if FPV else "world"][0]
     A[:, :3], A[:, 3:6] = T0(A[:, :3], A[:, 3:6])
-    used = set(sum([q for q in FR.values() if q], []))
-    for fr, q in FR.items():
-        sel = np.isin(tp, [names.index(n) for n in names if (n in q if q else n not in used)])
-        t = T[sel]
+    for fr, on in frames_of().items():
+        t = T[np.isin(tp, on)]
         if not len(t):
             continue
         u, iv = np.unique(t, return_inverse=True)

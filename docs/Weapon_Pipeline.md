@@ -708,7 +708,7 @@ donor's.
 ### Normal and specular maps
 
 OpenHD2 lights a texture for each pixel with two more files beside it, when the player has switched on "Normal and specular maps" (`[Render] SurfaceMaps`, with the OpenGL or SDL_GPU renderer).
-The original game never looks at them. `mods/MG34`, `mods/MG34_Lafette`, `mods/MG34_Ground`, `mods/MG42`, `mods/M1919`, `mods/M2HB`, `mods/Flak36`, `mods/Flak38`, `mods/Flakvierling38`, `mods/PaK40`, `mods/leFH18_40`, `mods/PT_Boat_Gun`, `mods/BredaM37`, `mods/Type92`, `mods/TKvz37`, `mods/Breda30`, `mods/Gammon_Bomb`, `mods/Hafthohlladung` and the turret of `mods/Panzer_III_Wreck` have them, tried in the game (December 2026).
+The original game never looks at them. `mods/MG34`, `mods/MG34_Lafette`, `mods/MG34_Ground`, `mods/MG42`, `mods/M1919`, `mods/M2HB`, `mods/Flak36`, `mods/Flak38`, `mods/Flakvierling38`, `mods/PaK40`, `mods/leFH18_40`, `mods/PT_Boat_Gun`, `mods/BredaM37`, `mods/Type92`, `mods/TKvz37`, `mods/Breda30`, `mods/Gammon_Bomb`, `mods/Hafthohlladung`, `mods/Pistols`, `mods/New_Pistols` and the turret of `mods/Panzer_III_Wreck` have them, tried in the game (December 2026).
 
 | The picture | Its normal map | Its specular map |
 |---|---|---|
@@ -747,8 +747,10 @@ The scripts:
   - **Maps for a finished gun** need the old layout. Painted again, the Flak 36 had the same to the last digit: compare the texture's places of the new `paint_*.blend` with those in the model before putting them together. The TK vz. 37 had not: its
     points came in another order, and the pieces were packed anew. So keep the `paint_*.blend` of a gun until it has its maps: they were baked on the old meshes.
 - **A gun from `bake.py` and `paint.py`** gets them in two steps, beside the same picture: `paint.py ... --maps SHOWN.npz`, then `hand_maps.py` in Blender with the gun's first file from `bake.py`
-  ([the lines](../tools/README.md#the-guns-scripts)). The gun's `paint` has to say what it paints, in `SHOWN`: highlight, gloss, and how deep its grooves, stamps and scratches are. So far `guns/breda30`, `guns/gammon82` and `guns/hafthohlladung` do; the last two with `tell` of `surface_maps.teller`.
-  `surface_maps.shine` gives the steel from what `surf.metal` keeps, `keep` of `surf.used_wood` the wood. Edges are 1 mm round, with `--apart` where a moving part sits close to another. A gun's `work` folder is needed as it was: its layout is packed anew by every bake.
+  ([the lines](../tools/README.md#the-guns-scripts)). The gun's `paint` has to say what it paints, in `SHOWN`: highlight, gloss, and how deep its grooves, stamps and scratches are. So far `guns/breda30`, `guns/gammon82`, `guns/hafthohlladung` and the pistols do.
+  `surface_maps.Shown` has the usual materials: `steel` goes by what `surf.metal` keeps, `wood` by `keep` of `surf.used_wood`, `bright` and `brass` are bare steel and cartridges, `tell` is for anything else and `deeper` for grooves and stamps. Edges are 1 mm round, with `--apart` where a moving part sits close to another.
+- **A finished gun without its `work` folder:** a bake packs the layout anew, and nothing fits the picture any more. `bake.py ... --layout MODEL.4ds` takes it from the finished model instead, when that has the same triangles, and `gun_maps.py` does all the
+  steps for a list of guns ([the line](../tools/README.md#the-guns-scripts)). The pistols were made so: painted again they were the package's pictures but for the hairline scratches, and the package keeps its own.
 - **Paint is dull, but not every source says so.** The Brownings' ORM calls their olive drab metal, and it shone like bare steel. `build_mg34.PAINT` tells it by its colour (`drab` in `build_m1919.py`).
 - **A picture in another paint needs maps of its own name,** even on the same layout. The Brownings' mounts on the SAS Jeep have copies of the olive drab ones' (`save_sand` in `build_m1919.py`): both paints are as dull.
   The burnt pictures of the wrecks have none, soot and rust do not shine. The one burnt gun, the turret of `build_panzer3_wreck.py --maps`, has them for its relief: paint that is left stands above the pitted rust.
