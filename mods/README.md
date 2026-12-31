@@ -15,6 +15,7 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`Type92`](Type92) | New models for the game's Japanese Type 92 (its "Type 97"), on the tripod and in the bunkers of Burma | 30 |
 | [`TKvz37`](TKvz37) | A new model for the Czechoslovak TK vz. 37 in the bunkers of Czech 6, with its telescope or with iron sights | 40 |
 | [`US_Jeep`](US_Jeep) | New model for the game's US Jeep without a gun, and its wreck | |
+| [`US_Jeep_Winter`](US_Jeep_Winter) | New model for the game's US Jeep with its hood up, under whitewash and snow, and its wreck, with normal and specular maps | |
 | [`Citroen_11`](Citroen_11) | New model for the game's Citroën 11 (Traction Avant), as built before the war, its wreck and a shadow | |
 | [`SdKfz_222`](SdKfz_222) | Light armoured car Sd.Kfz. 222 with a 2 cm KwK 38 and an MG 34, for Europe, for Africa and in grey: three new vehicles, for missions to place | 364 |
 | [`Tiger_I`](Tiger_I) | New models for the game's three Tigers, for Africa, Europe and the winter, and their wrecks | |
@@ -90,4 +91,4 @@ Smaller sets for OpenHD2: the MG 34, the MG 42 and the new pistols in `New_Pisto
 | `MG34_Tower` | `MG34_Ground` | `Arctic1_obj` |
 
 `mpmaplist.txt` lists these maps. Without them leave it out, or the game offers maps that are not there.
-The folders `Test_Range` in `M1919`, `M2HB`, `BredaM37`, `Type92` and `SdKfz_222` need nothing else: the game takes the rest of its Tutorial from its archives. Those of `Tiger_I`, `Panzer_III_E`, `Panzer_III_J`, `Panzer_IV_G`, `Opel_Blitz`, `Bedford_OYD`, `Krupp_Protze`, `M3_Halftrack`, `Kuebelwagen`, `SdKfz_251`, `Sherman`, `Panther_A`, `ISU_152`, `Puma`, `BMW_R75` and `Attacking_Fighters` are Africa 5 instead, that of `Panzer_III_Wreck` is Africa 2. Use one at a time, and remove it after testing.
+The folders `Test_Range` in `M1919`, `M2HB`, `BredaM37`, `Type92` and `SdKfz_222` need nothing else: the game takes the rest of its Tutorial from its archives. Those of `Tiger_I`, `Panzer_III_E`, `Panzer_III_J`, `Panzer_IV_G`, `Opel_Blitz`, `Bedford_OYD`, `Krupp_Protze`, `M3_Halftrack`, `Kuebelwagen`, `SdKfz_251`, `Sherman`, `Panther_A`, `ISU_152`, `Puma`, `US_Jeep_Winter`, `BMW_R75` and `Attacking_Fighters` are Africa 5 instead, that of `Panzer_III_Wreck` is Africa 2. Use one at a time, and remove it after testing.

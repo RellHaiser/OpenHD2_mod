@@ -23,7 +23,7 @@ comments are in [OpenHD2_game](https://github.com/RellHaiser/OpenHD2_game).
 | `build_m1919.py` | The Browning M1919A4s, on tripods and on the SAS Jeep |
 | `build_m2hb.py` | The Browning M2HBs, on the M3 tripod in three heights and on two Jeeps |
 | `breda37_source.py`, `breda37_paint.py`, `build_breda37.py`, `add_breda37.py` | The Breda M37: its shape for Sculta, its paint, the guns with their shots and pictures, and its items |
-| `build_jeep.py`, `jeep_paint.py` | The US Jeep, the SAS Jeep's body (`--jeep sas`) and their wrecks; what is painted where |
+| `build_jeep.py`, `jeep_paint.py` | The US Jeep, the SAS Jeep's body (`--jeep sas`), the winter Jeep with its hood up (`--jeep winter`) and their wrecks; what is painted where |
 | `citroen_source.py`, `citroen_parts.py`, `citroen_inside.py`, `citroen_paint.py`, `build_citroen.py` | The Citroën 11: its curves, its parts for Sculta (outside; cabin, underside and wheels), its paint, and the finished car with its wreck and shadow, on `build_jeep.py` |
 | `panzer3_source.py`, `panzer3_parts.py`, `panzer3_tracks.py`, `panzer3_paint.py`, `build_panzer3.py` | The Panzer III Ausf. E, in the same way: `--tank europe`, `desert` or `winter` (a new vehicle, with hit zones and shots of its own) |
 | `panzer3_wreck.py`, `build_panzer3_wreck.py` | The burnt-out Panzer III of Africa 2: the Ausf. E's parts, beaten and burnt, as a turret to man, a hull and a lying turret. Stages `gun`, `gunfar`, `hull`, `mech`, `hullfar` can run beside each other, `model` after them. `--maps`: the turret's normal and specular maps too |

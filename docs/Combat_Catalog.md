@@ -200,7 +200,7 @@ use the idle clip of that item: the mod's own when it ships one, otherwise a loc
 | Id | Original game | Name | Faction | Country | Notes | Side | Three-quarter |
 |---|---|---|---|---|---|---|---|
 | la_jeepuvj | Yes | US Jeep | Allies | United States | 4 seats; Driving values sit in each mission, not in the model. | [![side](catalog/la_jeepuvj_side_sm.jpg)](catalog/la_jeepuvj_side.jpg) | [![quarter](catalog/la_jeepuvj_quarter_sm.jpg)](catalog/la_jeepuvj_quarter.jpg) |
-| la_jeepW | Yes | US Jeep, winter | Allies | United States | Driving values sit in each mission, not in the model. | — | — |
+| la_jeepW | Yes | US Jeep, winter | Allies | United States | 4 seats; Driving values sit in each mission, not in the model. | [![side](catalog/la_jeepw_side_sm.jpg)](catalog/la_jeepw_side.jpg) | [![quarter](catalog/la_jeepw_quarter_sm.jpg)](catalog/la_jeepw_quarter.jpg) |
 | la_jeepK | Yes | US Jeep | Allies | United States | Driving values sit in each mission, not in the model. | — | — |
 | la_Jeepsas | Yes | SAS Jeep, M1919A4 | Allies | United Kingdom | 4 seats; 1 guns; Driving values sit in each mission, not in the model. | [![side](catalog/la_jeepsas_side_sm.jpg)](catalog/la_jeepsas_side.jpg) | [![quarter](catalog/la_jeepsas_quarter_sm.jpg)](catalog/la_jeepsas_quarter.jpg) |
 | la_jeepM2H | No | US Jeep, M2HB | Allies | United States | 4 seats; 1 guns; Driving values sit in each mission, not in the model. | [![side](catalog/la_jeepm2h_side_sm.jpg)](catalog/la_jeepm2h_side.jpg) | [![quarter](catalog/la_jeepm2h_quarter_sm.jpg)](catalog/la_jeepm2h_quarter.jpg) |

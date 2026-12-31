@@ -135,7 +135,7 @@ MOUNTED_MODELS = {
 # Driveable vehicles. original True = in the game; model only when mods/ has it.
 VEHICLES = [
     ("la_jeepuvj", "US Jeep", True, "Allies", "United States", "la_jeepuvj"),
-    ("la_jeepW", "US Jeep, winter", True, "Allies", "United States", None),
+    ("la_jeepW", "US Jeep, winter", True, "Allies", "United States", "la_JeepW"),
     ("la_jeepK", "US Jeep", True, "Allies", "United States", None),
     ("la_Jeepsas", "SAS Jeep, M1919A4", True, "Allies", "United Kingdom", "la_Jeepsas"),
     ("la_jeepM2H", "US Jeep, M2HB", False, "Allies", "United States", "la_jeepM2H"),
