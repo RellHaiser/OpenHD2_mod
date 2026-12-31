@@ -2,14 +2,16 @@
 
     us      la_jeepuvj, the US Jeep
     sas     la_Jeepsas, the SAS's desert Jeep, still with the game's old gun: tools/build_m1919.py puts ours on it
+    winter  la_JeepW, the US Jeep under whitewash with its hood up, and with normal and specular maps
 
-    SCULTA_EXE=.../sculta blender -b --factory-startup -P tools/build_jeep.py -- --source source_models --game MODELS --out DIR [--jeep sas]
+    SCULTA_EXE=.../sculta blender -b --factory-startup -P tools/build_jeep.py -- --source source_models --game MODELS --out DIR [--jeep sas|winter]
 
 --source  holds JeepMB.sculta (what stands still, as it stands in the game), JeepMB_moving.sculta (wheel, steering
-          wheel, axle, each about its own frame) and JeepSAS.sculta (what only the SAS Jeep has). All are written with a level L, 0 near to 3 far.
---game    the unpacked game's la_jeepuvj.4ds or la_Jeepsas.4ds (the one in Patch.dta: the game loads that), whose frames stay exactly as they are
+          wheel, axle, each about its own frame), JeepSAS.sculta and JeepWinter.sculta (what only those have). All are written with a level L, 0 near to 3 far.
+--game    the unpacked game's la_jeepuvj.4ds, la_Jeepsas.4ds (the one in Patch.dta: the game loads that) or la_JeepW.4ds, whose frames stay exactly as they are
 --out     gets Models/<model>.4ds, c<model>.4ds and Maps/la_usjeep.bmp (body), la_usjeepm.bmp (wheels, seats, mechanics),
-          la_usjeepl.bmp (levels 1 to 3), cla_usjeep.bmp (the wreck); for the SAS Jeep la_sasjeep.bmp ...
+          la_usjeepl.bmp (levels 1 to 3), cla_usjeep.bmp (the wreck); for the SAS Jeep la_sasjeep.bmp ..., for the winter
+          Jeep la_usjeepw.bmp ... and la_usjeepwh.bmp (its hood), the near ones also as _normal.dds and _specular.dds
 
 The hit zones and the shadow stay the game's own: the outline is the same.
 A part is named <frame of the game>__<part>. docs/Vehicle_Pipeline.md explains the steps.
@@ -29,25 +31,29 @@ from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_mg34 as b       # noqa: E402
-from jeep_paint import painted, burnt, US, DESERT      # noqa: E402  (what is painted where)
+from jeep_paint import painted, burnt, US, DESERT, WINTER      # noqa: E402  (what is painted where)
 import hd2_4ds as h          # noqa: E402
 import paint                 # noqa: E402
 import sculta                # noqa: E402
 import surf                  # noqa: E402
+import surface_maps          # noqa: E402
 import vehicle_check         # noqa: E402
 
 METRES = (10.0, 22.0, 45.0, 0.0)        # up to where each level is drawn
-BODY, MECH, FAR, BURNT = 'body', 'mech', 'far', 'burnt'
-SIZES = {BODY: 2048, MECH: 2048, FAR: 1024, BURNT: 1024}
+BODY, MECH, FAR, BURNT, HOOD = 'body', 'mech', 'far', 'burnt', 'hood'
+SIZES = {BODY: 2048, MECH: 2048, FAR: 1024, BURNT: 1024, HOOD: 2048}
 
 
 class Jeep:
-    def __init__(self, model, maps, more, without, panes, gun, look, bright, wheel=1.0):
+    def __init__(self, model, maps, more, without, panes, gun, look, bright, wheel=1.0, hood=(), surface=False, far=1024, light=False):
         self.model, self.more, self.without, self.look = model, more, without, look
-        self.maps = {BODY: 'la_%s.bmp' % maps, MECH: 'la_%sm.bmp' % maps, FAR: 'la_%sl.bmp' % maps, BURNT: 'cla_%s.bmp' % maps}
+        self.maps = {BODY: 'la_%s.bmp' % maps, MECH: 'la_%sm.bmp' % maps, FAR: 'la_%sl.bmp' % maps, BURNT: 'cla_%s.bmp' % maps, HOOD: 'la_%sh.bmp' % maps}
         self.panes, self.gun = panes, gun            # the game's own meshes that stay (and the lamps' glow, BILLBOARD..)
         self.wheel = wheel                           # the size of the game's wheels against the source's (0.3405 m)
-        self.bright = dict(zip((BODY, MECH, FAR, BURNT), bright))        # mean brightness of the textures
+        self.bright = dict(zip((BODY, MECH, FAR, BURNT, HOOD), bright))  # mean brightness of the textures
+        self.hood = hood                             # frames of cloth with a texture of their own, which burn away
+        self.surface, self.far = surface, far        # normal and specular maps for the near textures; the far levels' texture
+        self.light = light                           # a wreck within the guide's 8,000 vertices
 
 
 JEEPS = {
@@ -56,6 +62,9 @@ JEEPS = {
     'sas': Jeep('la_Jeepsas', 'sasjeep', 'JeepSAS',
                 ('Box09__', 'telo__bow', 'telo__grille', 'telo__toolhandles', 'telo__shovel', 'telo__axe', 'telo__straps', 'Line40__lamp', 'Line40__guard'),
                 (), ('BARREL01_00', 'ammo', 'zaver', 'Object01', 'Box04'), DESERT, (0.290, 0.205, 0.265, 0.100), 0.3356 / 0.3405),
+    # The hood up on its bows, not folded behind the seats, and the windscreen higher.
+    'winter': Jeep('la_JeepW', 'usjeepw', 'JeepWinter', ('Box09__frame', 'Box09__rib', 'Box09__wipers', 'telo__bow'), ('sklo01', 'sklo02'), (), WINTER,
+                   (0.325, 0.205, 0.330, 0.095, 0.375), 0.336 / 0.3405, hood=('Roof',), surface=True, far=2048, light=True),
 }
 WHEELS = {'WHL00': 0, 'WHL01': 0, 'WHR00': 180, 'WHR01': 180}
 AWAY = 50.0                             # moving parts are laid out beside the vehicle, metres apart
@@ -68,10 +77,10 @@ LAST = {0: 'Box02__bolts WHEEL__lugs WHEEL__nuts telo__ribs telo__gauges telo__d
            'telo__pintle telo__crossmembers telo__tank telo__rearframe telo__grillerim telo__axe telo__shovel telo__canrack '
            'Box01__boot Box06__boot Box26__boot Line05__clamp Line04__brake Box03__pedal Box22__pedal Line07__pedal Box09__clamps '
            'Box09__rib Box09__wipers Object03__catches Line44__flap Loft12__flap Line40__guard SWHEEL__hub Cylinder14__case WHEEL__drum '
-           'telo__compass Kondenz00__cap Kondenz00__strap',
+           'telo__compass Kondenz00__cap Kondenz00__strap telo__loops',
         1: 'telo__rim telo__taillamps telo__carrier telo__radiator telo__tunnel telo__toolhandles telo__bows '
            'Box01__lever Box01__knob Box06__lever Box06__knob Box26__lever Box26__knob Box09__arms Box09__mirrorglass Box09__mirror '
-           'telo__rollstraps Kondenz00__tray kanyst13__top kanyst15__top kanyst13__strap kanyst15__strap '
+           'telo__rollstraps telo__brackets Roof__straps Kondenz00__tray kanyst13__top kanyst15__top kanyst13__strap kanyst15__strap '
            'Line40__lamp Line40__lampglass Object03__blocks SWHEEL__spokes DIFF__case Line44__frame Loft12__frame Cylinder14__exhaust',
         2: 'telo__tailglass telo__rearback telo__rearunder Cylinder14__shafts Box25__springs Mesh01__springs AXLE__tube Object03__lip '
            'Kondenz00__hose kanyst13__tray kanyst15__tray '
@@ -275,9 +284,23 @@ def round_about(o, axis, ring=0.0):
                 uv[l].uv = (t * 0.3, v[axis] + (7 if r > 0.3 else 8 if n[e] * c[e] + n[f] * c[f] > 0 else 9))
 
 
+def flat_on(o):
+    """A layout for the hood's cloth: every face as seen from the side it looks to, so that nothing is drawn out at the corners."""
+    me = o.data
+    uv = me.uv_layers.active.data
+    for p in me.polygons:
+        n, left = p.normal, p.center.y > 0
+        size = [abs(n.x), abs(n.y), abs(n.z)]
+        k = size.index(max(size))
+        at = 5 * (2 * k + (n[k] > 0)) + (20 * left + 40 if k == 1 else 0)
+        for l in p.loop_indices:
+            v = me.vertices[me.loops[l].vertex_index].co
+            uv[l].uv = (at + v[1 if k == 0 else 0], v[1 if k == 2 else 2])
+
+
 MIDDLE = -0.424                          # the steering wheel's rim on its column
 LAYOUTS = {'WHEEL__lugs': open_lugs, 'WHEEL__rim': lambda o: round_about(o, 1), 'WHEEL__tire': lambda o: round_about(o, 1),
-           'SWHEEL__rim': lambda o: round_about(o, 0, 0.211)}
+           'SWHEEL__rim': lambda o: round_about(o, 0, 0.211), 'Roof__top': flat_on, 'Roof__back': flat_on}
 
 
 # ---- baking ------------------------------------------------------------------------------------------------
@@ -415,7 +438,7 @@ def finish(px, used, mask, name, mean):
 def texture(o, names, name, a, how=painted):
     mean = a.jeep.bright[name]
     # the small textures are painted at twice their size: the number on the bonnet stays readable
-    more = 2 if name in (FAR, BURNT) else 1
+    more = 2 if name in (FAR, BURNT) and SIZES[name] <= 1024 else 1
     size = SIZES[name] * more
     pos, nrm, ids = maps(o, size)
     used = ids >= 0
@@ -435,7 +458,8 @@ def texture(o, names, name, a, how=painted):
         if e.any():
             back = np.array((-j * AWAY, 0, i * AWAY))
             d[q] = surf.near(p[q], A[e] - back, B[e] - back, 0.008)[0]
-    colour = how(p, nrm[used].astype(float), ids[used], names, ao[used].astype(float), d.astype(float), surf.par(paint.noise), letters, a.jeep.look)
+    keep = {} if a.jeep.surface and name in (BODY, MECH, HOOD) else None
+    colour = how(p, nrm[used].astype(float), ids[used], names, ao[used].astype(float), d.astype(float), surf.par(paint.noise), letters, a.jeep.look, keep)
     px = np.zeros((size, size, 3))
     px[used] = np.clip(colour / 255, 0, 1)
     if more > 1:
@@ -446,6 +470,22 @@ def texture(o, names, name, a, how=painted):
     name = a.jeep.maps[name]
     px = finish(px, used, used, name, mean)
     b.save_bmp(px, os.path.join(a.out, 'Maps', name))
+    if keep:
+        surface(o, used, keep, os.path.join(a.out, 'Maps', name[:-4]))
+
+
+def surface(o, used, keep, path):
+    """PATH_normal.dds and PATH_specular.dds from what `painted` kept: relief in metres, the highlight's colour and its gloss (0 to 1)."""
+    size = used.shape[0]
+    q = np.zeros((size, size, 5), 'f4')
+    q[used] = np.concatenate((keep['relief'][:, None], keep['light'], keep['gloss'][:, None]), 1)
+    q = b.bled(q, used, 4)                              # (a step at a piece's end would be a slope)
+    own, _ = surface_maps.frames(o, size)
+    bent = surface_maps.bend(o, own[..., :3], q[..., 0]) * used[..., None]
+    every = b.bled(np.concatenate((bent, q[..., 1:]), 2), used, 12)
+    surface_maps.save(path, every[..., :2], np.clip(every[..., 2:5], 0, 1), np.clip(every[..., 5], 0, 1))
+    print('%s: highlight %.2f, gloss %.2f, bent %.0f%% of the texels by more than 5 degrees' % (
+        os.path.basename(path), q[used][:, 1:4].mean(), q[used][:, 4].mean(), 100 * (np.hypot(*bent[used].T) > 0.087).mean()))
 
 
 # ---- the model ---------------------------------------------------------------------------------------------
@@ -572,6 +612,9 @@ def report(model):
     print('  vertices by level', total, 'largest', big)
 
 
+SLUMPED = {'Vzpera01': (-1.172, math.radians(-46)), 'Vzpera02': (-1.208, math.radians(27))}       # the place each turns on, and how far
+
+
 def dented(o):
     """What the bang and the fire leave of a panel: buckled sheets, the bonnet sprung, the windscreen frame bent back."""
     frame, part = o['part'].split('__')
@@ -589,6 +632,10 @@ def dented(o):
             c.z += 0.10 * max(0.0, (c.x - 0.85) / 0.65) ** 2 + 0.03 * math.sin(3 * (c.y - side))
         if frame == 'Box09' and c.z > 0.93:
             c.x -= 0.28 * (c.z - 0.93)
+        if frame in SLUMPED:                                       # the hood's bows, with nothing to hold them any more
+            at, by = SLUMPED[frame]
+            x, z = c.x - at, c.z - 0.846
+            c.x, c.z = at + x * math.cos(by) - z * math.sin(by), 0.846 + x * math.sin(by) + z * math.cos(by)
 
 
 def meshes_only(model, left_out=()):
@@ -606,9 +653,35 @@ def meshes_only(model, left_out=()):
     return model
 
 
+SHEETS = ('telo__tub', 'telo__grille', 'Object03__bonnet')      # of a light wreck, from the second level
+
+
+def thinned(o, share):
+    """`o` with about that share of its faces, for small things that have no simpler level."""
+    m = bmesh.new()
+    m.from_mesh(o.data)
+    bmesh.ops.remove_doubles(m, verts=m.verts, dist=0.0002)
+    m.to_mesh(o.data)
+    m.free()
+    d = o.modifiers.new('thin', 'DECIMATE')
+    d.ratio = share
+    bpy.context.view_layer.objects.active = o
+    bpy.ops.object.modifier_apply(modifier=d.name)
+
+
 def wreck(a, donor, world, material, work):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     parts = parts_of(a, 1, work, 'w')
+    if a.jeep.light:                                       # the big sheets of the second level, the rest of the third; the far one is the fourth
+        rest = [(o, lv) for lv in (2, 3) for o in parts_of(a, lv, work, 'w')]
+        third = {o['part'].split('__')[0] for o, lv in rest if lv == 2}
+        for o in [o for o in parts if o['part'] not in SHEETS and o['part'].split('__')[0] in third] + [o for o, lv in rest if lv == 2 and o['part'] in SHEETS]:
+            (parts if o in parts else rest).remove(o if o in parts else (o, 2))
+            bpy.data.objects.remove(o)
+        for o, lv in rest:
+            o['level'] = lv - 1
+            o.data.transform(Matrix.Translation((0, -AWAY, 0)))
+            parts.append(o)
     have = {o['part'].split('__')[0] for o in parts}
     extra = parts_of(a, 0, work, 'w')
     for o in extra:                                        # small things that have a near level only
@@ -618,28 +691,35 @@ def wreck(a, donor, world, material, work):
             o['level'] = 1
             o.data.transform(Matrix.Translation((0, AWAY, 0)))
             parts.append(o)
-    parts += parts_of(a, 2, work, 'w') + parts_of(a, 3, work, 'w')
+    if not a.jeep.light:
+        parts += parts_of(a, 2, work, 'w') + parts_of(a, 3, work, 'w')
     gone = ('cushion', 'pad', 'flap', 'mirrorglass', 'lampglass', 'lenses', 'wipers', 'canstrap', 'rearcushion', 'rearback', 'toolhandles', 'blocks',
             'bedroll', 'net', 'rollstraps', 'strap', 'compass', 'hose')
+    if a.jeep.light:
+        gone += ('gauges', 'knobs', 'brackets', 'horns', 'loops', 'straps', 'handles', 'grab', 'dashlamps', 'pintle', 'airfilter', 'battery', 'manifold', 'knob', 'lids', 'ribs', 'tailglass', 'canrack', 'glovebox', 'markers')
     left = []
     for o in parts:
-        if o['part'].split('__')[1] in gone:
+        if o['part'].split('__')[1] in gone or o['part'].split('__')[0] in a.jeep.hood:
             bpy.data.objects.remove(o)
         else:
             left.append(o)
     for o in left:
+        if a.jeep.light and o['part'].split('__')[1] in ('springs', 'shafts', 'engine', 'can', 'cantop', 'carrier', 'spokes', 'hub', 'lamprings', 'grillerim', 'tank', 'radiator', 'mirror', 'arms'):
+            thinned(o, 0.35)
         if o['part'].split('__')[0] not in MOVING:
             dented(o)
     o, names = together(seen_only(left), 'wreck')
     layout(o, 0.0022)
     arr = arrays(o, names)
     texture(o, names, BURNT, a, burnt)
-    model = assembled(donor, [(arr, material)], world, (0, 16.0, 34.0, 0.0), a.jeep.panes + a.jeep.gun, a.jeep.wheel)
+    model = assembled(donor, [(arr, material)], world, (0, 24.0, 0.0) if a.jeep.light else (0, 16.0, 34.0, 0.0), a.jeep.panes + a.jeep.gun + a.jeep.hood, a.jeep.wheel)
     for f in model['frames']:
         if f['name'] in a.jeep.panes:                              # the panes are gone
             # Each with a material of its own: a pane that cracks changes its material's texture, and with it all else that has that material.
             model['materials'].append(dict(model['materials'][material - 1]))
             f['lods'] = [tiny(len(model['materials']))]
+        if f['name'] in a.jeep.hood:                               # and so is the cloth
+            f['lods'] = [tiny(material)]
     model = meshes_only(h.without_unused_materials(model), a.jeep.gun)
     report(model)
     h.save(model, os.path.join(a.out, 'Models', 'c' + a.jeep.model + '.4ds'))
@@ -664,7 +744,8 @@ def main():
     world = vehicle_check.VehicleChecker.matrices(donor['frames'])
     plain = donor['materials'][0]
     n = len(donor['materials'])
-    donor['materials'] += [b.textured(plain, a.jeep.maps[x]) for x in (BODY, MECH, FAR, BURNT)]
+    donor['materials'] += [b.textured(plain, a.jeep.maps[x]) for x in (BODY, MECH, FAR, BURNT, HOOD)]
+    SIZES[FAR] = a.jeep.far // (2 if a.draft else 1)
     paint_on_body = ('OliveDrab', 'Inside')
     mech_frames = ('WHEEL', 'SWHEEL', 'AXLE', 'DIFF')
 
@@ -676,14 +757,23 @@ def main():
             return o['paint'] in paint_on_body and o['part'].split('__')[0] not in mech_frames and \
                 not o['part'].startswith(('telo__can', 'Line44', 'Loft12', 'telo__lamprings', 'telo__markers', 'telo__rearframe'))
 
+        hood = [o for o in parts if o['part'].split('__')[0] in a.jeep.hood]
+        parts = [o for o in parts if o not in hood]
         others = [o for o in parts if not is_body(o)]
         body, one = together([o for o in parts if is_body(o)], 'body')
         mech, two = together(others, 'mech')
         layout(body, 0.0016)
         layout(mech, 0.0016)
-        np.save(os.path.join(work, 'near.npy'), [arrays(body, one), arrays(mech, two)], allow_pickle=True)
+        near = [arrays(body, one), arrays(mech, two)]
+        if hood:
+            hood, three = together(hood, 'hood')
+            layout(hood, 0.0016)
+            near.append(arrays(hood, three))
+        np.save(os.path.join(work, 'near.npy'), np.array(near, dtype=object), allow_pickle=True)
         texture(body, one, BODY, a)
         texture(mech, two, MECH, a)
+        if hood:
+            texture(hood, three, HOOD, a)
     if 'far' in a.stage:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         far, names = together(seen_only([o for lv in (1, 2, 3) for o in parts_of(a, lv, work)]), 'far')
@@ -694,7 +784,8 @@ def main():
         wreck(a, donor, world, n + 4, work)
     if 'model' in a.stage:
         near, far = (np.load(os.path.join(work, x + '.npy'), allow_pickle=True) for x in ('near', 'far'))
-        model = h.without_unused_materials(assembled(donor, [(near[0], n + 1), (near[1], n + 2), (far[0], n + 3)], world, METRES, a.jeep.panes + a.jeep.gun, a.jeep.wheel))
+        sets = [(near[0], n + 1), (near[1], n + 2), (far[0], n + 3)] + [(x, n + 5) for x in near[2:]]
+        model = h.without_unused_materials(assembled(donor, sets, world, METRES, a.jeep.panes + a.jeep.gun, a.jeep.wheel))
         report(model)
         h.save(model, os.path.join(a.out, 'Models', a.jeep.model + '.4ds'))
 

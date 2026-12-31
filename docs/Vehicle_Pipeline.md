@@ -638,6 +638,19 @@ The material says how much of a hit is lost on a plate; what is left comes off t
 - The scripts run in a chain, each reading what the one before wrote: `build_jeep.py --jeep sas`, `build_m1919.py --stage jeep`, `build_m2hb.py --stage jeep`.
 - **A build must come out the same twice**, so that a change shows as a difference between files. A Python `set` of faces or vertices has another order in each run: sort it.
 
+### A third one, with cloth and snow: the winter Jeep
+
+`build_jeep.py --jeep winter` makes `mods/US_Jeep_Winter`: the game's `la_JeepW`, with the hood up (`JeepWinter.sculta`), 36,000 vertices and surface maps.
+
+- **The hood has a picture of its own** (`HOOD`). The usual layout smeared the weave at the corners, so `flat_on` lays out every face as seen from the side it looks to. In the wreck the cloth is gone and the bows sag (`SLUMPED`).
+- **Whitewash and snow** are two things: the wash is thin, worn at edges and brushed round the number; snow lies only on what looks up. Keep both off the seats' canvas and the bows, and take the brightness down: white that is right in the picture alone was
+  too bright beside the game's.
+- **Take the far levels' cloth in a little.** With fewer corners its lower edge stood out past the body.
+- **A square plate in a round corner stands out through it.** Two inner plates did, as small wedges at the rear corners, on all of our Jeeps. `JeepMB.sculta` is right now. The models of the mods `US_Jeep`, `M1919` and `M2HB` are from before and have them until
+  they are built again.
+- **Its wreck keeps to 8,000 vertices** (`light`), the older Jeeps' have 15,000: small parts go (`gone`), and thin sheets and springs are thinned out (`thinned`). Do not leave out a part that is a frame of its own, only make it simpler.
+- **When a script shared by several vehicles changes, build one of the old ones before and after** from the same source and compare the files: here they came out the same, byte by byte.
+
 ## The wreck
 
 When the vehicle blows up, each of its meshes is replaced by the one **of the same name** in `cla_x.4ds`. Nothing else of that file is used:
@@ -772,7 +785,7 @@ Try it in the original game **and** in OpenHD2.
 
 ## What is not known yet
 
-- What the normal and specular maps of many different vehicles in one mission cost. Only the Bedford, the Krupp, the Puma, the M3 half-track and the ISU-152 (34 MB each: two files of 5.6 MB for each of three pictures, the last two with two small ones more) and the Chariot (25 MB) have them so far.
+- What the normal and specular maps of many different vehicles in one mission cost. Only the Bedford, the Krupp, the Puma, the winter Jeep, the M3 half-track and the ISU-152 (34 MB each: two files of 5.6 MB for each of three pictures, the last two with two small ones more) and the Chariot (25 MB) have them so far.
 - How many vertices and textures a mission with many new vehicles bears in the original game. Tried so far: a Jeep of 32,000 and one of 60,000, both on the same map.
 - What `AI00` and `AI01` are for, and `HEAD` and `BALLAST`, which the code knows and no vehicle has.
 - The meaning of the other driving values.

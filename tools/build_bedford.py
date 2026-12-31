@@ -32,7 +32,6 @@ import hd2_4ds as h                 # noqa: E402
 import paint                        # noqa: E402
 import sculta                       # noqa: E402
 import surf                         # noqa: E402
-import surface_maps                 # noqa: E402
 import vehicle_check                # noqa: E402
 from bedford_paint import burnt, painted      # noqa: E402
 
@@ -252,18 +251,7 @@ def textures(o, names, which, a, how):
         surface(o, used, keep, os.path.join(a.out, 'Maps', name))
 
 
-def surface(o, used, keep, path):
-    """PATH_normal.dds and PATH_specular.dds from what `painted` kept: relief in metres, the highlight's colour and its gloss (0 to 1)."""
-    size = used.shape[0]
-    q = np.zeros((size, size, 5), 'f4')
-    q[used] = np.concatenate((keep['relief'][:, None], keep['light'], keep['gloss'][:, None]), 1)
-    q = b.bled(q, used, 4)                              # (a step at a piece's end would be a slope)
-    own, _ = surface_maps.frames(o, size)
-    bent = surface_maps.bend(o, own[..., :3], q[..., 0]) * used[..., None]
-    every = b.bled(np.concatenate((bent, q[..., 1:]), 2), used, 12)
-    surface_maps.save(path, every[..., :2], np.clip(every[..., 2:5], 0, 1), np.clip(every[..., 5], 0, 1))
-    print('%s: highlight %.2f, gloss %.2f, bent %.0f%% of the texels by more than 5 degrees' % (
-        os.path.basename(path), q[used][:, 1:4].mean(), q[used][:, 4].mean(), 100 * (np.hypot(*bent[used].T) > 0.087).mean()))
+surface = j.surface
 
 
 def buckled(o):

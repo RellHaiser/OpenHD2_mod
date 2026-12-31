@@ -1,0 +1,57 @@
+# What the winter Jeep (la_JeepW) has beside JeepMB.sculta (tools/build_jeep.py says what it goes without): the hood up on its two bows, the straps
+# that hold it to the body, and a windscreen as high as the game's panes for this one. The outline is the game's, the make from photographs of the real one.
+# Same axes, names and level L as in JeepMB.sculta: millimetres, x ahead, y to the vehicle's left, z up.
+units("mm")
+smooth(40)
+def cy(r,y0,y1,x,z,n=16) = cyl(r,abs(y1-y0),segs=n,axis="y",at=(x,(y0+y1)/2,z))
+def cx(r,x0,x1,y,z,n=16) = cyl(r,abs(x1-x0),segs=n,axis="x",at=((x0+x1)/2,y,z))
+def bx(x0,x1,y0,y1,z0,z1) = box(abs(x1-x0),abs(y1-y0),abs(z1-z0),at=((x0+x1)/2,(y0+y1)/2,(z0+z1)/2))
+def yz(p,x0,x1) = extrude2d(p,x0,x1) | rot(90,0,90)
+def rod(p,r,n=8) = sweep(circle2d(r,segs=n),p)
+def od(m) = m | unwrap() | mat("OliveDrab",color=(0.42,0.36,0.24),roughness=0.7)
+def cnv(m) = m | unwrap() | mat("Canvas",color=(0.27,0.24,0.14),roughness=0.95)
+def stl(m) = m | unwrap() | mat("Steel",color=(0.2,0.2,0.2),metallic=1,roughness=0.4)
+def blk(m) = m | unwrap() | mat("Black",color=(0.03,0.03,0.03),roughness=0.4)
+n8 = 8 if L==0 else (5 if L==1 else 4)
+
+# ================= the hood: sections across, from the windscreen over the bows to the rear edge
+# x, half the width, height at the sides, height in the middle, how far it hangs down at the sides
+_r0 = [(341,651,1454,1454,6),(336,651,1470,1471,18),(325,652,1477,1479,26),(200,664,1499,1503,34),(50,679,1527,1533,44),(-110,694,1557,1565,58),(-280,711,1591,1601,68),(-450,727,1628,1640,80),(-610,742,1666,1679,90),(-740,754,1698,1712,96),(-780,758,1707,1721,95),(-820,759,1705,1719,95),(-930,758,1695,1708,99),(-1080,757,1688,1700,104),(-1230,757,1687,1699,103),(-1380,758,1693,1706,98),(-1500,759,1704,1718,94),(-1545,759,1708,1723,93),(-1580,749,1709,1725,92),(-1601,728,1707,1725,90),(-1612,694,1703,1721,87),(-1616,680,1662,1677,46)]
+_ri = range(22) if L==0 else ([0,2,4,6,8,10,12,14,16,18,20,21] if L==1 else ([1,6,10,14,18,20] if L==2 else [2,10,18]))
+_rf = [0.93,0.78,0.60,0.40,0.20] if L==0 else ([0.72,0.36] if L==1 else ([0.5] if L==2 else []))
+def back_of(p) = [p[len(p)-1-i] for i in range(len(p))]
+def half(x,w,e,c,v) = [(x,w+2,e-18-v)] + ([(x,w+3,e-18-v*0.5)] if L<1 else []) + [(x,w,e-18)] + ([(x,w-6,e-5)] if L<2 else []) + [(x,w-20,e)] + [(x,(w-20)*f,c-(c-e)*f*f) for f in _rf]
+def across(q) = half(q[0],q[1],q[2],q[3],q[4]) + [(q[0],0,q[3])] + [(p[0],-p[1],p[2]) for p in back_of(half(q[0],q[1],q[2],q[3],q[4]))]
+Roof__top = cnv(sheet([across(_r0[i]) for i in _ri],t=3))
+# ---- the back: from the front edge on one side round both corners to the other; height, half the width, rear, front edge
+_c0 = [(1688,751,-1610,-1395),(1600,751,-1607,-1402),(1500,749,-1605,-1410),(1400,746,-1604,-1418),(1304,743,-1603,-1427),(1200,739,-1601,-1437),(1100,736,-1600,-1447),(1000,732,-1599,-1457),(930,729,-1598,-1464),(872,728,-1597,-1470),(912,728,-1597,-1466)]
+_ci = range(10) if L==0 else ([0,2,4,6,9] if L==1 else ([0,4,10] if L==2 else [0,10]))
+def corner(z,w,r,f) = [(f,w,z)] + ([((f+r+70)/2,w+2,z)] if L<2 else []) + ([(r+70,w,z),(r+36,w-10,z),(r+12,w-34,z),(r,w-72,z)] if L<2 else ([(r+62,w,z),(r+4,w-84,z)] if L==2 else [(r+110,w-6,z),(r+2,w-100,z)]))
+_cy = [480,340,218,110,0,-110,-218,-340,-480] if L==0 else ([360,120,-120,-360] if L==1 else [])
+def around(q) = corner(q[0],q[1],q[2],q[3]) + [(q[2],y,q[0]) for y in _cy] + [(p[0],-p[1],p[2]) for p in back_of(corner(q[0],q[1],q[2],q[3]))]
+Roof__back = cnv(sheet([around(_c0[i]) for i in _ci],t=3) | cut(yz(rect2d(436,252,at=(0,1304),r=42,segs=(5 if L==0 else (2 if L==1 else 1))),-1700,-1500)))
+# ---- straps over the edge of the body, their loops on it
+def strap(p,a) = sheet([[(q[0]-a[0]*13,q[1]-a[1]*13,q[2]),(q[0]+a[0]*13,q[1]+a[1]*13,q[2])] for q in p],t=2.4)
+def back(y) = strap([(-1603,y,985),(-1602,y,936),(-1606,y,924),(-1619,y,922),(-1622,y,908),(-1619,y,846),(-1618,y,800)],(0,1))
+def flank(s) = strap([(-1505,s*736,985),(-1505,s*734,936),(-1505,s*739,924),(-1505,s*751,922),(-1505,s*755,908),(-1505,s*751,846),(-1505,s*750,800)],(1,0))
+Roof__straps = cnv([back(y) for y in [585,46,-700+22]] + [flank(1),flank(-1)])
+def loop(y) = rod([(-1610,y-19,836),(-1627,y-17,836),(-1627,y+17,836),(-1610,y+19,836)],3.2,5)
+def loops(s) = rod([(-1524,s*742,836),(-1522,s*759,836),(-1488,s*759,836),(-1486,s*742,836)],3.2,5)
+telo__loops = stl([loop(y) for y in [585,46]] + [loops(1),loops(-1)])
+
+# ================= the bows: each a tube from side to side, both turning on one bracket behind the seats
+def bow(p) = rod(p + [(q[0],-q[1],q[2]) for q in back_of([p[i] for i in range(len(p)-1)])],11,n8)
+Vzpera01__bow = od(bow([(-1172,725,846),(-797,741,1650),(-784,729,1682),(-780,700,1692),(-779,360,1704),(-779,0,1707)] if L<2 else [(-1172,725,846),(-790,741,1668),(-779,700,1692),(-779,0,1707)]))
+Vzpera02__bow = od(bow([(-1208,725,846),(-1571,741,1650),(-1580,729,1682),(-1584,700,1692),(-1585,360,1704),(-1585,0,1707)] if L<2 else [(-1208,725,846),(-1576,741,1668),(-1585,700,1692),(-1585,0,1707)]))
+def plate(s) = bx(-1240,-1140,s*725-15,s*725+15,800,806) | add(bx(-1240,-1140,s*737-2,s*737+2,800,880))
+def bracket(s) = plate(s) if L>0 else plate(s) | add([cy(17,s*725-15,s*725+15,x,846,10) for x in [-1172,-1208]]) | add(cy(7,s*725-20,s*725-14,-1190,846,6))
+telo__brackets = od([bracket(1),bracket(-1)])
+
+# ================= windscreen: JeepMB.sculta's, 113 mm higher, round the game's panes
+_pane = [rect2d(592,335,at=(302,1282.5)),rect2d(592,335,at=(-311,1282.5))]
+_fo = rect2d(1286,600,at=(-5,1168),r=14,segs=2)
+def lean(m) = m | rot(0,-3.65,0) | move(414.5,0,2)
+Box09__frame = od(yz(_fo | cut2d(_pane[0]) | cut2d(_pane[1]),-10,10) | bevel(sharp,2) | lean())
+Box09__rib = od((cy(9,-600,590,14,1094,8) | add(cy(8,-600,590,13,916,8)) | add(cy(8,-590,580,-13,935,8))) | lean())
+def wp(y) = cx(7,323,356,y,1459,8) | add(rod([(359,y,1457),(362,y+70,1363),(360,y+120,1293)],4,5)) | add(rod([(357,y+20,1343),(355,y+205,1233)],4,5)) | add(rod([(317,y,1459),(313,y+10,1423)],5,6))
+Box09__wipers = blk([wp(230),wp(-390)])

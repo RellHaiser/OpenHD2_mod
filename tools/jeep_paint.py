@@ -1,7 +1,8 @@
 """What is painted where on the Jeeps (tools/build_jeep.py): paint, dust, wear, rust, dials, plates, the star and the number.
 
 Places are in metres in the game's axes (x right, y up, z ahead), in the vehicle or about a moving part's own frame.
-Colours are 0 to 255. The game has no light of its own for gloss or dirt, so all of it is in the texture.
+Colours are 0 to 255. The game has no light of its own for gloss or dirt, so all of it is in the texture. `keep` gets what the normal and
+specular maps are made of, for every texel: relief in metres, the highlight's colour and its gloss (build_jeep.surface).
 """
 import numpy as np
 
@@ -14,6 +15,7 @@ NUMBER = 'U.S.A. 20187443'
 
 class Look:
     """The colours of a paint and what is on it."""
+    white, dusty, number, bumper = 0.0, 1.0, NUMBER, None
 
     def __init__(self, **k):
         self.__dict__.update(k)
@@ -27,6 +29,11 @@ US = Look(paint=(90, 88, 63), inside=(84, 82, 59), chassis=(54, 52, 42), canvas=
 DESERT = Look(paint=(137, 116, 84), inside=(124, 106, 77), chassis=(82, 71, 53), canvas=(128, 112, 78), bleached=(164, 143, 108), streak=(94, 76, 52),
               seam=(58, 47, 33), seam_lit=(168, 148, 114), screw=(62, 51, 36), rubbed=(166, 147, 114), chip=(70, 66, 45), scuff=(104, 92, 70),
               dust=(158.0, 136, 101), marks=0.16, under=1.0, grime=0.42, sprayed=('SWHEEL__column',), bars=((-0.200, 0.014),))
+# The Ardennes: whitewash over the olive drab, by brush and round the number, which boots, hands and rain take off again.
+WINTER = Look(**{**US.__dict__, 'white': 1.0, 'dusty': 0.50, 'dust': (100.0, 91, 76), 'canvas': (112, 104, 76), 'number': 'U.S.A. 20394716', 'bumper': 'HQ-21'})
+# The hood (source_models/JeepWinter.sculta): z, and the height of its lower edge at the sides
+HOOD_EDGE = np.array([(-1.616, 1.598), (-1.500, 1.592), (-1.230, 1.566), (-1.080, 1.566), (-0.930, 1.578), (-0.780, 1.594), (-0.610, 1.558), (-0.450, 1.530), (-0.280, 1.505), (-0.110, 1.481),
+                      (0.050, 1.465), (0.200, 1.447), (0.336, 1.434)])
 
 
 def mix(c, to, k):
@@ -108,7 +115,7 @@ def askew(noise):
     return lambda p, s, seed=0: noise(p @ q, s, seed)
 
 
-def painted(p, n, ids, names, ao, d, noise, letters, look=US):
+def painted(p, n, ids, names, ao, d, noise, letters, look=US, keep=None):
     noise = askew(noise)
     part = np.array([x[0] for x in names])[ids]
     kind = np.array(['OliveDrab' if x[0] in look.sprayed else x[1] for x in names])[ids]
@@ -125,6 +132,7 @@ def painted(p, n, ids, names, ao, d, noise, letters, look=US):
     od = np.isin(kind, ('OliveDrab', 'Inside'))
     metal = od | np.isin(kind, ('Chassis', 'Steel', 'Black'))
     up = np.clip(n[:, 1], 0, 1)
+    relief, wash = np.zeros(len(p)), np.zeros(len(p))        # (what only the maps and the winter need)
 
     # ---- the paint itself: uneven, bleached above, darker where hands and water were
     c *= (0.86 + 0.20 * big + 0.12 * mid + 0.05 * (grit - 0.5))[:, None]
@@ -147,26 +155,51 @@ def painted(p, n, ids, names, ao, d, noise, letters, look=US):
     side = (np.abs(x) > 0.735) & fixed & (part == 'telo__tub') & (np.abs(n[:, 0]) > 0.8)
     white[side & (np.sign(x) * n[:, 0] > 0) & star(z + 1.33, y - 0.790, 0.085)] = 1
     if onhood.any():
-        im = letters(NUMBER)
+        im = letters(look.number)
         hh = 0.058
         ww = hh * im.shape[1] / im.shape[0]
         for s in (-1, 1):
             k = onhood & (s * n[:, 0] > 0.7)
             u = (z[k] - 1.065) * s + ww / 2
             white[k] = np.maximum(white[k], writing(im, u, y[k] - 0.772, ww, hh))
+    spared = np.zeros(len(p))                                    # where the brush went round a number
+    ragged = 0.030 * (noise(p, 26, 61) - 0.5)
+    if look.white:
+        white[top | side] *= 0.45                                  # the stars show through at most
+        k = onhood & (np.abs(n[:, 0]) > 0.7)
+        half = 0.029 * letters(look.number).shape[1] / 96.0
+        spared[k] = ss(0.008, -0.004, np.maximum(np.abs(z[k] - 1.065) - half - 0.022, np.abs(y[k] - 0.801) - 0.040) + ragged[k])
+    if look.bumper:
+        k = (part == 'Box02__bar') & (n[:, 2] > 0.7)
+        im = letters(look.bumper)
+        ww = 0.066 * im.shape[1] / im.shape[0]
+        white[k] = writing(im, ww / 2 - (x[k] + 0.50), y[k] - 0.323, ww, 0.066)
+        spared[k] = ss(0.008, -0.004, np.abs(x[k] + 0.50) - ww / 2 - 0.030 + ragged[k])
     worn = ss(0.30, 0.55, 0.45 * mid + 0.35 * fine + 0.2 * grit) * 0.35 + 0.60
     c = mix(c, (190, 188, 172), white * worn * (0.75 + 0.25 * big) * look.marks)
+
+    # ---- whitewash: thin, brushed on, washed off again by boots, hands and rain
+    if look.white:
+        within = (part == 'telo__tub') & (((np.abs(x) > 0.70) & (x * n[:, 0] < 0)) | ((z < -1.55) & (n[:, 2] > 0.2))) | np.isin(part, ('telo__dash', 'telo__brackets', 'SWHEEL__column', 'Vzpera01__bow', 'Vzpera02__bow')) | (part == 'telo__cowl') & (ao < 0.25)
+        out = (kind == 'OliveDrab') & ~within
+        strokes = noise(np.stack((x * 0.35, y, z * 0.25), 1), 60, 62)
+        wash = ss(0.66, 0.50, 0.40 * noise(p, 3.1, 63) + 0.26 * mid + 0.20 * fine + 0.10 * strokes + 0.10 * ss(14, 0, mm) + 0.18 * (run - 0.5) * (up < 0.5))
+        wash *= (0.80 + 0.20 * strokes) * (1 - spared) * out * np.where(np.char.startswith(part.astype(str), 'WHEEL'), 0.75, 0.94)
+        c = mix(c, np.array((192.0, 192, 184)) * (0.87 + 0.12 * mid + 0.12 * fine)[:, None], 0.90 * wash)
+        relief += 0.00016 * wash * (0.6 + 0.8 * strokes)
 
     # ---- joints, screws
     if fixed.any() and od.any():
         k = np.flatnonzero(od & fixed)
         s = lines(p[k], seams(), 0.012) * 1e3
         c[k] = mix(mix(c[k], look.seam, 0.62 * ss(2.4, 0.8, s)), look.seam_lit, 0.22 * ss(3, 4, s) * ss(7, 5, s))
+        relief[k] -= 0.0012 * ss(2.8, 0.8, s)
         s, way = spots(p[k], bolt_places(), 0.016)
         s = s * 1e3
         c[k] = mix(c[k], look.screw, 0.55 * ss(10.5, 8, s) * ss(6, 7.5, s))
         lit = np.clip(way[:, 1] + 0.4 * way[:, 2], -0.006, 0.006) / 0.006
         c[k] = np.where((s < 7)[:, None], c[k] * (1.06 + 0.30 * lit)[:, None], c[k])
+        relief[k] += 0.0022 * np.sqrt(np.clip(1 - (s / 7) ** 2, 0, 1))
     # pressed ribs of the rear floor and bars of the seats are shape; the grille's slots are open
 
     # ---- wear on the edges: rubbed paint, then chips to primer and steel
@@ -183,6 +216,7 @@ def painted(p, n, ids, names, ao, d, noise, letters, look=US):
     sill = (part == 'telo__tub') & (y > 0.47) & (y < 0.56) & (z < 0.2) & (z > -0.3)
     scuff = ss(0.45, 0.80, 0.5 * noise(p * (1, 1, 0.35), 60, 6) + 0.5 * fine) * (feet * 0.40 + sill * 0.8)
     c = mix(c, look.scuff, 0.55 * scuff)
+    relief -= 0.00025 * od * chip
     # rust where water stands and stones hit
     rust = ss(0.66, 0.80, 0.55 * mid + 0.45 * fine) * (0.15 + 0.5 * ss(0.62, 0.32, y) * fixed + 0.35 * ss(4, 0.5, mm))
     c[metal] = mix(c, (94, 58, 34), 0.50 * rust)[metal]
@@ -195,6 +229,10 @@ def painted(p, n, ids, names, ao, d, noise, letters, look=US):
         q = mix(q, (74, 62, 42), 0.45 * ss(0.5, 0.75, 0.6 * mid[k] + 0.4 * big[k]))
         q = mix(q, (150, 138, 104), 0.35 * ss(9, 2, mm[k]) * ss(0.3, 0.6, fine[k]))
         c[k] = q
+        relief[k] += 0.00035 * (weave - 0.5) + 0.0016 * (noise(p[k], 30, 64) - 0.5)
+    k = np.char.startswith(part.astype(str), 'Roof__')
+    if k.any():
+        c[k], relief[k] = hood(p[k], n[k], part[k], np.array([v[2] for v in names])[ids[k]], noise, look)
     k = kind == 'Wood'
     c[k] = (c * (0.72 + 0.5 * noise(p * (1, 1, 0.05), 240, 8))[:, None])[k]
     c[k] = mix(c, (70, 58, 42), 0.35 * mid)[k]
@@ -281,23 +319,110 @@ def painted(p, n, ids, names, ao, d, noise, letters, look=US):
         c[k] = np.where(((r < 0.035) & ~ink)[:, None], (186.0, 180, 160), c[k])
 
     # ---- dirt: dust from the road below, on what lies flat, mud behind the wheels
+    cloth = np.char.startswith(part.astype(str), 'Roof__')
     dust = np.array(look.dust)
     low = np.where(fixed, ss(0.66, 0.30, y), 0.62)
     outside = np.where(np.isin(kind, ('Lens', 'Black')), 0.35, 1.0) * np.where(part == 'telo__gauges', 0.2, 1.0) * np.where(part == 'telo__plates', 0.3, 1)
     amount = (0.10 + 0.42 * low * ss(0.15, 0.75, 0.5 * big + 0.5 * mid) + 0.16 * up * ss(0.35, 0.7, mid)) * outside
     amount += 0.30 * feet * ss(0.15, 0.85, 0.5 * mid + 0.5 * big)
     amount = np.where((kind == 'Rubber') & ~fixed, amount * np.where(np.hypot(y, z) > 0.334, 0.8, 1.05), amount)
+    amount *= look.dusty * np.where(cloth, 0.3, 1.0)
     splash = ss(0.60, 0.74, 0.5 * noise(p, 45, 11) + 0.5 * fine) * low * outside
     c = mix(c, dust * (0.86 + 0.25 * fine[:, None]), np.clip(amount + 0.32 * splash, 0, 0.85) * (0.55 + 0.45 * np.clip(ao, 0, 1)))
+    snow = np.zeros(len(p))
+    if look.white:                                                 # snow: lying where nobody treads, thrown up by the wheels
+        open_ = np.isin(part, ('Object03__bonnet', 'telo__cowl', 'telo__rim', 'Line40__wing', 'Line43__wing', 'Box02__bar', 'Roof__top', 'telo__can', 'telo__rearframe', 'telo__canrack', 'Line40__lamp', 'telo__lamprings'))
+        snow = 0.90 * open_ * ss(0.55, 0.85, n[:, 1]) * ss(0.50, 0.66, 0.45 * noise(p, 6, 71) + 0.35 * mid + 0.2 * np.clip(ao, 0, 1)) * (1 - 0.6 * spared)
+        thrown = np.char.startswith(part.astype(str), 'WHEEL') | fixed & ~cloth & (y < 0.52) & ~np.isin(kind, ('Inside', 'Canvas'))
+        snow = np.maximum(snow, 0.42 * thrown * ss(0.47, 0.66, 0.35 * noise(p, 9, 73) + 0.35 * mid + 0.3 * fine))
+        caught = (kind == 'Rubber') & ~fixed & (np.hypot(y, z) < 0.332) & (np.hypot(y, z) > 0.316)
+        snow = np.maximum(snow, 0.55 * caught * ss(0.40, 0.60, mid))
+        c = mix(c, np.array((212.0, 216, 220)) * (0.90 + 0.12 * fine)[:, None], snow)
+        relief += 0.0014 * snow * (0.6 + 0.8 * mid)
     # ---- grime in the corners, light from above
     c = mix(c, (30, 27, 20), 0.50 * ss(0.55, 0.12, ao))
     c *= ((0.30 + 0.70 * ao ** 1.1) * (0.93 + 0.17 * n[:, 1]))[:, None]
     gloss = np.clip(n @ (np.array((-0.3, 0.85, 0.42)) / 1.0), 0, 1) ** 8 * ao
     c += (gloss * np.where(od, 15, np.where(steel, 26, 5)))[:, None] * np.array((1.0, 0.99, 0.93))
+    if keep is not None:
+        # The highlight, dark as the picture has one of its own: strength and roughness by what the texel is of
+        light, rough = np.full(len(p), 0.10), np.full(len(p), 0.75)
+        for k_, l, r in (('OliveDrab', 0.15, 0.62), ('Inside', 0.16, 0.58), ('Wood', 0.07, 0.80), ('Canvas', 0.045, 0.90), ('Rubber', 0.07, 0.72), ('Chassis', 0.10, 0.75),
+                         ('Steel', 0.34, 0.45), ('Black', 0.24, 0.42), ('Red', 0.40, 0.28), ('Lens', 0.60, 0.20)):
+            light[kind == k_], rough[kind == k_] = l, r
+        for k_, l, r in (('Box09__mirrorglass', 0.70, 0.18), ('telo__gauges', 0.45, 0.24)):
+            light[part == k_], rough[part == k_] = l, r
+        light = np.where(od, light * (0.75 + 0.5 * mid) + 0.10 * rub, light * (0.80 + 0.4 * mid))
+        light *= 1 - 0.65 * np.clip(chip + rust, 0, 1) * metal
+        light += (0.55 - light) * 0.80 * bare * od
+        light *= (1 - 0.55 * wash) * (1 - 0.35 * snow) * (1 - 0.80 * np.clip(amount * 1.2, 0, 1)) * np.clip(ao, 0, 1) ** 0.8
+        rough = rough - 0.10 * rub * od + 0.18 * np.clip(rust + chip, 0, 1) * metal - 0.18 * bare * od + 0.22 * wash + 0.20 * np.clip(amount, 0, 1) + 0.14 * (fine - 0.5)
+        keep['light'] = np.repeat(light[:, None], 3, 1)
+        keep['gloss'] = np.clip(-0.4 * np.log2(np.clip(rough, 0.16, 1)), 0, 1)      # docs/Weapon_Pipeline.md: the gloss for a roughness
+        keep['relief'] = relief + od * 0.00012 * (grit - 0.5)
     return c
 
 
-def burnt(p, n, ids, names, ao, d, noise, letters, look=US):
+def hood(p, n, part, level, noise, look):
+    """The hood's cloth: hems and seams with their stitches, folds, whitewash outside, bare canvas inside. Returns colours and relief."""
+    x, y, z = p.T
+    big, mid, fine, grit = noise(p, 4, 80), noise(p, 22, 81), noise(p, 105, 82), noise(p, 520, 83)
+    top, back, strap = part == 'Roof__top', part == 'Roof__back', part == 'Roof__straps'
+    inner = ((n * (p - (0, 1.25, -0.62))).sum(1) < 0) & ~strap
+    relief = np.zeros(len(p))
+    # ---- folds: across between the bows, down from the bows' corners, and slack ones at the back
+    along = noise(np.stack((x * 0.5, y, z * 3.0), 1), 7, 84)                    # runs across the car
+    down = noise(np.stack((x * 3.2, y * 0.45, z * 3.2), 1), 6, 85)             # runs down
+    slack = noise(np.stack((x + 0.5 * y, y * 1.6 - 0.3 * np.abs(x), z), 1), 6, 86)
+    fold = np.where(top & (np.abs(n[:, 1]) > 0.6), along, np.where(back, 0.55 * down + 0.45 * slack, down))
+    at = np.minimum(np.hypot(np.abs(x) - 0.74, z + 0.78), np.hypot(np.abs(x) - 0.72, z + 1.59))
+    turn = np.arctan2(np.abs(x) - 0.76, np.minimum(np.abs(z + 0.78), np.abs(z + 1.59)) + 1e-3)
+    pull = top * ss(0.42, 0.04, at) * (0.5 + 0.5 * np.sin(turn * 13 + 5 * noise(p, 6, 87)))
+    # ---- hems and seams: the distance to the nearest one's middle, and where they are doubled
+    edge = np.where(top, y - np.interp(z, HOOD_EDGE[:, 0], HOOD_EDGE[:, 1]), 9.0)
+    edge = np.where(top & (np.abs(x) < 0.70), 9.0, edge)
+    edge = np.minimum(edge, np.where(top & (z > 0.2), 0.336 - z, 9.0))
+    window = np.hypot(np.maximum(np.abs(x) - 0.176, 0), np.maximum(np.abs(y - 1.304) - 0.084, 0)) - 0.042
+    edge = np.where(back, np.minimum(window, y - 0.872), edge)
+    band = ss(0.036, 0.034, edge) * ~strap                                        # the hem: cloth laid double
+    seam = np.where(top, np.minimum(np.minimum(np.abs(z + 0.779), np.abs(z + 1.560)), np.abs(np.abs(x) - 0.470) + 9 * (np.abs(n[:, 1]) < 0.6)), 9.0)
+    seam = np.where(back, np.abs(np.abs(x) - 0.470), seam)
+    run_ = np.where(np.abs(n[:, 0]) > 0.6, z, x)
+    run_ = np.where(back & (np.abs(np.abs(x) - 0.470) < 0.03) | back & (np.abs(x) > 0.18) & (np.abs(x) < 0.26), y, run_)
+    run_ = np.where(top & (np.abs(np.abs(x) - 0.470) < 0.03), z, run_)
+    stitch = np.zeros(len(p))
+    for middle in (np.abs(edge - 0.007), np.abs(edge - 0.028), np.abs(seam - 0.010)):
+        stitch = np.maximum(stitch, ss(0.0022, 0.0008, middle) * (np.sin(run_ * 2 * np.pi / 0.0085) > -0.35))
+    stitch *= (level == 0) * ~strap
+    lap = ss(0.0030, 0.0008, seam) + ss(0.0030, 0.0008, np.abs(edge - 0.036))
+    # ---- the cloth
+    weave = 0.5 + 0.25 * np.sin((x + z * 0.6) * 2900) + 0.25 * np.sin((y + z * 0.8) * 2500)
+    c = np.array(look.canvas, float) * (0.80 + 0.16 * mid + 0.10 * grit + 0.10 * weave)[:, None]
+    c = mix(c, (86, 88, 62), 0.40 * ss(0.42, 0.66, big))                         # greener where the sun has not bleached it
+    c = mix(c, (62, 56, 40), 0.40 * ss(0.52, 0.74, 0.6 * mid + 0.4 * noise(p, 9, 88)))
+    # ---- whitewash: thinner on cloth than on sheet, cracked off along the folds, seams and hems
+    crease = np.exp(-((fold - 0.5) / 0.035) ** 2)
+    strokes = noise(np.stack((x * 0.30, y, z), 1), 55, 89)
+    wash = ss(0.66, 0.46, 0.42 * noise(p, 3.4, 90) + 0.26 * mid + 0.18 * fine + 0.14 * strokes + 0.12 * crease)
+    wash *= (0.78 + 0.22 * strokes) * ~inner * np.where(strap, 0.45, 0.95) * (1 - 0.35 * lap) * (look.white > 0)
+    c = mix(c, np.array((196.0, 195, 185)) * (0.88 + 0.10 * mid + 0.10 * fine)[:, None], 0.86 * wash)
+    c = mix(c, (78, 72, 56), 0.30 * ss(0.62, 0.84, noise(np.stack((x * 2, y * 0.12, z * 2), 1), 24, 91)) * back * ~inner)       # rain that ran down
+    # ---- light on the folds, dark below laps, thread
+    c *= (0.86 + 0.28 * ss(0.30, 0.70, fold) - 0.13 * pull)[:, None]
+    c = mix(c, (44, 40, 30), 0.50 * np.clip(lap, 0, 1) * ~strap)
+    c = mix(c, np.where(inner[:, None], (96.0, 90, 66), (150.0, 145, 122)), 0.75 * stitch)
+    c[inner] *= (0.86, 0.83, 0.75)                          # (and the shade under it comes on top)
+    c[strap] *= (0.88 + 0.16 * np.sin(y[strap] * 2600))[:, None]
+    # ---- the snaps along the windscreen
+    snap = np.hypot((x + 0.08) % 0.16 - 0.08, y - 1.464) * (top & (z > 0.330)) + 9 * ~(top & (z > 0.330))
+    c = mix(c, (40, 36, 28), 0.7 * ss(0.0095, 0.0080, snap))
+    c = mix(c, (138, 122, 84), 0.85 * ss(0.0072, 0.0060, snap))
+    relief += 0.0075 * (fold - 0.5) - 0.0040 * pull + 0.0009 * band - 0.0006 * stitch + 0.00030 * (weave - 0.5) + 0.0004 * (fine - 0.5) + 0.0020 * np.sqrt(np.clip(1 - (snap / 0.007) ** 2, 0, 1))
+    relief[strap] = 0.0003 * (weave[strap] - 0.5)
+    return c, relief
+
+
+def burnt(p, n, ids, names, ao, d, noise, letters, look=US, keep=None):
     """The same after the fire: soot, bare rust, ash on top, a rest of paint low on the sides."""
     c = painted(p, n, ids, names, ao, d, noise, letters, look)
     noise = askew(noise)
