@@ -10,6 +10,8 @@ They replace the game's files of the same names. No table and no animation chang
 All four were held and thrown in the game in single player, Stielhandgranate and Type 97 also seen on the ground. Not tried: multiplayer.
 
 Maps       first person 2048, carried 1024
+           *_normal.dds, *_specular.dds   relief and shine for OpenHD2, with its option "Normal and specular maps" (off by default) and the SDL_GPU or OpenGL
+                                     renderer; the carried grenades have the specular map only. Nothing else needs them (60 MB)
 Must go    in Maps: the game's copies of the old pictures, <name>_<number>.565 and .DX*, of every texture in this folder
 
-Made by the scripts in tools/guns (no69, stielhandgranate, mills36, type97) from the shapes in source_models.
+Made by the scripts in tools/guns (no69, stielhandgranate, mills36, type97) from the shapes in source_models, the relief and shine by tools/gun_maps.py.

@@ -210,9 +210,11 @@ def paint(p, n, ids, names, AO, edge, noise):
     - Weathered dark steel fork pin & natural braided off-white/khaki hemp pull cord!
     """
     import surf as SF
+    import surface_maps
     import sculta as SC
 
     noise = SF.par(noise)
+    show = surface_maps.Shown(globals().get("SHOWN"))                                                            # for the normal and the specular map (tools/hand_maps.py)
 
     def is_(*q):
         return np.isin(ids, [names.index(s) for s in q if s in names])
@@ -234,7 +236,9 @@ def paint(p, n, ids, names, AO, edge, noise):
     d = SF.edges(str(_HERE), P_parts, p, deg=22, reach=0.0014)
 
     # Multi-layer RH metal shader on cast iron & steel pin
-    c = SF.metal(c, p, n, AO, CA.cast_wear(d, AO, is_body, p, noise, 0.84), noise, is_body | is_pin, sheen=1.18)
+    c0 = c
+    c = SF.metal(c0, p, n, AO, CA.cast_wear(d, AO, is_body, p, noise, 0.84), noise, is_body | is_pin, sheen=1.18, keep=show.kept)
+    show.steel(is_body | is_pin, c0, .50, AO)
 
     # --- Coarse Cast-Iron Pebble Texture + Rusty Groove Patina + Subtle Red IJA Top Rim Mark ---
     if is_body.any():
@@ -251,6 +255,8 @@ def paint(p, n, ids, names, AO, edge, noise):
             r_col = np.array([138.0, 34.0, 28.0]) * (0.42 + 0.58 * aob[in_red])[:, None]
             cb[in_red] = cb[in_red] * 0.38 + r_col * 0.62
         c[is_body] = np.clip(cb, 0, 255)
+        show.dull(is_body, 1 - .6 * in_g)
+        show.deeper(is_body, .07 * (1.12 - peb) / .26)                                                # the cast skin
 
     # --- Tarnished Machined Brass Fuze & Striker Cap (with fine horizontal lathe lines!) ---
     if is_fuze.any():
@@ -265,6 +271,9 @@ def paint(p, n, ids, names, AO, edge, noise):
         base = base * (1 - 0.4 * scr) + np.array([176.0, 150.0, 98.0]) * 0.4 * scr
         col_f = base * (0.34 + 0.66 * aof)[:, None] + (SF._studio_spec(nf, np.full(len(pf), 0.35)) * 44.0 * aof)[:, None] * np.array([1.05, 0.95, 0.70])
         c[is_fuze] = np.clip(col_f, 0, 255)
+        show.brass(is_fuze, base, p, AO, noise)
+        show.dull(is_fuze, 1 - .5 * brown[:, 0])
+        show.deeper(is_fuze, .02 * scr[:, 0])
 
     # --- Natural Braided Khaki-White Hemp / Cotton Pull Cord ---
     if is_cord.any():
@@ -273,6 +282,7 @@ def paint(p, n, ids, names, AO, edge, noise):
         braid = np.where(pc[:, 1] > 0.1050, 0.76 + 0.42 * (np.sin((pc[:, 1] + 0.6 * pc[:, 0]) * 2600.0) * 0.5 + 0.5), 0.62 + 0.5 * noise(pc * np.array([1.0, 0.12, 1.0]), 1500, 8))
         fiber = 0.85 + 0.28 * noise(pc, 480, 2)
         c[is_cord] = np.clip(np.array([158.0, 140.0, 106.0]) * (braid * fiber)[:, None] * (0.48 + 0.52 * np.maximum(aoc, 0.45))[:, None], 0, 255)
+        show.tell(is_cord, .05, .85, .25 * np.clip(1.18 - braid, 0, .5))
 
-    c[is_core] = (14, 14, 16)
+    show.hole(c, is_core, (14, 14, 16))
     return c

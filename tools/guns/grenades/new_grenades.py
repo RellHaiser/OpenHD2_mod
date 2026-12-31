@@ -405,9 +405,11 @@ def paint(p, n, ids, names, AO, edge, noise):
     - m39egg : Wehrmacht Feldgrau stamped-steel smooth egg w/ crimped waist & bright cerulean-blue Brennzünder 39 cap!
     """
     import surf as SF
+    import surface_maps
     import sculta as SC
 
     noise = SF.par(noise)
+    show = surface_maps.Shown(globals().get("SHOWN"))                                                            # for the normal and the specular map (tools/hand_maps.py)
 
     def is_(*q):
         return np.isin(ids, [names.index(s) for s in q if s in names])
@@ -453,7 +455,9 @@ def paint(p, n, ids, names, AO, edge, noise):
     if VARIANT in ("mk2", "f1") and is_body.any():
         d_eff = CA.cast_wear(d, AO, is_body, p, noise)
 
-    c = SF.metal(c, p, n, AO, d_eff, noise, np.ones(len(x), dtype=bool), sheen=1.24 if VARIANT in ("srcm35", "m39egg") else 1.16)
+    c0, every = c, np.ones(len(x), dtype=bool)
+    c = SF.metal(c0, p, n, AO, d_eff, noise, every, sheen=1.24 if VARIANT in ("srcm35", "m39egg") else 1.16, keep=show.kept)
+    show.steel(every, c0, .42, AO)
 
     if VARIANT == "srcm35":
         # Vibrant vermilion-red inner body (fine crisp aluminum edge chips) + brushed satin stamped aluminum perforated shroud
@@ -467,6 +471,7 @@ def paint(p, n, ids, names, AO, edge, noise):
                 al_col = np.array([164.0, 168.0, 174.0]) * (0.50 + 0.50 * aob[chip])[:, None]
                 cb[chip] = cb[chip] * 0.20 + al_col * 0.80
             c[is_body] = np.clip(cb, 0, 255)
+            show.lacquer(is_body, AO, .8 * chip, light=.20, rough=.32, bare=.46, worn=.24)
         if is_shroud.any():
             ps, aos, ds = p[is_shroud], AO[is_shroud], d[is_shroud]
             cs = c[is_shroud] * (0.88 + 0.24 * noise(ps, 180, 3))[:, None]
@@ -475,13 +480,15 @@ def paint(p, n, ids, names, AO, edge, noise):
             if fleck.any():
                 red_f = np.array([168.0, 40.0, 28.0]) * (0.45 + 0.55 * aos[fleck])[:, None]
                 cs[fleck] = cs[fleck] * 0.35 + red_f * 0.65
+                k = is_shroud.copy(); k[is_shroud] = fleck; show.dull(k, .5)
             c[is_shroud] = np.clip(cs, 0, 255)
 
     elif VARIANT == "mk2":
         # Gritty sand-cast US Olive Drab + iconic WW2 bright yellow HE neck identification band (y in [29, 39] mm)!
         if is_body.any():
             pb, aob, db = p[is_body], AO[is_body], d[is_body]
-            cb = c[is_body] * (0.82 + 0.34 * noise(pb, 620, 3))[:, None]
+            grit = noise(pb, 620, 3)
+            cb = c[is_body] * (0.82 + 0.34 * grit)[:, None]
             # Earthy mud/rust inside deep pineapple grooves
             in_g = np.clip((0.55 - aob) / 0.35, 0.0, 1.0)
             cb = cb * (1.0 - 0.45 * in_g[:, None]) + np.array([64.0, 50.0, 34.0]) * (0.45 * in_g[:, None])
@@ -492,12 +499,16 @@ def paint(p, n, ids, names, AO, edge, noise):
                 y_col = np.array([196.0, 162.0, 44.0]) * (0.45 + 0.55 * aob[in_yel])[:, None]
                 cb[in_yel] = cb[in_yel] * 0.22 + y_col * 0.78
             c[is_body] = np.clip(cb, 0, 255)
+            show.lacquer(is_body, AO, dirt=in_g, light=.11, rough=.56)
+            show.deeper(is_body, .08 * (1 - grit))                                                # the cast skin
+        show.lacquer(is_spoon, AO, light=.11, rough=.54)
 
     elif VARIANT == "f1":
         # Soviet 4BO olive-green enamel over coarse cast iron + organic small chips ONLY on raised ridges (no groove lines!)
         if is_body.any():
             pb, aob, db = p[is_body], AO[is_body], d[is_body]
-            cb = c[is_body] * (0.82 + 0.34 * noise(pb, 560, 3))[:, None]
+            grit = noise(pb, 560, 3)
+            cb = c[is_body] * (0.82 + 0.34 * grit)[:, None]
             grn = np.array([66.0, 92.0, 46.0]) * (0.85 + 0.28 * noise(pb, 130, 3))[:, None] * (0.38 + 0.62 * aob)[:, None]
             cb = cb * 0.32 + grn * 0.68
             # Warm dark earthy grime inside cast-iron grooves
@@ -509,6 +520,8 @@ def paint(p, n, ids, names, AO, edge, noise):
                 iron = np.array([38.0, 42.0, 40.0]) * (0.48 + 0.52 * aob[chip])[:, None]
                 cb[chip] = cb[chip] * 0.25 + iron * 0.75
             c[is_body] = np.clip(cb, 0, 255)
+            show.lacquer(is_body, AO, .75 * chip, in_g, light=.14, rough=.44, bare=.22, worn=.32)
+            show.deeper(is_body, .08 * (1 - grit))
 
     else:
         # German M39 Egg: weathered Feldgrau stamped sheet steel (fine micro-oxidation, NOT camo blotches!) + blue cap dome
@@ -525,6 +538,7 @@ def paint(p, n, ids, names, AO, edge, noise):
             if chip.any():
                 cb[chip] = np.array([134.0, 130.0, 122.0]) * (0.50 + 0.50 * aob[chip])[:, None]
             c[is_body] = np.clip(cb, 0, 255)
+            show.lacquer(is_body, AO, chip, patina, light=.13, rough=.50)
         if is_cap.any():
             pc, aoc, dc = p[is_cap], AO[is_cap], d[is_cap]
             # Iconic bright cerulean-blue painted top dome (y > 59.2 mm) + dark blued-steel tulip cup/stem (matches German_grenade_m39.JPG!)
@@ -536,5 +550,6 @@ def paint(p, n, ids, names, AO, edge, noise):
             chip = (dc < 0.0010) & (noise(pc, 240, 2) > 0.48)
             cc[chip] = np.array([142.0, 146.0, 152.0]) * (0.5 + 0.5 * aoc[chip])[:, None]
             c[is_cap] = np.clip(cc, 0, 255)
+            show.lacquer(is_cap, AO, chip, light=np.where(on_dome, .17, .26), rough=np.where(on_dome, .38, .46), worn=.3)
 
     return c
