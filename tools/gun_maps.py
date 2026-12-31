@@ -42,6 +42,8 @@ GUNS.update({j: ("Rifles", f, w) for j, (f, w) in {"k98_k98": ("w_98KFPV", "w_98
              "mas": ("w_masfpv", "w_MAS")}.items()})
 GUNS.update({"gar": ("Rifles", "w_garandfpv", "w_garand"), "cb_m1": ("Rifles", "w_m1carabFPV", "w_m1carab"), "g43": ("Rifles", "w_g43fpv", "w_g43"), "mp44": ("Rifles", "w_44mpFPV", "w_44mp"),
              "dri": ("Rifles", "w_sidebysideFPV", "w_sidebyside"), "cb_m1a1": ("New_Rifles", "w_m1a1fpv", "w_m1a1"), "cb_m2": ("New_Rifles", "w_m2carfpv", "w_m2car"), "svt": ("New_Rifles", "w_svt40fpv", "w_svt40")})
+GUNS.update({j: ("New_Rifles", f, w) for j, (f, w) in {"le_no5": ("w_no5fpv", "w_no5"), "le_smle": ("w_smlefpv", "w_smle"), "sp_a3": ("w_spr03a3FPV", "w_spr03a3"), "sp_a4": ("w_spr03a4FPV", "w_spr03a4"),
+             "mos_pu": ("w_mospuFPV", "w_mospu"), "car": ("w_carcanofpv", "w_carcano"), "car91": ("w_car91fpv", "w_car91"), "car91s": ("w_car91sfpv", "w_car91s")}.items()})
 SAME = 2.5
 
 
