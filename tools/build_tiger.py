@@ -17,6 +17,7 @@ import hd2_4ds as h                 # noqa: E402
 import paint                        # noqa: E402
 import sculta                       # noqa: E402
 import surf                         # noqa: E402
+import surface_maps                 # noqa: E402
 import tiger_source as shape        # noqa: E402
 import tiger_tracks as tracks       # noqa: E402
 import vehicle_check                # noqa: E402
@@ -158,6 +159,12 @@ def laid_out(a, work, tex, parts, margin, how):
 
 
 def track_maps(a, name, dust, dusty, burnt=False):
-    solid, keyed, full = tracks.textures(surf.par(paint.noise), dust, dusty, burnt)
+    keep = {} if a.jeep.surface and not burnt else None
+    solid, keyed, full = tracks.textures(surf.par(paint.noise), dust, dusty, burnt, *(() if keep is None else (keep,)))
     b.save_bmp(solid[::-1] / 255, os.path.join(a.out, 'Maps', name + 'k.bmp'))
     tracks.save_keyed(keyed, full, os.path.join(a.out, 'Maps', name + 'h.bmp'))
+    if keep:
+        n = np.concatenate((-keep['slope'], np.ones((*keep['gloss'].shape, 1))), 2)
+        n = (n / np.linalg.norm(n, axis=2, keepdims=True))[::-1]
+        gloss = keep['gloss'][::-1]
+        surface_maps.save(os.path.join(a.out, 'Maps', name + 'k'), n[..., :2], np.repeat(0.05 + 0.6 * gloss[..., None], 3, 2), (0.18 + 0.9 * gloss).clip(0, 1), j.SMALLER)

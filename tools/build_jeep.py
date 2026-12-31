@@ -44,6 +44,8 @@ import vehicle_check         # noqa: E402
 METRES = (10.0, 22.0, 45.0, 0.0)        # up to where each level is drawn
 BODY, MECH, FAR, BURNT, HOOD = 'body', 'mech', 'far', 'burnt', 'hood'
 SIZES = {BODY: 2048, MECH: 2048, FAR: 1024, BURNT: 1024, HOOD: 2048}
+SURFACES = BODY, MECH, HOOD                          # with Jeep.surface: these get a normal and a specular map
+SMALLER = 0                                          # how many times that specular map is half as large as the picture
 
 
 class Jeep:
@@ -549,8 +551,8 @@ def texture(o, names, name, a, how=painted):
         if e.any():
             back = np.array((-j * AWAY, 0, i * AWAY))
             d[q] = surf.near(p[q], A[e] - back, B[e] - back, 0.008)[0]
-    keep = {} if a.jeep.surface and name in (BODY, MECH, HOOD) else None
-    colour = how(p, nrm[used].astype(float), ids[used], names, ao[used].astype(float), d.astype(float), surf.par(paint.noise), letters, a.jeep.look, keep)
+    keep = {} if a.jeep.surface and name in SURFACES else None
+    colour = how(p, nrm[used].astype(float), ids[used], names, ao[used].astype(float), d.astype(float), surf.par(paint.noise), letters, a.jeep.look, *(() if keep is None else (keep,)))
     px = np.zeros((size, size, 3))
     px[used] = np.clip(colour / 255, 0, 1)
     if more > 1:
@@ -574,7 +576,7 @@ def surface(o, used, keep, path):
     own, _ = surface_maps.frames(o, size)
     bent = surface_maps.bend(o, own[..., :3], q[..., 0]) * used[..., None]
     every = b.bled(np.concatenate((bent, q[..., 1:]), 2), used, 12)
-    surface_maps.save(path, every[..., :2], np.clip(every[..., 2:5], 0, 1), np.clip(every[..., 5], 0, 1))
+    surface_maps.save(path, every[..., :2], np.clip(every[..., 2:5], 0, 1), np.clip(every[..., 5], 0, 1), SMALLER)
     print('%s: highlight %.2f, gloss %.2f, bent %.0f%% of the texels by more than 5 degrees' % (
         os.path.basename(path), q[used][:, 1:4].mean(), q[used][:, 4].mean(), 100 * (np.hypot(*bent[used].T) > 0.087).mean()))
 

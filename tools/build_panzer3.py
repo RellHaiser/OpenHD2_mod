@@ -52,6 +52,7 @@ j.TEXELS = {'telo__tub': 0.62, 'telo__drives': 0.7, 'telo__bumps': 0.5, 'telo__d
 j.PACK = 'CONVEX'
 TURNING = ('vez', 'Mesh01', 'Mesh04', 'Box04', 'Box19', 'poklop', 'Celo_veze01', 'BARREL02_00')
 M = 1e-3
+SURFACE = False                                          # normal and specular maps: a tank whose `painted` and `textures` take `keep` says True
 WRECK = 'cla_pz3e'                                        # the burnt tracks' textures
 SMALL = ('pins', 'rearpins', 'brackets', 'rearhooks', 'clamps', 'jackfeet', 'arms', 'bumps', 'dampers', 'candles')      # painted pieces that go to the texture of the small things
 LOST = ('lampglass', 'glass', 'spadehandle', 'axehandle', 'aerial', 'trough', 'troughfar', 'log', 'straps', 'bottle', 'crowbar', 'cancaps')      # what the fire takes
@@ -182,7 +183,7 @@ def main():
     if a.shape:
         j.layout = lambda o, margin: None
     a.model, a.like, maps, look, a.early = TANKS[a.tank]     # (parts_of hands a.early on to shape.text)
-    a.jeep = j.Jeep(a.model, maps, None, (), (), (), look, (None,) * 4)
+    a.jeep = j.Jeep(a.model, maps, None, (), (), (), look, (None,) * 4, surface=SURFACE)
     a.jeep.maps[TURRET], a.jeep.bright[TURRET] = 'la_%st.bmp' % maps, None
     if a.draft:
         j.SIZES.update({k: v // 2 for k, v in j.SIZES.items()})

@@ -285,9 +285,8 @@ def save(path, bent, colour, gloss, smaller=0):
     """PATH_normal.dds and PATH_specular.dds. `bent`: x and y, or None for a texture that gets no normal map; `colour`: 0 to 1, three
     channels; `gloss`: 0 to 1. Where a smaller copy's texel takes in normals that point apart, its highlight is broader and as much
     weaker: far bumps would glitter otherwise. `smaller`: how many times the specular map is half as large as the arrays."""
-    size = gloss.shape[0]
-    assert size & (size - 1) == 0 and gloss.shape == (size, size)
-    bent = np.zeros((size, size, 2), 'f4') if bent is None else bent
+    assert all(k & (k - 1) == 0 for k in gloss.shape)
+    bent = np.zeros((*gloss.shape, 2), 'f4') if bent is None else bent
     has_normal = bent.any()
     n = np.concatenate((bent, np.sqrt(np.clip(1 - (bent * bent).sum(2, keepdims=True), 0, 1))), 2)[::-1]
     c, g = colour[::-1], gloss[::-1, :, None]
@@ -303,7 +302,7 @@ def save(path, bent, colour, gloss, smaller=0):
         level = np.concatenate((c * np.sqrt((1 + broad) / (1 + power)), np.clip((np.log2(np.maximum(broad, 1e-3)) - 1) / 10, 0, 1)), 2)
         b = blocks(bytes_of(level * 255))
         speculars.append((h, w, np.stack((bc4(b[..., 3]), bc1(b[..., :3])), 1)))
-        if h == 1:
+        if h == w == 1:
             break
         n, c, g = halved(n), halved(c), halved(g)
     if has_normal:
