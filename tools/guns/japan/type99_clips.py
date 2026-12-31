@@ -1,4 +1,4 @@
-"""type99_clips.py : hands and clips of type99.py, set #FPVType99, made from our ZB vz. 26's finished ones (tools/guns/zb26, #FPVZb26 in build/pack).
+"""type99_clips.py : hands and clips of type99.py, set #FPVType99, made from our ZB vz. 26's in its own hold (tools/guns/zb26/source).
     type99_clips.py both | fit | make      left hands (left_t99.json), right hand (fingers_t99.json), clips into the pack
 Left hand, all brought over whole (borrow.py): under gas tube and barrel at rest (the best of our rifles'), on the magazine our ZB's, at the cocking handle our MP 44's, because this gun is cocked at the left. So the right hand stays on the grip while loading.
 Aimed, gun and arms are laid on the line of our sights again, the eye as far behind as on the ZB."""
@@ -26,12 +26,12 @@ import shapes as SH
 import type99 as M
 import weapon_kit as wk
 
-GAME, BASE = "#FPVZb26", "#FPVType99"
+GAME, BASE = "#FPVZ26", "#FPVType99"
 ORIG = config.UNPACKED_MODELS_DIR
 CLIPS = HERE / "work" / "clips_t99"                                      # the ZB's finished clips, as they were when this gun was made
 if not CLIPS.exists():
     CLIPS.mkdir(parents=True)
-    for p in (config.BUILD_PACK_DIR / "Models").iterdir():
+    for p in (ROOT / "guns" / "zb26" / "source").iterdir():
         if p.name.lower().startswith(GAME.lower()):
             shutil.copy2(p, CLIPS / p.name)
 PULL = 10.0

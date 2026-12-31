@@ -1,9 +1,9 @@
-"""Builds the MG 34's first-person reload, #FPVmg34Reload.5DS, for the model that tools/build_mg34.py makes.
+"""Builds the MG 34's first-person reload, #FPVmg34Reload.5DS, for the model that tools/build_mg34.py makes, and copies its other animations.
 
     python tools/build_mg34_reload.py --game MODELS --out DIR
 
 --game  the unpacked game's models: the arms come from the Degtyarev's reload (#FPVDektReload.5DS)
---out   gets Models/#FPVmg34Reload.5DS
+--out   gets Models/#FPVmg34Reload.5DS, and the game's own #FPVDekt*.5DS of the other events as #FPVmg34*.5DS: our DP-28 has the game's names
 
 The Degtyarev's hand carries a pan that lies on top of the gun. The MG 34's drum hangs at its left side, lower and further
 back, out of the picture. So here the gun comes up and rolls to show that side, and the left hand holds the drum by
@@ -15,6 +15,7 @@ Positions are in metres, x right, y up, z forward; "gun space" is that of the fr
 import argparse
 import math
 import os
+import shutil
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -22,6 +23,7 @@ import hd2_5ds as h      # noqa: E402
 
 NAME = 'mg34'
 FRAMES = 100                                    # as the slowed Degtyarev reload it replaces
+HELD = ('Idle1', 'Shot', 'AimShot', 'Arm', 'Disarm', 'Aim', 'Daim')   # the donor's, unchanged
 GRIP_FRAME = 11                                 # of the donor's reload: the left hand flat under the pan
 MAGAZINE = (0.0014, 0.0253, 0.0979)             # the frame `magazine` in gun space (build_mg34.py), turned half around y
 DRUM, DRUM_RADIUS = (-0.0946, -0.0277, -0.082), 0.068   # the drum in gun space, its axis along z
@@ -162,6 +164,8 @@ def build(game, folder):
     with open(path, 'wb') as out:
         out.write(h.build(FRAMES, objects))
     print('%s: %d frames, %d bytes' % (path, FRAMES, os.path.getsize(path)))
+    for event in HELD:
+        shutil.copyfile(os.path.join(game, '#FPVDekt%s.5DS' % event), os.path.join(folder, 'Models', '#FPV%s%s.5DS' % (NAME, event)))
 
 
 def main():

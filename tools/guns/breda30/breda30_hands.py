@@ -25,7 +25,7 @@ from own_clips import turn
 HANDS = str(config.REPO / "mods" / "First_Person_Arms" / "Models" / "FPV_hands.4ds")
 J = ("0", "01", "1", "11", "12", "2", "21", "22", "3", "31", "32", "4", "41", "42")
 UP = {j: "hand" if len(j) == 1 else "finger" + (j[0] if j[1] == "1" else j[0] + "1") for j in J}
-SEEDS = config.REPO / "mods" / "Light_Machine_Guns" / "Models"
+SEEDS = ROOT / "guns" / "zb26" / "source"
 MIRROR = np.array([-1.0, 1, -1])                     # a turn (axis times angle) seen in the other hand
 unit = lambda v: np.asarray(v, float) / np.linalg.norm(v)
 
@@ -112,7 +112,7 @@ def dist(k, p):
 # what every hold wants: side, solids, which way the fingers and the palm point (as they would without looking at the gun), the place held and where in the hand it lies (hand's axes, mm: x to the fingers, z out of the
 # palm), the fingertips that touch, `to` a fingertip that goes to a point (the index on the trigger), palm: it lies on, `seed` a finished hand to begin with, how freely the hand turns (radians), which clip's hand to begin with
 HOLDS = {
-    "grip": dict(s="r", k="grip", x=(-.05, -.12, .98), z=(-1, -.10, -.03), at=(0, -36, 6), h=(72, 2, 30), tips=("0", "2", "3", "4"), sig=.07, to={"1": (0, -9, 53.5)}, palm=1, seed=("#FPVZb26Idle1", (0, 13, 0))),
+    "grip": dict(s="r", k="grip", x=(-.05, -.12, .98), z=(-1, -.10, -.03), at=(0, -36, 6), h=(72, 2, 30), tips=("0", "2", "3", "4"), sig=.07, to={"1": (0, -9, 53.5)}, palm=1, seed=("#FPVZ26Idle1", (0, 13, 0))),
     "left": dict(s="l", k="left", x=(.80, .10, .58), z=(.05, 1, .05), at=(0, 28, 418), h=(82, 0, 18), tips=("0", "1", "2", "3", "4"), sig=.25, palm=1),
     "under": dict(s="l", k="under", x=(.80, .10, .58), z=(.05, 1, .05), at=(0, 28, 418), h=(82, 0, 18), tips=("0", "1", "2", "3", "4"), sig=.25, palm=1, seed="left"),      # out of the open magazine's way
     "box": dict(s="r", k="block", x=(-.30, -.10, .95), z=(-.92, .10, -.25), at=(160, 58, 312), h=(88, 6, 28), tips=("0", "1", "2", "3"), sig=.35),

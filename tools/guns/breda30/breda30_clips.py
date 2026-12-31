@@ -1,5 +1,5 @@
 """breda30_clips.py : the first-person animations of breda30.py (item 438), #FPVBreda30...
-How the gun moves when it is drawn, raised to the eye and fired comes from our ZB vz. 26 (mods/Light_Machine_Guns); hands and arms are laid on this gun (breda30_hands.py), and the reload is its own.
+How the gun moves when it is drawn, raised to the eye and fired comes from our ZB vz. 26 (guns/zb26/source); hands and arms are laid on this gun (breda30_hands.py), and the reload is its own.
 
 The reload is the real drill. The magazine never leaves the gun: its catch is pressed and it swings forward about the pin at its front corner until it lies along the gun with its mouth to the rear. The right hand
 brings a charger of twenty cartridges, pushes them in from behind, bullets first to the gun, and draws the empty charger out; the magazine is swung shut and the cocking handle pulled back and let go. The left hand
@@ -26,7 +26,7 @@ import own_clips as OC
 import weapon_kit as wk
 from own_clips import turn
 
-BASE, FROM = "#FPVBreda30", "#FPVZb26"
+BASE, FROM = "#FPVBreda30", "#FPVZ26"
 DONOR = BH.SEEDS                                                          # folder of the clips we begin with
 mm = lambda *v: np.array(v, float) * 1e-3
 PIVOT = {"gunlock": mm(30, 32, M.HZ), "cock": mm(0, 4, 42.0), "magbox": mm(*M.HINGE), "rounds": mm(96, 58, 311), "magazine": mm(60, 58, 311)}

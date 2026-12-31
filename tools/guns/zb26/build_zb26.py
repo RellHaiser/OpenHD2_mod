@@ -1,4 +1,4 @@
-"""build_zb26.py : the finished ZB vz. 26 in build/pack (models, textures, own clips #FPVZb26). Before it: `bash tools/bake_paint.sh zb tools/guns/zb26 zb26.py zb`, `zb26_clips.py left fit` when grip, receiver or magazine changed."""
+"""build_zb26.py : the finished ZB vz. 26 in build/pack (models, textures, own clips #FPVZ26). Before it: `bash tools/bake_paint.sh zb tools/guns/zb26 zb26.py zb`, `zb26_clips.py left fit` when grip, receiver or magazine changed; and the finished Bren Mk 1 in build/pack (bren/build_bren.py), whose hold and clips it shares (on_bren.py)."""
 import sys
 from pathlib import Path
 
@@ -6,6 +6,7 @@ sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE)]
 import numpy as np
+import on_bren
 import zb26 as M
 import zb26_clips as C
 
@@ -36,9 +37,9 @@ def put(folder, name):
 
 def fpv():
     put(MA, TF).write_bytes((W / (STEM + "_fpv.bmp")).read_bytes())
-    print("clips", C.BASE, *C.make(MO))
+    print("clips", C.BASE, *C.make(HERE / "source"))
     out = put(MO, FPV)
-    c = wk.graft_fpv(wk._find_ci(SRC, FPV), W / (STEM + "_fpv.npz"), TF, out, C.BASE + "Idle1", models_dir=MO, part_overrides=C.REST,
+    c = wk.graft_fpv(wk._find_ci(SRC, FPV), W / (STEM + "_fpv.npz"), TF, out, C.BASE + "Idle1", models_dir=HERE / "source", part_overrides=C.REST,
                      dummies={"blsdum": clip(0, M.AX, MUZ + 3), "flash": clip(0, M.AX, MUZ + 30), "cardum": clip(0, M.AX, 132), "shdum": clip(0, M.AX, -30.0)})
     rig = h4.load(str(out))
     for m in rig["materials"]:
@@ -48,6 +49,9 @@ def fpv():
                 m["flags"] &= ~h4.MTL_ENVMAP
                 m.pop("env_ratio", None); m.pop("env", None)
     h4.save(rig, str(out))
+    on_bren.bren_reload(MO)
+    on_bren.clips(MO)
+    on_bren.model(MO)
     print(M.TAG, "first person", c, "vertices", sum(v for v, _ in c.values()), "triangles", sum(t for _, t in c.values()))
     same(out)
 

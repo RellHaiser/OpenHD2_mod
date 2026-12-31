@@ -31,7 +31,7 @@ import own_clips as OC
 import shapes as SH
 import weapon_kit as wk
 
-GAME = BASE = "#FPVZb26"
+GAME = BASE = "#FPVZ26"
 NAME = "#FPVFM24"
 ORIG = config.UNPACKED_MODELS_DIR
 CLIPS = HERE / "work" / "clips_fm"
@@ -111,9 +111,9 @@ def _under(q):
 def _mag(q):
     don, ev, fr, yaw, roll = q
     w = LH.skin_of()[1]
-    pack = config.BUILD_PACK_DIR / "Models"
+    pack = GUN("zb26") / "source" if don == GAME else config.BUILD_PACK_DIR / "Models"
     p = [wk.rel_pose(don + e, f, models_dir=pack)[0]["magazine"] for e, f in ((ev, fr), ("Idle1", 0))]
-    h = B.moved(B.hand(don, B.I4, ev, fr), np.linalg.inv(p[0]) @ p[1])
+    h = B.moved(B.hand(don, B.I4, ev, fr, pack), np.linalg.inv(p[0]) @ p[1])
     h = B.moved(h, B.turn((0, yaw, roll), h["bip01 l finger2"][3, :3]))
     m = LH.skin(h).mean(0)
 
@@ -135,7 +135,7 @@ def left_hands(only=None):
                 print("under", r[1:], r[0][1], np.round(r[0][2], 0))
             o["under"] = T[0][0][0]
         if only in (None, "mag"):
-            Q = [(d, e, f, y, r) for d, e, f in (("#FPVM1A1", "Reload", 8), ("#FPVType99", "Reload", 14), ("#FPVZb26", "Reload", 14)) for y in (0, 15, 30) for r in (0, 10)]
+            Q = [(d, e, f, y, r) for d, e, f in (("#FPVM1A1", "Reload", 8), ("#FPVType99", "Reload", 14), ("#FPVZ26", "Reload", 14)) for y in (0, 15, 30) for r in (0, 10)]
             T = sorted(ex.map(_mag, Q), key=lambda r: r[0][1][0])
             for r in T[:5]:
                 print("mag", r[1:], r[0][1], np.round(r[0][2], 0))
