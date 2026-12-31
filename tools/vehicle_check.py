@@ -210,13 +210,13 @@ class VehicleChecker(w.Checker):
         return [min(c) for c in zip(*corners)], [max(c) for c in zip(*corners)]
 
     def wheel_list(self):
-        """{(side, axle): (frame number, radius)}, as the game reads the names."""
+        """{(side, axle): (frame number, radius)}, as the game reads the names. The radius is that of the mesh alone: the game leaves out the frame's own scale."""
         out = {}
         for i in self.named('WH', VIS + DUMMY):
             name = self.frames[i - 1]['name']
             m = re.match(r'\d+', name[3:])
             box = self.extent([i] + self.below(i))
-            out.setdefault((name[2:3].upper(), int(m.group()) if m else 0), []).append((i, (box[1][1] - box[0][1]) / 2 if box else 0.0))
+            out.setdefault((name[2:3].upper(), int(m.group()) if m else 0), []).append((i, (box[1][1] - box[0][1]) / 2 / self.frames[i - 1]['scale'][1] if box else 0.0))
         return out
 
     def wheels(self):

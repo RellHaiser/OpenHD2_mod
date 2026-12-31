@@ -400,6 +400,21 @@ The Tigers were built twice, the second time with 110,000 to 120,000 vertices ne
 - **Long rolls and benches lay folded over themselves** in Sculta's own layout: stripes on one, blurred leather on the other. The texels per millimetre of each part, smallest against middle, show such a part at once.
 - **Canvas is not made by streaks along the roll,** that looks like bamboo. Short creases round it, drawn together at the straps, and the edge of the last lap make it cloth.
 
+### A half-track with real wheel sizes: the M3
+
+`tools/build_halftrack.py` makes `mods/M3_Halftrack`: the game's `la_halftruck`, on the Krupp's steps with the 251's flat plates and a track of its own (`halftrack_tracks.py`). It has 49,800 vertices of the 50,000, tracks included.
+
+- **A wheel can be drawn larger than it drives.** The game reads the radius from the mesh's own box, without the scale of its frame, and divides the engine's force by it. The game's road wheels are too small (12 cm instead of 15), and
+  a real size would have made the car weaker. So the mesh is as small as the old one and the frame's scale shows it larger; the frame's height does not matter for driving either. `vehicle_check.py` reads the radius the same way.
+- **A thin track needs a speck too.** The game puts the highest vertex below a road wheel 10 cm above the ground, and this band is 5.5 cm thick with guides of 4.5 cm. A speck as high as the guides' tips makes it lie on the ground.
+- **Thin rods are cheap only when shaded round.** A rod of five sides with flat faces has every vertex twice or more. Rails, hoops, handles and springs took a third of the first 82,000 vertices.
+- **Small things that lie on a wall need no back.** Front and back share their paint there, and the back's darkness showed in front: black hinges, black rings on the seats. `against_a_wall` takes such faces away. What stands half in a wall, like the
+  sockets of the hoops, or is thick and soft, like the backs of the seats, gets a layout with front and back apart instead.
+- **Let a disc run under its rim.** Edge to edge they left a bright hairline at every second angle.
+- **Seat the crew before the furniture is painted.** The original's three men in the back looked out with their legs through the side. A turned seat needs its hit zone moved along.
+- **Look for loose pieces in the wreck.** Leaving out all parts of one name (`shaft`, meant for the spade) also took the idlers' axle, and its arms hung in the air.
+- **Look down into an open car at every level.** The farthest one had no dashboard and no firewall, and the ground showed through the cab from behind.
+
 ### A boat without wheels: the Chariot Mk I
 
 `tools/build_chariot.py` makes `mods/Chariot_Mk_I`: the game's mini-submarine, `la_minipon`. It has 26,700 vertices of the 40,000 for a car, on the Bedford's steps.
@@ -731,7 +746,7 @@ Try it in the original game **and** in OpenHD2.
 
 ## What is not known yet
 
-- What the normal and specular maps of many different vehicles in one mission cost. Only the Bedford and the Krupp (34 MB each: two files of 5.6 MB for each of three pictures) and the Chariot (25 MB) have them so far.
+- What the normal and specular maps of many different vehicles in one mission cost. Only the Bedford, the Krupp and the M3 half-track (34 MB each: two files of 5.6 MB for each of three pictures, the M3 with two small ones more) and the Chariot (25 MB) have them so far.
 - How many vertices and textures a mission with many new vehicles bears in the original game. Tried so far: a Jeep of 32,000 and one of 60,000, both on the same map.
 - What `AI00` and `AI01` are for, and `HEAD` and `BALLAST`, which the code knows and no vehicle has.
 - The meaning of the other driving values.
