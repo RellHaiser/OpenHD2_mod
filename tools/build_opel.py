@@ -6,7 +6,7 @@ their wrecks. The gun of the last one is our Flak 38 (mods/Flak38), which gun() 
 
 --game    the game's la_opel*.4ds, the newest of each (some are in Patch.dta, the _duo's in SabreSquadron.dta)
 --out     gets Models/la_opel*.4ds, cla_opel*.4ds and Maps/: la_opel36?b.bmp (cab, bonnet, wings), ?c (bed and canvas), ?m (inside, wheels, mechanics),
-          ?l (levels 1 to 3), cla_opel36?.bmp (the wreck); ? is e (grey), d (sand with patches) or w (whitewashed)
+          ?l (levels 1 to 3), cla_opel36?.bmp (the wreck), _normal.dds and _specular.dds for ?b, ?c and ?m; ? is e (grey), d (sand with patches) or w (whitewashed)
 
 The shape is in opel_source.py and opel_parts.py, the paint in opel_paint.py; the steps are those of build_jeep.py. All stages but the last can run at once.
 Everything that any of the seven has is modelled and laid out once; TRUCKS says who has what. The frames stay the game's but for the headlamps' light and the exhaust's
@@ -33,6 +33,7 @@ import opel_source as shape         # noqa: E402
 import paint                        # noqa: E402
 import sculta                       # noqa: E402
 import surf                         # noqa: E402
+import surface_maps                 # noqa: E402
 import vehicle_check                # noqa: E402
 from jeep_paint import askew        # noqa: E402,F401
 from opel_paint import LOOKS, SHIFT, burnt, painted      # noqa: E402
@@ -48,6 +49,7 @@ PANES = ('sklo00', 'sklo01', 'Sklo02', 'Sklo03')
 LAMPS = {'LIGHTRE00': (-0.700 + SHIFT, 1.070, 2.650), 'LIGHTRE01': (0.700 + SHIFT, 1.070, 2.650), 'EXHAUST00': (-0.812 + SHIFT, 0.390, 0.410)}
 METRES = (17.0, 38.0, 75.0, 0.0)                        # up to where each level is drawn
 SETS = {'body': 'b', 'bed': 'c', 'mech': 'm', 'far': 'l'}
+SURFACES = 'body', 'bed', 'mech'                        # these get a normal and a specular map, the second of half the size
 SIZES = {'body': 2048, 'bed': 2048, 'mech': 2048, 'far': 2048, 'wreck': 1024}
 BRIGHT = {'e': (0.180, 0.260, 0.160, 0.205, 0.085), 'd': (0.225, 0.260, 0.165, 0.220, 0.090), 'w': (0.280, 0.320, 0.190, 0.275, 0.095)}
 
@@ -330,6 +332,19 @@ def laid_out(a, o, names, which):
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(work, which + '.blend'))
 
 
+def kept(noise):
+    """`noise` that remembers what it has worked out: the paints ask for the same."""
+    had = {}
+
+    def f(p, s, seed=0):
+        p = np.asarray(p)
+        key = (len(p), p[::9973].tobytes(), s, seed)
+        if key not in had:
+            had[key] = noise(p, s, seed).astype(np.float32)
+        return had[key].astype(float)
+    return f
+
+
 def textures(o, names, which, a, how):
     """build_jeep's texture(), with the slow part (places, shade, edges) done once for all paints."""
     more = 2 if which in ('far', 'wreck') else 1          # painted at twice their size: thin lines stay whole
@@ -350,8 +365,11 @@ def textures(o, names, which, a, how):
         if e.any():
             back = np.array((-v * j.AWAY, 0, u * j.AWAY))
             d[q] = surf.near(p[q], A[e] - back, B[e] - back, 0.008)[0]
+    noise = kept(surf.par(paint.noise))
+    known = surface_maps.frames(o, size) if which in SURFACES else None
     for paint_ in a.paints:
-        colour = how(p, nrm[used].astype(float), ids[used], names, ao, d.astype(float), surf.par(paint.noise), j.letters, LOOKS[paint_])
+        keep = {} if known else None
+        colour = how(p, nrm[used].astype(float), ids[used], names, ao, d.astype(float), noise, j.letters, LOOKS[paint_], *(() if keep is None else (keep,)))
         px = np.zeros((size, size, 3))
         px[used] = np.clip(colour / 255, 0, 1)
         have = used
@@ -362,6 +380,8 @@ def textures(o, names, which, a, how):
         name = 'cla_opel36%s.bmp' % paint_ if which == 'wreck' else 'la_opel36%s%s.bmp' % (paint_, SETS[which])
         px = j.finish(px, have, have, name, BRIGHT[paint_][tuple(SIZES).index(which)])
         b.save_bmp(px, os.path.join(a.out, 'Maps', name))
+        if keep:
+            j.surface(o, used, keep, os.path.join(a.out, 'Maps', name[:-4]), known)
 
 
 def pane(o, place):
@@ -542,6 +562,7 @@ def main():
     p.add_argument('--repaint', action='store_true', help='only paint again what an earlier run has laid out')
     a = p.parse_args(sys.argv[sys.argv.index('--') + 1:])
     a.stage, a.paints = a.stage.split(','), a.paints.split(',')
+    j.SMALLER = 1                                       # (here, as others import this file)
     work = os.path.join(a.out, 'work')
     for d in (work, os.path.join(a.out, 'Models'), os.path.join(a.out, 'Maps')):
         os.makedirs(d, exist_ok=True)
