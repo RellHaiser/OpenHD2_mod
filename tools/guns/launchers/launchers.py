@@ -354,7 +354,9 @@ def label():
 def paint(p, n, ids, names, AO, edge, noise):
     import sculta as SC
     import surf as SF
+    import surface_maps
     noise = SF.par(noise)
+    show = surface_maps.Shown(globals().get("SHOWN"))                                                            # for the normal and the specular map (tools/hand_maps.py)
     rk = np.isin(ids, [names.index(s) for s in ("rk", "rkfin", "rkcap", "head", "tail") if s in names])             # the round was baked inside the tube: its own light instead
     rr = np.hypot(p[:, 0] * 1e3 - AMMO[0], p[:, 1] * 1e3 - AMMO[1])
     AO = np.where(rk & (VARIANT != "pfaust"), np.where((p[:, 2] * 1e3 < AMMO[2] - 70.0) & (rr < 21.0), 0.45, 0.88), AO)
@@ -371,6 +373,7 @@ def paint(p, n, ids, names, AO, edge, noise):
         q = p[k] * (1, 1, .6)
         r = ss(lo, hi, .5 * noise(q, 30, seed) + .3 * noise(q, 130, seed + 1) + .2 * noise(q, 560, seed + 2)) * amount
         c[k] = mix(c[k], ink(k, tone) * (.7 + .6 * noise(q, 330, seed + 3))[:, None], r)
+        show.dull(k, 1 - .8 * r); show.deeper(k, .04 * r)
 
     def tube_text(k, s, ax, zc, w, h, ang, r, col, strength=.8):
         """Print along the tube: ang 90 = on top, 180 = the left side; read from that side."""
@@ -390,15 +393,17 @@ def paint(p, n, ids, names, AO, edge, noise):
                 "bolt": (104, 104, 98), "frame": (70, 74, 48), "grip": (30, 30, 32), "trigger": (72, 74, 60), "sight": (54, 56, 48), "bore": (40, 40, 38), "rk": (70, 74, 48), "rkfin": (74, 77, 54), "rkcap": (98, 98, 92)}
         for q, w in base.items():
             c[is_(q)] = w
-        c = SF.metal(c, p * (1, 1, .7), n, AO, d, noise, ~is_("ring", "grip"), sheen=1.15, nicks=.7, wear=.72, halo=.72)
+        c0 = c; c = SF.metal(c0, p * (1, 1, .7), n, AO, d, noise, ~is_("ring", "grip"), sheen=1.15, nicks=.7, wear=.72, halo=.72, keep=show.kept); show.steel(~is_("ring", "grip"), c0, .44, AO)
+        show.lacquer(~is_("ring", "grip", "brass", "cable", "bolt", "bore", "rkcap"), AO, light=.11, rough=.54); show.tell(is_("cable"), .05, .70); show.dull(is_("bore"), .3)
+        show.brass(is_("brass"), np.broadcast_to([140.0, 112, 62], (int(is_("brass").sum()), 3)), p, AO, noise)
         k = is_("wound")                                                       # wire laid turn by turn, broken up by thick paint
         turn = np.sin(z[k] * 2 * math.pi / 1.45 + .8 * (noise(p[k], 60, 3) - .5)); keep = .35 + .65 * ss(.30, .62, noise(p[k], 34, 4))
-        c[k] *= (1 + .30 * turn * keep)[:, None]
+        c[k] *= (1 + .30 * turn * keep)[:, None]; show.deeper(k, .05 * (1 - turn * keep))
         rust(is_("body", "wound", "clamp", "collar", "box"), .69, .79, .5); rust(is_("rest", "guard", "latch"), .66, .76, .45, 46)
         for q, col, rr in (("grip", (30.0, 29.0, 30.0), .30), ("ring", (26.0, 26.0, 28.0), .55)):
             k = is_(q); b = np.array(col) * (.85 + .35 * noise(p[k], 70, 8))[:, None]; e = ss(1.0, .1, d[k] * 1e3) * ss(.35, .65, noise(p[k], 240, 9)); b = mix(b, np.array([92.0, 88.0, 82.0]) * np.ones((len(b), 1)), .5 * e)
             sc = SF.scratches(p[k], n[k], np.ones(len(b), bool), 200, 10, .003, .016, .00014); b = mix(b, np.array([84.0, 80.0, 76.0]) * np.ones((len(b), 1)), .5 * sc)
-            c[k] = b * (.36 + .64 * AO[k])[:, None] + (SF._studio_spec(n[k], np.full(len(b), rr)) * 60.0 * AO[k])[:, None]
+            c[k] = b * (.36 + .64 * AO[k])[:, None] + (SF._studio_spec(n[k], np.full(len(b), rr)) * 60.0 * AO[k])[:, None]; show.tell(k, (.16 if q == "grip" else .06) * AO[k] ** .8, .32 if q == "grip" else .62, .03 * sc)
         k = is_("body"); ax = (BX, BY); yel = (190, 160, 60)
         for s, zc, w, h, a in (("LAUNCHER, ROCKET, 2.36-INCH, M9", 1020.0, 190.0, 7.5, 128.0), ("ORD. DEPT. U.S.  No. 118204", 1012.0, 150.0, 6.0, 148.0), ("LAUNCHER, ROCKET, 2.36-INCH, M9", 1020.0, 190.0, 7.5, 40.0)):
             tube_text(k, s, ax, zc, w, h, a, 28.6, yel, .72)
@@ -420,13 +425,14 @@ def paint(p, n, ids, names, AO, edge, noise):
         q = p[spray] + .03 * (np.stack([noise(p[spray], 12, 20 + j) for j in range(3)], -1) - .5)
         g = ss(.52, .66, .75 * noise(q * (1, 1, .55), 11 if fire else 8, 24) + .25 * noise(q, 44, 25)) * (.60 if fire else .72)
         if not fire: c[spray] = mix(c[spray], np.array(green, float) * np.ones((len(q), 1)), g)
-        c = SF.metal(c, p * (1, 1, .7), n, AO, d, noise, ~is_("grip", "tail"), sheen=1.1, nicks=.7, wear=.72, halo=.72)
+        c0 = c; c = SF.metal(c0, p * (1, 1, .7), n, AO, d, noise, ~is_("grip", "tail"), sheen=1.1, nicks=.7, wear=.72, halo=.72, keep=show.kept); show.steel(~is_("grip", "tail"), c0, .44, AO)
+        show.lacquer(~is_("grip", "tail", "cable", "bolt", "bore", "rkcap", "trigger"), AO, light=.11, rough=.56); show.tell(is_("cable"), .05, .70); show.dull(is_("bore"), .3)
         rust(spray, *((.74, .84, .35) if fire else (.67, .77, .55)), 50); rust(is_("lever", "frame", "latch", "guard"), .64, .75, .3 if fire else .4, 56)
-        k = is_("tail"); c[k] = np.array([128.0, 98.0, 62.0]) * (.7 + .5 * noise(p[k] * (1, 1, .1), 500, 30))[:, None] * (.4 + .6 * AO[k])[:, None]
+        k = is_("tail"); c[k] = np.array([128.0, 98.0, 62.0]) * (.7 + .5 * noise(p[k] * (1, 1, .1), 500, 30))[:, None] * (.4 + .6 * AO[k])[:, None]; show.tell(k, .06 * AO[k] ** .8, .66)
         k = is_("grip")
         if k.any():
             dk = SF.edges(str(_HERE), [type("P", (), {"v": v, "f": t})() for q, v, t in P_ if q == "grip"], p[k], deg=30, reach=0.0014)
-            w = SF.walnut(p[k], n[k], AO[k], dk, noise, (0.0, .94, .34), (.02, -.02), 31) * np.array([.86, .78, .74]); c[k] = SF.used_wood(w, p[k], n[k], AO[k], dk, noise, 35, steel=p[is_("frame")][::9], used=.8)
+            w = SF.walnut(p[k], n[k], AO[k], dk, noise, (0.0, .94, .34), (.02, -.02), 31) * np.array([.86, .78, .74]); c[k] = SF.used_wood(w, p[k], n[k], AO[k], dk, noise, 35, steel=p[is_("frame")][::9], used=.8, keep=show.kept); show.wood(k, AO)
         red, black, white = (138, 40, 30), (34, 32, 28), (196, 190, 170)
         if fire:
             # stencilled along both sides, the right one upside down as on the photos; the arrow points at the blast
@@ -449,8 +455,8 @@ def paint(p, n, ids, names, AO, edge, noise):
             pap = ink(m, (196, 184, 150)) * (.86 + .2 * noise(p[m], 90, 61))[:, None]
             i_, j_ = (v[m] * (L.shape[0] - 1)), (u[m] * (L.shape[1] - 1)); i0, j0 = i_.astype(int), j_.astype(int); fi, fj = i_ - i0, j_ - j0; i1, j1 = np.minimum(i0 + 1, L.shape[0] - 1), np.minimum(j0 + 1, L.shape[1] - 1)
             t = L[i0, j0] * (1 - fi) * (1 - fj) + L[i1, j0] * fi * (1 - fj) + L[i0, j1] * (1 - fi) * fj + L[i1, j1] * fi * fj
-            c[m] = mix(pap, ink(m, black), t * .92)
-            m = is_("body") & (r_ < TI + .6) & (np.abs(n[:, 2]) < .5); c[m] *= .45                      # sooty inside
+            c[m] = mix(pap, ink(m, black), t * .92); show.tell(m, .05 * AO[m] ** .8, .74, -.08)      # paper, glued on
+            m = is_("body") & (r_ < TI + .6) & (np.abs(n[:, 2]) < .5); c[m] *= .45; show.dull(m, .3)                      # sooty inside
         else:
             k, ax = is_("body"), (SX, SY)
             tube_text(k, "R.Pz.B. 54", ax, -420.0, 96.0, 15.0, 140.0, 33.8, black, .75); tube_text(k, "bei Kopf  -25 bis +20 Grad", ax, -610.0, 150.0, 8.0, 140.0, 33.8, black, .7); tube_text(k, "R.Pz.B. 54", ax, 330.0, 90.0, 14.0, 138.0, 33.8, black, .7)
