@@ -397,6 +397,9 @@ Zimmerit and side skirts.
 - **A rope is a path, not a bar.** `lacing` in `opel_source.py` lays the canvas's rope as it is laced: down behind the hem, round under the hook's stem, up over the hem, over the eyelet's ring and into the hole. Hooks and eyelets are
   lists there, and the boards, the hem and the paint use the same ones, so they always meet. Sculta's `sweep(..., twist=)` of a section with three lobes makes the strands. Leave out `unwrap()` for it: it takes minutes on such a part, and
   `pressed` lays it out.
+- **A small sign needs a flat place and a ground.** On the wing's upper curve the division's sign was squashed to a smear; lower down, where the sheet faces forward, it can be read. Red on a brown patch of the camouflage cannot be seen:
+  `dabbed` puts a little sand under it.
+- **What stands on the lorry brings its own maps.** The gun uses the pictures of `mods/Flak38`, so the same `.dds` files go beside them, or it stays flat on a bed that does not.
 - **Draft first:** `--draft` makes textures of half the size, less tightly packed, in under a minute. When only one paint or one stage is built again, the others' textures no longer fit the new layout: build all before looking at them.
 
 ### Within the limits and with surface maps: the Bedford OYD
@@ -868,7 +871,7 @@ Try it in the original game **and** in OpenHD2.
 
 ## What is not known yet
 
-- What the normal and specular maps of many different vehicles in one mission cost. Only the Bedford, the Krupp, the Puma, the two Jeeps with the hood up, the M3 half-track, the ISU-152 (34 MB each: two files of 5.6 MB for each of three pictures, the last two with two small ones more), the Chariot (25 MB), the three Tigers, the two Panthers, the four Panzer IVs, the six Panzer IIIs, the three Shermans, the three Sd.Kfz. 222s, the two Sd.Kfz. 251s and the six Kübelwagen (21 to 24 MB each, with highlights of half the size; the Kübelwagen's ten pairs are 70 MB together), the wreck of Africa 2 (28 MB) and the US and the SAS Jeep (14 MB each, which the two with the M2HB share) have them so far.
+- What the normal and specular maps of many different vehicles in one mission cost. Only the Bedford, the Krupp, the Puma, the two Jeeps with the hood up, the M3 half-track, the ISU-152 (34 MB each: two files of 5.6 MB for each of three pictures, the last two with two small ones more), the Chariot (25 MB), the three Tigers, the two Panthers, the four Panzer IVs, the six Panzer IIIs, the three Shermans, the three Sd.Kfz. 222s, the two Sd.Kfz. 251s, the six Kübelwagen and the seven Opel Blitz (21 to 24 MB each, with highlights of half the size; the Kübelwagen's ten pairs are 70 MB together, the Opels' nine 63 MB and their gun's 27 MB), the wreck of Africa 2 (28 MB) and the US and the SAS Jeep (14 MB each, which the two with the M2HB share) have them so far.
 - How many vertices and textures a mission with many new vehicles bears in the original game. Tried so far: a Jeep of 32,000 and one of 60,000, both on the same map.
 - What `AI00` and `AI01` are for, and `HEAD` and `BALLAST`, which the code knows and no vehicle has.
 - The meaning of the other driving values.

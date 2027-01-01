@@ -14,8 +14,10 @@ Models/la_opelFAf_f02_00.5DS the gun's shot
 Maps/la_opel36eb.bmp         cab, bonnet and wings (2048); c: bed and canvas (2048); m: inside, wheels, frame and engine (2048); l: the far levels (2048)
                              the same with d for the desert and w for the winter
 Maps/cla_opel36*.bmp         the wrecks
-Maps/la_flak38*.bmp, cla_flak38*.bmp
-                             the gun's, the same files as in mods/Flak38
+Maps/la_opel36*_normal.dds, _specular.dds
+                             normal and specular maps of the near level (cab, bed and canvas, inside and wheels), for OpenHD2 with "Normal and specular maps" on
+Maps/la_flak38*, cla_flak38*.bmp
+                             the gun's, the same files as in mods/Flak38, with its normal and specular maps
 Test_Range                   Africa 5 with one of each, see below. For testing only.
 
 The game's own and unchanged: places of wheels, seats, doors and steering wheel, the driving, the hit zones (DMla_opel*).
@@ -36,6 +38,14 @@ Test_Range
         winter, the one of Sabre Squadron
         Africa, with the Flak 38
     Remove both folders after testing.
+
+Insignia, each where a reference has it:
+    Africa              the Africa Corps' palm with the swastika on both doors, on a patch of the old grey that was left free when the lorry was painted sand: so a profile shows an
+                        Opel Blitz of Flak Regiment 33, Africa 1942 (truck-encyclopedia.com), and three others have the palm in the same place. The red triangle of the 15th Panzer
+                        Division is beside the tactical sign on the left front wing and the tailgate.
+    Europe, winter      the yellow sign of the 3rd Panzer Division, 10 to 12 cm high, beside the tactical sign on the left front wing and the tailgate, as an order of November 1940
+                        for the armoured divisions wants it (panzerworld.com). The crosses are the game's: lorries seldom had any.
+They are historical markings on historical vehicles. The tactical sign, a box on two wheels, is the one of a motorised supply column.
 
 The numbers on the plates are made up. The badge says "OPEL BLITZ" as the real one did.
 

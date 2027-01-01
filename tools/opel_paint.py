@@ -1,21 +1,24 @@
 """What is painted where on the Opel Blitz (tools/build_opel.py): three paints, canvas, boards, crosses, plates and writing, dials, tyres, dust, wear.
 
 Places are in metres in the game's axes (x right, y up, z ahead), in the lorry (its middle is SHIFT to the right) or about a moving part's own frame.
-Colours are 0 to 255. The game has no light of its own for gloss or dirt, so all of it is in the texture.
+Colours are 0 to 255. The original game has no light of its own for gloss or dirt, so all of it is in the texture; for OpenHD2's normal and specular maps `painted` also keeps how deep and how
+glossy each place is.
 """
 import numpy as np
 
 import opel_source as shape
+from insignia import africa_corps, dabbed, panzer_15, panzer_3
 from jeep_paint import Look, askew, mix, writing
 from surf import near as nearest, ss
+from tiger_paint import shining
 
 SHIFT = 0.016                                            # the wheels of the game's Opels stand so far to the right
 # The dark grey of the war's first half, with a plain canvas
 GREY = Look(paint=(66, 69, 73), camo=(), under=(96, 74, 58), light=(104, 109, 114), dark=(38, 36, 33), canvas=(166, 154, 124), patch=None, inside=(121, 113, 90),
-            dust=(128.0, 113, 87), dusty=0.8, white=0.0, number='WH-138417', cross=('gate',), wood=(74, 72, 68), lens=(188, 184, 160), text=(196, 196, 188))
+            dust=(128.0, 113, 87), dusty=0.8, white=0.0, number='WH-138417', cross=('gate',), wood=(74, 72, 68), lens=(188, 184, 160), text=(196, 196, 188), emblem='panzer 3')
 # Sand, on which patches of olive and brown were sprayed; the canvas has patches as well
 CAMO = Look(paint=(152, 128, 88), camo=((92, 87, 56), (110, 78, 53)), under=(74, 74, 72), light=(184, 162, 120), dark=(92, 74, 49), canvas=(172, 158, 122), patch=(112, 110, 72),
-            inside=(140, 124, 90), dust=(158.0, 136, 99), dusty=1.0, white=0.0, number='WH-220545', cross=(), wood=(132, 112, 78), lens=(186, 180, 152), text=(46, 42, 36))
+            inside=(140, 124, 90), dust=(158.0, 136, 99), dusty=1.0, white=0.0, number='WH-220545', cross=(), wood=(132, 112, 78), lens=(186, 180, 152), text=(46, 42, 36), emblem='palm')
 # The grey under whitewash, snow on what lies flat
 WINTER = Look(**{**GREY.__dict__, 'white': 1.0, 'number': 'WH-604912', 'canvas': (150, 153, 137), 'dust': (104.0, 96, 82), 'dusty': 0.45, 'cross': ('door', 'gate')})
 LOOKS = {'e': GREY, 'd': CAMO, 'w': WINTER}
@@ -55,7 +58,7 @@ def softened(im, tall, dot):
     return im[k:-k, k:-k].clip(0, 1)
 
 
-def painted(p, n, ids, names, ao, d, noise, letters, look):
+def painted(p, n, ids, names, ao, d, noise, letters, look, keep=None):
     noise = askew(noise)
     part = np.array([x[0] for x in names])[ids].astype(str)
     kind = np.array([x[1] for x in names])[ids]
@@ -69,6 +72,7 @@ def painted(p, n, ids, names, ao, d, noise, letters, look):
     big, mid, fine, grit = noise(p, 3, 0), noise(p, 18, 1), noise(p, 100, 2), noise(p, 500, 3)
     run = noise(p * (1, 0.08, 1), 55, 4)                       # what rain leaves on standing sheets
     c = np.zeros((len(p), 3))
+    relief, slots, worn_, metal, white_, snow = (np.zeros(len(p)) for _ in range(6))      # for the maps only: metres; openings, primer and rust, bare steel, whitewash, snow, 0 to 1
     for k, v in dict(BASE, Paint=look.paint, Inside=look.inside, Wood=look.wood, Canvas=look.canvas, Lens=look.lens, Badge=np.array(look.paint) * 0.96).items():
         c[kind == k] = v
     up = np.clip(n[:, 1], 0, 1)
@@ -101,6 +105,7 @@ def painted(p, n, ids, names, ao, d, noise, letters, look):
         c = mix(c, (20, 18, 15), np.maximum(0.85 * k, 0.9 * (piece == 'joints')))
         nail = (piece == 'floor') & (np.abs((z + 0.02) % 0.52 - 0.26) < 0.0045) & (np.abs(np.abs((x + 1.10) % 0.157 - 0.0785) - 0.045) < 0.0045)
         c[nail] = (48, 40, 33)
+        relief += W * (0.0010 * (grain - 0.5) - 0.0025 * k)
     # ---- canvas: weave, seams, folds between the bows, stains below; its inside is dim
     if cloth.any():
         q = c * (0.86 + 0.08 * grit + 0.10 * mid + 0.12 * big)[:, None]
@@ -111,10 +116,13 @@ def painted(p, n, ids, names, ao, d, noise, letters, look):
             q = mix(q, (112, 84, 56), 0.70 * ss(0.60, 0.625, f) * np.where(inner, 0.3, 1))
         fold = noise(np.stack((x * 0.5, y * 0.22, z), 1), 9, 54)
         q = q * (0.86 + 0.28 * fold)[:, None]
+        if keep is not None:
+            relief += cloth * (0.0100 * fold + 0.0028 * noise(p * (1, 0.6, 1), 34, 58) + 0.0008 * (fine - 0.5))
         q = mix(q, np.array(look.canvas) * 0.50, 0.22 * ss(0.50, 0.85, noise(p * (1, 0.16, 1), 24, 55)) * (np.abs(n[:, 1]) < 0.6))
         q = mix(q, np.array(look.canvas) * 0.42, 0.55 * ss(1.75, 1.34, y) * ss(0.25, 0.75, 0.5 * mid + 0.5 * big))
         seam = np.abs((z + 3.06) % 0.945 - 0.4725)
         q = mix(q, np.array(look.canvas) * 0.34, 0.55 * ss(0.0045, 0.0015, np.abs(seam - 0.02)) + 0.18 * (seam < 0.02))
+        relief -= cloth * (0.0020 * ss(0.0060, 0.0010, np.abs(seam - 0.02)) - 0.0010 * ss(0.021, 0.018, seam))
         # the hem: its seam, the eyelets (painted far off, near they are parts), and the creases that the rope draws into the cloth
         side = piece == 'canvas'
         low = np.where(side, np.where(level > 0, shape.HEM + 9, shape.hem(z * 1e3)), shape.HEM) / 1e3
@@ -125,6 +133,7 @@ def painted(p, n, ids, names, ao, d, noise, letters, look):
         crease = (0.5 + 0.5 * np.cos(9 * turn + 2.5 * (mid - 0.5))) ** 2 * np.exp(-r / 0.085) * (turn < 2.0)
         q = mix(q, np.array(look.canvas) * 0.34, hem * (0.42 * crease * (r > 0.017) + 0.40 * ss(0.030, 0.018, r)))
         q = mix(q, np.minimum(np.array(look.canvas) * 1.12, 235), 0.16 * hem * (0.5 - 0.5 * np.cos(9 * turn + 2.5 * (mid - 0.5))) ** 2 * np.exp(-r / 0.085) * (turn < 2.0))
+        relief -= cloth * hem * (0.0020 * ss(0.0085, 0.0010, np.abs(y - low - shape.STITCH / 1e3)) + 0.0050 * crease * (r > 0.017) + 0.0030 * ss(0.034, 0.018, r))
         eye = hem & (level > 0) & (r < 0.018)
         q[eye] = np.where(r[eye, None] < 0.009, 22, np.array((112, 98, 66)))
         q[inner] = (q * np.array((0.60, 0.57, 0.50)))[inner]
@@ -139,11 +148,13 @@ def painted(p, n, ids, names, ao, d, noise, letters, look):
         gap = np.abs(z[s] - front) * 1e3 / np.sqrt(np.maximum(1 - slope ** 2, 0.02))
         gap = np.minimum(gap, np.where((z[s] < front) & (np.abs(n[s, 0]) > 0.6), np.abs(y[s] - 1.012) * 1e3, 99))
         c[s] = mix(c[s], np.array(look.dark) * 0.35, 0.9 * ss(3.4 * thick, 1.8 * thick, gap))
+        relief[s] -= 0.0030 * ss(6.0, 1.5, gap)
         t = (np.interp(z[s] * 1e3, shape._B[:, 0], shape._B[:, 2]) / 1e3 - 0.052 - y[s]) / 0.172
         q = (z[s] - 0.026 * t - 1.880) / 0.0272
         on = (t > 0.03) & (t < 0.97) & (q > -0.3) & (q < 26.6) & (part[s] == 'telo__bonnet')
         slot = on & (np.abs((q % 1) - 0.5) < 0.22)
         c[s] = mix(c[s], np.array(look.dark) * 0.30, np.where(level[s] == 0, 0.65, 0.80) * slot)
+        slots[s] = slot
 
     # ---- whitewash: thin, brushed on, washed off again by boots, hands and rain
     if look.white:
@@ -151,6 +162,7 @@ def painted(p, n, ids, names, ao, d, noise, letters, look):
         there *= np.where(np.isin(frame, WHEELS), 0.75, np.where(W, 0.62, 0.92)) * np.where(piece == 'floor', 0.25, 1.0) * np.where(np.isin(frame, ('Box54',)) | (piece == 'joints'), 0, 1)
         q = np.array((188.0, 189, 183)) * (0.88 + 0.12 * mid + 0.10 * fine)[:, None]
         c = np.where(out[:, None], mix(c, q, 0.88 * there), c)
+        white_ = out * there
     sky = up ** 1.6 * (0.75 + 0.5 * big)
     o = out & ~room
     c[o] = mix(c, look.light, 0.20 * sky)[o]
@@ -177,6 +189,17 @@ def painted(p, n, ids, names, ao, d, noise, letters, look):
         else:
             ok = np.ones(len(s), bool)
         c[s] = mix(c[s], white if look is not CAMO else black, fade[s] * (sign(u, v, 0.075 if ok.all() else 0.060) & ok))
+    wing = np.flatnonzero((part == 'Loft16__wing') & (n[:, 2] > 0.35) & (z > 2.5))
+    if look.emblem == 'palm':                                  # the Africa Corps' on the doors, on a patch of the old grey that the sand left free; the 15th Panzer Division's beside the tactical sign
+        u, v = np.where(x[door] > 0, z[door] - 1.235, 1.235 - z[door]), y[door] - 1.190
+        c[door] = mix(c[door], GREY.paint, 0.85 * dabbed(u, v, 0.300, 0.345, 0.6 * mid[door] + 0.4 * fine[door]))
+        c[door] = mix(c[door], (214, 210, 197), (0.97 - 0.35 * ss(0.58, 0.78, 0.6 * mid[door] + 0.4 * fine[door])) * africa_corps(u, v, 0.285))
+        for s, u, v, high in ((wing, -(x[wing] + 0.865), (y[wing] - 0.728) * 1.06, 0.100), (gate, x[gate] - 0.500, y[gate] - 1.45, 0.125)):
+            c[s] = mix(c[s], np.array(look.paint) * 1.08, 0.75 * dabbed(u, v, 1.35 * high, 1.35 * high, 0.6 * mid[s] + 0.4 * fine[s]))      # (red is lost on the brown)
+            c[s] = mix(c[s], (150, 36, 26), np.maximum(fade[s], 0.6) * panzer_15(u, v, high))
+    elif look.emblem == 'panzer 3':                            # the 3rd Panzer Division's, yellow and a hand high, beside the tactical sign in front and at the rear
+        c[wing] = mix(c[wing], (184, 155, 64), fade[wing] * panzer_3(-(x[wing] + 0.865), (y[wing] - 0.728) * 1.06, 0.100))
+        c[gate] = mix(c[gate], (184, 155, 64), fade[gate] * panzer_3(x[gate] - 0.500, y[gate] - 1.45, 0.120))
     s = door[level[door] < 2]
     if len(s) and 'door' not in look.cross:                    # weights and load, as the regulations wanted them on the doors
         for i, words in enumerate(('Leergew. 2700 kg', 'Nutzlast 3200 kg', 'Verladekl. I')):
@@ -217,18 +240,25 @@ def painted(p, n, ids, names, ao, d, noise, letters, look):
     c[use] = mix(c, look.under, 0.45 * spot)[use]
     rust = ss(0.66, 0.78, 0.5 * mid + 0.5 * fine) * (ss(5, 0.5, mm) * ss(0.45, 0.65, big) + 0.35 * ss(0.95, 0.55, y) * fixed)
     c[use] = mix(c, (92, 58, 37), 0.42 * rust)[use]
+    relief -= use * (0.0005 * np.clip(chip + spot, 0, 1) + 0.0006 * ss(3.5, 0.3, mm))
+    relief += (P & fixed) * 0.0010 * (noise(p, 7, 81) - 0.5)             # sheet is never quite flat
+    worn_ += use * np.clip(chip + spot + 0.5 * rust, 0, 1)
     for k_, to, much in (('Steel', (114, 112, 108), 0.50), ('Black', (92, 89, 84), 0.40), ('Seat', (128, 101, 74), 0.45), ('Chassis', (84, 62, 45), 0.35)):
         k = kind == k_
         c[k] = (c * (0.86 + 0.16 * mid + 0.10 * fine)[:, None])[k]
         c[k] = mix(c, to, much * ss(3.6, 0.4, mm) * ss(0.25, 0.6, mid))[k]
-    k = (kind == 'Steel') & np.isin(frame, ('Box06', 'Box06F', 'Box06O', 'Mesh01', 'Box30', 'Box45', 'Loft12'))      # the bed's irons are painted with it
+        metal += k * (k_ == 'Steel') * 0.6 * ss(3.6, 0.4, mm) * ss(0.25, 0.6, mid)
+    irons = k = (kind == 'Steel') & np.isin(frame, ('Box06', 'Box06F', 'Box06O', 'Mesh01', 'Box30', 'Box45', 'Loft12'))      # the bed's irons are painted with it
     c[k] = mix(np.array(look.paint) * (0.72 + 0.2 * mid)[:, None], (88, 60, 42), 0.45 * ss(0.55, 0.72, 0.5 * mid + 0.5 * fine))[k]
     if look.white:
         c[k] = mix(c, (170, 171, 166), 0.45 * ss(0.62, 0.45, 0.5 * noise(p, 2.4, 62) + 0.5 * mid))[k]
+    metal *= ~irons
     k = kind == 'Chrome'
+    metal += k * 0.9 * ss(0.72, 0.58, 0.5 * mid + 0.5 * fine)
     c[k] = mix(c, (92, 66, 46), 0.45 * ss(0.58, 0.72, 0.5 * mid + 0.5 * fine))[k]
     k = kind == 'Chassis'
     c[k] = mix(c, (92, 64, 45), 0.40 * ss(0.45, 0.72, 0.6 * mid + 0.4 * fine))[k]
+    relief += k * 0.0010 * (fine - 0.5)
 
     # ---- inside the cab: paint worn by hands and boots, the roof's lining, ribbed rubber on the floor, leather
     k = (kind == 'Inside')
@@ -240,16 +270,19 @@ def painted(p, n, ids, names, ao, d, noise, letters, look):
         q[seam] *= 0.45
         lid = np.maximum(np.abs(x - 0.385) - 0.168, np.abs(y - 1.382) - 0.060) * 1e3
         q = mix(q, (26, 23, 19), 0.8 * (piece == 'glovebox') * ss(2.4, 1.2, np.abs(lid)))
+        relief -= k * (0.0015 * seam + 0.0020 * (piece == 'glovebox') * ss(4.0, 1.0, np.abs(lid)))
         c[k] = q[k]
     k = part == 'Object01__floor'
     if k.any():
         rib = (x * 1e3 % 16) < 6
+        relief += k * 0.0012 * (0.5 + 0.5 * np.cos((x * 1e3 - 3) / 16 * 2 * np.pi))
         c[k] = mix(np.where(rib[:, None], c * 1.35, c), (96, 85, 68), 0.40 * ss(0.30, 0.8, 0.5 * mid + 0.5 * big))[k]
     k = kind == 'Seat'
     if k.any():
         crack = np.abs(noise(p, 60, 15) - 0.5)
         c[k] = mix(c, (38, 28, 21), 0.45 * ss(0.030, 0.008, crack))[k]
         c[k] = mix(c, (110, 84, 60), 0.35 * ss(0.45, 0.70, big) * up)[k]
+        relief += k * (0.0020 * noise(p, 14, 16) - 0.0006 * ss(0.030, 0.008, crack))
         seam = k & (level > 0)
         c[seam] = (c * np.where(np.abs((x % 0.11) - 0.055) > 0.050, 0.62, 1.0)[:, None])[seam]
     s = np.flatnonzero((part == 'palubka__cluster') & (n[:, 2] < -0.6))
@@ -281,6 +314,8 @@ def painted(p, n, ids, names, ao, d, noise, letters, look):
     if k.any():
         for ring in (0.292, 0.318, 0.404):
             c[k] = mix(c, (22, 21, 20), 0.6 * ss(0.0028, 0.0009, np.abs(r - ring)))[k]
+            relief -= k * 0.0013 * ss(0.0050, 0.0010, np.abs(r - ring))
+        relief += k * 0.0008 * (fine - 0.5)
         side = k & (r < 0.440)
         c[side] = mix(c, look.dust, 0.20 * ss(0.32, 0.7, 0.5 * mid + 0.5 * big))[side]
         tread = k & (r >= 0.440) & (piece != 'lugs')
@@ -290,11 +325,13 @@ def painted(p, n, ids, names, ao, d, noise, letters, look):
         w = (a / (2 * np.pi) * 46 + np.where(x < at, 0.5, 0)) % 1
         groove |= (across > 0.056) & (np.abs(w - 0.5) > 0.27)
         c[tread] = np.where(groove[:, None], c * 0.42, mix(c, (92, 85, 75), 0.50 * ss(0.3, 0.65, 0.5 * mid + 0.5 * fine)))[tread]
+        relief -= tread * groove * 0.0035
         k = piece == 'lugs'
         c[k] = mix(c, (92, 85, 75), 0.50 * ss(0.3, 0.65, 0.5 * mid + 0.5 * fine))[k]
     k = P & np.isin(frame, WHEELS)
     if k.any():
         c[k & (np.abs(r - 0.252) < 0.004)] *= 0.55
+        relief -= k * 0.0015 * ss(0.0070, 0.0020, np.abs(r - 0.252))
         far = k & (level > 0) & np.char.startswith(piece, 'disc')
         turn = np.abs((np.degrees(a) - 90 + 30) % 60 - 30) * np.radians(1) * r
         c[far & ((turn / 0.040) ** 2 + ((r - 0.202) / 0.025) ** 2 < 1)] = (15, 14, 13)
@@ -317,6 +354,7 @@ def painted(p, n, ids, names, ao, d, noise, letters, look):
         q = np.array(look.lens, float) * (0.80 + 0.13 * np.sin(u * 420))[:, None]
         q = mix(q, (232, 232, 220), 0.7 * ss(0.5, 0.05, np.hypot(u + 0.022, v - 0.028) / 0.096))
         c[k] = mix(q, (62, 60, 52), 0.75 * ss(0.62, 1.0, np.hypot(u, v) / 0.098))
+        relief[k] += 0.0005 * np.sin(u * 420)
     k = np.char.startswith(piece, 'glass') & (kind == 'Lens')
     c[k] = np.stack((118 + 420 * (y[k] - 1.66), 126 + 440 * (y[k] - 1.66), 132 + 460 * (y[k] - 1.66)), 1)
     k = kind == 'Red'
@@ -334,25 +372,32 @@ def painted(p, n, ids, names, ao, d, noise, letters, look):
         q = mix(q, (58, 47, 32), 0.80 * valley)
         q = mix(q, (92, 76, 54), 0.45 * ss(1.30, 1.25, y[k]) + 0.25 * ss(0.5, 0.75, big[k]))
         c[k] = q
+        relief[k] -= 0.0012 * valley
     k = piece == 'eyes'
+    metal += 0.8 * k
     c[k] = mix(np.array((186, 152, 84)) * (0.80 + 0.30 * mid)[:, None], (84, 78, 52), 0.50 * ss(0.50, 0.72, fine))[k]
     c[piece == 'holes'] = 14
 
     # ---- snow or dust: thrown up by the wheels, lying on what is flat
     dust = np.array(look.dust, float)
     low = np.where(fixed, ss(1.15, 0.45, y), 0.62)
-    keep = np.where(room, 0.28, 1.0) * np.where(np.isin(kind, ('Plate', 'Lens', 'Red', 'Badge')), 0.4, 1.0) * np.where(cloth, 0.35, 1.0)
-    amount = (0.05 + 0.46 * low * ss(0.10, 0.75, 0.5 * big + 0.5 * mid) + 0.17 * up * ss(0.30, 0.75, mid)) * keep * look.dusty
+    sticks = np.where(room, 0.28, 1.0) * np.where(np.isin(kind, ('Plate', 'Lens', 'Red', 'Badge')), 0.4, 1.0) * np.where(cloth, 0.35, 1.0)
+    amount = (0.05 + 0.46 * low * ss(0.10, 0.75, 0.5 * big + 0.5 * mid) + 0.17 * up * ss(0.30, 0.75, mid)) * sticks * look.dusty
     amount += 0.20 * np.where(fixed & ~room & ~cloth, ss(0.55, 0.0, np.abs(z - 1.70)) + ss(0.55, 0, np.abs(z + 1.95)), 0) * ss(1.1, 0.5, y) * ss(0.2, 0.7, mid)
-    splash = ss(0.60, 0.74, 0.5 * noise(p, 45, 11) + 0.5 * fine) * low * keep
-    c = mix(c, dust * (0.86 + 0.25 * fine[:, None]), np.clip(amount + 0.25 * splash, 0, 0.85) * (0.5 + 0.5 * np.clip(ao, 0, 1)))
+    splash = ss(0.60, 0.74, 0.5 * noise(p, 45, 11) + 0.5 * fine) * low * sticks
+    dusty = np.clip(amount + 0.25 * splash, 0, 0.85) * (0.5 + 0.5 * np.clip(ao, 0, 1))
+    c = mix(c, dust * (0.86 + 0.25 * fine[:, None]), dusty)
+    relief += np.where(fixed, 0.0009, 0.0004) * splash * fine
     if look.white:
         lies = ss(0.55, 0.85, n[:, 1]) * ss(0.40, 0.62, 0.5 * noise(p, 5, 71) + 0.3 * mid + 0.2 * np.clip(ao, 0, 1)) * fixed * ~room * ~inner * (piece != 'floor')
         lies = np.maximum(lies, 0.75 * (piece == 'canvas') * ~inner * ss(0.54, 0.70, 0.22 * big + 0.28 * noise(p * (1, 0.35, 1), 9, 72) + 0.38 * mid + 0.28 * np.clip(n[:, 1], 0, 1)))
         c = mix(c, np.array((212.0, 216, 220)) * (0.90 + 0.12 * fine)[:, None], 0.90 * lies)
+        snow = lies
+        relief += 0.0040 * lies * (0.5 + 0.5 * mid)
         thrown = np.isin(frame, WHEELS) & ~np.isin(piece, ('drum',)) | fixed & (y < 0.75) & ~room
         c = mix(c, (186, 190, 194), 0.34 * thrown * ss(0.46, 0.66, 0.35 * noise(p, 9, 73) + 0.35 * mid + 0.3 * fine))
-    c = mix(c, (50, 45, 38), 0.45 * (fixed & (n[:, 1] < -0.5) & ~room & (y < 1.25)))
+    under = fixed & (n[:, 1] < -0.5) & ~room & (y < 1.25)
+    c = mix(c, (50, 45, 38), 0.45 * under)
 
     # ---- grime in the corners, light from above; the cab is closed: lift its light
     c = mix(c, np.array(look.dark, float) * 0.45, 0.48 * ss(0.55, 0.10, ao))
@@ -360,6 +405,14 @@ def painted(p, n, ids, names, ao, d, noise, letters, look):
     c *= ((0.34 + 0.66 * open_ ** 1.05) * (0.95 + 0.13 * n[:, 1]))[:, None]
     gloss = np.clip(n @ np.array((-0.3, 0.85, 0.42)), 0, 1) ** 9 * ao
     c += (gloss * np.where(P & ~room, 9, 2))[:, None] * np.array((0.97, 0.99, 1.0))
+    if keep is not None:
+        shown = kind.copy()                                    # the kinds that `shining` knows
+        for k_, like in (('Inside', 'Paint'), ('Plate', 'Paint'), ('Badge', 'Paint'), ('Red', 'Lens'), ('Dial', 'Lens'), ('Black', 'Dark'), ('Chassis', 'Muffler'), ('Chrome', 'Steel'), ('Seat', 'Wood'), ('Rope', 'Canvas')):
+            shown[kind == k_] = like
+        shown[irons] = 'Paint'
+        zero = np.zeros(len(p))
+        shining(keep, p, shown, ao, noise, mid, fine, relief, zero, rub=rub, worn=worn_, metal=metal, soot=zero, there=white_, slot=np.maximum(slots, piece == 'holes'), wet=zero,
+                dusty=np.maximum(dusty, 0.7 * snow), under=under, skin=np.where(np.isin(frame, WHEELS), 0.30, 0.45))
     return c
 
 
