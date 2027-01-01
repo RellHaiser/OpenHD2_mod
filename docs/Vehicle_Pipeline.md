@@ -448,6 +448,19 @@ Zimmerit and side skirts.
   The ray test above aims at the whole lorry and did not find it: send rays along the gap itself.
 - **The number behind belongs where the bed does not hide it:** on the frame's end, not below the boards.
 
+### A saloon on another saloon's rig: the Opel Admiral
+
+`tools/build_admiral.py` makes `mods/Opel_Admiral`: a new vehicle, `la_OpelAdmir`, on the frames of the game's Citroën 11 in Patch.dta, by the Citroën's steps. It has 39,950 vertices of the 40,000 for a car.
+
+- **A wing of its own must end inside the body.** The front wing's inner edge came from a table, and its rear half ended up to 46 mm beside the body, which narrows there: in the game one saw the ground between them, on both sides. No picture had looked down
+  from beside the door. `wing()` moves that edge 20 mm inside the body, wherever the table ends short of it. The running boards follow the body the same way, and their rear ends the wing.
+- **Shoot rays at the joints.** From the heights of a man standing and crouching at the seams of wings, running boards and body, 282 of 18,000 went through before and 17 after. The same test found the board's end short of the rear wing and the gap under the
+  doors, where nothing lay behind.
+- **The lip behind a door stays 26 mm wide where the windscreen begins,** and the windscreen's own outline cuts it. Narrowing it by hand left either a dark patch in the windscreen or daylight over the door.
+- **Window frames on a slope fold over themselves** in a layout from the side: 5 % of the texture was used. Laid out in the plane of the pane it is 31 %.
+- **Save vertices at what nobody sees:** backs of trims and hidden edges of the door panels. The first near level had 57,200.
+- **The driving values are the Citroën's,** changed by weight, power and size: 1605 kg and 75 hp for about 125 km/h.
+
 ### A half-track with real wheel sizes: the M3
 
 `tools/build_halftrack.py` makes `mods/M3_Halftrack`: the game's `la_halftruck`, on the Krupp's steps with the 251's flat plates and a track of its own (`halftrack_tracks.py`). It has 49,800 vertices of the 50,000, tracks included.
