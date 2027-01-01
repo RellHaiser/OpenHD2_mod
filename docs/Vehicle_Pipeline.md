@@ -429,6 +429,19 @@ Zimmerit and side skirts.
 - **Long rolls and benches lay folded over themselves** in Sculta's own layout: stripes on one, blurred leather on the other. The texels per millimetre of each part, smallest against middle, show such a part at once.
 - **Canvas is not made by streaks along the roll,** that looks like bamboo. Short creases round it, drawn together at the straps, and the edge of the last lap make it cloth.
 
+### A lorry on another lorry's rig: the Mercedes-Benz L 3000
+
+`tools/build_l3000.py` makes `mods/Mercedes_L3000`: a new vehicle, `la_MercL3000`, on the frames of the game's open Opel (`La_OpelAf`), by the Bedford's and the Krupp's steps. It has 49,400 vertices of the 50,000 for a lorry.
+
+- **Lay the curves over photographs before making parts.** A camera fitted to each of four photographs showed in clay renders that the bonnet was too round and the bumper too high, when both were still one number each.
+- **A sheet must be thicker than what the clean-up joins, at every level.** The Krupp's lesson again: the cab's sheet was 8 mm at the second level, where points up to 8 mm apart are welded, and the cowl and the roof over the windscreen had holes there. It
+  is 8, 14, 18 and 24 mm now.
+- **`seen_only` can take the face of a dashboard.** Dials and glovebox of the same frame lie before it, and the rays from behind them find no way out. Name such parts in `whole`.
+- **Linings end at the windscreen's post.** The door's card and the lip round its opening follow the door's curve and came round behind the windscreen, where the driver saw a lump in its lower corner. Lining, cards and lip are cut with the same box.
+- **A gap in a sloping roof shows the sky.** The black lip lies 18 mm behind the 3 mm round the door, and a glance from below passes over it and out through the roof, whose inner side `one_side` had taken away. It stays along the tops of the doors.
+  The ray test above aims at the whole lorry and did not find it: send rays along the gap itself.
+- **The number behind belongs where the bed does not hide it:** on the frame's end, not below the boards.
+
 ### A half-track with real wheel sizes: the M3
 
 `tools/build_halftrack.py` makes `mods/M3_Halftrack`: the game's `la_halftruck`, on the Krupp's steps with the 251's flat plates and a track of its own (`halftrack_tracks.py`). It has 49,800 vertices of the 50,000, tracks included.
