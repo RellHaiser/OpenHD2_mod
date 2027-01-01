@@ -15,7 +15,7 @@ NUMBER = 'U.S.A. 20187443'
 
 class Look:
     """The colours of a paint and what is on it."""
-    white, dusty, number, bumper, deep = 0.0, 1.0, NUMBER, None, 1.0          # deep: how much of `deeper` goes into the maps
+    white, dusty, number, bumper, deep, emblem = 0.0, 1.0, NUMBER, None, 1.0, None        # deep: how much of `deeper` goes into the maps
 
     def __init__(self, **k):
         self.__dict__.update(k)

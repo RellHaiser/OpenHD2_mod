@@ -12,6 +12,9 @@ Models/*_f01_00.5DS        the shot of the machine gun
 Maps/la_kfz222.bmp         the hull (2048); la_kfz222t: the turret (2048); la_kfz222m: inside, guns, wheels, tools (2048);
                            la_kfz222l: the three far levels (1024); cla_kfz222: the wreck; the same with "af" and "gr"
 Maps/la_kfz222g.bmp        the machine gun of all three: our MG 34's (mod MG34_Lafette), at half its size
+Maps/*_normal.dds, _specular.dds
+                           normal and specular maps of the near level (hull, turret, inside and wheels, the machine gun), for OpenHD2 with
+                           "Normal and specular maps" on. Without them everything looks as before
 
 Tables/items.sav           the game's own table (PatchX01.dta) with items 364, the gun, and 255, a magazine of 10 rounds
 Tables/OpenHD2/items.toml  the same for OpenHD2
@@ -33,8 +36,11 @@ Limit           The original game lets only one seated gunner of a vehicle hold 
 Test_Range      a Tutorial with the first two in the yard ahead of the start, its scripts off and the range's doors open. For testing only.
 
 The numbers on the plates are made up.
+Insignia   The one for Africa has the Africa Corps' sign, a palm with the swastika, on both side plates ahead of the cross: about 20 cm high,
+           white on a patch of the old dark grey, as on an Sd.Kfz. 222 described from a photograph. Ahead of it is the small red sign of the
+           15th Panzer Division. They are there as historical markings and for nothing else.
 Nothing of the game is replaced: all names are new.
 
 Built by tools/build_sdkfz222.py (the shape is in tools/sdkfz222_source.py, sdkfz222_parts.py, sdkfz222_outside.py and
-sdkfz222_kit.py, the paint in tools/sdkfz222_paint.py) and
+sdkfz222_kit.py, the paint in tools/sdkfz222_paint.py, the signs in tools/insignia.py) and
 tools/add_kwk38.py.

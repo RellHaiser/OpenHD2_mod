@@ -76,9 +76,12 @@ For a vehicle `la_x`:
   - **Paint is dull, bare metal is not.** Keep the body's highlight weak, dust and whitewash weaker still, and leave the shine to worn edges, tools and tracks.
   - **A finished vehicle can get them later, and its models and pictures stay as they are.** `--repaint` takes the layout from `work_*/*.blend` of its last build, so keep that folder. Let `painted` take `keep` and end in `tiger_paint.shining`, set `SURFACE` (`build_panther.py`), and compare
     the pictures that come out with the released ones: byte for byte the same, or the maps do not belong to them. Drawn anew, a layout seldom comes out the same.
+    Where no `.blend` is left, lay the vehicle out again from the kept `.glb` files, not from Sculta's text, and compare the new `.npy` with the old one: the 222's came out the same to the last bit.
   - **Give relief by the angle it makes, not by its real depth.** A texel is 4 to 6 mm on a tank's plates: paint chips of 0.3 mm tilted nothing there, and the desert Tiger's hull was as flat as without maps. Three degrees for rolled plate, five for chips, more for
     cast parts. What is painted as a wave of light and dark, such as Zimmerit, needs as its relief the wave whose *slope* that light is, or its ridges are lit from below.
     Pressed wheels stay smooth: with the plates' unevenness the Panther's looked dimpled (`skin` in `shining`).
+    Where a layout is stretched, relief turns into streaks. Lay that part out anew (`sheets` in `build_sdkfz222.py`, for the front wings): only the part's layout and the
+    picture change, not its shape.
     Thin sheet has little relief of its own: a car needs edges that are not knife sharp, seams, mud and the tyres' rings (`deeper` in `jeep_paint.py`).
     Without a kept layout the whole near stage can run again. The Jeeps' came out identical, but compare.
   - **With three paints, a specular map of half the size** (`j.SMALLER`) takes a third off the whole, as the big guns have it.
@@ -492,6 +495,10 @@ Zimmerit and side skirts.
 - **Tracks between overlapping wheels** follow the wheels' places, which the suspension moves: `sdkfz251_tracks.py` makes the belt for each car from its own frames. The game lets a tracked wheel hang 10 cm further down than its ray says.
   The belt's thickness below the wheel has to fill that, or the vehicle floats.
 
+- **Unit signs come from a reference, each with its place and size.** `insignia.py` has the Africa Corps' palm with the swastika as a mask, for the desert 222 and 251. Photographs and descriptions of these very vehicles say where it was: on the 222 well forward on
+  the side plates, on the 251 behind the visor, 20 to 30 cm high, white on a patch of the dark grey below the sand, seldom twice the same. Draw u to the right as the one who looks at that side sees it, or the swastika turns the wrong way on one side.
+  Such symbols belong only on historical vehicles that had them. At 4 to 5 mm a texel the thinnest stroke needs 12 mm, so a sign below 18 cm is a blot.
+
 ### Cast armour: the Sherman
 
 `tools/build_sherman.py` makes `mods/Sherman`: the game's three Shermans as one M4A1 on `build_panzer3.py`'s steps.
@@ -666,6 +673,8 @@ The material says how much of a hit is lost on a plate; what is left comes off t
 - Bullets have 380 to 490 from a rifle, 450 to 480 from a light machine gun, 700 to 800 from a heavy one, less with the distance. **A shell's direct hit has its `explosion_damage`**, not its `damage`: 1,400 for
   2 cm, 2,200 for 3.7 cm, 3,250 to 3,400 for our 5 cm, about 3,600 for 7.5 cm. Its blast adds a tenth.
 - The game's own vehicles are thicker than the real ones: its half-track has 15 nearly everywhere, its Puma 16. That is a choice for play, not a measure for thickness.
+- **Look for plates that a weapon can never hurt.** The game's Sd.Kfz. 251 had 16 on nose, bonnet and glacis, so a 2 cm gun in front of it did nothing at all, however long it fired. Ours has 15 and 1,000 HP on every plate
+  (`zones` in `build_sdkfz251.py`): 2 to 3 hits of 2 cm from any side, still nothing for rifles and machine guns. One hit from the side would need less than 600 HP, and then a grenade 3 m away would do too.
 - `python tools/armour_check.py DMla_x.4ds` shoots at the zones by these rules and prints how many hits it takes from each side. The 222, with 14 in front and 13 elsewhere: a 2 cm shell needs 2 hits from the front, 1
   from the side.
 
@@ -840,7 +849,7 @@ Try it in the original game **and** in OpenHD2.
 
 ## What is not known yet
 
-- What the normal and specular maps of many different vehicles in one mission cost. Only the Bedford, the Krupp, the Puma, the two Jeeps with the hood up, the M3 half-track, the ISU-152 (34 MB each: two files of 5.6 MB for each of three pictures, the last two with two small ones more), the Chariot (25 MB), the three Tigers, the Panther, the four Panzer IVs, the six Panzer IIIs and the three Shermans (22 to 24 MB each, with highlights of half the size), the wreck of Africa 2 (28 MB) and the US and the SAS Jeep (14 MB each, which the two with the M2HB share) have them so far.
+- What the normal and specular maps of many different vehicles in one mission cost. Only the Bedford, the Krupp, the Puma, the two Jeeps with the hood up, the M3 half-track, the ISU-152 (34 MB each: two files of 5.6 MB for each of three pictures, the last two with two small ones more), the Chariot (25 MB), the three Tigers, the Panther, the four Panzer IVs, the six Panzer IIIs, the three Shermans, the three Sd.Kfz. 222s and the two Sd.Kfz. 251s (21 to 24 MB each, with highlights of half the size), the wreck of Africa 2 (28 MB) and the US and the SAS Jeep (14 MB each, which the two with the M2HB share) have them so far.
 - How many vertices and textures a mission with many new vehicles bears in the original game. Tried so far: a Jeep of 32,000 and one of 60,000, both on the same map.
 - What `AI00` and `AI01` are for, and `HEAD` and `BALLAST`, which the code knows and no vehicle has.
 - The meaning of the other driving values.

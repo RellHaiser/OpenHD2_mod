@@ -81,11 +81,11 @@ def frames(o, size):
     return out, scale
 
 
-def bend(o, normals, height=None):
+def bend(o, normals, height=None, known=None):
     """What the normal map holds so that the shader gets the directions `normals` (size x size x 3, in the mesh's space) from the
-    model's own normals: x and y of size x size x 2. `height`: finer relief on top, in metres."""
+    model's own normals: x and y of size x size x 2. `height`: finer relief on top, in metres. `known`: what frames() gave for `o`."""
     size = normals.shape[0]
-    f, scale = frames(o, size)
+    f, scale = known or frames(o, size)
     n, u, v = f[..., :3], f[..., 3:6], f[..., 6:]
     want = normals / np.maximum(np.linalg.norm(normals, axis=2, keepdims=True), 1e-6)
     up = (want * n).sum(2)
