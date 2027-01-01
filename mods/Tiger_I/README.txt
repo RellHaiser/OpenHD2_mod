@@ -9,6 +9,9 @@ Models/sla_*.6ds           their shadows
 Maps/la_tigeraf.bmp        hull (2048); t: turret (2048); m: wheels and gun (2048); l: the far levels; k, h: the tracks, the solid belt and its bars and horns
                            the same with ev for Europe and wi for the winter
 Maps/cla_tiger*.bmp        the wrecks; k and h, their tracks, are shared
+Maps/la_tiger*_normal.dds, la_tiger*_specular.dds
+                           relief and highlights for hull, turret, m and k: the Zimmerit's ridges, joints, gratings, chips, links. OpenHD2 shows them with
+                           "Normal and specular maps" switched on; without that the tanks look as before. Models and pictures are the ones of 2026-12-30.
 Test_Range                 Africa 5 as a driving range, see below. For testing only.
 
 They need OpenHD2, whose limits for vertices are higher than the original's.

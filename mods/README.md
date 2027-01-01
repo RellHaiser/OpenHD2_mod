@@ -19,7 +19,7 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`US_Jeep_Winter`](US_Jeep_Winter) | New model for the game's US Jeep with its hood up, under whitewash and snow, and its wreck, with normal and specular maps | |
 | [`Citroen_11`](Citroen_11) | New model for the game's Citroën 11 (Traction Avant), as built before the war, its wreck and a shadow | |
 | [`SdKfz_222`](SdKfz_222) | Light armoured car Sd.Kfz. 222 with a 2 cm KwK 38 and an MG 34, for Europe, for Africa and in grey: three new vehicles, for missions to place | 364 |
-| [`Tiger_I`](Tiger_I) | New models for the game's three Tigers, for Africa, Europe and the winter, and their wrecks | |
+| [`Tiger_I`](Tiger_I) | New models for the game's three Tigers, for Africa, Europe and the winter, and their wrecks, with normal and specular maps | |
 | [`Panzer_III_E`](Panzer_III_E) | New model for the game's two Panzer IIIs, as an Ausf. E in grey and for the desert, and their wrecks; a third one under whitewash is a new vehicle, for missions to place | |
 | [`Panzer_III_Wreck`](Panzer_III_Wreck) | New models for the burnt-out Panzer III of Africa 2, whose turret one can man, and for the wrecks round it | 51 |
 | [`Panzer_III_J`](Panzer_III_J) | Panzer III Ausf. J, in grey and under whitewash with the 5 cm gun L/42, for the desert with the long L/60, and their wrecks: three new vehicles, for missions to place | 365, 366 |

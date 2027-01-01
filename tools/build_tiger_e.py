@@ -6,7 +6,7 @@
 --game    the unpacked game's models: La_tiger, La_tigerEv, la_tigerW and what belongs to them. Frames, names, seats and driving stay the game's
 --tank    africa (La_tiger, Tunisia 1943), europe (La_tigerEv, late 1943) or winter (la_tigerW, the same under whitewash)
 --out     gets Models/<model>.4ds, c<model>.4ds (wreck), DM<model>.4ds (hit zones), s<model>.6ds (shadow) and Maps/<name>.bmp (hull), ..t.bmp (turret), ..m.bmp (wheels, small things),
-          ..l.bmp (levels 1 to 3), ..k.bmp and ..h.bmp (the tracks: solid, with holes), c<name>.bmp and cla_tigerk/h.bmp
+          ..l.bmp (levels 1 to 3), ..k.bmp and ..h.bmp (the tracks: solid, with holes), c<name>.bmp and cla_tigerk/h.bmp; _normal.dds for hull, turret, m and k, _specular.dds of half their size for the same
 The other options are those of build_panzer3.py, which does the work: here are only this tank's names, its frames and how its pieces are laid out.
 
 The game's tank carries its turret half a metre too far back. Here it stands where it belongs, and with it go its cameras, its hit zones and its shadow.
@@ -44,6 +44,8 @@ e.TANKS = {'africa': ('La_tiger', 'La_tiger', 'tigeraf', colours.AFRICA, 'early'
 t.KEPT = e.KEPT = ('VIEW00', 'Torus01', 'ChamferBox01', 'VIEW01', 'Zamerovac01', 'VIEW02', 'Zamerovac02', 'VIEW03', 'ChamferBox03', 'SWHEEL')
 t.STRIPS = e.STRIPS = {'STRIPR00': 1, 'STRIPL00': -1}
 e.TURNING = colours.TURRET
+e.SURFACE, j.SMALLER = True, 1
+j.SURFACES = j.BODY, t.TURRET, j.MECH
 j.MOVING = shape.WHEELS
 EARLY = '--tank' not in sys.argv or 'africa' in sys.argv      # the tank of Tunisia
 
