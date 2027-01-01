@@ -30,7 +30,7 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`M3_Halftrack`](M3_Halftrack) | New model for the game's American half-track, an M3 in olive drab, and its wreck, with normal and specular maps; the men in the back face inwards now | |
 | [`Chariot_Mk_I`](Chariot_Mk_I) | New model for the game's mini-submarine, a British Chariot Mk I in its real length, with normal and specular maps, and a shadow, which it did not have | |
 | [`SdKfz_251`](SdKfz_251) | New model for the game's two Sd.Kfz. 251 half-tracks, grey for Europe and in desert camouflage for Africa, with a crew compartment, new tracks and their wrecks | |
-| [`Sherman`](Sherman) | New model for the game's three Shermans, an M4A1 in olive drab, in earth brown for Africa and under whitewash, and their wrecks | |
+| [`Sherman`](Sherman) | New model for the game's three Shermans, an M4A1 in olive drab, in earth brown for Africa and under whitewash, and their wrecks, with normal and specular maps | |
 | [`Panther_A`](Panther_A) | New model for the game's Panther, an Ausf. A in three colours with Zimmerit, in the real tank's size, and its wreck, with normal and specular maps | |
 | [`ISU_152`](ISU_152) | New model for the game's ISU-152 in its real size, and its wreck, with normal and specular maps; the shield moves with the gun now | |
 | [`Puma`](Puma) | New model for the game's Puma, an Sd.Kfz. 234/2 in three colours, and its wreck, with normal and specular maps; it keeps the game's gun, as missions carry that one's shells | |
