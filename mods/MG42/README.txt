@@ -4,6 +4,8 @@ Stationary, in place of the game's (same names, item 33, same limits of aim; eve
 Models/w_mg42Crouch.4ds            on the Lafette 42
 Models/w_mg42Stand.4ds, w_mg42Lie.4ds   on the bipod, the gunner standing or lying
 Models/w_mg42MP.4ds                on the anti-aircraft tripod
+                                   In all four the part VIEW00 is the receiver's rear as the gunner sees it: the game draws nothing nearer than 10 cm
+                                   to his eye. Only he sees it, and only in first person
 Models/w_mg42*_f00_00.5DS          their shots: recoil, the belt moves on, a little shake
 Maps/w_mg42laf, w_mg42lafm, w_mg42laflod (Lafette), w_mg42gnd, w_mg42tri, w_mg42gndlod (the others), w_mg42belt (all)
 

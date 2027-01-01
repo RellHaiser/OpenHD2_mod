@@ -456,15 +456,24 @@ Only `fpv_weapon`, its **direct** children and `magazine` are animated: a part b
   game takes only the direction from that frame.
 - **Nothing nearer than 0.1 m to that camera is drawn**, on a static gun (a carried weapon has its own range, from 0.01 m). A receiver that runs
   under the eye is cut open there, and with less than about 7 cm between it and the line of the sights the hole is in the picture. The stock MG 42
-  has 9 cm. Where the real sights are lower, put walls inside the receiver at that distance: `closed_inside` in
-  `tools/build_mg34_lafette.py`. `weapon_check.py` looks for such holes.
+  has 9 cm. Where the real sights are lower, `tools/near_piece.py` gives the gunner the missing piece back: it takes what is nearer and moves it, each point
+  along its own ray from the eye, to just beyond the cut, where it looks the same to him. That is a `VIEWNN`, which only he sees and only in first person, and
+  the shot gets a track that lets it follow the recoil. Its material is the gun's with the opacity map's flag and an empty name for the map: opaque, but
+  drawn after the ambient occlusion (`[Render] AmbientOcclusion`), which otherwise darkens the piece in bands across the gun. Our MG 42s have it.
+  The MG 34s still have the older way, walls inside the receiver (`closed_inside` in `tools/build_mg34_lafette.py`): no hole, but a flat cut in the
+  picture. `weapon_check.py` looks for such holes.
 - **The gunner's body does not follow the gun.** The game puts it at the seat in the pose of its stance and only pulls the hands to `LWS` and `RWS`.
   So keep the donor's bore, grip and butt where they are, to the centimetre, and fit bipod or mount to that. The wrist comes to 8 cm from these
   dummies: look at the hands with the gunner's animation (`(mg42_stand.5DS`, `(mg42lie.5DS`, `(mg42crouch.5DS`; frames 2 and 3 are aimed ahead,
   down and up). The stock MG 42's left hand is beside the feed, in the way of a belt that hangs there.
 - **To replace a stock gun (A2),** keep its model's name, its `itemid` and its limits: every mission that places it then has the new one, and no table
-  changes. The limits can be wider than the real mount's. The MG 42's 30 degrees up and 35 down push a Lafette's gear into the cradle at the ends, which
-  the gunner does not see. Narrower ones would change how the missions play. Look at the first-person view at both ends.
+  changes. The limits can be wider than the real mount's. The MG 42's are 30 degrees up and 35 down.
+  Narrower ones would change how the missions play. So look at the gun from outside too, at both ends and halfway, not only in the first-person view:
+  an elevating gear below `HORT` stands still, so the receiver sinks into it and it loses the gun when that is aimed down. The Lafettes have that, and we
+  keep it: a gear below `VERT`, on a long curved rack, was tried and taken back. A plate that the cradle dips through gets a recess: `tools/recess.py` cuts it in every
+  level of a finished model (the PaK 40's lower shield).
+- **Hands at a gun that tilts far:** grips low on the mount, or below `HORT`, were up to 32 cm out of reach at the ends. High on the cradle's rear,
+  below `VERT`, the arms reach them as well as the original's do.
 - **Cartridge cases at a static gun** are drawn as those of a weapon in the hands: with a field of view of 65 degrees, over everything, while the gun itself is
   seen with the mission's (80). A case is then seen a third farther out from the middle of the picture than its place on the gun. With `CARDUM` at the port the
   MG 42's cases came out of the receiver's top, too near to the eye. Choose the point where they are to be seen leaving, beside the gun's outline, and bring
@@ -502,7 +511,8 @@ Only `fpv_weapon`, its **direct** children and `magazine` are animated: a part b
   keeps them.
 - **`VIEWNN` is the sight for his eye alone.** Below `VERTNN` it goes with the gun, while the real sight stays level in the hidden visual. The lines on a glass are two triangles with a picture and an
   opacity picture. No paint may use that opacity picture: it needs materials of its own.
-- **A sight beside the gun** cannot be parallel to it and meet its shots. Turn `cameraFPV` and `VIEWNN` so that their line crosses the shot's at one distance, 80 m for the Flak 38: the shot is
+- **Cases that fall into a bag or a chute** need no `CARDUM`: without it the game throws none (the twin .50).
+- **A sight beside the gun** cannot be parallel to it and meet its shots. Where the sight is part of the gun, turn `SHDUM` instead, as on the Type 92: 40 m. Turn `cameraFPV` and `VIEWNN` so that their line crosses the shot's at one distance, 80 m for the Flak 38: the shot is
   then 24 cm beside and 20 cm below the cross at 20 m, and as much on the other sides at 140 m.
 - **In third person the player's shots go to what `camera3RD` looks at,** not where the barrel points (`C_SeatWeapon::Fire`). It has to be below `VERTNN` and look along the gun, or the barrel rises and
   the cross and the shots stay level. The stock Flak 38s have it below `HORT00` and that flaw, and our first ones copied it; `weapon_check.py` now says so. **Test each gun in third person too, aiming up and down.**

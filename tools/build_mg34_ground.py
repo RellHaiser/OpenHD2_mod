@@ -35,6 +35,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_mg34 as b           # noqa: E402
 import build_mg34_lafette as l   # noqa: E402
 import hd2_4ds as h              # noqa: E402
+import near_piece                # noqa: E402
 
 HINGE = (0.7357, 0.010, 0.008)               # of a bipod leg (source; the left one's z is negative)
 SPREAD, LENGTH = 30.8, 0.336                 # a leg's angle to the vertical in the source, and its length
@@ -71,6 +72,7 @@ KEEP = {'barrel_jacket': 0.55, 'bipod_head': 0.60, 'front_bushing': 0.65, 'muzzl
 LEGS = ('bipod_leg_l', 'bipod_leg_r')
 GROUPS = ('gun', 'legs', 'clamp', 'fork', 'tripod')
 ON_TRIPOD = GROUPS[2:]
+LAST_THIRD = ()                              # groups without a fourth level
 SECOND = {'gun': 0.34, 'legs': 0.40, 'clamp': 0.5, 'fork': 0.5, 'tripod': 0.5}        # the second level's share of the first
 FAR = ({'gun': 520, 'legs': 100, 'clamp': 40, 'fork': 48, 'tripod': 130}, {'gun': 140, 'tripod': 50})
 BOXES = {'clamp': 3, 'fork': 4}              # the last level of the thin parts: boxes about so many of their pieces, the longest
@@ -354,9 +356,10 @@ def assemble(a, g, rig, place, levels, low_round, far_round):
     hort = (place['side'], hinge[1], hinge[2])
 
     def lods(group, origin, posed=None):
+        last = 2 if group in LAST_THIRD else 3
         near = 4 if group in ON_TRIPOD else 1
-        return [b.level(posed(o) if posed else o, b.placer(up, ahead, origin), near if i < 2 else 3, l.DISTANCES[i])
-                for i, o in enumerate(levels[group])]
+        return [b.level(posed(o) if posed else o, b.placer(up, ahead, origin), near if i < 2 else 3, l.DISTANCES[i] if i < last else 0.0)
+                for i, o in enumerate(levels[group][:last + 1])]
 
     def bipod(o):
         return legs(o, g.spread, g.rake)
@@ -368,7 +371,8 @@ def assemble(a, g, rig, place, levels, low_round, far_round):
               dict(l.visual(old['BARREL00_00'], 'BARREL00_00', 3, (0, 0, 0), lods('gun', hinge)),
                    params='itemid%d,%s,matid12,hs180,vs180' % (l.ITEM, g.limits))]
     barrel = len(frames)
-    l.closed_inside(frames[-1]['lods'][0], b.placer(up, ahead, hinge)(l.EYE, b.SIGHT_LINE, 0))
+    if not l.NEAR_PIECE:
+        l.closed_inside(frames[-1]['lods'][0], b.placer(up, ahead, hinge)(l.EYE, b.SIGHT_LINE, 0))
     if g.model == 'MP':
         frames += [l.visual(old['BARREL00_00'], 'koliba', 3, (0, 0, 0), lods('clamp', hinge)),
                    l.visual(old['BARREL00_00'], 'vidlice', 2, (0, 0, 0), lods('fork', hinge)),
@@ -410,6 +414,8 @@ def assemble(a, g, rig, place, levels, low_round, far_round):
     frames.append(l.visual(old['ammo07'], 'ammo07', barrel, belt_place(belt['ammo07'])[0],
                            [b.level(l.strip(o, g.hanging), b.placer(0, 0), 2, d) for o, d in ends]))
     rig['frames'] = frames
+    if l.NEAR_PIECE:
+        near_piece.add(rig)
     name = 'w_' + b.MODEL + g.model
     h.save(rig, os.path.join(a.out, 'Models', name + '.4ds'))
     total = [0] * 4

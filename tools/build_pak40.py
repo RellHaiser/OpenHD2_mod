@@ -42,6 +42,7 @@ import hd2_4ds as h              # noqa: E402
 import hd2_5ds as h5             # noqa: E402
 import pak40_paint as paint      # noqa: E402
 import surface_maps              # noqa: E402
+from recess import recess        # noqa: E402
 
 AXLE = -0.289                                # where the stock gun's axle stands, ahead of the model's origin
 TRUNNION = (-0.310, 0.930)                   # source x, z
@@ -396,6 +397,9 @@ CAMERA, CAMERA_BEHIND = (-0.038, 1.147, -0.250), (-0.038, 1.440, -3.810)
 MUZZLE, SHELL = 2.420, 2.030                 # ahead of the model's origin
 SEAT = (-0.470, 0.0, -1.360)                 # the item has no gunner's pose of its own: he crouches as in !drep1.5DS
 GRIPS = {'LWS': (-0.434, 0.770, -0.826), 'RWS': (-0.306, 0.740, -0.905)}
+LEFT_HAND = (0.5, -0.5, -0.5, 0.5)           # its turn: from the side on the wheel's rear, the fingers ahead about the rim
+# Aimed down, the cradle goes 16 cm below the lower shield's upper edge: tools/recess.py's figures for the room it needs.
+RECESS = (-0.130, 0.130, 0.480, 0.660, 0.015, 0.13, 0.03)
 SHOT = 26                                    # frames, 25 a second
 # The barrel's way back; the hop of the whole gun about its spades (degrees, metres back); the eye's kick (degrees), on top of that.
 RUN = ((0, 0), (1, .36), (2, .67), (3, .70), (4, .67), (6, .52), (8, .34), (10, .17), (12, .04), (13, 0), (SHOT, 0))
@@ -430,7 +434,7 @@ def rig(a):
         move_to(frames, by[n], lying[n][0], to_game((0, side * .875, .430)))
     move_to(frames, by['SEAT00'], np.eye(3), SEAT)
     for n, p in GRIPS.items():
-        move_to(frames, by[n], lying[n][0], p)
+        move_to(frames, by[n], turning(LEFT_HAND) if n == 'LWS' else lying[n][0], p)
     level = Level(a, 0)
     for n, coll, side in (('Vzpera00', 'SPECCOLL00', 1), ('Vzpera01', 'SPECCOLL01', -1)):
         hinge = to_game((HINGE[0], side * HINGE[1], HINGE[2]))
@@ -480,6 +484,8 @@ def build_gun(a):
         for i, level in enumerate(levels):
             if any(g in level.groups for g in groups):
                 lods.append(level.mesh(groups, place, DISTANCES[i], number, about=n == 'Kolo01'))
+                if n == 'Horizontal_00':
+                    lods[-1] = recess(lods[-1], place[1], *RECESS)
                 total[i] += len(lods[-1]['vertices']) // 32
         if len(lods) == 5:
             lods[-1]['distance'] = 0.0
@@ -552,6 +558,14 @@ def then(p, q):
     return p[0] @ q[0], p[1] @ q[0] + q[1]
 
 
+def moved_mesh(level, at, change):
+    """A mesh level of an unturned frame at `at` after a move in the world."""
+    v = np.frombuffer(level['vertices'], '<f4').reshape(-1, 8).astype(float)
+    v[:, :3] = (v[:, :3] + at) @ change[0] + change[1] - at
+    v[:, 3:6] = v[:, 3:6] @ change[0]
+    return dict(level, vertices=v.astype('<f4').tobytes())
+
+
 def build_wreck(a):
     """The left wheel is off, the gun lies on its drum, the barrel, run back, hangs down.
 
@@ -589,7 +603,10 @@ def build_wreck(a):
         groups, change = parts[f['name']]
         place = place_of(intact, live[f['name']])
         move_to(model['frames'], f, *place)
-        f['lods'] = [l.mesh(groups, place, d, number, change, f['name'] == 'Kolo01') for l, d in zip(levels, (14.0, 40.0, 0.0))]
+        shield = f['name'] == 'Horizontal_00'
+        f['lods'] = [l.mesh(groups, place, d, number, None if shield else change, f['name'] == 'Kolo01') for l, d in zip(levels, (14.0, 40.0, 0.0))]
+        if shield:
+            f['lods'] = [moved_mesh(recess(l, place[1], *RECESS), place[1], change) for l in f['lods']]
         total = [t + len(l['vertices']) // 32 for t, l in zip(total, f['lods'])]
     for n in ('pakzaver', 'paknaboj', 'projectile'):         # the block is in the barrel's mesh, case and shell are gone
         f = m.burnt_away(live[n], n, 1)
