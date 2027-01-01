@@ -367,7 +367,8 @@ The Tigers were built twice, the second time with 110,000 to 120,000 vertices ne
 Zimmerit and side skirts.
 
 - **The gun keeps the turret's frames, the casemate loses them.** `HORT02` and `VERT02` stand at the gun's own pivot, and what hung on the turret hangs on the hull (`CASEMATE`). The gun frame's `left10,right10` stops it at 10 degrees.
-- **The commander's machine gun stands on the roof:** `HORT01` and `VERT01` of the bow gun, moved behind the shield with their camera. The gun is our MG 34 without its bipod.
+- **A seat can lose its gun, not its number.** The Panzer III's seat 1 had the bow machine gun. `HORT01` and all below it go (`unarmed`), and the seat's `SEAT148` becomes `SEAT14`, without the 8 for a weapon. Its man is the loader and gets a copy of
+  the commander's periscope as `VIEW01`. There is no `_f01_00.5DS` then, and the missions need no belts 211.
 - **Another weight needs other springs.** The belt is laid round the wheels as the Panzer III's 19,500 kg let them down. At 23,900 kg springs and dampers go up by the same share, and the wheels hang where they did.
 - **Clearing the driver's view can open the floor.** `see_through` takes all faces that turn to his eye, also those of the deck before the visor: from outside one looked through the vehicle there. Here only the casemate's faces go (`seen`).
 - **Zimmerit is paint, relief and highlights, no shape:** a pattern of 30 by 25.5 mm with places where it has come off (`coat` in `stug3g_paint.py`). The skirts, the gun and the roof have none.

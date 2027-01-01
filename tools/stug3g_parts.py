@@ -204,7 +204,7 @@ def casemate(s, L, part, kind):
 
 
 def roof(s, L, part, kind):
-    """The commander's cupola, the loader's hatch with machine gun and shield, the sight's opening, the ventilator, the aerials."""
+    """The commander's cupola, the loader's hatch, the sight's opening, the ventilator, the aerials."""
     box, rod, turned, solid, hull_of = s.box, s.rod, s.turned, s.solid, s.hull_of
     lod = lambda *v: v[L]                                                   # noqa: E731
     ry = s.roof_y
@@ -236,7 +236,7 @@ def roof(s, L, part, kind):
         high = [place(t, 384, 0, top - 30) for t in T]
         part('vez__deflector', 'Paint', hull_of(low + high + [(x, 1830, z) for x, _, z in (place(t, 380, 0, 0) for t in T)]))
 
-    # ---- the loader's hatch: two lids, one behind the other; the machine gun's shield ahead of them
+    # ---- the loader's hatch: two lids, one behind the other
     x1, z1 = s.LOADER
     R = s.Plate([(x, ry(x, z), z) for x, z in ((s.RIDGE + 2, 400), (1170, 400), (1170, -400))], (700, 5000, 0))
     up = R.at(0, 0, 1) - R.at(0, 0, 0)
@@ -251,23 +251,6 @@ def roof(s, L, part, kind):
         for x in (xa + 90, xb - 90):
             part('Box19__loaderpads', 'Paint', *hinge(s, L, R, R.on(x=x, z=z), 96, 36, bolts), last=1)
     part('Box19__loaderbolts', 'Paint', *bolts, last=0)
-    X, Z = s.SHIELD
-    foot = lambda x: ry(x, Z) + 10                                          # noqa: E731
-    S = s.Plate([(X - 300, 1950, Z + 30), (X + 300, 1950, Z + 30), (X + 300, 2360, Z - 40)], (X, 2200, 5000))
-    so = S.at(0, 0, 1) - S.at(0, 0, 0)
-    q = [S.uv(S.on(x=X + a, y=y)) for a, y in ((-336, foot(X - 336)), (336, foot(X + 336)), (286, 2372), (262, 2392), (-262, 2392), (-286, 2372))]
-    slot = [S.uv(S.on(x=X + a, y=y)) for a, y in ((-44, 2112), (44, 2112), (44, 2262), (22, 2282), (-22, 2282), (-44, 2262))]
-    part('Box04__guard', 'Paint', S.solid(q, 0, lod(10, 10, 12, 16), [slot] if L < 2 else []))
-    if L < 2:
-        part('Box04__guardhinge', 'Paint', rod([(X + a, foot(X + a) + 2, Z + 40) for a in (-250, 250)], 14, lod(8, 5, 4, 4)))
-    if L == 0:
-        part('Box04__guardhinge', 'Paint', *[hull_of([S.on(x=X + a + e * w, y=y) + so * d for e in (-1, 1) for y, w, d in ((1960, 26, 8), (2040, 16, 8), (1960, 26, 18), (2040, 16, 16))]) for a in (-180, 180)],
-             *[rod([S.on(x=X + a, y=2020) - so * 2, (X + a, foot(X + a), Z - 150)], 9, 6) for a in (-210, 210)])
-        part('Box04__guardbolts', 'Paint', *[nut(s, S.on(x=X + a, y=y) + so * 10, so, 9, 7) for a, y in ((-76, 2130), (76, 2130), (-76, 2240), (76, 2240), (-180, 2062), (180, 2062))])
-
-    # the machine gun (near by it is our MG 34: tools/build_stug3g.py)
-    X, Y_, Z = s.MG
-    part('BARREL01_00__sleeve', 'Steel', turned([(0, -60), (24, -60), (24, 420), (13, 430), (13, 480), (0, 480)], (X, Y_, Z), (0, 0, 1), 10), box(X - 24, X + 24, Y_ - 46, Y_ + 34, Z - 400, Z - 60), last=2)
 
     # ---- the gunner's sight: a curved slide over its slot, its head sticking out
     x2, z2_ = s.SIGHT

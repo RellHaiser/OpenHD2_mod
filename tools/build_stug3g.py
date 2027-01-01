@@ -3,21 +3,21 @@
     SCULTA_EXE=.../sculta blender -b --factory-startup -P tools/build_stug3g.py -- --game MODELS --out DIR [--tank europe] [--stage body,turret,mech,far,wreck,model]
                                                                                    [--draft] [--shape] [--repaint]
 
---game    the unpacked game's models: la_Panzer III and what belongs to it. The loader's machine gun is our MG 34: mods/MG34, beside this folder
+--game    the unpacked game's models: la_Panzer III and what belongs to it
 --tank    europe (la_StugIIIG_E, grey, of the winter of 1942), winter (la_StugIIIG_W, the same under whitewash) or skirts (la_StugIIIG_S, of 1944: cast mantlet, Zimmerit, side skirts, three colours)
---out     gets Models/<model>.4ds, c<model>.4ds (wreck), DM<model>.4ds (hit zones), s<model>.6ds (shadow), <model>_f01_00.5DS and _f02_00.5DS (shots), and
-          Maps/la_stuge.bmp (hull), ..t.bmp (casemate, gun), ..m.bmp (wheels, small things), ..l.bmp (levels 1 to 3), ..k.bmp and ..h.bmp (the tracks), ..g.bmp (machine gun), cla_stuge.bmp and cla_stugk.bmp;
+--out     gets Models/<model>.4ds, c<model>.4ds (wreck), DM<model>.4ds (hit zones), s<model>.6ds (shadow), <model>_f02_00.5DS (shot), and
+          Maps/la_stuge.bmp (hull), ..t.bmp (casemate, gun), ..m.bmp (wheels, small things), ..l.bmp (levels 1 to 3), ..k.bmp and ..h.bmp (the tracks), cla_stuge.bmp and cla_stugk.bmp;
           stugw and stugs for the others; _normal.dds for hull, casemate, m and k, _specular.dds of half their size for the same
 The other options are those of build_panzer3.py, which does the work: here are only this vehicle's names, the places of its frames and its hit zones.
 
 A casemate in place of the turret: what hangs on the turret in the game's Panzer III hangs on the hull here, and the gun turns by itself in its opening, 10 degrees to either side.
-The bow machine gun became the loader's on the roof. The shape is in stug3g_source.py and stug3g_parts.py (hull and running gear in panzer3j_*.py), the paint in stug3g_paint.py.
+There is no machine gun: the man who had the bow's is the loader and looks out through a periscope. The shape is in stug3g_source.py and stug3g_parts.py (hull and running gear in panzer3j_*.py), the paint in stug3g_paint.py.
 docs/Vehicle_Pipeline.md explains the steps.
 """
+import copy
 import math
 import os
 import re
-import shutil
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -27,7 +27,6 @@ from mathutils import Matrix        # noqa: E402
 
 import build_panzer3 as e           # noqa: E402  (first: it sets up the tables of build_tiger and build_jeep)
 import build_jeep as j              # noqa: E402
-import build_mg34 as b              # noqa: E402
 import build_tiger as t             # noqa: E402
 import hd2_4ds as h                 # noqa: E402
 import stug3g_paint as colours      # noqa: E402
@@ -50,8 +49,9 @@ GUN = 368                                                # the 7.5 cm L/48 (tool
 e.SURFACE, j.SMALLER = True, 1
 j.SURFACES = j.BODY, t.TURRET, j.MECH
 CYLINDERS = '46', '47', '48', '21', '22', '04'
-CASEMATE = ('vez', 'Mesh01', 'Mesh04', 'Box04', 'Box19', 'poklop')            # the turret's frames, which hang on the hull here
-e.TURNING = CASEMATE + ('Celo_veze01', 'BARREL02_00', 'BARREL01_00')          # what is on the second texture
+CASEMATE = ('vez', 'Mesh01', 'Mesh04', 'Box19', 'poklop')            # the turret's frames, which hang on the hull here
+e.TURNING = CASEMATE + ('Celo_veze01', 'BARREL02_00')          # what is on the second texture
+t.KEPT = e.KEPT = ('VIEW00', 'VIEW01', 'ChamferBox01', 'VIEW02', 'Zamerovac010', 'VIEW03', 'ChamferBox03')
 e.ABOVE = 0
 
 t.FLAT = ('upper', 'tub', 'overhang', 'airboxes', 'fender', 'flaps', 'hatches', 'deckhatches', 'escape', 'rack', 'far', 'covers', 'coverskirts', 'hoods', 'noseplate', 'glacisplate', 'body', 'bay', 'box', 'face', 'facebolted',
@@ -59,20 +59,20 @@ t.FLAT = ('upper', 'tub', 'overhang', 'airboxes', 'fender', 'flaps', 'hatches', 
 # small enough to share their corners' normals: a third of the vertices
 j.ROUND = tuple(each('telo', 'gearbolts rollerbolts drivebolts escapebolts rearbolts padbolts nosebolts wires hatchlocks decklocks clamps arms lifts')
                 + each('Loft04 Loft05', 'hingescrews anglebolts skirtbolts skirtarms skirthooks hingeleaves gussets') + each('vez', 'facebolts visorbolts sillbolts roofbolts hooks')
-                + ['Cylinder05__hitchbolts', 'Line04__bolts', 'Celo_veze01__platebolts', 'Celo_veze01__sidebolts', 'Celo_veze01__sleevebolts', 'Box19__loaderbolts', 'Box04__guardbolts', 'poklop__bolts', 'Krabice02__jackfeet',
+                + ['Cylinder05__hitchbolts', 'Line04__bolts', 'Celo_veze01__platebolts', 'Celo_veze01__sidebolts', 'Celo_veze01__sleevebolts', 'Box19__loaderbolts', 'poklop__bolts', 'Krabice02__jackfeet',
                    'ROA__bolts', 'SPR__ringbolts', 'IDL__bolts'] + ['Cylinder%s__bolts' % n for n in CYLINDERS])
 j.SHARP = 61                                             # bevels run softly into the big faces beside them; the plates in t.FLAT stay flat
 j.LAYOUTS = {x: face_on for x in j.ROUND}
 j.LAYOUTS.update({x: face_on for x in each('telo', 'cable cableeyes lifts clips driveribs escapehinges escapelock bottlestraps hoodlocks covercatches deckhandles pads deckpads clamps eyerings welds arms bumps dampers buffers rearhooks '
                                            'rearpins idlerarms lock lockfoot cablelamp splash')
                   + each('Loft04 Loft05', 'stays hinge hingeleaves skirtarms skirthooks') + each('vez', 'welds sill roofplate') + each('poklop', 'scopes scopeglass rail lidhinge')
-                  + each('Box19', 'loaderpads loaderhandles') + each('Box04', 'guardhinge') + each('Mesh04', 'scope scopeglass sightrails') + each('Krabice02', 'jackstraps blockbands')
+                  + each('Box19', 'loaderpads loaderhandles') + each('Mesh04', 'scope scopeglass sightrails') + each('Krabice02', 'jackstraps blockbands')
                   + ['Mesh03__piperings', 'Krabice01__aerialbase', 'Celo_veze01__plugs']})
 j.LAYOUTS.update({x: dome(1, True) for x in each('ROA', 'cap dish tyres inner') + each('SPR', 'hub disc ring drum') + each('IDL', 'hub rings spokes')})
 j.LAYOUTS.update({'Cylinder%s__%s' % (n, x): dome(1) for n in CYLINDERS for x in ('tyres', 'dish')})
 j.LAYOUTS['telo__drives'] = dome(1)
 j.LAYOUTS.update({x: planes for x in each('telo', 'upper tub overhang airboxes covers coverskirts hoods noseplate glacisplate') + each('Loft04 Loft05', 'fender flaps lip skirts')
-                  + each('vez', 'body bay box face facebolted visorbar visorblock') + ['Box01__strip', 'Box04__guard', 'Line04__guard', 'Celo_veze01__plate', 'Krabice02__block'] + ([] if LATE else ['Celo_veze01__mantlet'])})
+                  + each('vez', 'body bay box face facebolted visorbar visorblock') + ['Box01__strip', 'Line04__guard', 'Celo_veze01__plate', 'Krabice02__block'] + ([] if LATE else ['Celo_veze01__mantlet'])})
 j.LAYOUTS.update({x: dome(0) for x in ['Celo_veze01__sleeve', 'Cylinder51__lamp', 'Cylinder51__lampglass'] + (['Celo_veze01__mantlet'] if LATE else [])})
 j.LAYOUTS.update({x: dome(2) for x in ['poklop__drum', 'poklop__lid', 'Cylinder06__lamp'] + each('Krabice02 Krabice03', 'spare sparedisc')})
 e.SMALL = tuple('rearhooks eyerings welds driveribs drivebolts escapehinges escapebolts escapelock arms bumps dampers gearbolts rearpins idlerarms hinge hingeleaves hingescrews stays angle anglebolts lamp lampglass foot padbolts '
@@ -84,11 +84,11 @@ e.CLOSE = {'ROA': ('tyres', 'inner', 'dish'), 'SPR': ('disc',), 'IDL': ('rings',
 j.TEXELS = {**{x: 0.45 for x in each('telo', 'arms gearbolts rollerbolts drivebolts driveribs idlerarms cable') + each('Loft04 Loft05', 'angle anglebolts hinge stays skirtbolts rail') + each('SPR', 'drum') + ['IDL__innerspokes', 'telo__wires']
                + each(' '.join('Cylinder' + n for n in CYLINDERS), 'tyres drum arm')},
             'telo__tub': 0.62, 'telo__drives': 0.7, 'telo__bumps': 0.5, 'telo__dampers': 0.5, 'telo__intakes': 0.9, 'telo__buffers': 0.4, 'ROA__inner': 0.35, 'ROA__drum': 0.4, 'ROA__tyres': 0.7, 'ROA__dish': 1.2, 'ROA__bolts': 0.7,
-            'SPR__ring': 0.55, 'SPR__hub': 1.1, 'SPR__disc': 1.0, 'IDL__rings': 0.8, 'BARREL02_00__tube': 0.9, 'BARREL01_00__sleeve': 0.3, 'Mesh03__muffler': 0.7, 'Loft04__skirts': 0.72, 'Loft05__skirts': 0.72}
+            'SPR__ring': 0.55, 'SPR__hub': 1.1, 'SPR__disc': 1.0, 'IDL__rings': 0.8, 'BARREL02_00__tube': 0.9, 'Mesh03__muffler': 0.7, 'Loft04__skirts': 0.72, 'Loft05__skirts': 0.72}
 
 # ---- the frames ------------------------------------------------------------------------------------------------
 PIVOT = tuple(v * M for v in shape.GUN)
-GUNNER = tuple(v * M for v in shape.MG)
+LOADER = (0.545, 2.060, 0.020)                           # the loader's eye, over his hatch
 
 
 def onto_the_hull(model, names):
@@ -103,8 +103,26 @@ def onto_the_hull(model, names):
             f['pos'] = tuple(float(v) for v in np.array(at[i][1]) - np.array(at[body][1]))
 
 
+def unarmed(model):
+    """Seat 1 had the bow machine gun. Its frames go; the seat stays, as seats are numbered without a gap, and its man sees through a periscope like the commander's."""
+    frames = model['frames']
+    of = {f['name']: f for f in frames}
+    seat = frames.index(of['SEAT01']) + 1
+    of['SEAT01']['params'] = 'SEAT14,name7104'           # sits out of sight, no weapon (8); "passenger"
+    for name, like in (('VIEW01', 'VIEW03'), ('Zamerovac01', 'ChamferBox03'), ('CAMERAFPVGun', 'CAMERAFPVSed'), ('CAMERA3RD', 'CAMERA3RD2')):
+        new = dict(copy.deepcopy(of[like]), name=name, parent=frames.index(of['VIEW01']) + 1 if name == 'Zamerovac01' else seat)
+        frames[frames.index(of[name])] = of[name] = new
+    of['Zamerovac01']['name'] = 'ChamferBox01'
+    gone = [i + 1 for i, f in enumerate(frames) if f['name'] in ('HORT01', 'VERT01', 'BARREL01_00', 'SHDUM', 'Box04')]
+    assert len(gone) == 5 and not [f['name'] for i, f in enumerate(frames) if f['parent'] in gone and i + 1 not in gone]
+    for f in frames:
+        f['parent'] -= sum(g < f['parent'] for g in gone)
+    model['frames'] = [f for i, f in enumerate(frames) if i + 1 not in gone]
+
+
 def rebuilt(model):
-    """All places of this vehicle: wheels, seats' eyes, both guns, exhausts, the boxes that meet the world."""
+    """All places of this vehicle: wheels, seats' eyes, the gun, exhausts, the boxes that meet the world."""
+    unarmed(model)
     frames = model['frames']
     onto_the_hull(model, CASEMATE)
     want = {}
@@ -117,13 +135,12 @@ def rebuilt(model):
     gx, gy, gz = PIVOT
     end = shape.MUZZLE * M
     dx, dz = (v * M for v in shape.CUPOLA)
-    mx, my, mz = GUNNER
+    lx, ly, lz = LOADER
     px, py, pz = (v * M for v in plan.PIPE)
     eye = 1.371                                          # the driver's: he looks along the slit
     sight = (shape.SIGHT[0] * M, 2.010, 1.290)           # the gunner looks out above the sloping plate, near the gun's pivot: there his eye stays over the roof at any elevation
     want.update({
-        'HORT01': GUNNER, 'VERT01': GUNNER, 'BARREL01_00': (mx, my, mz - 0.02), 'SHDUM': (mx, my, mz + 0.56),
-        'CAMERAFPVGun': (mx, my + 0.105, mz + 0.24), 'CAMERA3RD': (mx, my + 0.105, mz + 0.24), 'VIEW01': (mx - 0.001, my + 0.104, mz + 0.393),
+        'CAMERAFPVGun': LOADER, 'VIEW01': (lx, ly - 0.078, lz + 0.197), 'CAMERA3RD': (0.42, 3.52, -4.96),
         'CAMERAFPVDriver': (shape.DRIVER * M, eye, 1.244), 'VIEW00': (shape.DRIVER * M, eye - 0.032, 1.543),
         'HORT02': PIVOT, 'VERT02': PIVOT, 'Celo_veze01': (gx, gy, 1.60), 'BARREL02_00': (gx, gy, gz + 0.160), 'SHDUM0': (gx, gy, end),
         'CAMERAFPVMain': sight, 'VIEW02': (sight[0], sight[1] - 0.001, sight[2] + 0.274), 'CAMERA3RD1': (gx, 3.05, -2.60),
@@ -138,8 +155,6 @@ def rebuilt(model):
         if n == 'BARREL02_00':
             assert 'itemid51,down10,up15,' in f['params'], f['params']
             f['params'] = re.sub(r'itemid51,.*?vs\d+', 'itemid%d,down6,up20,left10,right10,hs30,vs20' % GUN, f['params'])
-        if n == 'BARREL01_00':
-            f['params'] = re.sub(r'down\d+,left\d+,right\d+', 'down12,left25,right25', f['params'])
         if n == 'BODYCOL01':
             grown(f, 1.25, 1.0, 1.15)
         if n == 'SPECCOLL01':
@@ -220,79 +235,7 @@ def beaten(o):
         bm.free()
 
 
-# ---- the machine gun -----------------------------------------------------------------------------------------------
-BACK = 0.27                                              # its jacket lies in the slot, the drum is behind the shield
-MG34 = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'mods', 'MG34')
-
-
-def machine_gun(model, name):
-    """Our carried MG 34 with its drum, without the bipod: it lies in the shield's opening."""
-    gun = h.load(os.path.join(MG34, 'Models', 'w_mg34.4ds'))
-    parts = {f['name']: f for f in gun['frames'] if f.get('lods')}
-    plain = next(m for m in model['materials'] if m['flags'] == 0x840001)
-    model['materials'].append(b.textured(plain, name))
-    number = len(model['materials'])
-    lods = []
-    for lv, metres in zip(range(3), t.METRES):
-        verts, faces, n = [], [], 0
-        for part in ('w_mg34', 'mag2'):
-            l = parts[part]['lods'][lv]
-            V = np.frombuffer(l['vertices'], '<f4').reshape(-1, 8).copy()
-            T = np.concatenate([np.frombuffer(g['faces'], '<u2').reshape(-1, 3) for g in l['groups']]).astype(int)
-            if part == 'w_mg34' and lv:                  # far off it is one piece: the faces that reach there
-                leg = (np.abs(V[:, 0]) > 0.100) | (V[:, 2] > 0.22) & (V[:, 1] < -0.060)
-                T = T[~leg[T].any(1)]
-            elif part == 'w_mg34':                       # whole pieces that reach far to the side or down ahead of the grip are the bipod's
-                _, at = np.unique(V[:, :3].round(4), axis=0, return_inverse=True)
-                of = np.arange(at.max() + 1)
-                while True:
-                    low_ = of[at[T]].min(1)
-                    new = of.copy()
-                    for c in range(3):
-                        np.minimum.at(new, at[T[:, c]], low_)
-                    if (new == of).all():
-                        break
-                    of = new
-                lump = of[at.reshape(-1)]
-                gone = np.zeros(len(V), bool)
-                for u in np.unique(lump):
-                    k = lump == u
-                    lo, hi = V[k, :3].min(0), V[k, :3].max(0)
-                    if max(-lo[0], hi[0]) > 0.100 or (lo[2] > 0.25 and lo[1] < -0.075):
-                        gone |= k
-                T = T[~gone[T].any(1)]
-            if part == 'w_mg34':
-                used, T = np.unique(T, return_inverse=True)
-                V, T = V[used], T.reshape(-1, 3)
-            V[:, :3] += np.array(parts[part]['pos'], '<f4')
-            verts.append(V)
-            faces.append(T + n)
-            n += len(V)
-        V, T = np.concatenate(verts), np.concatenate(faces)
-        if lv == 0:
-            tip = V[V[:, 2] > V[:, 2].max() - 0.02]
-            bore = (tip[:, :2].min(0) + tip[:, :2].max(0)) / 2
-            print('  machine gun: %d vertices, its bore at %s, %.3f to %.3f' % (len(V), bore.round(4), V[:, 2].min(), V[:, 2].max()))
-        V[:, :3] -= (*bore, BACK)
-        lods.append({'distance': metres ** 2, 'unk': 0, 'vertices': V.astype('<f4').tobytes(), 'groups': [{'faces': T.astype('<u2').tobytes(), 'material': number}]})
-    f = next(f for f in model['frames'] if f['name'] == 'BARREL01_00')
-    k = vehicle_check.VehicleChecker.matrices(model['frames'])[model['frames'].index(f)][0][0][0]
-    assert abs(k - 1) < 0.01, k
-    f['lods'] = lods + [j.tiny(number)]
-
-
-put, wreck = t.put_tracks, e.wreck
-
-
-def put_tracks(model, world, wheels, solid, keyed):
-    put(model, world, wheels, solid, keyed)
-    name = str(model['materials'][solid - 1]['diffuse_map'])
-    if name.lower().startswith('cla_'):                  # (the wreck has lost it)
-        return
-    name = name[:-5].lower() + 'g.bmp'
-    machine_gun(model, name)
-    for end in ('.bmp', '_specular.dds'):
-        shutil.copyfile(os.path.join(MG34, 'Maps', 'w_mg34lod' + end), os.path.join(OUT, 'Maps', name[:-4] + end))
+wreck = e.wreck
 
 
 def wrecked(a, donor, *rest):
@@ -303,8 +246,6 @@ def wrecked(a, donor, *rest):
     wreck(a, donor, *rest)
 
 
-OUT = sys.argv[sys.argv.index('--out') + 1] if '--out' in sys.argv else '.'
-t.put_tracks = put_tracks
 e.rebuilt, e.zones, e.beaten, e.wreck = rebuilt, zones, beaten, wrecked
 
 if __name__ == '__main__':

@@ -49,8 +49,6 @@ DRIVER = -560.0                                          # the driver's visor
 GUN = (140.0, 1570.0, 1180.0)                            # the trunnions
 MUZZLE = 3985.0
 CUPOLA = (-505.0, -40.0)
-SHIELD = (545.0, 330.0)                                  # the loader's machine gun and its shield: X, Z
-MG = (545.0, 2190.0, 330.0)
 SIGHT = (-330.0, 690.0)                                  # the opening in the roof for the gunner's sight
 LOADER = (545.0, 20.0)                                   # the loader's hatch: X, Z of its middle
 
