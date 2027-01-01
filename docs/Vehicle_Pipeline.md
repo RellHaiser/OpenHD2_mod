@@ -484,6 +484,8 @@ Zimmerit and side skirts.
 - **Look at the picture on the game's panes.** The door windows of two of the cars have a frame painted on their glass, for a body without one. On a modelled frame it is a second one with a gap between. `assembled` gives all panes the
   windscreen's glass.
 - **A long soft roll wants a layout of its own.** `unwrap()` folded the rolled-up canvas over itself. `unrolled` lays it out by the way round the car and the angle about its middle.
+- **A surviving car is the best reference for insignia, and the game's own picture the second.** The Australian War Memorial's record of its Kübelwagen names every sign, its place and its colour, and the game's
+  desert car had the palm and a division's sign already. Lay a sign on a curved wing out by the angle about the wheel, so that it keeps its shape.
 
 ### Armour on tracks with open benches: the Sd.Kfz. 251
 
@@ -866,7 +868,7 @@ Try it in the original game **and** in OpenHD2.
 
 ## What is not known yet
 
-- What the normal and specular maps of many different vehicles in one mission cost. Only the Bedford, the Krupp, the Puma, the two Jeeps with the hood up, the M3 half-track, the ISU-152 (34 MB each: two files of 5.6 MB for each of three pictures, the last two with two small ones more), the Chariot (25 MB), the three Tigers, the two Panthers, the four Panzer IVs, the six Panzer IIIs, the three Shermans, the three Sd.Kfz. 222s and the two Sd.Kfz. 251s (21 to 24 MB each, with highlights of half the size), the wreck of Africa 2 (28 MB) and the US and the SAS Jeep (14 MB each, which the two with the M2HB share) have them so far.
+- What the normal and specular maps of many different vehicles in one mission cost. Only the Bedford, the Krupp, the Puma, the two Jeeps with the hood up, the M3 half-track, the ISU-152 (34 MB each: two files of 5.6 MB for each of three pictures, the last two with two small ones more), the Chariot (25 MB), the three Tigers, the two Panthers, the four Panzer IVs, the six Panzer IIIs, the three Shermans, the three Sd.Kfz. 222s, the two Sd.Kfz. 251s and the six Kübelwagen (21 to 24 MB each, with highlights of half the size; the Kübelwagen's ten pairs are 70 MB together), the wreck of Africa 2 (28 MB) and the US and the SAS Jeep (14 MB each, which the two with the M2HB share) have them so far.
 - How many vertices and textures a mission with many new vehicles bears in the original game. Tried so far: a Jeep of 32,000 and one of 60,000, both on the same map.
 - What `AI00` and `AI01` are for, and `HEAD` and `BALLAST`, which the code knows and no vehicle has.
 - The meaning of the other driving values.
