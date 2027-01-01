@@ -1,4 +1,4 @@
-Panzerkampfwagen III Ausf. J: three new vehicles, for missions to place (items 365, 366 and 207)
+Panzerkampfwagen III Ausf. J: three new vehicles, for missions to place, or to put in the place of the game's Panzer III
 
 Models/la_Panzer3J_E.4ds     Europe: dark grey, the 5 cm gun L/42
 Models/la_Panzer3J_A.4ds     Africa: sand, the long 5 cm gun L/60, raised covers over the engine's hatches, spare track across the nose, jerry cans
@@ -12,9 +12,9 @@ Models/*_f01_00.5DS, *_f02_00.5DS
 Maps/la_pz3je.bmp            hull (2048); t: turret (2048); m: wheels and small things (2048); l: the far levels; k, h: the tracks, the solid belt and its bars and horns
                              the same with ja for the desert and jw for the winter
 Maps/cla_pz3j*.bmp           the wrecks; k and h, their tracks, are shared
-Tables/items.sav             the game's own table (PatchX01.dta) with items 365 and 366, the guns, and 207, their shell
-Tables/OpenHD2/items.toml    the same for OpenHD2
-Text/<language>/TEXTY_KWK5CM.txt    their names
+Maps/la_pz3j*_normal.dds, _specular.dds
+                             normal and specular maps of the near level (hull, turret, wheels and small things, the solid belt), for OpenHD2 with "Normal and specular maps" on
+Tables, Text                 5 cm guns as items of their own, which these tanks no longer need, see below
 Test_Range                   Africa 5 as a driving range, see below. For testing only.
 
 Nothing of the game or of Panzer_III_E is replaced: a tank of these stands only where a mission places it.
@@ -24,12 +24,11 @@ What tells it from the Ausf. E
     the later cupola with five sliding visors, a turret that tapers to the rear, the stowage bin, wider tracks (40 cm), a sprocket with six openings, an idler with eight spokes, air scoops for the brakes on the nose.
     The desert tank has the gun that came in December 1941.
 
-The guns
-    365  5 cm KwK 38 L/42, on the grey and the winter tank    a hit of 3250, 250 m/s
-    366  5 cm KwK 39 L/60, on the desert tank                 a hit of 3400, 300 m/s
-    207  the shell of both
-    They are the game's tank gun (item 51, a hit of 3250) with a hit and a speed of their own. Sounds, flash, blast and the 5.5 seconds between two shots are the same.
-    Without the tables the tanks have no gun: take the ones here, or put the three items into the ones you have (tools/add_kwk5cm.py for an items.sav). In a multiplayer game everyone needs the same.
+The gun
+    All three have the game's tank gun, item 51, with its shells 214, as the Panzer III Ausf. E and the game's own model have. So an Ausf. J goes into any mission in the place of a Panzer III
+    without a change to its shells or to a table: its hit, its speed and the 5.5 seconds between two shots are the same.
+    The first version had guns of its own, 365 (5 cm KwK 38 L/42) and 366 (5 cm KwK 39 L/60) with the shell 207. Those items are still in Tables (the game's own items.sav of PatchX01.dta with these three, and the
+    same for OpenHD2) and their names in Text, for a mission that was made with them or for who wants such a gun: the number is "itemid" in the parameters of the frame BARREL02_00. Nothing here needs them.
 
 What the game gets from it
     The rig, the driving and the machine guns are those of the game's Panzer III.
@@ -39,8 +38,12 @@ What the game gets from it
 
 Placing one
     python tools/place_vehicle.py actors.bin OUT/actors.bin --car NAME --model la_Panzer3J_A
-    gives the Panzer III called NAME in a mission this model. Its shells are item 207, the belts of its machine guns 211 (items.dat).
-    The game's Panzer III has shells 214 in its place: an Ausf. J cannot load those and has only the one shell its gun starts with, so change them too.
+    gives the Panzer III called NAME in a mission this model. Its shells (item 214) and the belts of its machine guns (211) stay as they are.
+    A mission that had an Ausf. J of the first version has shells 207 in its items.dat: change them back to 214.
+
+Instead of the Ausf. E, in all missions
+    Copy the files of one tank under the names of the game's: la_Panzer3J_E.4ds as "la_Panzer III.4ds", cla_ and DMla_ as "cla_Panzer III.4ds" and "DMla_Panzer III.4ds", sla_ as "sla_Panzer III.6ds", the two shots as
+    "la_Panzer III_f01_00.5DS" and "la_Panzer III_f02_00.5DS". For Africa take la_Panzer3J_A and the name la_Panzer IIIAf. The pictures keep their names.
 
 Test_Range
     Missions/AFRICA5 and Scripts/AFRICA5: no enemies, no scripts of the mission. Four tanks side by side on the runway, the team behind them. From left to right:

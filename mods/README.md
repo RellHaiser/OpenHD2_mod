@@ -20,9 +20,9 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`Citroen_11`](Citroen_11) | New model for the game's Citroën 11 (Traction Avant), as built before the war, its wreck and a shadow | |
 | [`SdKfz_222`](SdKfz_222) | Light armoured car Sd.Kfz. 222 with a 2 cm KwK 38 and an MG 34, for Europe, for Africa and in grey: three new vehicles, for missions to place | 364 |
 | [`Tiger_I`](Tiger_I) | New models for the game's three Tigers, for Africa, Europe and the winter, and their wrecks, with normal and specular maps | |
-| [`Panzer_III_E`](Panzer_III_E) | New model for the game's two Panzer IIIs, as an Ausf. E in grey and for the desert, and their wrecks; a third one under whitewash is a new vehicle, for missions to place | |
-| [`Panzer_III_Wreck`](Panzer_III_Wreck) | New models for the burnt-out Panzer III of Africa 2, whose turret one can man, and for the wrecks round it | 51 |
-| [`Panzer_III_J`](Panzer_III_J) | Panzer III Ausf. J, in grey and under whitewash with the 5 cm gun L/42, for the desert with the long L/60, and their wrecks: three new vehicles, for missions to place | 365, 366 |
+| [`Panzer_III_E`](Panzer_III_E) | New model for the game's two Panzer IIIs, as an Ausf. E in grey and for the desert, and their wrecks; a third one under whitewash is a new vehicle, for missions to place; with normal and specular maps | |
+| [`Panzer_III_Wreck`](Panzer_III_Wreck) | New models for the burnt-out Panzer III of Africa 2, whose turret one can man, and for the wrecks round it, with normal and specular maps | 51 |
+| [`Panzer_III_J`](Panzer_III_J) | Panzer III Ausf. J, in grey and under whitewash with the 5 cm gun L/42, for the desert with the long L/60, and their wrecks, with normal and specular maps: three new vehicles, for missions to place or to take the place of a Panzer III, as they use the game's gun (51) | |
 | [`Panzer_IV_G`](Panzer_IV_G) | Panzer IV Ausf. G, in grey, for the desert and under whitewash with the 7.5 cm gun L/43, and a late one with the longer L/48 and plates round hull and turret, and their wrecks, with normal and specular maps: four new vehicles, for missions to place | 367, 368 |
 | [`Opel_Blitz`](Opel_Blitz) | New model for the game's seven Opel Blitz lorries: grey, desert and winter, with canvas, open, and with our Flak 38 on the bed, and their wrecks | |
 | [`Bedford_OYD`](Bedford_OYD) | New model for the game's Bedford lorry, an OYD with canvas over the bed, and its wreck; the first vehicle with normal and specular maps for OpenHD2 | |

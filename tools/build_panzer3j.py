@@ -19,9 +19,8 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import numpy as np                  # noqa: E402
-
 import build_panzer3 as e           # noqa: E402  (first: it sets up the tables of build_tiger and build_jeep)
+from build_panzer3 import dome, face_on, planes      # noqa: E402
 import build_jeep as j              # noqa: E402
 import build_tiger as t             # noqa: E402
 import hd2_4ds as h                 # noqa: E402
@@ -45,103 +44,6 @@ j.ROUND = ('telo__gearbolts', 'telo__rollerbolts', 'telo__drivebolts', 'telo__es
            'ROA__bolts', 'SPR__ringbolts', 'IDL__bolts', 'Cylinder46__bolts', 'Cylinder47__bolts', 'Cylinder48__bolts', 'Cylinder21__bolts', 'Cylinder22__bolts',
            'Cylinder04__bolts')      # small enough to share their corners' normals: a third of the vertices
 j.SHARP = 61                                             # bevels run softly into the big faces beside them; the plates in t.FLAT stay flat
-
-
-def points_of(me):
-    P = np.empty(len(me.vertices) * 3)
-    me.vertices.foreach_get('co', P)
-    return P.reshape(-1, 3)
-
-
-def across(n):
-    """Two directions at right angles to n."""
-    a = np.cross(n, (0, 0, 1) if abs(n[2]) < 0.8 else (1, 0, 0))
-    a /= np.linalg.norm(a)
-    return a, np.cross(n, a)
-
-
-def face_on(o):
-    """A layout for bolts and other small things: each one seen from its head, a closed one from its broadest side; what looks the other way is a piece of its own.
-    What lies deeper is drawn wider, so that the sides have room too."""
-    me = o.data
-    P = points_of(me)
-    of = np.arange(len(P))
-    while True:                                          # which vertices belong together
-        old = of.copy()
-        for p in me.polygons:
-            of[list(p.vertices)] = of[list(p.vertices)].min()
-        if (old == of).all():
-            break
-    way, area = np.zeros((len(P), 3)), np.zeros(len(P))
-    for p in me.polygons:
-        way[of[p.vertices[0]]] += np.array(p.normal) * p.area
-        area[of[p.vertices[0]]] += p.area
-    uv = me.uv_layers.active.data
-    at = {}
-    for i in set(of):
-        mine = of == i
-        mid = (P[mine].min(0) + P[mine].max(0)) / 2
-        n = way[i]
-        if np.linalg.norm(n) < 0.12 * area[i] or not area[i]:
-            Q = P[mine] - P[mine].mean(0)
-            n = np.linalg.eigh(Q.T @ Q)[1][:, 0]
-            n = n if n @ (0.1 * P[i][0], P[i][1], 1.0) > 0 else -n      # (up, or away from the hull)
-        n = n / np.linalg.norm(n)
-        axes = np.array((*across(n), n))
-        at[i] = mid, axes, np.maximum(np.abs((P[mine] - mid) @ axes.T).max(0), 1e-5)
-    for p in me.polygons:
-        mid, axes, big = at[of[p.vertices[0]]]
-        away = np.dot(p.normal, axes[2]) < -0.25 and o['part'] not in j.ROUND
-        for i in p.loop_indices:
-            u, v, w = axes @ (P[me.loops[i].vertex_index] - mid)
-            deep = 0.5 * (big[2] + (w if away else -w))
-            uv[i].uv = (u * (1 + deep / big[0]) + (50.0 if away else 0.0), v * (1 + deep / big[1]))
-
-
-def planes(o):
-    """A layout for plates: every plane as it is."""
-    me = o.data
-    P = points_of(me)
-    uv = me.uv_layers.active.data
-    seen = []
-    for p in me.polygons:
-        n = np.array(p.normal)
-        d = n @ np.array(p.center)
-        k = next((k for k, (m, e) in enumerate(seen) if m @ n > 0.9995 and abs(d - e) < 0.002), None)
-        if k is None:
-            k = len(seen)
-            seen.append((n, d))
-        a, b_ = across(seen[k][0])
-        for i in p.loop_indices:
-            v = P[me.loops[i].vertex_index]
-            uv[i].uv = (v @ a + 20.0 * k, v @ b_)
-
-
-def dome(axis, at=None):
-    """A layout for what turns about an axis (0 ahead, 1 across, 2 up): one round piece seen along it, wider by the depth of what steps back. The side turned away is a piece of its own."""
-    def do(o):
-        me = o.data
-        uv = me.uv_layers.active.data
-        P = points_of(me)
-        e, f = [i for i in range(3) if i != axis]
-        half = np.where((axis == 1) & (P[:, 1] < 0), -1.0, 1.0)            # (what is there twice, on the left and on the right)
-        mids = {s: np.zeros(3) if at else (P[half == s].min(0) + P[half == s].max(0)) / 2 for s in set(half)}
-        ends = {s: (P[half == s, axis] * s).max() for s in set(half)}
-        for p in me.polygons:
-            side = half[p.vertices[0]]
-            mid, far = mids[side], ends[side]
-            c, n = np.array(p.center) - mid, p.normal
-            away = n[axis] * side < -0.3
-            in_ = n[e] * c[e] + n[f] * c[f] < -0.3 * math.hypot(c[e], c[f])
-            for i in p.loop_indices:
-                v = P[me.loops[i].vertex_index]
-                x, y = v[e] - mid[e], v[f] - mid[f]
-                r = math.hypot(x, y)
-                k = 1.0 if away else (r + (-0.6 if in_ else 0.6) * (far - v[axis] * side)) / max(r, 1e-6)
-                uv[i].uv = (x * k + (5.0 if away else 0.0) + (10.0 if side < 0 else 0.0), y * k)
-    return do
-
-
 j.LAYOUTS = {x: face_on for x in j.ROUND}
 j.LAYOUTS.update({'telo__' + x: face_on for x in ('cable', 'lifts', 'clips', 'driveribs', 'escapehinges', 'bottlestraps', 'hoodlocks', 'covercatches', 'scoopflanges', 'deckhandles', 'pads', 'deckpads', 'clamps',
                                                   'eyerings', 'welds', 'mgframe', 'mginner', 'escapelock', 'arms', 'bumps', 'dampers', 'buffers', 'noselinks', 'glacislinks', 'aerialbase', 'rearhooks',
@@ -204,9 +106,6 @@ def rebuilt(model):
             f['pos'] = (x, y, muzzle * M - 1.259)
         if name == 'SMOKE_MOTOR':
             f['pos'] = (x, y + RISE, z)
-        if name == 'BARREL02_00':                        # 5 cm guns of its own, not the game's 3.7 cm (tools/add_kwk5cm.py)
-            assert 'itemid51,' in f['params'], f['params']
-            f['params'] = f['params'].replace('itemid51,', 'itemid%d,' % (366 if 'desert' in sys.argv else 365))
 
 
 def zones(a):
@@ -228,7 +127,9 @@ def zones(a):
     h.save(m, os.path.join(a.out, 'Models', 'DM%s.4ds' % a.model))
 
 
-e.rebuilt, e.zones = rebuilt, zones
+e.rebuilt, e.zones, e.ABOVE = rebuilt, zones, 0
 
 if __name__ == '__main__':
+    e.SURFACE, j.SMALLER = True, 1                       # normal and specular maps of the near level; the specular ones are half as large as the pictures
+    j.SURFACES = j.BODY, t.TURRET, j.MECH
     e.main()

@@ -1,6 +1,6 @@
 """The Panzer III's tracks: tiger_tracks.py explains how the game treats a track and how such a mesh is built. Here are this tank's path, its 36 cm links and their textures.
 
-The two sides are not alike: the wheels hang on bars across the hull, and the right side's stand 12 cm further ahead.
+The two sides are not alike: the wheels hang on bars across the hull, and the right side's stand 12 cm further ahead, its return rollers nearly as much.
 """
 import numpy as np
 
@@ -10,7 +10,7 @@ from surf import ss
 
 X0, X1 = (v / 1e3 for v in s.TRACK)
 WIDE = s.TRACK[1] - s.TRACK[0]
-HORNS = (1.235,)                                         # one row of them, between the two discs of every wheel
+HORNS = (s.MIDDLE / 1e3,)                                    # one row of them, between the two discs of every wheel
 RIBS, NOTCH, NOTCHES = 11, 0.089, (0.180,)
 SPROCKET, IDLER = 0.386, 0.330                           # the inner face's radius there
 LAST = 7                                                 # the idler's number
@@ -21,8 +21,8 @@ BARS, LOWER, EDGE, TEETH = (0.005, 0.300), (0.312, 0.607), (0.622, 0.800), (0.81
 save_keyed = t.save_keyed
 
 
-def path(wheels, side=1):
-    """The inner face as rows (z, y), closed, ahead along the ground first; `wheels` {axle: (z, y, r)} of one side (here both have the same path). Also the rows right below the road wheels, from behind."""
+def path(wheels, side):
+    """The inner face as rows (z, y), closed, ahead along the ground first; `wheels` {axle: (z, y, r)} of one side (1 right, -1 left). Also the rows right below the road wheels, from behind."""
     hang = {i: (z, y - s.DROP[i], q) for i, (z, y, q) in wheels.items()}
     r = s.WHEEL / 1e3
     front, idler = (*hang[0][:2], SPROCKET), (*hang[LAST][:2], IDLER)
@@ -39,13 +39,14 @@ def path(wheels, side=1):
     t1, t3 = tangent(idler, road[0]), tangent(road[-1], front)
     under = [np.array((c[0], c[1] - r)) for c in road]
     low = arc(road[0], t1, down, 13.5, True)[:-1] + under + arc(road[-1], down, t3, 13.5, True)[1:]
+    low = [q for q in low if not 0 < min(abs(q[0] - u[0]) for u in under) < 0.05]      # (the belt leaves the first wheel nearly level: only the row right below it may be that near)
     # above: from the sprocket over the three return rollers to the idler, hanging a little between them
-    over = [np.array((z / 1e3, (s.ROLLERS[1] + s.ROLLER) / 1e3)) for z in s.ROLLERS[0]]
+    over = [np.array((z / 1e3, (s.ROLLERS[1] + s.ROLLER) / 1e3)) for z in s.ROLLERS[0][side]]
     round_ = arc(front, t3, np.radians(93))
     stops = [round_[-1], *over, np.array((idler[0], idler[1] + IDLER))]
     top = []
-    for a, b, sag in zip(stops, stops[1:], (0.004, 0.026, 0.022, 0.012)):
-        top += [a + (b - a) * q - (0, 4 * sag * q * (1 - q)) for q in (1 / 3, 2 / 3)] + [b]
+    for a, b, sag, at in zip(stops, stops[1:], (0.004, 0.026, 0.022, 0.012), ((1 / 2,), (1 / 3, 2 / 3), (1 / 3, 2 / 3), (1 / 2,))):
+        top += [a + (b - a) * q - (0, 4 * sag * q * (1 - q)) for q in at] + [b]
     P = low + round_ + top[:-1] + arc(idler, np.pi / 2, t1 + 2 * np.pi)
     P = [q for i, q in enumerate(P) if np.linalg.norm(q - P[i - 1]) > 0.004]
     first = max(range(len(P)), key=lambda i: P[i][0])
@@ -55,11 +56,23 @@ def path(wheels, side=1):
     return P, [int(np.argmin(np.linalg.norm(P - q, axis=1))) for q in under]
 
 
+def moved(V, wheels):
+    """Which vertices the game moves with a wheel: those right below it."""
+    return np.any([(np.abs(V[:, 2] - z) < 0.0502) & (V[:, 1] < y) for z, y, _ in wheels.values()], 0)
+
+
+def first(part, wheels):
+    """A part of the belt with the vertices that the game moves at its front. It notes their numbers once, in the living tank's track, and moves the same numbers in the wreck's: so that one can leave out the others."""
+    V, T = part
+    order = np.argsort(~moved(V, wheels), kind='stable')
+    return V[order], np.argsort(order)[T]
+
+
 def mesh(wheels, side):
     """[(vertices, triangles)] for the solid texture and for the one with holes; `wheels` {side: {axle: (z, y, r)}}, side 1 right, -1 left."""
     wheels = wheels[side]
     ribbon = t.ribbon
-    P, under = path(wheels)
+    P, under = path(wheels, side)
     way, out = t.rows(P)
     solid = [ribbon(P, way, out, X0, OUT, X1, OUT, *FACE, (0, 1)), ribbon(P, way, out, X0, 0.0, X1, 0.0, *INSIDE, (0, -1))]
     solid += [ribbon(P, way, out, x, OUT, x, 0.0, *SIDE, (f, 0)) for x, f in ((X0, -1), (X1, 1))]
@@ -86,9 +99,10 @@ def mesh(wheels, side):
     for i in (0, LAST):
         z, y, r = wheels[i]
         e = 1e-4
-        solid.append((np.array([(1.235, y - r - e * k, z + e * (k == 1), 0, -1, 0, 0.0, 0.3) for k in range(3)]), np.array([(0, 1, 2)])))
+        solid.append((np.array([(HORNS[0], y - r - e * k, z + e * (k == 1), 0, -1, 0, 0.0, 0.3) for k in range(3)]), np.array([(0, 1, 2)])))
+    holes = first(t.joined(holes), wheels)
     res = []
-    for V, T in (t.joined(solid), t.joined(holes)):
+    for V, T in (t.joined(solid), holes):
         if side < 0:
             V = V * (-1, 1, 1, -1, 1, 1, 1, 1)
             T = T[:, ::-1]
@@ -101,20 +115,22 @@ def mesh(wheels, side):
 
 # ---- the links ----------------------------------------------------------------------------------------------------
 
+PINS = np.array([0, 42, 84, 132, 156, 204, 228, 276, 318, 361])         # the hinge's knuckles, across
+
+
 def heights(u, x):
     """The outer face's height (mm) at u (mm along a link, 0 to 125) and x (mm across, 0 to 360): a bar in two halves, windows for the sprocket's teeth, the hinge."""
     m = np.abs(x - 180)
     step = ss(3, 9, u) * ss(44, 38, u)
-    bar = 100 - 11.0 * (m < 26) - 0.02 * np.clip(m - 150, 0, 30) ** 1.8
+    bar = 100 - 11.0 * ss(28, 24, m) - 0.02 * np.clip(m - 150, 0, 30) ** 1.8
     h = np.full(u.shape, 57.0)
     window = ss(24, 18, np.abs(m - 96)) * ss(46, 52, u) * ss(98, 91, u)                                # where the teeth come through
     h -= 44 * window
     h -= 26 * ss(26, 20, m) * ss(48, 54, u) * ss(94, 88, u)                                            # the horn is hollow
     h -= 12 * ss(14, 10, np.abs(m - 150)) * ss(48, 54, u) * ss(94, 88, u)
     h += 7 * ((np.abs(m - 47) < 9) | (np.abs(m - 128) < 7) | (m > 170)) * ss(44, 50, u) * ss(100, 94, u)     # ribs beside them
-    k = np.array([0, 42, 84, 132, 156, 204, 228, 276, 318, 361])
-    j = np.clip(np.searchsorted(k, x) - 1, 0, len(k) - 2)
-    gap = np.minimum(x - k[j], k[j + 1] - x)
+    j = np.clip(np.searchsorted(PINS, x) - 1, 0, len(PINS) - 2)
+    gap = np.minimum(x - PINS[j], PINS[j + 1] - x)
     pin = 28 + 34 * np.sqrt(np.clip(1 - ((u - 112) / 16.0) ** 2, 0, 1))
     knuckle = np.where((u > 96) | (u < 3), pin * ss(1.5, 5, gap), h)
     knuckle = np.where((j % 2 == 0) & (u > 104) & (u < 121), np.minimum(knuckle, 38), knuckle)
@@ -122,9 +138,11 @@ def heights(u, x):
     return np.maximum(h, step * bar), step > 0.5
 
 
-def textures(noise, dust=(122, 102, 72), dusty=0.4, burnt=False):
-    """The solid texture and the one with holes, as arrays 0 to 255 from the top (rows v, columns u), and where the second is solid."""
-    W, H = 512, 512
+def textures(noise, dust=(122, 102, 72), dusty=0.4, burnt=False, keep=None):
+    """The solid texture and the one with holes, as arrays 0 to 255 from the top (rows v, columns u), and where the second is solid.
+    `keep` gets the solid one's slopes along u and v, and its gloss."""
+    W, H = 1024, 1024
+    slope, gloss = np.zeros((H, W, 2)), np.zeros((H, W))
 
     def grid(v0, v1, size):
         rows_ = np.arange(int(round(v0 * H)), int(round(v1 * H)))
@@ -159,9 +177,11 @@ def textures(noise, dust=(122, 102, 72), dusty=0.4, burnt=False):
     c = t.lit(h, 1.7, n1, rust, k * bar * (0.35 + 0.5 * ss(0.35, 0.7, n3)))
     dirt = dusty * ss(70, 28, h) * ss(0.25, 0.7, 0.5 * n2 + 0.5 * n1)
     solid[r_] = c * (1 - dirt[..., None]) + mud * (0.55 + 0.4 * n3[..., None]) * dirt[..., None]
+    slope[r_] = t.slopes(h, WIDE)
+    gloss[r_] = k * (0.24 * bar + 0.10 * ss(40, 57, h)) * (1 - dirt) * (0.6 + 0.6 * n3)
     r_, u, x = grid(*INSIDE, WIDE)
     w, m = u % 125, np.abs(x - 180)
-    j = np.clip(np.searchsorted(np.array([0, 42, 84, 132, 156, 204, 228, 276, 318, 361]), x) - 1, 0, 8)
+    j = np.clip(np.searchsorted(PINS, x) - 1, 0, 8)
     h = np.where((w > 100) | (w < 12), np.where((j % 2 == 0) == (w > 100), 34.0, 14.0), 40.0)
     h -= 30 * ss(24, 18, np.abs(m - 96)) * ss(40, 46, w) * ss(98, 92, w)
     foot = ss(34, 24, m) * ss(24, 32, w) * ss(98, 90, w)
@@ -169,6 +189,10 @@ def textures(noise, dust=(122, 102, 72), dusty=0.4, burnt=False):
     run = (m > 45) & (m < 140)
     c = t.lit(h + 14 * foot + 2 * n1, 1.9, n1, rust, k * run * 0.50 * ss(0.3, 0.7, n3) * (h > 30))
     solid[r_] = c * 0.88 + mud * 0.12 * dusty
+    slope[r_] = t.slopes(h + 14 * foot + 2 * n1, WIDE)
+    gloss[r_] = 0.32 * k * run * (h > 30) * (0.5 + 0.6 * n3)
+    if keep is not None:
+        keep['slope'], keep['gloss'] = slope, gloss
     r_, u, q = grid(*SIDE, OUT * 1e3)
     c, shape = edge(u % 125, OUT * 1e3 - q, wavy(u, q, 90, 6))
     solid[r_] = np.where(shape[..., None], c, np.array(rust, float) * 0.30)
