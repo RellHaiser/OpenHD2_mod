@@ -130,9 +130,11 @@ def outside(u, x):
     return np.maximum(h, np.where(b > 0, 54 + 46 * ss(0, 12, b), 0)), ss(5, 9, b)
 
 
-def textures(noise, dust=(122, 102, 72), dusty=0.4, burnt=False):
-    """The solid texture and the one with holes, as arrays 0 to 255 from the top (rows v, columns u), and where the second is solid."""
+def textures(noise, dust=(122, 102, 72), dusty=0.4, burnt=False, keep=None):
+    """The solid texture and the one with holes, as arrays 0 to 255 from the top (rows v, columns u), and where the second is solid.
+    `keep` gets the solid one's slopes along u and v, and its gloss."""
     W, H = 1024, 1024
+    slope, gloss = np.zeros((H, W, 2)), np.zeros((H, W))
 
     def grid(v0, v1, size):
         rows_ = np.arange(int(round(v0 * H)), int(round(v1 * H)))
@@ -170,6 +172,8 @@ def textures(noise, dust=(122, 102, 72), dusty=0.4, burnt=False):
     c = np.where((bar > 0.4)[..., None], c * (1.10 + 0.25 * n3[..., None]), c)
     dirt = dusty * ss(80, 30, h) * ss(0.20, 0.65, 0.5 * n2 + 0.5 * n1) + 0.22 * dusty * n2
     solid[r_] = c * (1 - dirt[..., None]) + mud * (0.55 + 0.4 * n3[..., None]) * dirt[..., None]
+    slope[r_] = t.slopes(h * 0.55, WIDE)                 # (the gaps between the blocks are deep and narrow: at their full slope one side of each shone)
+    gloss[r_] = k * np.where(m > 172, 0.08 + 0.26 * ss(56, 60, h), 0.03 + 0.05 * bar) * (1 - dirt) * (0.6 + 0.6 * n3)            # (steel connectors; rubber is dull)
     r_, u, x = grid(*INSIDE, WIDE)                       # inside: smooth rubber the wheels run on, the connectors with their horns' feet
     w, m = u % LONG, np.abs(x - WIDE / 2)
     e = np.minimum(w, LONG - w)
@@ -181,6 +185,10 @@ def textures(noise, dust=(122, 102, 72), dusty=0.4, burnt=False):
     run = ss(118, 108, m)
     c = np.where((m > 172)[..., None], t.lit(h + 2 * n1, 1.9, n1, steel, k * 0.35 * n3), t.lit(h + 2 * n1, 1.9, n1, gum, 0 * h) * (1 + 0.28 * run * n3)[..., None])
     solid[r_] = c * (1 - 0.30 * dusty) + mud * 0.30 * dusty * (0.6 + 0.5 * n1[..., None])
+    slope[r_] = t.slopes(h + 2 * n1, WIDE)
+    gloss[r_] = k * np.where(m > 172, 0.24 * ss(30, 40, h), 0.03 + 0.07 * run) * (0.5 + 0.6 * n3) * (1 - 0.3 * dusty)
+    if keep is not None:
+        keep['slope'], keep['gloss'] = slope, gloss
     r_, u, q = grid(*SIDE, OUT * 1e3)
     n1 = wavy(u, q, 90, 6)
     c, shape = edge(u % LONG, OUT * 1e3 - q, n1)

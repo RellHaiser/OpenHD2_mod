@@ -480,7 +480,11 @@ The Tigers were built twice, the second time with 110,000 to 120,000 vertices ne
 - **`pack_islands` can take forever.** With the turret's pieces its search for the right margin did not end. `MARGIN = 'SCALED'` packs in one pass; it wastes texture where a part has many small pieces, so it is for the castings only.
 - **When the game's vehicle has the wrong size,** move the frames, the boxes that meet the world and the hit zones too (`rebuilt`, `zones`), and make the wheels of the donor as large as yours before anything is measured on them.
 - **A large face can be hidden at every point that is tested and still show between them.** `seen_only` tests large ones on a grid now; two holes in the side of the far levels came from that.
+- **Look up at it from below too.** The layout had left out the turret's floor, because it lies on the hull. From low beside the tank one looked past the turret's ring into the hollow turret and out through its far side. The rays that
+  look for holes had all come from level or above; they must start at knee height as well. `floor` in `build_sherman.py` closes the turret on every level after the layout, so the textures stay as they are.
 - **Turn the turret once round.** The jerry cans on the engine's deck stood 6 cm higher than the gun's underside. They lie on their sides now.
+- **The castings' relief comes from the noise that paints their skin,** so light and dark lie where the bumps are. Anything sharp in it needs a colour that explains it: small pits with hard edges, covered by the whitewash, showed there as little rings.
+  Look at each paint by itself, and at the white one closest.
 
 ### A big tank with overlapping wheels: the Panther
 
@@ -811,7 +815,7 @@ Try it in the original game **and** in OpenHD2.
 
 ## What is not known yet
 
-- What the normal and specular maps of many different vehicles in one mission cost. Only the Bedford, the Krupp, the Puma, the two Jeeps with the hood up, the M3 half-track, the ISU-152 (34 MB each: two files of 5.6 MB for each of three pictures, the last two with two small ones more), the Chariot (25 MB), the three Tigers, the Panther, the four Panzer IVs and the six Panzer IIIs (23 to 24 MB each, with highlights of half the size), the wreck of Africa 2 (28 MB) and the US and the SAS Jeep (14 MB each, which the two with the M2HB share) have them so far.
+- What the normal and specular maps of many different vehicles in one mission cost. Only the Bedford, the Krupp, the Puma, the two Jeeps with the hood up, the M3 half-track, the ISU-152 (34 MB each: two files of 5.6 MB for each of three pictures, the last two with two small ones more), the Chariot (25 MB), the three Tigers, the Panther, the four Panzer IVs, the six Panzer IIIs and the three Shermans (22 to 24 MB each, with highlights of half the size), the wreck of Africa 2 (28 MB) and the US and the SAS Jeep (14 MB each, which the two with the M2HB share) have them so far.
 - How many vertices and textures a mission with many new vehicles bears in the original game. Tried so far: a Jeep of 32,000 and one of 60,000, both on the same map.
 - What `AI00` and `AI01` are for, and `HEAD` and `BALLAST`, which the code knows and no vehicle has.
 - The meaning of the other driving values.
