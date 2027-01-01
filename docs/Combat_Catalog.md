@@ -2,6 +2,7 @@
 
 Carried weapons, mounted and static guns, and driveable vehicles of Hidden & Dangerous 2,
 Sabre Squadron, and this repository. Scenery, uniforms, and guns that have no item are left out.
+Weapons that were cut from the game and left traces in its files have [a list of their own](#cut-weapons).
 
 How to read a row: **Id** is the item number, or the model name when a vehicle has no item.
 **Original game** is Yes when the weapon or vehicle is in Hidden & Dangerous 2 or Sabre Squadron.
@@ -166,14 +167,14 @@ use the idle clip of that item: the mod's own when it ships one, otherwise a loc
 | 36 | Yes | M2HB, tripod crouching | Allies | United States | damage 750; 860 m/s; range 86 m; dispersion 0.75; 100 rounds; ammunition 203; weight 38.22 kg | [![side](catalog/36_w_m2crouch_side_sm.jpg)](catalog/36_w_m2crouch_side.jpg) | [![quarter](catalog/36_w_m2crouch_quarter_sm.jpg)](catalog/36_w_m2crouch_quarter.jpg) |
 | 36 | Yes | M2HB, tripod standing | Allies | United States | damage 750; 860 m/s; range 86 m; dispersion 0.75; 100 rounds; ammunition 203; weight 38.22 kg | [![side](catalog/36_w_m2stand_side_sm.jpg)](catalog/36_w_m2stand_side.jpg) | [![quarter](catalog/36_w_m2stand_quarter_sm.jpg)](catalog/36_w_m2stand_quarter.jpg) |
 | 36 | Yes | M2HB, tripod lying | Allies | United States | damage 750; 860 m/s; range 86 m; dispersion 0.75; 100 rounds; ammunition 203; weight 38.22 kg | [![side](catalog/36_w_m2lie_side_sm.jpg)](catalog/36_w_m2lie_side.jpg) | [![quarter](catalog/36_w_m2lie_quarter_sm.jpg)](catalog/36_w_m2lie_quarter.jpg) |
-| 37 | Yes | MG 15 | Axis | Japan | damage 725; 754 m/s; range 75 m; dispersion 0.80; 75 rounds; ammunition 216; weight 14.03 kg | — | — |
+| 37 | Yes | MG 81, Junkers Ju 88 (Africa6) | Axis | Germany | damage 725; 754 m/s; range 75 m; dispersion 0.80; 75 rounds; ammunition 216; weight 14.03 kg | — | — |
 | 40 | Yes | TK vz. 37, telescope | Axis | Czechoslovakia | damage 790; 835 m/s; range 75 m; dispersion 0.80; 200 rounds; ammunition 219; weight 50.00 kg | [![side](catalog/40_la_m_bunkr01_side_sm.jpg)](catalog/40_la_m_bunkr01_side.jpg) | [![quarter](catalog/40_la_m_bunkr01_quarter_sm.jpg)](catalog/40_la_m_bunkr01_quarter.jpg) |
 | 40 | Yes | TK vz. 37, iron sights | Axis | Czechoslovakia | damage 790; 835 m/s; range 75 m; dispersion 0.80; 200 rounds; ammunition 219; weight 50.00 kg | [![side](catalog/40_la_m_bunkr02_side_sm.jpg)](catalog/40_la_m_bunkr02_side.jpg) | [![quarter](catalog/40_la_m_bunkr02_quarter_sm.jpg)](catalog/40_la_m_bunkr02_quarter.jpg) |
 | 41 | Yes | leFH 18/40, green | Axis | Germany | damage 300; 44 m/s; blast 7500; radius 9.0 m; 1 rounds; ammunition 220; weight 1540.00 kg | [![side](catalog/41_la_kan17mm_side_sm.jpg)](catalog/41_la_kan17mm_side.jpg) | [![quarter](catalog/41_la_kan17mm_quarter_sm.jpg)](catalog/41_la_kan17mm_quarter.jpg) |
 | 41 | Yes | leFH 18/40, snow | Axis | Germany | damage 300; 44 m/s; blast 7500; radius 9.0 m; 1 rounds; ammunition 220; weight 1540.00 kg | [![side](catalog/41_la_kan17mmw_side_sm.jpg)](catalog/41_la_kan17mmw_side.jpg) | [![quarter](catalog/41_la_kan17mmw_quarter_sm.jpg)](catalog/41_la_kan17mmw_quarter.jpg) |
-| 42 | Yes | MG 15 | Axis | Germany | damage 725; 754 m/s; range 75 m; dispersion 0.80; 75 rounds; ammunition 216; weight 14.03 kg | — | — |
-| 43 | Yes | MG 81 | Axis | Japan | damage 725; 754 m/s; range 75 m; dispersion 0.80; 75 rounds; ammunition 216; weight 11.58 kg | — | — |
-| 45 | Yes | Portable flamethrower | Allies | United Kingdom | damage 90; 800 m/s; blast 2500; radius 8.0 m; fuse 100 ms; 20 rounds; ammunition 209; weight 420.00 kg | — | — |
+| 42 | Yes | MG 81, Junkers Ju 88 (Africa6) | Axis | Germany | damage 725; 754 m/s; range 75 m; dispersion 0.80; 75 rounds; ammunition 216; weight 14.03 kg | — | — |
+| 43 | Yes | MG 81, Junkers Ju 88 (Africa6) | Axis | Germany | damage 725; 754 m/s; range 75 m; dispersion 0.80; 75 rounds; ammunition 216; weight 11.58 kg | — | — |
+| 45 | Yes | Flak 38, placeholder (`Flak TMP`) | Axis | Germany | damage 90; 800 m/s; blast 2500; radius 8.0 m; fuse 100 ms; 20 rounds; ammunition 209; weight 420.00 kg | — | — |
 | 46 | Yes | Flak 38, sand | Axis | Germany | damage 450; 800 m/s; blast 1400; radius 3.0 m; 20 rounds; ammunition 209; weight 420.00 kg | [![side](catalog/46_la_flak_side_sm.jpg)](catalog/46_la_flak_side.jpg) | [![quarter](catalog/46_la_flak_quarter_sm.jpg)](catalog/46_la_flak_quarter.jpg) |
 | 46 | Yes | Flak 38, grey | Axis | Germany | damage 450; 800 m/s; blast 1400; radius 3.0 m; 20 rounds; ammunition 209; weight 420.00 kg | [![side](catalog/46_la_flake_side_sm.jpg)](catalog/46_la_flake_side.jpg) | [![quarter](catalog/46_la_flake_quarter_sm.jpg)](catalog/46_la_flake_quarter.jpg) |
 | 46 | Yes | Flak 38, snow | Axis | Germany | damage 450; 800 m/s; blast 1400; radius 3.0 m; 20 rounds; ammunition 209; weight 420.00 kg | [![side](catalog/46_la_flakw_side_sm.jpg)](catalog/46_la_flakw_side.jpg) | [![quarter](catalog/46_la_flakw_quarter_sm.jpg)](catalog/46_la_flakw_quarter.jpg) |
@@ -185,7 +186,7 @@ use the idle clip of that item: the mod's own when it ships one, otherwise a loc
 | 49 | Yes | 8.8 cm Flak 36, grey | Axis | Germany | damage 99; 820 m/s; blast 4000; radius 8.0 m; 1 rounds; ammunition 212; weight 500.00 kg | [![side](catalog/49_la_flak88e_side_sm.jpg)](catalog/49_la_flak88e_side.jpg) | [![quarter](catalog/49_la_flak88e_quarter_sm.jpg)](catalog/49_la_flak88e_quarter.jpg) |
 | 49 | Yes | 8.8 cm Flak 36, snow | Axis | Germany | damage 99; 820 m/s; blast 4000; radius 8.0 m; 1 rounds; ammunition 212; weight 500.00 kg | [![side](catalog/49_la_flak88w_side_sm.jpg)](catalog/49_la_flak88w_side.jpg) | [![quarter](catalog/49_la_flak88w_quarter_sm.jpg)](catalog/49_la_flak88w_quarter.jpg) |
 | 51 | Yes | Panzer III turret, burnt out | Axis | Germany | damage 99; 250 m/s; blast 3250; radius 6.0 m; 1 rounds; ammunition 214; weight 1.00 kg | [![side](catalog/51_la_pancer_vez_side_sm.jpg)](catalog/51_la_pancer_vez_side.jpg) | [![quarter](catalog/51_la_pancer_vez_quarter_sm.jpg)](catalog/51_la_pancer_vez_quarter.jpg) |
-| 55 | Yes | MG 81 | Axis | Japan | damage 725; 754 m/s; range 75 m; dispersion 0.80; 75 rounds; ammunition 216; weight 11.58 kg | — | — |
+| 55 | Yes | MG 81, Junkers Ju 88 (Africa6) | Axis | Germany | damage 725; 754 m/s; range 75 m; dispersion 0.80; 75 rounds; ammunition 216; weight 11.58 kg | — | — |
 | 259 | Yes | PaK 40 | Axis | Germany | damage 99; 150 m/s; blast 3750; radius 3.0 m; 1 rounds; ammunition 220; weight 1200.00 kg | [![side](catalog/259_la_pak40_side_sm.jpg)](catalog/259_la_pak40_side.jpg) | [![quarter](catalog/259_la_pak40_quarter_sm.jpg)](catalog/259_la_pak40_quarter.jpg) |
 | 361 | No | MG 34, Lafette | Axis | Germany | damage 725; 754 m/s; range 75 m; dispersion 0.80; 50 rounds; ammunition 201; weight 14.26 kg | [![side](catalog/361_w_mg34crouch_side_sm.jpg)](catalog/361_w_mg34crouch_side.jpg) | [![quarter](catalog/361_w_mg34crouch_quarter_sm.jpg)](catalog/361_w_mg34crouch_quarter.jpg) |
 | 361 | No | MG 34, bipod standing | Axis | Germany | damage 725; 754 m/s; range 75 m; dispersion 0.80; 50 rounds; ammunition 201; weight 14.26 kg | [![side](catalog/361_w_mg34stand_side_sm.jpg)](catalog/361_w_mg34stand_side.jpg) | [![quarter](catalog/361_w_mg34stand_quarter_sm.jpg)](catalog/361_w_mg34stand_quarter.jpg) |
@@ -266,3 +267,16 @@ use the idle clip of that item: the mod's own when it ships one, otherwise a loc
 | la_Bf 110 | Yes | Messerschmitt Bf 110 | Axis | Germany | Driving values sit in each mission, not in the model. | — | — |
 | la_spitfire | Yes | Supermarine Spitfire | Allies | United Kingdom | Driving values sit in each mission, not in the model. | — | — |
 | la_spitfireE | Yes | Supermarine Spitfire | Allies | United Kingdom | Driving values sit in each mission, not in the model. | — | — |
+
+## Cut weapons
+
+Weapons that Hidden & Dangerous 2 does not have, but whose traces are still in its files.
+**Ammunition** is the item number in the game's own `items.sav`. This repository's tables use 207 and 208
+for the shells of the 5 cm and 7.5 cm KwK.
+
+| Name | Faction | Country | Ammunition | What is left |
+|---|---|---|---|---|
+| Flamethrower, Portable, No.2 | Allies | United Kingdom | 208 | An icon of the weapon; the ammunition `AMMO Flamethrow` in `items.sav`, with the icon `ii_br-flmthr2-m` |
+| Flammenwerfer 35 | Axis | Germany | 207 | An icon of the weapon; the ammunition `AMMO Flammewer` in `items.sav`, with the icon `ii_ge-flmwr35-m` |
+| FG 42 | Axis | Germany | 196 | A reference in `TEXTY.txt`; the ammunition `AMMO FG 42` in `items.sav`, 20 rounds, with the icon `ii_ge-fg42-m` |
+| Sawed-off shotgun | — | — | — | An icon of the weapon |
