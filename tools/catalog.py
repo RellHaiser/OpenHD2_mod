@@ -67,7 +67,7 @@ META = {
     30: ("mounted", "Japan"), 33: ("mounted", "Germany"), 34: ("mounted", "United States"),
     35: ("mounted", "United States"), 36: ("mounted", "United States"), 37: ("mounted", "Germany"),
     40: ("mounted", "Czechoslovakia"), 41: ("mounted", "Germany"), 42: ("mounted", "Germany"),
-    43: ("mounted", "Germany"), 45: ("mounted", "United Kingdom"), 46: ("mounted", "Germany"),
+    43: ("mounted", "Germany"), 45: ("mounted", "Germany"), 46: ("mounted", "Germany"),
     47: ("mounted", "Germany"), 49: ("mounted", "Germany"), 51: ("mounted", "Germany"), 55: ("mounted", "Germany"),
     259: ("mounted", "Germany"), 361: ("mounted", "Germany"), 363: ("mounted", "Italy"),
 }
@@ -223,7 +223,7 @@ GROUPS = [
 ]
 
 NAME_FALLBACK = {
-    35: "Browning .50 Twin", 41: "10.5 cm leFH 18/40", 45: "Portable flamethrower",
+    35: "Browning .50 Twin", 41: "10.5 cm leFH 18/40", 45: "Flak 38, placeholder (`Flak TMP`)",
     # The table calls them MG 15_2, MG 15_1, MG 81_2 and MG 81_1. All four are the guns of the Ju 88 in Africa6.
     37: "MG 81, Junkers Ju 88 (Africa6)", 42: "MG 81, Junkers Ju 88 (Africa6)",
     43: "MG 81, Junkers Ju 88 (Africa6)", 55: "MG 81, Junkers Ju 88 (Africa6)",
