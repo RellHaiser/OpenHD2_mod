@@ -364,6 +364,18 @@ The Tigers were built twice, the second time with 110,000 to 120,000 vertices ne
   the housing's front, the commander's 0.15 m over the lid, where the frame of his sight hides it.
 - **The layout takes longest** (a minute and more for each of the big textures). `--repaint` keeps it, so another colour takes seconds.
 
+### A tank without a turret: the StuG III Ausf. G
+
+`tools/build_stug3g.py` makes `mods/StuG_III_G` on the frames of the game's Panzer III, by the Ausf. J's steps and with its hull and running gear. There are three: grey, the same under whitewash, and one of 1944 with
+Zimmerit and side skirts.
+
+- **The gun keeps the turret's frames, the casemate loses them.** `HORT02` and `VERT02` stand at the gun's own pivot, and what hung on the turret hangs on the hull (`CASEMATE`). The gun frame's `left10,right10` stops it at 10 degrees.
+- **A seat can lose its gun, not its number.** The Panzer III's seat 1 had the bow machine gun. `HORT01` and all below it go (`unarmed`), and the seat's `SEAT148` becomes `SEAT14`, without the 8 for a weapon. Its man is the loader and gets a copy of
+  the commander's periscope as `VIEW01`. There is no `_f01_00.5DS` then, and the missions need no belts 211.
+- **Another weight needs other springs.** The belt is laid round the wheels as the Panzer III's 19,500 kg let them down. At 23,900 kg springs and dampers go up by the same share, and the wheels hang where they did.
+- **Clearing the driver's view can open the floor.** `see_through` takes all faces that turn to his eye, also those of the deck before the visor: from outside one looked through the vehicle there. Here only the casemate's faces go (`seen`).
+- **Zimmerit is paint, relief and highlights, no shape:** a pattern of 30 by 25.5 mm with places where it has come off (`coat` in `stug3g_paint.py`). The skirts, the gun and the roof have none.
+
 ### Seven of a kind: the Opel Blitz
 
 `tools/build_opel.py` makes `mods/Opel_Blitz`: the game's seven lorries, grey, desert and winter, with canvas, open and with a gun on the bed.
@@ -419,6 +431,19 @@ The Tigers were built twice, the second time with 110,000 to 120,000 vertices ne
 - **Shoot rays at it to find holes.** From many directions, a ray that meets the back of a face first came through one. A count per level and part, with the places, finds in half a minute what forty pictures miss. A few per 10,000 are left where one looks up into the wings.
 - **Long rolls and benches lay folded over themselves** in Sculta's own layout: stripes on one, blurred leather on the other. The texels per millimetre of each part, smallest against middle, show such a part at once.
 - **Canvas is not made by streaks along the roll,** that looks like bamboo. Short creases round it, drawn together at the straps, and the edge of the last lap make it cloth.
+
+### A lorry on another lorry's rig: the Mercedes-Benz L 3000
+
+`tools/build_l3000.py` makes `mods/Mercedes_L3000`: a new vehicle, `la_MercL3000`, on the frames of the game's open Opel (`La_OpelAf`), by the Bedford's and the Krupp's steps. It has 49,400 vertices of the 50,000 for a lorry.
+
+- **Lay the curves over photographs before making parts.** A camera fitted to each of four photographs showed in clay renders that the bonnet was too round and the bumper too high, when both were still one number each.
+- **A sheet must be thicker than what the clean-up joins, at every level.** The Krupp's lesson again: the cab's sheet was 8 mm at the second level, where points up to 8 mm apart are welded, and the cowl and the roof over the windscreen had holes there. It
+  is 8, 14, 18 and 24 mm now.
+- **`seen_only` can take the face of a dashboard.** Dials and glovebox of the same frame lie before it, and the rays from behind them find no way out. Name such parts in `whole`.
+- **Linings end at the windscreen's post.** The door's card and the lip round its opening follow the door's curve and came round behind the windscreen, where the driver saw a lump in its lower corner. Lining, cards and lip are cut with the same box.
+- **A gap in a sloping roof shows the sky.** The black lip lies 18 mm behind the 3 mm round the door, and a glance from below passes over it and out through the roof, whose inner side `one_side` had taken away. It stays along the tops of the doors.
+  The ray test above aims at the whole lorry and did not find it: send rays along the gap itself.
+- **The number behind belongs where the bed does not hide it:** on the frame's end, not below the boards.
 
 ### A half-track with real wheel sizes: the M3
 
