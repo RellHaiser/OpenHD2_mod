@@ -32,10 +32,11 @@ SKIP_PREFIX = ("billboard", "zamerovac", "stupacka")
 # Vision-port overlays and the commander's view box of the tanks and half-tracks. The Flak's VIEW00 is its real sight.
 TANK = ("la_panzer", "la_panther", "la_tiger", "la_hakl", "la_sherman", "la_isu152", "la_puma", "la_stug")
 TANK_SKIP = {"view00", "view01", "view02", "view03", "chamferbox01", "chamferbox02", "chamferbox03"}
-# How far the game lets the motorcycle's and the Puma's wheels down on their springs: in the file they are pushed right up. The motorcycle's front one slides along the fork.
+# How far the game lets the motorcycle's, the Puma's and the Panther G's wheels down on their springs: in the file they are pushed right up. The motorcycle's front one slides along the fork.
 HANGS = {"la_bmwr75": {"DWHL00": (0.0, -0.0788, 0.0455), "DWHL01": (0.0, -0.084, 0.0), "DWHR01": (0.0, -0.093, 0.0)}}
 HANGS["la_bmwr75m"] = HANGS["la_bmwr75"]
 HANGS["la_puma"] = {"DWH%s%02d" % (side, i): (0.0, -0.109, 0.0) for side in "LR" for i in range(4)}
+HANGS["la_pantherg_w"] = {"DWH%s%02d" % (side, i): (0.0, {0: -0.050, 1: -0.168, 8: -0.168, 9: -0.050}.get(i, -0.178), 0.0) for side in "LR" for i in range(10)}
 # The bunker gun's telescope picture and its 3 m case hose swamp a catalog frame; the turret's is its sight.
 SKIP_MODEL = {"la_m_bunkr01": {"view00", "cylinder06"}, "la_m_bunkr02": {"cylinder06"},
               "la_pancer_vez": {"view00"}}

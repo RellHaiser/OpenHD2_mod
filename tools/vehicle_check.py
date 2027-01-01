@@ -261,6 +261,7 @@ class VehicleChecker(w.Checker):
 
     def tracks(self):
         wheels = self.wheel_list()
+        belts = {}
         for side in 'LR':
             strips = self.named('STRIP' + side, VIS)
             for i in strips:
@@ -273,12 +274,31 @@ class VehicleChecker(w.Checker):
                 if len(f['lods']) > 1:
                     self.warn('"%s" has %d levels: only the nearest moves with the wheels' % (f['name'], len(f['lods'])))
                 points = list(self.points(f, self.world[i - 1]))
+                belts.setdefault(side, []).extend(points)
                 still = ['%02d' % axle for (s, axle), v in sorted(wheels.items()) if s == side
                          for at in [self.world[self.frames[v[0][0] - 1]['parent'] - 1][1]]
                          if not any(abs(p[2] - at[2]) < STRIP_REACH and p[1] < at[1] for p in points)]
                 if still:
                     self.info('"%s" has no vertex below wheel %s (within 5 cm along the vehicle): it does not rise and sink with it' % (
                         f['name'], ', '.join(still)))
+        # The game puts the belt's highest vertex near a wheel's middle below the holder by the radius that it reads, without the frame's scale. So a road wheel (not the sprocket or the idler) has to be
+        # drawn with its lowest point there, and the belt has to be laid as deep as the wheel hangs; otherwise it has a kink beside the wheel.
+        ran = []
+        for (side, axle), v in sorted(wheels.items()):
+            i, radius = v[0]
+            box = self.extent([i] + self.below(i))
+            holder = self.frames[i - 1]['parent']
+            at = self.world[holder - 1][1] if holder else None
+            under = [p[1] for p in belts.get(side, ()) if abs(p[2] - at[2]) < STRIP_REACH and p[1] < at[1]] if box and holder else []
+            if under:
+                ran.append((side, axle, i, box[0][1], at[1] - radius, max(under)))
+        ran = [r for r in ran if r[3] < min(q[3] for q in ran) + 0.05]
+        if ran:
+            self.info('the tracks are laid for wheels that hang on their springs by (mm): ' + ', '.join('%s%02d %.0f' % (r[0], r[1], (r[4] - r[5]) * 1000) for r in ran))
+        for side, axle, i, drawn, told, _ in ran:
+            if abs(drawn - told) > 0.015:
+                self.warn('wheel %s%02d is drawn %.0f mm %s than where the game puts the track below it: a kink beside it, unless the track has horns that high there (the scale of its frame is %.3f, '
+                          'which the game does not count)' % (side, axle, abs(drawn - told) * 1000, 'lower' if drawn < told else 'higher', self.frames[i - 1]['scale'][1]))
         if bool(self.named('STRIPL', VIS)) != bool(self.named('STRIPR', VIS)):
             self.warn('a track on one side only')
 

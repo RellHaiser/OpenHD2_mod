@@ -66,6 +66,10 @@ HUB = AXLE - GROUND + DOWN                               # the same, over this f
 DRIVE, IDLE = (2786.0, 855.0), (-2577.0, 765.0)          # Z, Y of the sprocket and of the idler
 # How far the wheels hang below their places in the model on their springs, by the driving values of three of the four missions
 DROP = {i: 0.050 if i in (0, 9) else 0.182 for i in range(10)}
+# The same as the belt is laid. By weight and springs it is 0.17 to 0.19 on level ground, but a screenshot showed 0.162 in front and 0.182 behind, and a later fault fits a tank that sat the other way: the ground
+# decides. Where a wheel hangs less than this, the game lifts the belt's row below it: at the first and the last wheel that is a step, so these two are laid high, and FREE keeps the next row away
+HANGS = {i: {0: 0.050, 1: 0.168, 8: 0.168, 9: 0.050}.get(i, 0.178) for i in range(10)}
+FREE = 0.135                                             # m from the middle of the first and the last road wheel to the first row that stays where it is, when the wheel rises and sinks
 DROP_ABOVE = 0.145                                       # the same for the upper run, which lies on the wheels
 LAST = 9                                                 # the idler's number
 

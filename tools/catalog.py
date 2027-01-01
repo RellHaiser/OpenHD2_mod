@@ -183,6 +183,7 @@ VEHICLES = [
     ("la_StugIIIG_W", "StuG III Ausf. G, winter", False, "Axis", "Germany", "la_StugIIIG_W"),
     ("la_StugIIIG_S", "StuG III Ausf. G, side skirts", False, "Axis", "Germany", "la_StugIIIG_S"),
     ("la_panther", "Panther Ausf. A", True, "Axis", "Germany", "la_panther"),
+    ("la_PantherG_W", "Panther Ausf. G, winter", False, "Axis", "Germany", "la_PantherG_W"),
     ("la_tiger", "Tiger I, Africa", True, "Axis", "Germany", "La_tiger"),
     ("la_tigerEv", "Tiger I, Europe", True, "Axis", "Germany", "La_tigerEv"),
     ("la_tigerW", "Tiger I, winter", True, "Axis", "Germany", "la_tigerW"),

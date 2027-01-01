@@ -178,6 +178,18 @@ def rebuilt(model):
                 V[:, :3] = (V[:, :3] - mid) * (2 * r / np.ptp(V[:, :3] @ np.array(size)[:, 1]))
                 l['vertices'] = V.tobytes()
     moved(model, want)
+    # The game takes a wheel's height from its holder (DWH...) and its radius from the mesh without the frame's scale, which is 1.146 in its Panther: ours are drawn with a radius of 43 cm and stand as if
+    # it were 37.5. The belt would be lifted by the difference under each of them, with a step beside the first and the last. So the road wheels' holders go down by that much and the wheels stay where
+    # they are drawn. Force and speed follow the game's radius, as before.
+    places = vehicle_check.VehicleChecker.matrices(model['frames'])
+    lower = {}
+    for f, (_, place) in zip(model['frames'], places):
+        m = re.match(r'WH([LR])(\d\d)$', f['name'])
+        if m and 0 < int(m.group(2)) < shape.LAST:
+            y = np.frombuffer(f['lods'][0]['vertices'], '<f4').reshape(-1, 8)[:, 1]
+            lower['DWH%s%s' % m.groups()] = (None, place[1] - (shape.WHEEL * M - float(np.ptp(y)) / 2), None)
+            lower[f['name']] = tuple(place)
+    moved(model, lower)
 
 
 def zones(a):
@@ -202,7 +214,7 @@ def zones(a):
                     Q[:, k] = n0 + (Q[:, k] - o0) * (n1 - n0) / (o1 - o0)
                 V[:, :3] = (Q - np.array(after[i][1])) @ np.linalg.inv(np.array(after[i][0]))
                 l['vertices'] = V.astype('<f4').tobytes()
-    h.save(m, os.path.join(a.out, 'Models', name))
+    h.save(m, os.path.join(a.out, 'Models', 'DM%s.4ds' % a.model))
 
 
 def beaten(o):
