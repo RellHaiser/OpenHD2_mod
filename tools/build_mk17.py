@@ -20,7 +20,8 @@ The stock gun, a "Browning M1919 Twin", stands on the lid of a closed tub of the
              pas08, 09  the belts from the boxes up to the guides, a round on at each shot; pas14, 15 their turn over to the guns
       VERT00 > cradle   tilts, does not recoil
                pas10, 11 the belts from the guides into the guns
-               BARREL00_00, _01  the guns, left and right. The first has the item and the limits; each has its own SHDUM and CARDUM
+               BARREL00_00, _01  the guns, left and right. The first has the item and the limits; each has its own SHDUM. No CARDUM:
+                                 the real gun's cases fall down and are collected, nobody sees them
 
 The gunner sits as a passenger does (SEAT18): his body keeps that pose and only the hands follow the grips. The real gunner stands in the tub, which the
 game's boat has closed. So he sits low, his legs inside the ring, with his head where the real one's is.
@@ -53,7 +54,6 @@ LIMITS = 'matid12,itemid35,up30,down30,hs180,vs180'      # (the stock gun's: 15 
 SEAT = (0.0, 0.040, -0.292)                  # over the ring
 GRIP = (-0.146, 0.154, BORE + 0.035)         # the middle of the left palm
 PALM = (0.010, 0.005)                        # the hands' frames: farther out and higher than that
-CASES = (0.255, 0.150, BORE - 0.040)         # where the cases are to be seen leaving, left of the left gun
 DISTANCES = (8.0, 22.0, 55.0, 0.0)
 BELT_DISTANCES = (6.0, 30.0)
 SIZES = {0: 2048, 1: 1024, 2: 512, 3: 256}
@@ -333,12 +333,6 @@ def build_gun(a):
     for k, side in enumerate((1, -1)):
         muzzle, target = at(MUZZLE, side * GUN, BORE), at(MEET, 0, SIGHT)
         dummy('SHDUM%02d' % k, 'SHDUM00', 6 + k, muzzle, pak.quat(pak.onto((0, 0, 1), (target - muzzle) / np.linalg.norm(target - muzzle))))
-        x, y, z = CASES
-        fly = np.array((-side * .55, -.80, -.10))
-        fly /= np.linalg.norm(fly)
-        lie = np.array((0, 0, 1)) - fly * fly[2]
-        lie /= np.linalg.norm(lie)
-        dummy('CARDUM%02d' % k, 'SHDUM00', 6 + k, at(x, side * y * l.LENS, SIGHT + (z - SIGHT) * l.LENS), pak.quat(np.array((np.cross(fly, lie), fly, lie))))
         x, y, z = GRIP
         dummy('LWS' if side > 0 else 'RWS', 'LWS', 4, at(x, side * (y + PALM[0]), z + PALM[1]), (0.5, -0.5 * side, -0.5 * side, 0.5))
     dummy('cameraFPV', 'cameraFPV', 4, at(EYE, 0, SIGHT))

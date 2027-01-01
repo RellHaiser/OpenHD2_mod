@@ -54,11 +54,12 @@ PIN = (65.5 - 70) * K                        # the trunnion under the bore
 SIGHT = (-46.0, 52.0)                        # the line of sight: to the left, up. Both sights stand on the gun's right
 EYE = -612.0                                 # the first-person eye, behind the grips: nothing of the gun is nearer than the game draws
 MUZZLE = (1197 - 563) * K
+MEET = 40000.0                               # the shots meet the line of the sights this far ahead
 GRIP, PALM = (-510.0, 62.6, -153.6), (-20.0, 3.0, 5.0)       # a grip's middle; the hands' frames are behind it, farther out and higher
 CHAMBER = -159.0                             # the middle of the case before it is thrown out
 PITCH = 0.0127                               # of the rounds on the strip
 RECOIL, FRAMES = 0.006, 8
-SHAKE = ((0, 0.0, 0.0), (1, 0.6, 0.15), (2, -0.3, -0.2), (3, 0.12, 0.1), (5, 0.0, 0.0), (FRAMES, 0.0, 0.0))
+SHAKE = ((0, 0.0, 0.0), (1, 0.6, 0.15), (2, -0.3, -0.2), (3, 0.0, 0.0), (FRAMES, 0.0, 0.0))      # at rest when the next shot leaves
 STEP = ((0, 0.0), (1, 0.45), (2, 1.0), (3, 0.0), (FRAMES, 0.0))      # the strip: at the third frame every round is where the next one was
 # the case: frame, right, up, ahead. Out between the strip and its flap, then it falls
 CASE = ((0, 0, 0, 0), (1, .085, -.0165, -.004), (2, .175, -.022, -.018), (3, .270, -.055, -.036), (4, .365, -.115, -.054), (5, .455, -.200, -.070))
@@ -113,7 +114,8 @@ def build_gun(a, levels, stance):
         frames.append(dict(old[name], parent=7, pos=tuple(pos), rot=tuple(rot)))
 
     eye = at(EYE, *SIGHT)
-    dummy('shdum00', at(MUZZLE, 0, 0))
+    shot = np.subtract(at(EYE + MEET, *SIGHT), at(MUZZLE, 0, 0))
+    dummy('shdum00', at(MUZZLE, 0, 0), k.quat(k.onto((0, 0, 1), shot / np.linalg.norm(shot))))
     dummy('camerafpv', eye)
     if stance.model == 'w_97Stand':                      # (the game shows no third person here: NO3RD)
         dummy('camera3rd', eye)

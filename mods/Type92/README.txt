@@ -15,7 +15,8 @@ Maps/wi_jp-tp92                   the gun's picture in the inventory
 The names, the item and the limits of aim are the game's, so every mission that has the gun shows the new one. Nothing else changes: no tables.
 Before installing, move Maps/WI_JP-TP92_1.* and Maps/W_TYPE92*_1.* away, if there are any: the game's caches of the textures.
 
-The gun is as large as the real one; the game's standing gun was a fifth smaller. The peep and the blade meet the shot's line, on the gun's right as in the real one.
+The gun is as large as the real one; the game's standing gun was a fifth smaller. The peep and the blade are on the gun's right as in the real one, and the
+shots meet their line 40 m ahead.
 In Burma 1 the bunkers' openings have a shutter with a slit. The sights look through it at nearly every angle.
 The front legs are longer than the real ones, as the game's gunner kneels higher than the real one sat.
 The pillar under the standing gun is ours: in the missions it is inside the bunker's wall.

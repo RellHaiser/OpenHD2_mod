@@ -34,6 +34,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_mg34 as b   # noqa: E402
 import hd2_4ds as h      # noqa: E402
 import hd2_5ds as h5     # noqa: E402
+import near_piece        # noqa: E402
 
 MOUNT = 'Lafette34'                          # the mount's source
 ITEM = 361
@@ -55,6 +56,8 @@ LENS = math.tan(math.radians(65 / 2)) / math.tan(math.radians(80 / 2))
 # view the cut is in the picture. Walls inside it, one behind the other, close it wherever the eye's shake makes the cut:
 # their distances from the eye (first, last, step), and how far down they go from the line of the sights.
 WALLS, WALL_DROP = (0.082, 0.130, 0.004), 0.098
+# Better: the gunner gets what is cut away in a part of its own, VIEW00 (tools/near_piece.py), and there are no walls.
+NEAR_PIECE = False
 ARC = (0.4145, 0.0045, math.radians(19))     # the elevating arc: radius, half its thickness, length
 BIPOD = ('bipod_leg_l', 'bipod_leg_r')       # taken off; its ring stays
 
@@ -63,6 +66,8 @@ TURNS = ('turntable', 'traverse_slider', 'laying_gear', 'elevation_wheel', 'elev
 CRADLE = ('cradle', 'casing_chute')
 RECOILS = ('barrel_clamp', 'rear_gun_mount', 'recoil_buffer', 'recoil_frame', 'release_lever', 'trigger_linkage')
 GROUPS = ('gun', 'cradle', 'gear', 'mount')
+# The left hand on the elevating wheel, the right one on the remote trigger (source). `HANDS_TILT`: they go with the cradle, not with the gear.
+HANDS, HANDS_TILT = (('LWS', -0.170, -0.120, -0.100), ('RWS', -0.170, -0.120, 0.085)), False
 
 GUN_KEEP = {'barrel_jacket': 0.45, 'receiver': 0.80, 'top_cover': 1.0, 'rear_sight': 1.0, 'front_sight': 1.0,
             'front_bushing': 0.60, 'muzzle_booster': 0.50, 'aa_sight_band': 0.40, 'barrel': 0.5, 'grip_screws': 0.5,
@@ -446,7 +451,8 @@ def build(a):
 
     def lods(g, origin):
         near_material = 1 if g == 'gun' else 2
-        return [b.level(o, b.placer(UP, AHEAD, origin), near_material if i < 2 else 4, DISTANCES[i])
+        last = len(levels[g]) - 1
+        return [b.level(o, b.placer(UP, AHEAD, origin), near_material if i < 2 else 4, DISTANCES[i] if i < last else 0.0)
                 for i, o in enumerate(levels[g])]
 
     frames = [visual(old['lafeta'], 'lafeta', 0, base, lods('mount', base)),
@@ -458,7 +464,8 @@ def build(a):
               dict(visual(old['BARREL00_00'], 'BARREL00_00', 5, (0, 0, 0), lods('gun', VERT)),
                    params='itemid%d,%s' % (ITEM, LIMITS))]
     barrel = len(frames)
-    closed_inside(frames[-1]['lods'][0], b.placer(UP, AHEAD, VERT)(EYE, b.SIGHT_LINE, 0))
+    if not NEAR_PIECE:
+        closed_inside(frames[-1]['lods'][0], b.placer(UP, AHEAD, VERT)(EYE, b.SIGHT_LINE, 0))
 
     def dummy(name, pos, rot=(0.0, 0.0, 0.0, 1.0), parent=barrel, like=None):
         frames.append(dict(old[like or name], name=name, parent=parent, pos=tuple(pos), rot=rot))
@@ -471,9 +478,8 @@ def build(a):
     dummy('CAMERAFPV', at(EYE, b.SIGHT_LINE, 0))
     donor = [sum(old[n]['pos'][k] for n in ('SEAT00', 'HORT00', 'VERT00', 'BARREL00_00', 'CAMERA3RD')) for k in range(3)]
     dummy('CAMERA3RD', minus(donor, VERT), old['CAMERA3RD']['rot'])
-    # The left hand on the elevating wheel, the right one on the remote trigger. Both stay with the gear.
-    for name, x, y, z in (('LWS', -0.170, -0.120, -0.100), ('RWS', -0.170, -0.120, 0.085)):
-        dummy(name, b.placer(UP, AHEAD, HORT)(x, y, z), old[name]['rot'], parent=3)
+    for name, x, y, z in HANDS:
+        dummy(name, b.placer(UP, AHEAD, VERT if HANDS_TILT else HORT)(x, y, z), old[name]['rot'], parent=5 if HANDS_TILT else 3)
 
     round_lods = [b.level(o, b.placer(0, 0), 3, d) for o, d in zip((low_round, far_round), BELT_DISTANCES)]
     hanging = [b.level(strip(o), b.placer(0, 0), 3, d) for o, d in zip((low_round, far_round), BELT_DISTANCES)]
@@ -486,6 +492,8 @@ def build(a):
     belt['ammo07'] = FIRST + LOOSE * PITCH
     frames.append(visual(old['ammo07'], 'ammo07', barrel, round_pose(belt['ammo07'])[0], hanging))
     rig['frames'] = frames
+    if NEAR_PIECE:
+        near_piece.add(rig)
     h.save(rig, os.path.join(a.out, 'Models', 'w_%sCrouch.4ds' % b.MODEL))
     total = [0] * 4
     for f in frames:
@@ -551,6 +559,8 @@ def build_shot(a, frames, belt, model='Crouch', recoil=RECOIL, shake=None, place
                            for t, u in ((0, 0), (1, 0.3), (2, 0.65), (3, 0.9), (4, 1), (5, 0), (FRAMES, 0))]
         objects.append((name, keys))
     data = h5.build(FRAMES, objects, donor['raw'][6:14])
+    if NEAR_PIECE:
+        data = near_piece.follow(h5.parse(data), {'frames': list(frames.values())})
     with open(os.path.join(a.out, 'Models', 'w_%s%s_f00_00.5DS' % (b.MODEL, model)), 'wb') as f:
         f.write(data)
 

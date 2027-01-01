@@ -64,11 +64,16 @@ l.LIMITS = 'up30,down35,left55,right55,matid12,hs240,vs240'
 l.SHIFT = 0.040                              # with the grip's pin in the mount's rear hooks
 l.RECOILS = ('front_gun_mount', 'rear_gun_mount', 'recoil_buffer', 'recoil_frame', 'trigger_linkage')
 l.CRADLE = ('cradle', 'casing_chute', 'buffer_bracket')
+# The hands are on the cradle's rear corners: the gunner reaches them at any aim, but not the gear, which does not tilt.
+l.HANDS, l.HANDS_TILT = (('LWS', -0.176, 0.010, -0.080), ('RWS', -0.176, 0.010, 0.080)), True
+l.FAR = l.FAR[:1]                            # a fourth level tears the legs to pieces: the third is the last
+l.NEAR_PIECE = True
 l.FEED_Y = 0.081
 l.CASES = (0.190, 0.088, 0.034)              # on the right, beside the feed: ahead of the cocking handle's tube
 # The belt lies in the feed tray, which is wider than the MG 34's feed, and bends at its end.
 l.WAY = ((0.050, 0.0), (0.024, 55.0), (0.034, 0.0), (0.0145, 35.0))
 g.WAY = ((0.050, 0.0), (0.022, 90.0))
+g.LAST_THIRD = ('tripod',)                   # a fourth level of it has spikes for legs
 l.GUN_KEEP = {'barrel_jacket': 0.60, 'front_bushing': 0.45, 'muzzle_booster': 0.40, 'barrel': 0.4, 'grip_screws': 0.5, 'buttstock': 0.30,
               'stock_ferrule': 0.6, 'grip_panels': 0.5, 'cocking_handle': 0.7, 'bipod_head': 0.6, 'bipod_leg_l': 0.5, 'bipod_leg_r': 0.5,
               'receiver': 0.8, 'top_cover': 1.0, 'rear_sight': 1.0, 'front_sight': 1.0, 'feed_tray': 0.9, 'trunnion': 0.9}

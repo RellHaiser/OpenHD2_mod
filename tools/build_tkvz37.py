@@ -45,6 +45,7 @@ import tkvz37_paint              # noqa: E402
 DISTANCES = w.DISTANCES
 BELT = ('belt_in', 'belt_up', 'belt_out')
 GUN, MOUNT, SHEET = ('gun', 'scope') + BELT, ('cradle', 'turn', 'fixed'), ('sheet',)
+LAST_THIRD = {'turn', 'cradle', 'fixed'}     # their fourth level lacks the hose and the chart's rod: the third is the last
 ASIDE = {'scope': 3.0, 'turn': -3.0, 'fixed': 6.0}          # metres to the left, in the source
 NAMES = {0: ('la_tk37gun.bmp', 'la_tk37mnt.bmp', 'la_tk37map.bmp'), 1: ('la_tk37loda.bmp',), 2: ('la_tk37lodb.bmp',), 3: ('la_tk37lodc.bmp',)}
 VIEW = ('la_tk37view.bmp', 'la_tk37viewo.bmp')
@@ -129,13 +130,15 @@ def build_gun(a, levels, model, optical, where='Models'):
     total = [0] * len(levels)
 
     def lods(groups, origin=PIN, count=len(levels)):
+        whole = set(groups) & LAST_THIRD
+        count = min(count, 3) if whole else count
         made = []
         for i, level in enumerate(levels[:count]):
             meshes = [level.mesh([g], (np.eye(3), np.array(origin)), DISTANCES[i], number, (np.eye(3), np.array((ASIDE.get(g, 0.0), PIN[1], PIN[2])))) for g in groups]
             made.append(m.merged(meshes))
             total[i] += len(made[-1]['vertices']) // 32
         if count < len(levels):
-            made[-1]['distance'] = DISTANCES[-2] ** 2
+            made[-1]['distance'] = 0.0 if whole else DISTANCES[-2] ** 2
         return made
 
     def at(x, y, z):                                     # a source place in the space of a frame at the ball

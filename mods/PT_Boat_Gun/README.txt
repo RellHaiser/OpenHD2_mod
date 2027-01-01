@@ -17,7 +17,7 @@ Text/<language>/PTBOATGUN.txt         the name: "Browning .50 Twin". The game ta
                                       own TEXTY.txt
 
 What is different in the game:
-- The two guns fire in turn, at the rate of fire that the item has, and the cases leave below each of them.
+- The two guns fire in turn, at the rate of fire that the item has. No cases are seen: the real gun's fall down and are collected.
 - The guns point up to 30 degrees up instead of 15, and 30 down as before.
 - The tub stands still: only the ring turns, with the gunner and the ammunition.
 
