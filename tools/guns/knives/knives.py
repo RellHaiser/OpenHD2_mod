@@ -132,7 +132,9 @@ def paint(p, n, ids, names, AO, edge, noise):
     """fs: browned blade, bright where it is ground; blackened grip, copper showing on the rings. ger: polished steel with stains, oiled walnut, dark grain across."""
     import sculta as SC
     import surf as SF
+    import surface_maps
     noise = SF.par(noise)
+    show = surface_maps.Shown(globals().get("SHOWN"))                                                            # for the normal and the specular map (tools/hand_maps.py)
     is_ = lambda *q: np.isin(ids, [names.index(s) for s in q if s in names])
     x, y, z = p[:, 0] * 1e3, p[:, 1] * 1e3, p[:, 2] * 1e3
     P_ = SC.load(str(_HERE / "work" / ("kn_%s.glb" % VAR)))
@@ -145,7 +147,7 @@ def paint(p, n, ids, names, AO, edge, noise):
     if metal.any():
         c[metal] = np.array((58, 58, 58) if FS else (88, 87, 82), float); c[is_("pin")] = (66, 66, 63)
         tang = is_("guard") & (z < Z(706) - .5) & (not FS); d = np.where(is_("knob"), np.maximum(d, .0010), np.where(tang, np.maximum(d, .0009), d)); c[tang] = (70, 69, 66)
-        c[metal] = SF.metal(c[metal], p[metal], n[metal], AO[metal], d[metal], noise, np.ones(int(metal.sum()), bool), sheen=1.2, nicks=.6, wear=1.1, halo=1.1)
+        blank = c[metal]; c[metal] = SF.metal(blank, p[metal], n[metal], AO[metal], d[metal], noise, np.ones(int(metal.sum()), bool), sheen=1.2, nicks=.6, wear=1.1, halo=1.1, keep=show.kept); show.steel(metal, blank, .40, AO)
     # blade: grinding marks run across, stains, a bright line along the edges
     q, N, a, e = p[blade], n[blade], np.maximum(AO[blade], .6), d[blade]
     base = np.array((90, 86, 80) if FS else (128, 128, 125), float)
@@ -158,6 +160,7 @@ def paint(p, n, ids, names, AO, edge, noise):
     else: thin = SF.ss(1.4, .2, GT_at(z[blade]) - y[blade])
     col = col + thin[:, None] * (np.array((150., 149, 144)) - col) * .75; ridge = SF.ss(.5, .05, e * 1e3) * .35; col = col + ridge[:, None] * (np.array((150., 148, 142)) - col)
     c[blade] = col
+    show.tell(blade, ((.28 if FS else .44) * (.82 + .36 * streak) * (1 - .55 * stain) + .14 * thin) * a ** .8, (.38 if FS else .30) + .20 * stain + .10 * (streak - .5), .012 * (1 - streak) + .03 * stain)
     if grip.any():
         q, N, a = p[grip], n[grip], AO[grip]; X = COL - (z[grip] - ZG) / K; r = np.hypot(x[grip], y[grip]) / K
         top = SF.ss(.2, 2.4, r - FR_at(X)) * ((X > 860) & (X < 1168)); rub = np.clip(top * SF.ss(.30, .62, noise(q, 70, 21) * .6 + noise(q, 500, 22) * .4), 0, 1)
@@ -165,17 +168,18 @@ def paint(p, n, ids, names, AO, edge, noise):
         flat = ((X < 860) | (X > 1170)); wear = SF.ss(.60, .84, noise(q, 120, 24) * .6 + noise(q, 700, 25) * .4) * flat; rim = SF.ss(29, 33, r) * (X > 1240)
         k = np.clip(rub * .62 + wear * .35 + rim * .6 * noise(q, 300, 26), 0, .85)[:, None]
         c[grip] = col * (1 - k) + np.array((122., 86, 66)) * (.55 + .45 * a)[:, None] * k
+        show.tell(grip, (.17 * (1 - k[:, 0]) + .38 * k[:, 0]) * a ** .8, .40)
     if wood_.any():
         P, Q, a, e = p[wood_], n[wood_], AO[wood_], d[wood_]
         B = P + np.stack([noise(P, 24, 60 + i) - .5 for i in range(3)], -1) * (.012, .012, .04)
         W_ = SF.walnut(B, Q, a, e, noise, (0, .22, .97), (0, .10), 22, .9) * (.92, .88, .82)
-        W_ = SF.used_wood(W_, P, Q, a, e, noise, 40, steel=p[metal][::7], hands=np.zeros(len(P)) + .3, used=.45)
-        spot = SF.ss(.66, .80, noise(P, 210, 71)); c[wood_] = np.clip(W_ * (1 - .35 * spot[:, None]), 0, 235)
+        W_ = SF.used_wood(W_, P, Q, a, e, noise, 40, steel=p[metal][::7], hands=np.zeros(len(P)) + .3, used=.45, keep=show.kept)
+        spot = SF.ss(.66, .80, noise(P, 210, 71)); c[wood_] = np.clip(W_ * (1 - .35 * spot[:, None]), 0, 235); show.wood(wood_, AO, .05 * spot)
 
     def mark(s, U, V, ratio, where, k_=.7, col=(60, 58, 56)):
         i = where & (U > 0) & (U < 1) & (V > 0) & (V < 1)
         if i.any():
-            t = SF.stamp(s, U[i], V[i], ratio, None) * k_; c[i] = c[i] * (1 - t[:, None]) + np.array(col, float) * t[:, None]
+            t = SF.stamp(s, U[i], V[i], ratio, None) * k_; c[i] = c[i] * (1 - t[:, None]) + np.array(col, float) * t[:, None]; show.deeper(i, .15 * t)
     if not FS: mark("7", (z - Z(664)) / 2.4, (y - (ROW - 372) * K) / 3.4, .7, blade & (n[:, 0] < -.6), .7)
     return np.clip(c, 0, 255)
 

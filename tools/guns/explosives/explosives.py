@@ -278,7 +278,9 @@ def script():
 def paint(p, n, ids, names, AO, edge, noise):
     import sculta as SC
     import surf as SF
+    import surface_maps
     noise = SF.par(noise)
+    show = surface_maps.Shown(globals().get("SHOWN"))                                                            # for the normal and the specular map (tools/hand_maps.py)
     AO = np.where(np.isin(ids, [names.index(s) for s in ("pencil", "tip", "tube1", "tube2", "tube3", "tube4", "second", "minute") if s in names]), 0.78, AO)      # baked on top of one another
     is_ = lambda *q: np.isin(ids, [names.index(s) for s in q if s in names])
     x, y, z = p.T
@@ -298,6 +300,7 @@ def paint(p, n, ids, names, AO, edge, noise):
         r = ss(lo, hi, 0.5 * noise(q, 42, seed) + 0.3 * noise(q, 150, seed + 1) + 0.2 * noise(q, 620, seed + 2)) * amount
         tone = np.array([78.0, 52.0, 36.0]) * (0.7 + 0.6 * noise(q, 330, seed + 3))[:, None] * (0.4 + 0.6 * AO[k])[:, None]
         c[k] = mix(c[k], tone, r)
+        show.dull(k, 1 - .8 * r); show.deeper(k, .04 * r)
 
     def text(k, s, u, v, col, strength):
         """s stamped where 0 < u, v < 1, both arrays over k."""
@@ -312,7 +315,8 @@ def paint(p, n, ids, names, AO, edge, noise):
         d = SF.edges(str(_HERE), mk(lambda q: True), p, deg=24, reach=0.0014)
         base(is_("pot"), (88, 94, 78)); base(is_("lid"), (70, 74, 64)); base(is_("plug"), (112, 108, 98)); base(is_("fuze"), (92, 98, 92)); base(is_("sensor"), (74, 72, 66)); base(is_("prong"), (52, 54, 58)); base(is_("brass"), (150, 122, 70))
         k = is_("fuze") & (y > .0452) & (y < .0545); c[k] = (112, 92, 70)
-        c = SF.metal(c, p, n, AO, d, noise, on, sheen=1.1, nicks=.7)
+        c0 = c; c = SF.metal(c0, p, n, AO, d, noise, on, sheen=1.1, nicks=.7, keep=show.kept); show.steel(on, c0, .44, AO)
+        show.lacquer(is_("pot", "lid"), AO, light=.12, rough=.50); show.brass(is_("brass"), np.broadcast_to([150.0, 122, 70], (int(is_("brass").sum()), 3)), p, AO, noise)
         rust(is_("pot"), .56, .63, .85); rust(is_("lid"), .50, .60, .75, 44); rust(is_("plug", "fuze"), .60, .70, .5, 47)
         k = is_("pot"); a = np.arctan2(x[k], -z[k])
         TEXTRATIO[0] = 27.0 / 6.5; text(k, "S.Mi.35", (a * 28.9 + 13.5) / 27.0, (13.0 - y[k] * 1e3) / 6.5, (196, 192, 176), .7)
@@ -320,11 +324,14 @@ def paint(p, n, ids, names, AO, edge, noise):
         d = SF.edges(str(_HERE), mk(lambda q: True), p, deg=24, reach=0.004) / 2.6
         base(is_("pan"), (96, 98, 78)); base(is_("plate"), (92, 95, 78)); base(is_("ring"), (120, 122, 118)); base(is_("cap"), (74, 76, 70)); base(is_("handle", "bracket"), (84, 88, 76))
         r = np.hypot(x, z) * 1e3
-        c = SF.metal(c, p * .45, n, AO, d, noise, on, sheen=1.1, nicks=.5)
+        c0 = c; c = SF.metal(c0, p * .45, n, AO, d, noise, on, sheen=1.1, nicks=.5, keep=show.kept); show.steel(on, c0, .46, AO)
+        show.lacquer(is_("pan", "plate", "cap", "handle", "bracket"), AO, light=.12, rough=.50)
         k = is_("pan") & (r > 138) & (r < 154 + 5 * (noise(p, 30, 5) - .5)) & (y > .07)                # pale sealing paint round the ring
         q = k * ss(.30, .42, noise(p, 120, 6)) * .72; c = mix(c, np.array([176.0, 172.0, 154.0]) * (.4 + .6 * AO)[:, None], q)
+        show.dull(on, 1 - .5 * q); show.deeper(on, -.08 * q)
         rust(is_("pan"), .60, .66, .8, 50); rust(is_("plate", "cap"), .60, .67, .75, 54); rust(is_("handle", "bracket"), .52, .62, .7, 58)
         sc = SF.scratches(p * .3, n, on, 420, 61, .003, .02, .00012); c = mix(c, np.array([44.0, 42.0, 38.0]) * np.ones((len(p), 1)), .55 * sc)
+        show.deeper(on, .05 * sc)
         k = is_("pan") & (n[:, 1] > .5) & (r > 150)
         TEXTRATIO[0] = 86.0 / 20.0; a = np.arctan2(x[k], z[k]) - math.radians(HANDLE - 180.0) + 0.0; a = (a + math.pi) % (2 * math.pi) - math.pi
         a2 = np.arctan2(x[k], z[k]) - math.radians(HANDLE); a2 = (a2 + math.pi) % (2 * math.pi) - math.pi
@@ -332,7 +339,8 @@ def paint(p, n, ids, names, AO, edge, noise):
     elif VARIANT == "limpet":
         d = SF.edges(str(_HERE), mk(lambda q: True), p, deg=24, reach=0.0016)
         base(is_("case"), (74, 74, 76)); base(is_("plate"), (92, 92, 90)); base(is_("magnet"), (88, 90, 94)); base(is_("rod", "arm", "clamp"), (62, 62, 64)); base(is_("bolt"), (104, 102, 98)); base(is_("stem", "cap"), (96, 86, 66)); base(is_("wing"), (128, 106, 64))
-        c = SF.metal(c, p * .7, n, AO, d, noise, on, sheen=1.2, nicks=.7)
+        c0 = c; c = SF.metal(c0, p * .7, n, AO, d, noise, on, sheen=1.2, nicks=.7, keep=show.kept); show.steel(on, c0, .42, AO)
+        show.lacquer(is_("case"), AO, light=.14, rough=.42); show.brass(is_("wing"), np.broadcast_to([128.0, 106, 64], (int(is_("wing").sum()), 3)), p, AO, noise)
         k = is_("magnet") & (z < .0045); c[k] = mix(c[k], np.array([150.0, 152.0, 156.0]) * (.4 + .6 * AO[k])[:, None], np.full(int(k.sum()), .55))
         rust(is_("case"), .57, .66, .8, 63); rust(is_("magnet", "rod", "arm", "clamp"), .55, .66, .75, 67)
         k = is_("plate") & (z > .0485)
@@ -345,10 +353,12 @@ def paint(p, n, ids, names, AO, edge, noise):
         base(tub, (150, 152, 154)); cop = (is_("pencil") & (y > .0436)) | is_("tip"); base(cop, (150, 88, 56))
         strip = tub & (np.abs(x) > .0056); lo = tub & ~cop
         cols = {"pencil": (150, 34, 28), "tube1": (150, 34, 28), "tube2": (190, 186, 172), "tube3": (48, 96, 54), "tube4": (186, 152, 40)}
+        band = np.zeros(len(p), bool)
         for q, w in cols.items():                                                     # the colour tells the delay
-            k = is_(q) & (strip | ((y > -.0300) & (y < -.0215) & lo)); c[k] = w
-        c = SF.metal(c, p, n, AO, d, noise, on, sheen=1.2, nicks=.8)
-        k = is_("case", "base"); q = noise(p[k], 900, 81); c[k] *= (.86 + .28 * q)[:, None]; rust(k, .63, .72, .55, 82); rust(is_("clip", "magnet"), .56, .68, .5, 86)
+            k = is_(q) & (strip | ((y > -.0300) & (y < -.0215) & lo)); c[k] = w; band |= k
+        c0 = c; c = SF.metal(c0, p, n, AO, d, noise, on, sheen=1.2, nicks=.8, keep=show.kept); show.steel(on, c0, .42, AO)
+        show.dull(band, .5); show.brass(cop, np.broadcast_to([150.0, 88, 56], (int(cop.sum()), 3)), p, AO, noise)
+        k = is_("case", "base"); q = noise(p[k], 900, 81); c[k] *= (.86 + .28 * q)[:, None]; show.lacquer(k, AO, light=.13, rough=.52); show.deeper(k, .05 * (1 - q)); rust(k, .63, .72, .55, 82); rust(is_("clip", "magnet"), .56, .68, .5, 86)
         k = is_("case") & (n[:, 2] < -.8)
         for s, y0, w in (("CLAM", -.050, 34.0), ("MK III", -.066, 34.0)):
             for sx in (-1, 1):
@@ -361,7 +371,7 @@ def paint(p, n, ids, names, AO, edge, noise):
         w = np.array([172.0, 138.0, 88.0]) * (.72 + .56 * tone)[:, None]                                            # waxed paper
         grease = ss(.50, .86, .7 * noise(bend, 26, 96) + .3 * noise(q, 90, 97)); w = mix(w, w * np.array([.66, .58, .48]), .8 * grease)
         crease = SF.scratches(q, n[k], np.ones(len(q), bool), 700, 98, .003, .022, .00016, .4); w = mix(w, w * .55, .6 * crease); w = mix(w, np.array([206.0, 178.0, 130.0]) * np.ones((len(q), 1)), .35 * SF.scratches(q, n[k], np.ones(len(q), bool), 500, 99, .003, .018, .00014, .6))
-        c[k] = w
+        c[k] = w; show.tell(k, (.08 + .06 * grease) * AO[k] ** .8, .54 - .14 * grease, .06 * crease)
         zc = np.where(z > .0075, .024, -.009); xc = np.round(x / .032) * .032                                       # print down every stick, on the side that is seen
         for s0, side in ((1, z > .0075), (-1, z <= .0075)):
             k2 = k & side; a = np.arctan2((x[k2] - xc[k2]) * s0, (z[k2] - zc[k2]) * s0) * 15.9
@@ -370,14 +380,14 @@ def paint(p, n, ids, names, AO, edge, noise):
                 text(k2, s, (y0 * 1e3 - y[k2] * 1e3 + 0) / w_ + .0, (h / 2 - (a - off) * -1) / h if False else (a - off + h / 2) / h, (120, 34, 26) if h > 8 else (52, 42, 34), .85)
         A, B = light(k, 20.0); c[k] = c[k] * A + B[:, None] * np.array([1.05, .95, .75])
         k = is_("tape"); q = p[k]; weave = .84 + .16 * np.sin(q[:, 1] * 9000) * np.sin((q[:, 0] + q[:, 2]) * 7000)
-        c[k] = np.array([40.0, 40.0, 42.0]) * (weave * (.75 + .5 * noise(q, 70, 100)))[:, None]; e = ss(.9, .1, d[k] * 1e3) * ss(.4, .65, noise(q, 260, 101)); c[k] = mix(c[k], np.array([112.0, 108.0, 100.0]) * np.ones((len(q), 1)), .55 * e)
+        c[k] = np.array([40.0, 40.0, 42.0]) * (weave * (.75 + .5 * noise(q, 70, 100)))[:, None]; e = ss(.9, .1, d[k] * 1e3) * ss(.4, .65, noise(q, 260, 101)); c[k] = mix(c[k], np.array([112.0, 108.0, 100.0]) * np.ones((len(q), 1)), .55 * e); show.tell(k, .05 * AO[k] ** .8, .78, .12 * (1 - weave))
         A, B = light(k, 12.0); c[k] = c[k] * A + B[:, None]
         base(is_("clock", "detcap", "minute", "second"), (134, 134, 132)); k = is_("minute", "second"); c[k] = (30, 30, 32); m = is_("clock", "detcap")
-        c2 = SF.metal(c.copy(), p, n, AO, d, noise, m, sheen=1.5); c[m] = c2[m]
-        k = is_("minute", "second"); c[k] = np.where((n[k, 1:2] > .5) | True, 26.0, 26.0)
-        k = is_("face"); c[k] = _dial(x[k], y[k]) * (.55 + .45 * AO[k])[:, None] * (.93 + .12 * noise(p[k], 90, 102))[:, None]
+        blank = c.copy(); c2 = SF.metal(blank, p, n, AO, d, noise, m, sheen=1.5, keep=show.kept); c[m] = c2[m]; show.steel(m, blank, .36, AO)
+        k = is_("minute", "second"); c[k] = np.where((n[k, 1:2] > .5) | True, 26.0, 26.0); show.tell(k, .20, .40)
+        k = is_("face"); c[k] = _dial(x[k], y[k]) * (.55 + .45 * AO[k])[:, None] * (.93 + .12 * noise(p[k], 90, 102))[:, None]; show.tell(k, .10 * AO[k] ** .8, .40)
         for q, w in (("wire1", (128, 36, 30)), ("wire2", (44, 44, 46)), ("wire3", (150, 124, 70))):
-            k = is_(q); c[k] = np.array(w, float) * (.82 + .2 * np.sin((y[k] + z[k]) * 5200) + .16 * noise(p[k], 300, 103))[:, None]; A, B = light(k, 14.0); c[k] = c[k] * A + B[:, None]
+            k = is_(q); c[k] = np.array(w, float) * (.82 + .2 * np.sin((y[k] + z[k]) * 5200) + .16 * noise(p[k], 300, 103))[:, None]; show.tell(k, .12 * AO[k] ** .8, .44); A, B = light(k, 14.0); c[k] = c[k] * A + B[:, None]
     else:
         cloth = is_("cloth", "flap", "pocket"); web = is_("strap"); met = is_("buckle", "eyelet")
         d = SF.edges(str(_HERE), mk(lambda q: q not in ("buckle", "eyelet")), p, deg=30, reach=0.0050)
@@ -401,12 +411,12 @@ def paint(p, n, ids, names, AO, edge, noise):
         e = d[k] * 1e3; rub = ss(2.2, .2, e) * ss(.32, .62, .6 * noise(q, 80, 127) + .4 * noise(q, 420, 128)); w = mix(w, np.array([176.0, 164.0, 126.0]) * np.ones((len(q), 1)), .55 * rub)
         # seam: a row of stitches 3 mm inside the edges of flap, pocket and straps
         run = (q[:, 0] + q[:, 1]) * 1e3 / 3.2; st = (np.abs(e - 3.3) < .45) & (run % 1 < .68) & ~is_("cloth")[k]; w[st] = w[st] * .35 + np.array([172.0, 162.0, 128.0]) * .65; hole = (np.abs(e - 3.3) < 1.0) & ~st & ~is_("cloth")[k]; w[hole] *= .80
-        c[k] = w
+        c[k] = w; show.tell(k, .035 * (1 - .5 * np.clip(dirt, 0, 1)) * AO[k] ** .8, .88, .35 * line + .06 * (1.15 - weave) + .08 * hole - .10 * st)
         A, B = light(k, 8.0, .9); c[k] = c[k] * A + B[:, None]
         k = is_("flap") & (n[:, 2] < -.3)
         for s, y0, w_, h in (("EXPLOSIVES", .112, 116.0, 17.0), ("1943", .087, 38.0, 12.0)):
             TEXTRATIO[0] = w_ / h; text(k, s, (x[k] * 1e3 + w_ / 2) / w_, (y0 * 1e3 + h / 2 - y[k] * 1e3) / h, (30, 28, 24), .78)
-        base(met, (116, 96, 56)); c2 = SF.metal(c.copy(), p, n, AO, dm, noise, met, sheen=1.2); c[met] = c2[met]
+        base(met, (116, 96, 56)); blank = c.copy(); c2 = SF.metal(blank, p, n, AO, dm, noise, met, sheen=1.2, keep=show.kept); c[met] = c2[met]; show.steel(met, blank, .42, AO)
     return np.clip(c, 0, 255)
 
 

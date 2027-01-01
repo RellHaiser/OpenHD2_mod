@@ -14,6 +14,8 @@ Tried in the game in single player: the two mines held and laid, the Clam held. 
 seen in the hands with a trial item, not at such a place. Not tried: any of the four charges fixed to its target, a mine going off, multiplayer.
 
 Maps       first person 2048, carried 1024
+           *_normal.dds, *_specular.dds   relief and shine for OpenHD2, with its option "Normal and specular maps" (off by default) and the SDL_GPU or OpenGL
+                                     renderer; the carried models have the specular map only. Nothing else needs them (72 MB)
 Must go    in Maps: the game's copies of the old pictures, <name>_<number>.565 and .DX*, of every texture in this folder
 
-Limpet, Clam, dynamite and bag were drawn after the game's own, the mines after photos. Made by the scripts in tools/guns/explosives from the shapes in source_models.
+Limpet, Clam, dynamite and bag were drawn after the game's own, the mines after photos. Made by the scripts in tools/guns/explosives from the shapes in source_models, the relief and shine by tools/gun_maps.py.
