@@ -22,6 +22,7 @@ la_BmwR75M
     It needs the mods MG34 and MG34_Ground for the textures of gun and drum (w_mg34gnd, w_mg34gndlod, w_mg34drum, w_mg34lod) and the item table of MG34_Lafette for the gun, item 361.
     Crew    the driver, one behind him, and the gunner in the sidecar.
     Gun     MG 34 (item 361) with drums of 50 rounds (item 201). 35 degrees to each side, 25 up, 12 down: within that it touches neither the sidecar nor the handlebar, however it is turned.
+    The belt in the gun's drum runs out with the shots in OpenHD2, with belt_gurt34.4ds from the mod MG34. Without that, and in the original game, there is none to be seen.
     In a mission    a car with this model, drums (201) in its store, and the driving values of the game's motorcycle.
 In a multiplayer game everyone should have the same files.
 
@@ -32,4 +33,4 @@ Test_Range
 
 The registration on the plates is made up.
 
-Built by tools/build_bmw.py (shape in tools/bmw_source.py, parts in bmw_parts.py, paint in bmw_paint.py), and with the gun by tools/build_bmw_mg34.py (parts in bmw_mg34_parts.py).
+Built by tools/build_bmw.py (shape in tools/bmw_source.py, parts in bmw_parts.py, paint in bmw_paint.py), and with the gun by tools/build_bmw_mg34.py (parts in bmw_mg34_parts.py), then tools/build_belts.py.

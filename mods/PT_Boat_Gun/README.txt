@@ -6,6 +6,8 @@ Same names and item as the game's gun: every mission that has it shows the new o
 
 Models/la_BoatGun.4ds                 the gun and the upper end of its tub: 29,971 vertices near, then three coarser levels (8, 22, 55 m)
 Models/la_BoatGun_f00_00.5DS, _01     a shot of the left gun and one of the right: the gun jumps back, its belt moves on by a round, a little shake
+Models/belt_mk17.4ds                  a round of its belts, for OpenHD2, which hangs both belts from the guns over the guides to the boxes. They move up with the
+                                      shots, each with its own gun's, and run out. Without this file, and in the original game, they are fixed
 Models/sla_BoatGun.6ds                what throws the shadow. The game's gun had none
 Maps/la_mk171 to 175                  the nearest level: guns, cradle, mount (2048), tub (1024), cartridge (256)
 Maps/la_mk17a to c                    the other levels (1024, 512, 256)
@@ -23,4 +25,4 @@ Not as the real gun: the gunner sits low inside the ring instead of standing in 
 25 mm lower, for the 30 degrees down.
 
 To go back to the game's gun, delete these files: it is in models.dta.
-Built by tools/build_mk17.py (the relief and shine with --maps) from source_models/Mk17_0 to 3.
+Built by tools/build_mk17.py (the relief and shine with --maps) from source_models/Mk17_0 to 3, the moving belts by tools/build_belts.py after it.

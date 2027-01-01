@@ -12,6 +12,8 @@ Models/sla_*.6ds             their shadows
 Maps/la_kb82eb.bmp           body, doors and wings (2048); c: canvas, seats and luggage (2048); m: inside, wheels, axles and engine (2048); l: the far levels (2048)
                              the same with d for Africa, w for the winter and r for the Russian one (it has the grey one's c and m)
 Maps/cla_kb82*.bmp           the wrecks
+Maps/la_kb82*_normal.dds, _specular.dds
+                             normal and specular maps of the near level (body, canvas, inside and wheels), for OpenHD2 with "Normal and specular maps" on
 Test_Range                   Africa 5 with one of each, see below. For testing only.
 
 The game's own and unchanged: places of wheels, seats, doors and steering wheel, the driving, the hit zones (DMla_kubel*).
@@ -30,6 +32,14 @@ Test_Range
         Africa, open
         the Russian one
     Remove both folders after testing.
+
+Insignia, each where a surviving car has it:
+    Africa              the Africa Corps' palm with the swastika on both front doors and on the engine's lid, the red triangle of the 15th Panzer Division and the white sign of
+                        motorised artillery with the battery's number 4, after the car from Bardia in the Australian War Memorial (REL/12478.001). It has no cross.
+    Europe, winter      the yellow sign of the 3rd Panzer Division on the right front wing and the lid, the rhomboid of a tank regiment on the left wing, after a car of 1944
+                        once in the Patton Museum. The crosses on doors and lid are the game's: cars without armour seldom had any.
+    the Russian one     red stars, as in the game
+They are historical markings on historical vehicles.
 
 The numbers on the plates are made up.
 

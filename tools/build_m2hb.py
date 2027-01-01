@@ -1,4 +1,5 @@
-"""Builds the Browning M2HBs (item 36, which the game has without a model of its own):
+"""Builds the Browning M2HBs (item 36, which the game has without a model of its own)
+(run tools/build_belts.py after it: that adds the moving belt):
 
     w_M2Lie         on the M3 tripod, its legs almost flat, the gunner lies
     w_M2Crouch      on the M3 with steeper legs

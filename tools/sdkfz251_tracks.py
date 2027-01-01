@@ -124,9 +124,11 @@ def heights(u, x):
     return np.where(pad, 100.0, h), pad
 
 
-def textures(noise, dust=(122, 102, 72), dusty=0.4, burnt=False):
-    """The solid texture and the one with holes, as arrays 0 to 255 from the top (rows v, columns u), and where the second is solid."""
+def textures(noise, dust=(122, 102, 72), dusty=0.4, burnt=False, keep=None):
+    """The solid texture and the one with holes, as arrays 0 to 255 from the top (rows v, columns u), and where the second is solid.
+    `keep` gets the solid one's slopes along u and v, and its gloss."""
     W, H = 512, 512
+    slope, gloss = np.zeros((H, W, 2)), np.zeros((H, W))
 
     def grid(v0, v1, size):
         rows_ = np.arange(int(round(v0 * H)), int(round(v1 * H)))
@@ -166,6 +168,8 @@ def textures(noise, dust=(122, 102, 72), dusty=0.4, burnt=False):
     c = np.where(pad[..., None], rubber * (0.8 + 0.4 * n1)[..., None], c)
     dirt = dusty * ss(66, 24, h) * ss(0.2, 0.65, 0.5 * n2 + 0.5 * n1)
     solid[r_] = c * (1 - dirt[..., None]) + mud * (0.55 + 0.4 * n3[..., None]) * dirt[..., None]
+    slope[r_] = t.slopes(h * 0.55, WIDE)                 # (the openings are deep and narrow: at their full slope one side of each would shine)
+    gloss[r_] = k * np.where(pad, 0.04, 0.10 + 0.20 * ss(48, 58, h)) * (1 - dirt) * (0.6 + 0.6 * n3)
     r_, u, x = grid(*INSIDE, WIDE)
     w, m = u % 125, np.abs(x - HALF)
     h = 40.0 - 32 * windows(w, x)
@@ -175,6 +179,10 @@ def textures(noise, dust=(122, 102, 72), dusty=0.4, burnt=False):
     run = (m > 14) & (m < 112)
     c = t.lit(h + 14 * foot + 2 * n1, 1.9, n1, steel, k * run * 0.45 * ss(0.3, 0.7, n3) * (h > 30))
     solid[r_] = c * 0.88 + mud * 0.12 * dusty
+    slope[r_] = t.slopes((h + 14 * foot + 2 * n1) * 0.8, WIDE)
+    gloss[r_] = 0.30 * k * run * (h > 30) * (0.5 + 0.6 * n3)
+    if keep is not None:
+        keep['slope'], keep['gloss'] = slope, gloss
     r_, u, q = grid(*SIDE, OUT * 1e3)
     c, shape = edge(u % 125, OUT * 1e3 - q, wavy(u, q, 90, 6))
     solid[r_] = np.where(shape[..., None], c, np.array(steel, float) * 0.25)

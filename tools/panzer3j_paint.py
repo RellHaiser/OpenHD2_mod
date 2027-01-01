@@ -96,7 +96,8 @@ def painted(p, n, ids, names, ao, d, noise, letters, look, keep=None, tank=TANK)
     kind = np.array([x[1] for x in names])[ids]
     split = np.char.partition(part, '__')
     frame, piece = split[:, 0], split[:, 2]
-    ao = turning(p, n, frame, piece, ao, tank)
+    if getattr(tank, 'turns', True):
+        ao = turning(p, n, frame, piece, ao, tank)
     wheel = np.isin(frame, WHEELS)
     turret = np.isin(frame, TURRET)
     level = np.array([v[2] for v in names])[ids]
@@ -125,6 +126,10 @@ def painted(p, n, ids, names, ao, d, noise, letters, look, keep=None, tank=TANK)
         f = noise(p * (0.8, 0.60, 1.25) + shift + 13.1 * i, 1.05, 40 + i) + 0.14 * (noise(p, 5, 44 + i) - 0.5) + 0.05 * (fine - 0.5)
         k = ss(0.545, 0.600, f) * np.where(kind == 'Wheel', 0.35, 1.0)
         c = np.where(P[:, None], mix(c, np.array(tone, float) * (0.92 + 0.16 * mid)[:, None], 0.92 * k), c)
+
+    if getattr(tank, 'coat', None):                       # another vehicle's own: its camouflage, Zimmerit
+        c, high_, off_ = tank.coat(c, p, n, part, frame, piece, kind, level, look, mm, noise)
+        relief, worn_ = relief + high_, worn_ + off_
 
     # ---- whitewash
     if look.white:

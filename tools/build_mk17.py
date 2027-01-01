@@ -1,4 +1,5 @@
-"""Builds the twin .50 of the PT boats in Arctic 3 and 4 (item 35) anew, under the names of the stock files:
+"""Builds the twin .50 of the PT boats in Arctic 3 and 4 (item 35) anew, under the names of the stock files
+(run tools/build_belts.py after it: that adds the moving belts):
 
     la_BoatGun                  two aircraft Brownings in the US Navy's Mark 17 mount on the upper end of its tub, four levels
     la_BoatGun_f00_00.5DS, _01  a shot of the left gun and one of the right: the game fires them in turn

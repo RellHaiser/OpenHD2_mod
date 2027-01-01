@@ -438,6 +438,8 @@ Only `fpv_weapon`, its **direct** children and `magazine` are animated: a part b
 | `AIMNN` | dummy | The aiming point |
 | `cameraFPV`, `camera3RD` | dummy | The gunner's cameras. **Both below `VERTNN`** |
 | `LWS`, `RWS` | dummy | The hands on the gun |
+| `BELTNN_00`, `BELTBOXNN_00` | dummies | OpenHD2 only: a belt that hangs between gun and box ([below](#a-belt-that-hangs-from-the-gun)) |
+| `STRIPNN_00` | dummy | OpenHD2 only, below the barrel: a strip that slides through the gun ([below](#a-strip-that-runs-through-the-gun)) |
 
 - **Properties of the seat:** each digit after `SEAT` sets one thing: 0 at the controls, 1 sits, 2 stands, 3 crouches, 4 not drawn, 5 keeps
   the weapon in the hands, 6 lies, 7 astride, 8 has the gun. On a static gun `SEAT28` is the standing machine gunner. In a vehicle a standing gunner who holds the grips is `SEAT128`; the
@@ -577,6 +579,60 @@ Only `fpv_weapon`, its **direct** children and `magazine` are animated: a part b
 - **To move a gun that a mission already has,** give its actor a new name too, in `actors.bin` and `items.dat`. The mission's `check2.bin` ties a checkpoint to the
   old name, and a gunner who leaves is put there: the lying M2HB, moved to the yard as `Browning`, sent its gunner into the Tutorial's range building. Without such a point they
   stand half a metre behind the gun.
+
+### A strip that runs through the gun
+
+OpenHD2 moves the strip of a mounted gun itself, by the rounds that are left. The Breda M37 and the Type 92 have it; `tools/build_strips.py` makes the strips and marks
+the guns. Three things are needed:
+
+- **A model file for the strip,** such as `strip_breda37.4ds`, with the visuals `strip` (bare, its first place at the origin, the others along -x, to the left),
+  `round` and, if the empty cases stay on the strip, `case`, each about the middle of its place. It needs every place complete, also those that are inside the gun at first.
+- **The dummy `STRIP00_00`** below the barrel, in the middle of the chambered round, with the properties `strip=strip_breda37,pitch=0.015`: the file and the metres from a
+  round to the next. The number of places is the ammunition's `rounds`.
+- **`fixedbelt`** in the properties of the gun's own fixed strip. OpenHD2 hides it. The original game knows none of this and shows it, moved by the shot's `.5DS`, so leave both as they are.
+
+Without the strip's file the gun looks in OpenHD2 as in the original game.
+
+### A belt that hangs from the gun
+
+OpenHD2 moves the belt of a mounted gun itself: it hangs by its weight, sways, comes up out of a box and gets shorter at the end. The M1919A4s, MG 34s, MG 42s, M2HBs,
+the twin .50 and the TK vz. 37 have it. `tools/build_belts.py` makes the belts' rounds and marks the guns: run it after a gun's own build script, `blender -b --factory-startup -P
+tools/build_belts.py -- --mods mods w_mg42Crouch`, without names for all of them. A new gun goes into its table `GUNS`. Lengths are metres:
+
+- **A model file for the belt,** such as `belt_m1919.4ds`, with the visual `round`: one round in its loop or link, about its middle, its bullet along z. About 30 to 45 of them are
+  drawn, so give it coarser levels early (the M1919A4's: 346, 190 and 81 vertices, up to 3, 8 and 20 m). Nothing is drawn beyond 20 m.
+- **The dummy `BELT00_00`** below the barrel, in the middle of the chambered round, with the properties `belt=belt_m1919,pitch=0.0155,floor=0.405`: the file, the metres from a round to
+  the next, and the height of the ground beside the gun. `roll` and `fan` say how far two rounds turn against each other about their axis and across it, in degrees; 40 and 4.6 if left out.
+- **Dummies `beltway1`, `beltway2` ...** below it: the way in the gun, from the chamber to where the belt is free. End it just past the feedway's edge, already bent down a little.
+  What runs over a guide that does not tilt with the gun goes on with `beltway3_00_00` ... on the part that the guide belongs to, each dummy's z axis along the bullet (the twin .50).
+- **The dummy `BELTSTAND00_00`,** if the box stands on the ground: the middle of its bottom, with `length=0.37,width=0.11,away=-0.6`. The box, its rounds, `BELTBOX00_00` and the box's `beltleg`s
+  go below it. The game moves it to the nearest level place, up to `away` along x, so one model fits a floor, a trench and sandbags.
+- **The dummy `BELTBOX00_00`,** not on the gun but on what stands still: where the belt comes up from the rounds in the box, with `slack=1.06`, how much longer than the straight way it
+  is, and `sinks=0.126`, how far the rounds in the box go down until the last has left it. Without this dummy the whole belt hangs free.
+- **Dummies `beltleg`** with `length=0.31,radius=0.02`: what the belt goes around, along the dummy's z axis. The leg nearest the belt, the box's edge and the insides of its walls, the gun's side below the feedway.
+  A few are enough, each costs time.
+- **`beltstore`** in the properties of the rounds that lie in the box: hidden when the belt's end has left it.
+- **`fixedbelt`** in the properties of the gun's own fixed belt, as with a strip.
+- **`of=00_01`** beside `beltstore` or `fixedbelt` says whose they are, in a model with several belts.
+
+A box close to the gun is swept by the barrel or the stock when the gun turns: then it belongs on `HORT00`, as the prone MGs' does, and without `BELTSTAND`.
+
+Give the box and its rounds the flag that leaves them out of the gun's collision box (`VISUAL_NOT_IN_BOX` in `tools/hd2_4ds.py`), or soldiers walk around it. Then turn the gun through its limits
+against the box, and look at the belt from the gunner's eye at each.
+
+### A belt in a drum
+
+A Gurttrommel's belt is seen only in the drum's opening. OpenHD2 moves it along a fixed way, and its rounds run out; in the first-person reload the old drum shows what was left and
+the new one is full. The carried MG 34 and MG 42 and the BMW's MG 34 have it. `tools/build_drum_belt.py` makes the round, `tools/build_belts.py` (`drum`) marks the guns.
+
+- **The dummy `BELTDRUM00_00`** below the drum, where the chambered round is, its z axis along the bullet: `belt=belt_gurt34,pitch=0.0145,opening=3`. In the first-person model it goes below
+  `magazine` and is always `00_00`; on a mounted gun below any part of it, with the barrel's numbers.
+- **Dummies `beltway1`, `beltway2` ...** below it: from the chamber to the drum's opening and on along the inside of its wall. `opening` is the number of the one in the opening: only the rounds
+  from there on are drawn while the drum is off the gun. Make the way to it a whole number of rounds long, or a full drum has none right in its opening.
+- **End the way where nobody looks.** Rounds farther round in the Gurttrommel came through its back, which is not parallel to its front: five or six in the drum are enough.
+- **Give the round a good nearest level.** The mounted guns' (71 vertices) looked like a pencil stub in the opening; with the real link it has 724, up to 2 m.
+
+A carried gun's own model (`w_mg34.4ds`) needs none of it, as its drum is closed.
 
 ## A gun on a vehicle
 

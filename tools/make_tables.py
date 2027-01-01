@@ -46,6 +46,7 @@ BUILT = {
     'SdKfz_222': {'items.sav': add_kwk38.add},
     'Panzer_III_J': {'items.sav': add_kwk5cm.add},
     'Panzer_IV_G': {'items.sav': kwk40},
+    'StuG_III_G': {'items.sav': kwk40},
     'Flak36': {'items.sav': add_flak88.add},
     'Gammon_Bomb': {'items.sav': add_gammon82.add_items, 'FpvAnims.sav': add_gammon82.add_animations},
     'Hafthohlladung': {'items.sav': add_hafthohlladung.add_items, 'FpvAnims.sav': add_hafthohlladung.add_animations},

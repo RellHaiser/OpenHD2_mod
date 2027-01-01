@@ -35,6 +35,7 @@ import build_m1919 as m          # noqa: E402
 import build_mg34 as b           # noqa: E402
 import build_mg34_lafette as l   # noqa: E402
 import build_pak40 as k          # noqa: E402
+import build_strips as strips    # noqa: E402
 import hd2_4ds as h              # noqa: E402
 import hd2_5ds as h5             # noqa: E402
 import type92_paint              # noqa: E402
@@ -123,6 +124,7 @@ def build_gun(a, levels, stance):
         dummy('camera3rd', was - pin, old['camera3rd']['rot'])
     for name, side in (('lws', 1), ('rws', -1)):         # the palms on the grips, thumbs up
         dummy(name, at(GRIP[0] + PALM[0], side * (GRIP[1] + PALM[1]), GRIP[2] + PALM[2]), old[name]['rot'])
+    strips.mark(frames, strips.GUNS['type92'])
     rig['frames'] = frames
     h.save(rig, os.path.join(a.out, 'Models', stance.model + '.4ds'))
     print('%s: %s vertices' % (stance.model, total), flush=True)

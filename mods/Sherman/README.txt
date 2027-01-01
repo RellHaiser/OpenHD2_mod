@@ -11,6 +11,8 @@ Models/*_f01_00.5DS, *_f02_00.5DS
                              their shots
 Maps/la_m4e.bmp              hull (2048); t: turret (2048); m: wheels, suspension and small things (2048); l: the far levels; k, h: the tracks, the solid belt and its bars and horns
                              the same with m4a for Africa and m4w for the winter
+Maps/la_m4*_normal.dds, _specular.dds
+                             normal and specular maps of the near level (hull, turret, wheels and small things, the solid belt), for OpenHD2 with "Normal and specular maps" on
 Maps/cla_m4*.bmp             the wrecks; k and h, their tracks, are shared
 Test_Range                   Africa 5 as a driving range, see below. For testing only.
 

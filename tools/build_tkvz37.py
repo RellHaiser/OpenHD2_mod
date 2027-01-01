@@ -1,4 +1,5 @@
-"""Builds the Czechoslovak heavy machine gun TK vz. 37 in a bunker's opening, in place of the game's la_m_Bunkr01, twice:
+"""Builds the Czechoslovak heavy machine gun TK vz. 37 in a bunker's opening, in place of the game's la_m_Bunkr01, twice
+(run tools/build_belts.py after it: that adds the moving belt):
 
     la_m_Bunkr01       with its telescope: the player looks through it
     la_m_Bunkr02       the same gun without it: the player aims over the iron sights. Missions know only the first name, so Iron_Sights/Models has it under that name too

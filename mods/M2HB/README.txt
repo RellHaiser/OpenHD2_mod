@@ -8,6 +8,9 @@ On the M31 pedestal between the front seats, the gunner on the middle of the rea
 Models/la_jeepM2H.4ds              the US Jeep with the body of the mod US_Jeep, windscreen up: about 63,000 vertices near, 25,000 of them the gun's
 Models/la_JeepsM2.4ds              the SAS Jeep of the mod M1919, with its M1919A4 at the front passenger too: about 90,000 vertices near,
                                    57,000 of them the guns' and their mounts'
+Models/belt_m2hb.4ds               a round of its belt, for OpenHD2, which moves the belt itself: it comes up out of the box, where the rounds go down with the shots,
+                                   and its end runs out. Without this file, and in the original game, the belt is fixed and the box stays full.
+                                   la_JeepsM2's M1919A4 also needs belt_m1919.4ds of the mod M1919
 Models/cla_, DMla_*.4ds            their wrecks and damage models
 Models/sla_*.6ds                   their shadows, made from their simplest level (tools/own_shadow.py)
 Models/*_fNN_00.5DS                the shots: a small recoil, the belt moves, a link flies out, a little shake
@@ -37,4 +40,4 @@ Test_Range      a Tutorial with all five in the yard ahead of the start, its scr
 overview_US_Jeep.jpg and overview_SAS_Jeep.jpg show the Jeeps' new bodies; overview.jpg still has the old ones.
 Both Jeeps were tried in the game's Tutorial.
 
-Built by tools/build_m2hb.py (the relief and shine with --maps).
+Built by tools/build_m2hb.py (the relief and shine with --maps), the moving belt by tools/build_belts.py after it.
