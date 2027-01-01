@@ -1,4 +1,5 @@
 """Builds the MG 42s: the carried one, a new weapon, and the stationary ones, which take the places of the game's own.
+Run tools/build_belts.py after it: that adds the stationary ones' boxes and hanging belts, and the belt's way in the carried one's drum.
 
     blender -b --factory-startup -P tools/build_mg42.py -- --glb DIR --game MODELS --out DIR [--stage STAGES] [--size N] [--maps]
 

@@ -8,6 +8,8 @@ Models     w_mg34FPV.4ds 23,889 vertices; w_mg34.4ds 2,863 / 828 / 389 / 248 (le
 Maps       w_mg34gun.bmp 2048, w_mg34drum.bmp 1024, w_mg34lod.bmp 1024, wi_ge-mg34.bmp (inventory)
            w_mg34gun, w_mg34drum _normal.dds and _specular.dds, w_mg34lod_specular.dds: relief and shine for OpenHD2, with its
            option "Normal and specular maps" (off by default) and the SDL_GPU or OpenGL renderer. Nothing else needs them (15 MB)
+           belt_gurt34.4ds with w_gurt34 and w_mg34belt: a round of the belt in the drum, for OpenHD2, which shows the rounds that are left in the drum's
+           opening. Without this file, and in the original game, the drum is empty. The mods MG42 and BMW_R75 use it too
 Tables     OpenHD2\items.toml   items 201, 309 and 361 for OpenHD2
            items.sav             for the original game: its own table (PatchX01.dta) with item 309 added, and its MG 34 belt (201) as the drum of 50 rounds
            FpvAnims.sav          the game's own table with the gun's animations added. Everybody needs it, the one of this version
@@ -19,3 +21,4 @@ Must go    Maps\ caches of the old ones: wi_ge-mg34_1.565, and any w_mg34gun_*, 
 Stays      Sounds, Maps\ii_ge-mg34-m_1.565 (the game's ammunition picture)
 
 The values are the Degtyarev's, its spread too. Built into the tables by tools/add_carried_mg34.py.
+The drum's belt: tools/build_drum_belt.py makes its round, tools/build_belts.py marks its way in w_mg34FPV.4ds (after build_mg34.py).

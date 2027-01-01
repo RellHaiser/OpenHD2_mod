@@ -8,7 +8,7 @@
 
 The motorcycle keeps its frames. Its bare post is taken out of the sidecar's mesh, the seat becomes a gunner's (SEAT18), and below it hang HORT02 > VERT02 > BARREL02_00. The gun is
 the one of w_mg34MP with its folded bipod, but fed from the 50 round drum, as the carried one: a belt would hang into the gunner's lap. The item is the mounted MG 34's, 361, with
-the drum 201 for ammunition.
+the drum 201 for ammunition. Run tools/build_belts.py after it: that marks the belt's way in the drum.
 """
 import argparse
 import copy
