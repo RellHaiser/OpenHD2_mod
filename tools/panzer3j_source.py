@@ -19,7 +19,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import citroen_source as c              # noqa: E402
-from panzer3_source import BOTH, MATS, Plate, a_, box, circle, f, hull_of, mirrored, pt, rect, rod, solid, tan, turned      # noqa: E402,F401
+from panzer3_source import BOTH, MATS, Plate, a_, box, circle, corners, f, hull_of, mirrored, pt, rect, rod, solid, tan, turned      # noqa: E402,F401
 
 # ---- the hull -------------------------------------------------------------------------------------------------
 DECK, FLOOR = 1535.0, 289.0
@@ -45,7 +45,6 @@ MG = (600.0, 1382.0, 1700.0)
 # ---- the turret ------------------------------------------------------------------------------------------------
 AXIS = 358.0
 GUN = (0.0, 1820.0, 1099.0)                              # the trunnions
-LEAN = 0.425                                             # the walls lean in by so much for each mm of height
 ROOF, LOW = 2100.0, 1545.0
 WIDE = 300.0                                             # the walls bend here, at the doors' front edge
 roof_y = lambda z: ROOF - max(0.0, z - WIDE) * 0.069     # noqa: E731
@@ -56,6 +55,7 @@ LONG = 3500.0, 2600.0                                    # the muzzles of the L/
 WHEEL, SPROCKET, IDLER, ROLLER = 260.0, 416.0, 340.0, 155.0
 TRACK = 1045.0, 1445.0
 MIDDLE = 1245.0
+DRIVE = (646.0, 2320.0)                                  # the sprocket's axle on the springs: Y, Z
 ROLLERS = {1: (1500.0, 170.0, -830.0), -1: (1412.0, 142.0, -902.0)}, 923.0      # the return rollers: Z from the front, right and left, and Y
 FIRST, STEP, SHIFT = 1520.0, 572.0, 123.0                # as the Ausf. E's
 AXLE = 408.0
@@ -63,19 +63,7 @@ IDLE = -1985.0                                           # the idler's Z: 11 cm 
 DROP = {0: 0.050, 1: 0.131, 2: 0.136, 3: 0.140, 4: 0.146, 5: 0.150, 6: 0.155, 7: 0.050}
 
 
-def _turret():
-    """The corners of the turret's right hand side: {name: (X, Y, Z)}."""
-    up = LEAN * (ROOF - LOW)
-    q = {'wide low': (950.0, LOW, WIDE), 'wide top': (950.0 - up, ROOF, WIDE), 'side low': (950.0, LOW, 835.0), 'back low': (752.0, LOW, -455.0), 'back top': (752.0 - up, ROOF, -425.0),
-         'front mid': (950.0 - LEAN * 200, 1745.0, 1145.0), 'front low': (775.0, LOW, 1145.0)}
-    y = roof_y(1088.0)
-    q['front top'] = (950.0 - LEAN * (y - LOW), y, 1088.0)
-    q['rear low'] = (430.0, LOW, -505.0)                 # (the rear wall is bowed a little)
-    q['rear top'] = (300.0, ROOF, -462.0)
-    return {k: a_(v, float) for k, v in q.items()}
-
-
-CORNER = _turret()
+CORNER = corners(LOW, ROOF, WIDE, roof_y)
 
 
 def turret_plate(name, k=1):

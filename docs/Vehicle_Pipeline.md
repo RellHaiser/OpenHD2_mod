@@ -301,6 +301,12 @@ The Tigers were built twice, the second time with 110,000 to 120,000 vertices ne
 - **No plain boxes for parts that people stand beside.** The first version had blocks for the stops of the wheels' arms and for the doors' hinges, and they were the first thing to be noticed. A bracket
   is two plates, a bottom and a rubber block; a hinge is a tube in seven pieces with three straps. All of them together are 7,000 vertices in the nearest level. The wreck, made from the second one, needs them too, simpler.
 - **`see_through` takes away only what is as near as the plate** (`reach`). Without a limit it also took the back of the headlamp, which people see who stand on the deck.
+- **Made again with the later version's tools.** The first Ausf. E had 41,500 vertices. The second one has nearly all of the 60,000, from photographs of an early tank, and takes what the two versions have in common (road wheels, roof, hinges, lids,
+  tools) from `panzer3j_parts.py` and the paint from `panzer3j_paint.py` with a table of its own (`TANK`: shape, bolts, joints, openings, crosses, numbers). After every change there the later tank's parts were compared line by line with those before.
+- **Where the track comes through the fender, look at the axle first.** The game's sprocket stands 10 cm higher than the real one, and the first belt came up through the sheet in front. In the photographs the sprocket is lower than the
+  last return roller by far: lowering its axle (`DRIVE`) put the belt below the fender. Its size, which sets speed and gears, stayed.
+- **The wreck within 8,000 vertices** is its second level with the wheels, the cupola and the mantlet of the first, these with fewer sides (`CLOSE`, `lighter`). Its tracks' bars are painted only, and the living track has the vertices that the
+  game moves at the front of its second part (`first` in `panzer3_tracks.py`), so that the wreck's can leave out the others.
 - **The shadow can come from the model:** the farthest level's meshes, each under its frame's name, and a plain belt make a `.6ds` of 60 KB (`shadow` in `build_panzer3.py`).
 - **Blender's packing by outlines (`CONCAVE`) sometimes takes minutes** for the same parts that took seconds before. `j.PACK = 'CONVEX'` does not, for a few percent of the texture.
 
@@ -313,6 +319,7 @@ The Tigers were built twice, the second time with 110,000 to 120,000 vertices ne
 - **Something else may stand on it.** On Africa 2 an MG 42 fires over the cupola of the lying turret: put it into the pictures too.
 - **Light maps in a `scene2.bin` belong to the old meshes.** The engine leaves them out where the number of levels differs from the mesh's, and lights it normally. The game's have two or three levels, ours four.
 - **Bent sheet needs edges to bend at.** Cut it across first, finer where it bends more, and check with rays that its two sides do not cross: where they do, it is black.
+- **Build it again when its tank is built again.** The wreck takes the tank's parts by their names, so a new tank gives it new ones to bend, burn or leave out. Go through the lists (`LOST`, `GONE`, `ROOM` in `panzer3_wreck.py`) first.
 - **A turret as a gun stands where `SEAT00` puts it.** Eye, barrel and sight moved ahead together by 36 cm, so what the gunner sees stayed the same. Look from the seat all round, with the hull in the picture.
 
 ### A later version of a tank: the Panzer III Ausf. J
@@ -332,6 +339,8 @@ The Tigers were built twice, the second time with 110,000 to 120,000 vertices ne
 - **Look straight from the side at every part that moves.** The mantlet's shield hung free in front of the turret with daylight behind it, which showed in the game but not in the pictures from ahead. The inner mantlet (`Celo_veze01__inner`)
   belongs to the gun and reaches from inside the turret to the shield, so it stays closed from the lowest to the highest elevation (`down` and `up` in the barrel's parameters). Look at all of them, on every level.
 - **A higher hull moves more than itself:** the turret with guns and cameras, the driver's eye, the bow gun, the exhausts and the hit zones (`rebuilt` and `zones`). `CENTRE`, `BODYCOLB`, `SPECCOLL` and the wheels' heights stay, so it drives as before.
+- **Should it take another tank's place, it needs that tank's gun item.** The Ausf. J has the game's tank gun (51) like the Ausf. E, so it can stand in for it in any mission: the shells a mission puts in the tank (214) fit, and no table changes.
+  The first version had guns of its own. Then a mission needs other shells too, and a player another table:
 - **Another gun is another item.** `tools/add_kwk5cm.py` copies the game's tank gun (51) twice, with a hit and a speed for the short and for the long 5 cm gun, and its shell once. The number goes into `itemid` of the barrel (`rebuilt`).
   The shell has to be below 256, where the mods have used up what the game leaves free: 207 is a flamethrower's tank in the game's own table, which no gun shoots and none of its missions holds (all `items.dat` were searched).
   A vehicle placed from another one's place in a mission keeps that one's shells: change them in `items.dat`, or it has only the one shell its gun starts with.
@@ -504,7 +513,7 @@ The Tigers were built twice, the second time with 110,000 to 120,000 vertices ne
 not a car's 40,000.
 
 - **A vehicle that replaces the game's fires what its missions carry.** The real one had the 5 cm KwK 39, and we have that gun (item 366). But it loads shell 207, and `czech6_mp_zone` puts 12 shells 214 in the Puma: it fired once. So it keeps the game's
-  gun, item 51. Look into the missions' `items.dat` before you change a gun. A new vehicle is free, as the Panzer III Ausf. J was.
+  gun, item 51. Look into the missions' `items.dat` before you change a gun. A new vehicle is free, as the Panzer IV Ausf. G was.
 - **Lay flat sheet out plane by plane.** Boxes, lids, fenders and guards with the usual layout can leave a whole side almost no room in the picture; it shows as one dark patch (`planes` and `face_on` in `build_panzer3j.py`).
 - **Hundreds of tiny pieces eat a picture's room,** as each keeps its margin. Cans, springs, slats and caps moved from the hull's picture to that of the small things, laid out from the front: the hull now fills 51% of its picture instead of 39%.
 - **Look out of every window that has a man behind it.** Bolts, flaps and welds that nobody sees from outside hang in the driver's. Take away only what faces him (`bare_window`), not all that is in the way: that also took the gun's underside and the rim of a hatch.
@@ -802,7 +811,7 @@ Try it in the original game **and** in OpenHD2.
 
 ## What is not known yet
 
-- What the normal and specular maps of many different vehicles in one mission cost. Only the Bedford, the Krupp, the Puma, the two Jeeps with the hood up, the M3 half-track, the ISU-152 (34 MB each: two files of 5.6 MB for each of three pictures, the last two with two small ones more), the Chariot (25 MB), the three Tigers, the Panther and the four Panzer IVs (23 to 24 MB each, with highlights of half the size) and the US and the SAS Jeep (14 MB each, which the two with the M2HB share) have them so far.
+- What the normal and specular maps of many different vehicles in one mission cost. Only the Bedford, the Krupp, the Puma, the two Jeeps with the hood up, the M3 half-track, the ISU-152 (34 MB each: two files of 5.6 MB for each of three pictures, the last two with two small ones more), the Chariot (25 MB), the three Tigers, the Panther, the four Panzer IVs and the six Panzer IIIs (23 to 24 MB each, with highlights of half the size), the wreck of Africa 2 (28 MB) and the US and the SAS Jeep (14 MB each, which the two with the M2HB share) have them so far.
 - How many vertices and textures a mission with many new vehicles bears in the original game. Tried so far: a Jeep of 32,000 and one of 60,000, both on the same map.
 - What `AI00` and `AI01` are for, and `HEAD` and `BALLAST`, which the code knows and no vehicle has.
 - The meaning of the other driving values.
