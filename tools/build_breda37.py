@@ -38,6 +38,7 @@ import build_m1919 as m          # noqa: E402
 import build_mg34 as b           # noqa: E402
 import build_mg34_lafette as l   # noqa: E402
 import build_pak40 as k          # noqa: E402
+import build_strips as strips    # noqa: E402
 import hd2_4ds as h              # noqa: E402
 import hd2_5ds as h5             # noqa: E402
 
@@ -245,6 +246,7 @@ def build_gun(a, levels, stance):
         for f in frames:
             if f.get('lods') and f['name'] != 'lafeta':
                 f['rflags'] |= h.VISUAL_NOT_IN_BOX
+    strips.mark(frames, strips.GUNS['breda37'])
     rig['frames'] = frames
     name = 'w_Breda' + stance.model
     h.save(rig, os.path.join(a.out, 'Models', name + '.4ds'))

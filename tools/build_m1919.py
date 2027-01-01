@@ -1,4 +1,5 @@
-"""Builds the stationary Browning M1919A4s, in place of the game's own and with their names, item (34) and gunner's poses:
+"""Builds the stationary Browning M1919A4s, in place of the game's own and with their names, item (34) and gunner's poses
+(run tools/build_belts.py after it: that adds the hanging belt and its box):
 
     w_1919Crouch    on the M2 tripod with steep legs, as the game's stands on its walls
     w_1919Lie       on the tripod as low as it is, the gunner lies (needs Tables/anim.sav, below)

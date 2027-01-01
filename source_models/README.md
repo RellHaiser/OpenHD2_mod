@@ -7,7 +7,7 @@ The models the weapons in [`mods`](../mods) are made from, at full detail.
 | `MG34` | The gun | `MG34`, `MG34_Lafette`, `MG34_Ground` |
 | `MG42` | The gun | `MG42` |
 | `Gurttrommel34` | Belt drum | `MG34`, `MG42` |
-| `Gurt34` | Belt | `MG34_Lafette`, `MG34_Ground`, `MG42` |
+| `Gurt34` | Belt | `MG34`, `MG34_Lafette`, `MG34_Ground`, `MG42` |
 | `Lafette34`, `Lafette42` | Tripod mounts | `MG34_Lafette`; `MG42` |
 | `M1919A4`, `M1919Mounts`, `Belt1917` | Gun, its mounts, belt | `M1919` |
 | `M2HB` | Browning M2HB on the M3 tripod, with its belt | `M2HB` |

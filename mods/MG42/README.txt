@@ -5,11 +5,20 @@ Models/w_mg42Crouch.4ds            on the Lafette 42
 Models/w_mg42Stand.4ds, w_mg42Lie.4ds   on the bipod, the gunner standing or lying
 Models/w_mg42MP.4ds                on the anti-aircraft tripod
 Models/w_mg42*_f00_00.5DS          their shots: recoil, the belt moves on, a little shake
+Models/w_mgkasten.4ds              the ammunition box for 250 rounds on the ground beside them, open and without its lid. The guns have it in their own models;
+                                   this file is for tools/build_belts.py. Maps/w_mgkasten
+Models/belt_mg42.4ds               a round of their belt, for OpenHD2,
+                                   which hangs the belt from the gun to the box. It sways, gets shorter with the shots and is gone while the gun is
+                                   reloaded. Without this file, and in the original game, the guns have their short fixed belt, beside the box.
+                                   With the 75 rounds that the game's belt (216) has, the belt does not reach down to the box of the standing gun and the one on
+                                   the tripod: it hangs free, and the box is empty. The box is meant for 250
 Maps/w_mg42laf, w_mg42lafm, w_mg42laflod (Lafette), w_mg42gnd, w_mg42tri, w_mg42gndlod (the others), w_mg42belt (all)
 
 Carried, new: item 362
 Models/w_mg42FPV.4ds, w_mg42.4ds, #FPVmg42*.5DS   the reload is ours, the others are copies of the game's Degtyarev's, whose names our DP-28 has
 Maps/w_mg42gun, w_mg42drum, w_mg42lod, wi_ge-mg42.bmp (the picture; the game's own MG 42 item uses that name too)
+Models/belt_gurt34.4ds             a round of the belt in its drum, for OpenHD2, which shows the rounds that are left in the drum's opening. Without this file, and in
+                                   the original game, the drum is empty. Maps/w_gurt34, w_mg34belt. The same files are in the mod MG34
 
 Relief and shine, for OpenHD2 with its option "Normal and specular maps" (off by default) and the SDL_GPU or OpenGL renderer
 Maps/*_normal.dds, *_specular.dds  beside the pictures of all these guns; the far levels (w_mg42laflod, w_mg42gndlod, w_mg42lod) have the
@@ -24,4 +33,5 @@ mpmaplist.txt                      the game's own list with the test maps, and w
 
 Must go    in Maps: wi_ge-mg42_1.565 (the game's copy of its old picture)
 Players and host need the same item table.
-Built by tools/build_mg42.py (the relief and shine with --maps) and tools/add_carried_mg42.py.
+Built by tools/build_mg42.py (the relief and shine with --maps) and tools/add_carried_mg42.py; the box by tools/build_mgbox.py, the round
+in the drum by tools/build_drum_belt.py, and then the belts by tools/build_belts.py.

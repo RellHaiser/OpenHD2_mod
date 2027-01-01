@@ -1,4 +1,5 @@
 """Builds the MG 34 on its Lafette 34, a stationary gun of its own on the rig of the crouching MG 42 (w_mg42Crouch).
+Run tools/build_belts.py after it: that adds its box and hanging belt.
 
     blender -b --factory-startup -P tools/build_mg34_lafette.py -- --glb DIR --game MODELS --out DIR [--maps]
 

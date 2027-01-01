@@ -2,6 +2,9 @@ Browning M1919A4: new models for the stationary guns, and for the SAS Jeep with 
 
 In place of the game's own (same names, item 34, same limits of aim; every mission that has them shows the new ones)
 Models/w_1919Crouch.4ds            on the M2 tripod, the gunner crouches: 24,491 vertices near, then three coarser levels (6, 15, 32 m)
+Models/belt_m1919.4ds              a round of their belt, for OpenHD2, which hangs the belt from each of these guns to its ammunition box: on the ground beside the
+                                   gun, where the gunner stands and on the Jeep on the gun's tray. It sways, gets shorter with the shots and is gone while the
+                                   gun is reloaded. Without this file, and in the original game, the guns have their short fixed belt, beside the box
 Models/la_Jeepsas.4ds              the SAS Jeep, body and gun: about 60,000 vertices near, 33,000 of them the Jeep's, then three coarser levels
 Models/cla_jeepsas.4ds             its wreck, with the burnt gun
 Models/sla_Jeepsas.6ds             its shadow, made from its simplest level (tools/own_shadow.py)
@@ -33,4 +36,4 @@ overview_SAS_Jeep.jpg shows its new body; overview.png still has the old one.
 Tried in the game.
 
 Built by tools/build_m1919.py (the relief and shine with --maps); the Jeep's body, with its relief and shine, by tools/build_jeep.py --jeep sas, from source_models/JeepMB.sculta, JeepMB_moving.sculta
-and JeepSAS.sculta.
+and JeepSAS.sculta. The hanging belt and its box by tools/build_belts.py, after build_m1919.py.
