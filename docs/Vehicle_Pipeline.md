@@ -532,6 +532,23 @@ Zimmerit and side skirts.
 - **A letter needs the whole plate.** Check numbers and crosses from straight aside: the turret's front edge leans back and cut the first figure.
 - **A check can overflow too.** More than 65,535 vertices in a level do not fit the 16-bit numbers of the file's faces, once a script adds up all parts. A test for holes then reported some that were not there.
 
+### The next version of a tank we have: the Panther Ausf. G
+
+`tools/build_pantherg.py` makes `mods/Panther_G`, a new vehicle on the frames and with the tables of `build_panther.py`.
+
+- **Take the parts of the version before through a sieve.** `without` in `pantherg_parts.py` calls a function of `panther_parts.py` and drops the pieces named, and only what is different is written anew. The Ausf. A's own files stay as they are.
+- **60,000 vertices mean plainer wheels.** There are sixteen of them, so 100 vertices less on each are 1,600. What lies behind wheels and skirts (the arms, the bolts of the final drive) can go, and bolts in a ring can be painted.
+- **A scaled wheel lifts the track.** The game puts the belt below a wheel's holder (`DWH...`) by the radius of the wheel's mesh, without the scale of its frame. The game's Panther has wheels scaled by 1.146, so the belt came to lie
+  55 mm too high under every road wheel, with a step beside the first and the last one. Lower the holder by the difference and leave the wheel where it is drawn (`rebuilt` in `build_panther.py`).
+  `vehicle_check.py` warns of it and prints how deep the wheels have to hang for the track to lie as it was modelled. Compare that with the real hang by weight, springs and centre of mass.
+- **The hang by calculation is not the hang on the ground.** On Africa 1 the first Panther G hung 162 mm in front and 182 behind, where weight and springs said 186 and 172; later a step behind only could be explained by the tank sitting the other way. A wheel that hangs
+  less than the belt is laid for lifts its row, and at the first and the last road wheel the next row, 6 cm away on the wheel's curve, stays: a step. So lay these two about 1 cm high, and leave 13.5 cm to the next row (`HANGS` and
+  `FREE` in `panther_source.py`). Then look at the track with the tank nose-low and tail-low, not only level.
+- **A screenshot is a measure.** With the places of hub bolts and skirt corners known from the model, the camera comes out to half a pixel, and with it how deep each wheel hangs, to about 2 mm.
+- **Every frame needs something in the wreck.** A part that the wreck's model does not have keeps its unburnt look. `vehicle_check.py` names them; one small box is enough.
+- **In a photograph the turret may be turned.** The camera's place did not come out of the turret's corners until the turret's turn was an unknown too: 36 degrees in one picture.
+- **Whitewash is left out round numbers and crosses,** as the men did it, so that they can be read (`NUMBER`, `CROSS`, `bare` in `pantherg_paint.py`).
+
 ### A gun in a casemate: the ISU-152
 
 `tools/build_isu152.py` makes `mods/ISU_152`: the game's `la_Isu152` on `build_panzer3.py`'s steps, with 58,600 vertices of the 60,000, tracks included, and surface maps.
@@ -849,7 +866,7 @@ Try it in the original game **and** in OpenHD2.
 
 ## What is not known yet
 
-- What the normal and specular maps of many different vehicles in one mission cost. Only the Bedford, the Krupp, the Puma, the two Jeeps with the hood up, the M3 half-track, the ISU-152 (34 MB each: two files of 5.6 MB for each of three pictures, the last two with two small ones more), the Chariot (25 MB), the three Tigers, the Panther, the four Panzer IVs, the six Panzer IIIs, the three Shermans, the three Sd.Kfz. 222s and the two Sd.Kfz. 251s (21 to 24 MB each, with highlights of half the size), the wreck of Africa 2 (28 MB) and the US and the SAS Jeep (14 MB each, which the two with the M2HB share) have them so far.
+- What the normal and specular maps of many different vehicles in one mission cost. Only the Bedford, the Krupp, the Puma, the two Jeeps with the hood up, the M3 half-track, the ISU-152 (34 MB each: two files of 5.6 MB for each of three pictures, the last two with two small ones more), the Chariot (25 MB), the three Tigers, the two Panthers, the four Panzer IVs, the six Panzer IIIs, the three Shermans, the three Sd.Kfz. 222s and the two Sd.Kfz. 251s (21 to 24 MB each, with highlights of half the size), the wreck of Africa 2 (28 MB) and the US and the SAS Jeep (14 MB each, which the two with the M2HB share) have them so far.
 - How many vertices and textures a mission with many new vehicles bears in the original game. Tried so far: a Jeep of 32,000 and one of 60,000, both on the same map.
 - What `AI00` and `AI01` are for, and `HEAD` and `BALLAST`, which the code knows and no vehicle has.
 - The meaning of the other driving values.

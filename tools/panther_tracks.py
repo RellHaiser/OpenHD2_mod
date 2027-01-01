@@ -29,7 +29,7 @@ save_keyed = t.save_keyed
 
 def path(wheels, side=1):
     """The inner face as rows (z, y), closed, ahead along the ground first; `wheels` {axle: (z, y, r)} of one side; both have the same path. Also the rows right below the road wheels, from behind."""
-    hang = {i: (z, y - s.DROP[i], q) for i, (z, y, q) in wheels.items()}
+    hang = {i: (z, y - s.HANGS[i], q) for i, (z, y, q) in wheels.items()}
     r = s.WHEEL / 1e3
     front, idler = (*hang[0][:2], SPROCKET), (*hang[LAST][:2], IDLER)
     road = [(*hang[i][:2], r) for i in range(LAST - 1, 0, -1)]
@@ -62,6 +62,11 @@ def path(wheels, side=1):
     P = P[first:] + P[:first]
     for z, y, _ in road:                                 # only one row is right below a wheel
         P = [q for q in P if abs(q[0] - z) < 0.002 or abs(q[0] - z) > 0.0575 or q[1] > y]
+    for c, k in ((road[0], -1), (road[-1], 1)):          # nor does one that stays lie so close to the first and the last that the belt gets a step between them
+        end = np.array((c[0] + k * s.FREE, c[1] - np.sqrt(r * r - s.FREE ** 2)))
+        P = [q for q in P if not (0.002 < k * (q[0] - c[0]) < s.FREE + 0.02 and q[1] < c[1])]
+        i = next(i for i, q in enumerate(P) if abs(q[0] - c[0]) < 0.002 and q[1] < c[1])
+        P.insert(i + (k > 0), end)
     P = t.crossing(P, front[0], front[1], NEAR + 0.045, NEAR)
     P = np.array(t.crossing(P, idler[0], idler[1], NEAR, NEAR + 0.065))
     return P, [int(np.argmin(np.linalg.norm(P - q, axis=1))) for q in under]
