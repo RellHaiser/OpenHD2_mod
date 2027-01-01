@@ -1,10 +1,12 @@
 """build_zb26.py : the finished ZB vz. 26 in build/pack (models, textures, own clips #FPVZ26). Before it: `bash tools/bake_paint.sh zb tools/guns/zb26 zb26.py zb`, `zb26_clips.py left fit` when grip, receiver or magazine changed; and the finished Bren Mk 1 in build/pack (bren/build_bren.py), whose hold and clips it shares (on_bren.py)."""
+import shutil
 import sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE)]
+import mag_hand
 import numpy as np
 import on_bren
 import zb26 as M
@@ -12,6 +14,7 @@ import zb26_clips as C
 
 import config
 import hd2_4ds as h4
+import left_grip
 import weapon_kit as wk
 
 W, SRC, STEM = HERE / "work", C.ORIG, M.TAG
@@ -35,6 +38,19 @@ def put(folder, name):
     return folder / name
 
 
+OWN = {"Idle1": "Bren", "Shot": "Bren", "Arm": "Bren", "Disarm": "Bren", "Aim": "Z26", "AimShot": "Z26", "Daim": "Z26", "Reload": "Z26"}
+
+
+def own_set():
+    """#FPVZb26*: all eight clips once more, with the left hand fitted to this gun alone (grip.json). For a game whose table gives item 19 clips of its own (the package's
+    Tables/OpenHD2/fpv_animations.toml); without it the Bren's hold stays, which suits both guns, but is looser on this one."""
+    for ev, of in OWN.items():
+        was = f"#FPV{of}{ev}{'up' if ev == 'Idle1' else ''}"
+        for end in (".4ds", ".5DS"):
+            shutil.copyfile(wk._find_ci(MO, was + end), put(MO, f"#FPVZb26{ev}{end}"))
+    left_grip.closed(MO, "#FPVZb26", HERE / "grip.json")
+
+
 def fpv():
     put(MA, TF).write_bytes((W / (STEM + "_fpv.bmp")).read_bytes())
     print("clips", C.BASE, *C.make(HERE / "source"))
@@ -50,8 +66,11 @@ def fpv():
                 m.pop("env_ratio", None); m.pop("env", None)
     h4.save(rig, str(out))
     on_bren.bren_reload(MO)
+    mag_hand.make(MO)
     on_bren.clips(MO)
+    left_grip.closed(MO, "#FPVZ26", HERE.parent / "bren" / "grip.json")
     on_bren.model(MO)
+    own_set()
     print(M.TAG, "first person", c, "vertices", sum(v for v, _ in c.values()), "triangles", sum(t for _, t in c.values()))
     same(out)
 

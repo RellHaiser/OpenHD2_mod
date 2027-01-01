@@ -21,6 +21,7 @@ import hand_fit as HF
 import hands as HD
 import hd2_4ds as h4
 import hd2_5ds as h5
+import left_grip
 import left_hand as LH
 import numpy as np
 import outline as O
@@ -81,6 +82,7 @@ def spec():
     g = np.gradient(p, axis=0)
     n = np.stack([-g[:, 1], g[:, 0]], -1) / np.linalg.norm(g, axis=1)[:, None]
     band = np.vstack([p + n * 2.6, (p + n * .2)[::-1]])
+    # a new fit lays the thumb over the receiver; fingers.json has it along the right side (new_thumb.py), out of the line of sight
     return HF.Spec(GAME, solids, np.array(SH.simp(O.soft(M.TRIG, .5, 2, 2), .2)), M.PIN, PULL, shot=0, half=3.4, flip=F, guard=(band, 7.4), touch_y=M.A((476, 326))[1], thumb=(-22.0, 40.0, 4.0), thumb_pull=1.0, wrap=17.0, lo=LO, hi=HI, thumb_down=(-.30, .35),
                    starts=((6, 24, 0), (14, 30, -8), (18, 36, 4), (10, 40, -4), (20, 26, 8), (12, 34, 10)))
 
@@ -171,6 +173,7 @@ def make(out):
                    grip=(0, .010, -.015), firm=True, still=1.0, shift=lambda ev, f: AIMED * aimed(ev, f), tilt=tilt, src=CLIPS)
     for f in tmp.iterdir():
         shutil.copy2(f, Path(out) / f.name)
+    left_grip.closed(out, GAME, HERE / "grip.json")
     return done
 
 

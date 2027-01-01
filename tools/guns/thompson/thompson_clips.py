@@ -23,6 +23,8 @@ import numpy as np
 import outline as O
 import own_clips as OC
 import shapes as SH
+import left_grip
+import sight_line
 import thompson as M
 import weapon_kit as wk
 
@@ -143,6 +145,9 @@ def make(out):
     for f in tmp.iterdir():
         if f.name.lower().startswith(GAME.lower()):
             shutil.copy2(f, Path(out) / (BASE + f.name[len(GAME):]))
+    sight_line.lay(out, BASE, M.XC * 1e3, M.SIGHT)
+    if M.M1:
+        left_grip.closed(out, BASE, HERE / "grip.json")
     return done
 
 

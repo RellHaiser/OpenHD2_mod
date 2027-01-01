@@ -20,6 +20,7 @@ import config
 config.setup_sys_path()
 import hand_fit as HF
 import k98k as M
+import left_grip
 import left_hand as LH
 import numpy as np
 import outline as O
@@ -193,6 +194,7 @@ def make(out):
                    free=free, tracks=tracks(), shift=shift, src=ORIG, **left)
     for f in tmp.iterdir():
         shutil.copy2(f, Path(out) / (BASE + f.name[len(BASE):]))
+    left_grip.closed(out, BASE, HERE / "grip.json")
     return done
 
 
