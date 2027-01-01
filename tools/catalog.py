@@ -65,10 +65,10 @@ META = {
     70: ("mines", "Germany"), 71: ("mines", "Germany"), 251: ("mines", "United Kingdom"), 445: ("mines", "Germany"),
     56: ("knives", "Germany"), 57: ("knives", "United Kingdom"),
     30: ("mounted", "Japan"), 33: ("mounted", "Germany"), 34: ("mounted", "United States"),
-    35: ("mounted", "United States"), 36: ("mounted", "United States"), 37: ("mounted", "Japan"),
+    35: ("mounted", "United States"), 36: ("mounted", "United States"), 37: ("mounted", "Germany"),
     40: ("mounted", "Czechoslovakia"), 41: ("mounted", "Germany"), 42: ("mounted", "Germany"),
-    43: ("mounted", "Japan"), 45: ("mounted", "United Kingdom"), 46: ("mounted", "Germany"),
-    47: ("mounted", "Germany"), 49: ("mounted", "Germany"), 51: ("mounted", "Germany"), 55: ("mounted", "Japan"),
+    43: ("mounted", "Germany"), 45: ("mounted", "United Kingdom"), 46: ("mounted", "Germany"),
+    47: ("mounted", "Germany"), 49: ("mounted", "Germany"), 51: ("mounted", "Germany"), 55: ("mounted", "Germany"),
     259: ("mounted", "Germany"), 361: ("mounted", "Germany"), 363: ("mounted", "Italy"),
 }
 
@@ -203,6 +203,18 @@ VEHICLES = [
     ("la_spitfireE", "Supermarine Spitfire", True, "Allies", "United Kingdom", None),
 ]
 
+# Weapons cut from the game: name, faction, country, ammunition item or None, what is left of them.
+# The ammunition is that of the game's own items.sav: mods/Tables_All has the KwK shells of this repository in 207 and 208.
+CUT = [
+    ("Flamethrower, Portable, No.2", "Allies", "United Kingdom", 208,
+     "An icon of the weapon; the ammunition `AMMO Flamethrow` in `items.sav`, with the icon `ii_br-flmthr2-m`"),
+    ("Flammenwerfer 35", "Axis", "Germany", 207,
+     "An icon of the weapon; the ammunition `AMMO Flammewer` in `items.sav`, with the icon `ii_ge-flmwr35-m`"),
+    ("FG 42", "Axis", "Germany", 196,
+     "A reference in `TEXTY.txt`; the ammunition `AMMO FG 42` in `items.sav`, 20 rounds, with the icon `ii_ge-fg42-m`"),
+    ("Sawed-off shotgun", "—", "—", None, "An icon of the weapon"),
+]
+
 GROUPS = [
     ("pistols", "Pistols"), ("rifles", "Rifles"), ("smg", "Submachine guns"),
     ("mg", "Machine guns"), ("shotgun", "Shotgun"), ("at", "Anti-tank"),
@@ -212,6 +224,9 @@ GROUPS = [
 
 NAME_FALLBACK = {
     35: "Browning .50 Twin", 41: "10.5 cm leFH 18/40", 45: "Portable flamethrower",
+    # The table calls them MG 15_2, MG 15_1, MG 81_2 and MG 81_1. All four are the guns of the Ju 88 in Africa6.
+    37: "MG 81, Junkers Ju 88 (Africa6)", 42: "MG 81, Junkers Ju 88 (Africa6)",
+    43: "MG 81, Junkers Ju 88 (Africa6)", 55: "MG 81, Junkers Ju 88 (Africa6)",
     66: "Clam Mk III", 67: "Explosives bag", 68: "Dynamite", 251: "Limpet mine",
     260: "Parabellum P08, silenced", 261: "Webley signal pistol",
     264: "Panzerschreck", 309: "MG 34", 361: "MG 34", 362: "MG 42", 363: "Breda M37",
@@ -430,7 +445,7 @@ def item_name(item_id, item, texts):
         # Weapon_Names or the gun's own text wins when present
         pass
     text = item["text"] if item else None
-    if item_id in NAME_FALLBACK and item_id in (35, 41, 45, 66, 67, 251, 260, 261, 264):
+    if item_id in NAME_FALLBACK and item_id in (35, 37, 41, 42, 43, 45, 55, 66, 67, 251, 260, 261, 264):
         return NAME_FALLBACK[item_id]
     if text and text in texts:
         return texts[text]
@@ -520,6 +535,7 @@ def write_md(all_rows):
         "",
         "Carried weapons, mounted and static guns, and driveable vehicles of Hidden & Dangerous 2,",
         "Sabre Squadron, and this repository. Scenery, uniforms, and guns that have no item are left out.",
+        "Weapons that were cut from the game and left traces in its files have [a list of their own](#cut-weapons).",
         "",
         "How to read a row: **Id** is the item number, or the model name when a vehicle has no item.",
         "**Original game** is Yes when the weapon or vehicle is in Hidden & Dangerous 2 or Sabre Squadron.",
@@ -571,6 +587,16 @@ def write_md(all_rows):
                     row["id"], row["original"], row["name"], row["faction"], row["country"],
                     row["stats"], pics[0], pics[1], pics[2]))
         lines.append("")
+    lines += ["## Cut weapons", "",
+              "Weapons that Hidden & Dangerous 2 does not have, but whose traces are still in its files.",
+              "**Ammunition** is the item number in the game's own `items.sav`. This repository's tables use 207 and 208",
+              "for the shells of the 5 cm and 7.5 cm KwK.",
+              "",
+              "| Name | Faction | Country | Ammunition | What is left |",
+              "|---|---|---|---|---|"]
+    for name, faction, country, ammo, left in CUT:
+        lines.append("| %s | %s | %s | %s | %s |" % (name, faction, country, ammo or "—", left))
+    lines.append("")
     DOCS.mkdir(parents=True, exist_ok=True)
     (DOCS / "Combat_Catalog.md").write_text("\n".join(lines), encoding="utf-8", newline="\n")
     print("wrote", DOCS / "Combat_Catalog.md", "rows", len(all_rows))
