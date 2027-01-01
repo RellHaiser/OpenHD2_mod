@@ -3,6 +3,9 @@ Type 92: new models for the Japanese heavy machine gun, the "Type 97" of the gam
 Models/w_97Crouch.4ds             on its tripod, the gunner crouches: about 30,000 vertices near, then three coarser levels (6, 15, 32 m)
 Models/w_97Stand.4ds              in the opening of a bunker, the gunner stands: about 24,000
 Models/w_97*_f00_00.5DS           the shot: a small recoil, the strip moves on by a round, the empty case flies out to the right, a little shake
+Models/strip_type92.4ds           for OpenHD2: the strip with a round, which slides through the gun as it fires and shows what is left. The original game
+                                  shows a fixed one
+Maps/w_type92strip                (1024) its texture, with relief and shine
 Maps/w_type92gun, w_type92mnt     (2048) the gun and the mount; w_type92loda, b, c the coarser levels
 Maps/w_type92*_normal.dds, *_specular.dds
                                   relief and shine for OpenHD2, with its option "Normal and specular maps" (off by default) and the SDL_GPU or OpenGL
@@ -20,4 +23,4 @@ With the muzzle far down the curved bar leaves its housing, as the game lets the
 
 Test_Range      a Tutorial with both in the yard ahead of the start, its scripts off and the range's doors open. For testing only.
 
-Built by tools/build_type92.py (the relief and shine with --maps).
+Built by tools/build_type92.py and tools/build_strips.py (the relief and shine with --maps).

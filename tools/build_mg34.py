@@ -10,7 +10,7 @@
 --maps  also writes the normal and specular maps for OpenHD2, Maps/<texture>_normal.dds and _specular.dds
 
 The source has +X to the muzzle, +Y up, +Z to the gun's right (glTF), in metres; the bore is at y 0.06.
-docs/Weapon_Pipeline.md explains the steps.
+docs/Weapon_Pipeline.md explains the steps. Run tools/build_belts.py after it: that marks the belt's way in the drum.
 """
 import argparse
 import math

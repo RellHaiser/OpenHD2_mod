@@ -112,7 +112,11 @@ unknown_58 = 1.0
 aim_mode = "iron_sights"
 fov_factor = 1.0471976
 
-# The drum of the carried MG 42: 50 rounds, an item of its own. The game's MG 42 belt (216) stays as it is: the stationary guns and the aircraft's use it.
+# The belt of the stationary MG 42s and of the guns of the Ju 88: 250 rounds, from a box. The game's has 75, which is a drum that the MG 42 does not take.
+[items.216]
+rounds = 250.0
+
+# The drum of the carried MG 42: 50 rounds, an item of its own. (The stationary guns' is 216, above.)
 [items.446]
 record = "ammo"
 components = []

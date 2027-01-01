@@ -1,4 +1,5 @@
-"""Builds three stationary MG 34s with a belt, each on the rig of the MG 42 it stands beside:
+"""Builds three stationary MG 34s with a belt, each on the rig of the MG 42 it stands beside
+(run tools/build_belts.py after it: that adds their boxes and hanging belts):
 
     w_mg34Stand   on its bipod on a parapet, the gunner stands (w_mg42Stand: the trenches of Africa 1)
     w_mg34Lie     on its bipod on the ground, the gunner lies (w_mg42Lie: Africa 3 and 4)
