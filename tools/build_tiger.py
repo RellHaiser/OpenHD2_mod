@@ -164,7 +164,12 @@ def track_maps(a, name, dust, dusty, burnt=False):
     b.save_bmp(solid[::-1] / 255, os.path.join(a.out, 'Maps', name + 'k.bmp'))
     tracks.save_keyed(keyed, full, os.path.join(a.out, 'Maps', name + 'h.bmp'))
     if keep:
-        n = np.concatenate((-keep['slope'], np.ones((*keep['gloss'].shape, 1))), 2)
-        n = (n / np.linalg.norm(n, axis=2, keepdims=True))[::-1]
-        gloss = keep['gloss'][::-1]
-        surface_maps.save(os.path.join(a.out, 'Maps', name + 'k'), n[..., :2], np.repeat(0.05 + 0.6 * gloss[..., None], 3, 2), (0.18 + 0.9 * gloss).clip(0, 1), j.SMALLER)
+        track_surface(keep, os.path.join(a.out, 'Maps', name + 'k'))
+
+
+def track_surface(keep, path):
+    """The normal and the specular map of a track's solid texture, from the slopes and the gloss its `textures` kept."""
+    n = np.concatenate((-keep['slope'], np.ones((*keep['gloss'].shape, 1))), 2)
+    n = (n / np.linalg.norm(n, axis=2, keepdims=True))[::-1]
+    gloss = keep['gloss'][::-1]
+    surface_maps.save(path, n[..., :2], np.repeat(0.05 + 0.6 * gloss[..., None], 3, 2), (0.18 + 0.9 * gloss).clip(0, 1), j.SMALLER)

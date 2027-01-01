@@ -1,17 +1,19 @@
 """Builds the light armoured car Sd.Kfz. 222: a vehicle the game does not have, on a rig of its own, with everything that belongs to it.
 
     SCULTA_EXE=.../sculta blender -b --factory-startup -P tools/build_sdkfz222.py -- --game MODELS --mg34 MODS/MG34_Lafette --out DIR [--car africa]
-                                                                                    [--stage body,turret,mech,far,wreck,model] [--draft]
+                                                                                    [--stage body,turret,mech,far,wreck,model] [--draft] [--repaint]
 
 --game    the unpacked game's models: only as a pattern of the file (la_puma, sla_puma, DMla_kubelEv); nothing of their meshes is used
 --mg34    our MG 34 on its Lafette: Models/w_mg34Crouch.4ds and Maps/w_mg34laf.bmp
 --car     europe (la_kfz222, dark yellow with camouflage), africa (la_kfz222af, sand) or grey (la_kfz222gr)
 --out     gets Models/<model>.4ds, c<model>.4ds (wreck), DM<model>.4ds (hit zones), s<model>.6ds (shadow), <model>_f01_00.5DS and _f02_00.5DS (shots) and
-          Maps/<model>.bmp (plates), ..t.bmp (turret and guns), ..m.bmp (inside, wheels, stowage), ..l.bmp (levels 1 to 3), c<model>.bmp, la_kfz222g.bmp (the machine gun)
+          Maps/<model>.bmp (plates), ..t.bmp (turret and guns), ..m.bmp (inside, wheels, stowage), ..l.bmp (levels 1 to 3), c<model>.bmp, la_kfz222g.bmp (the machine gun);
+          _normal.dds and _specular.dds for the first three and the machine gun
 
 The shape is in sdkfz222_source.py, sdkfz222_parts.py and sdkfz222_outside.py, the paint in sdkfz222_paint.py; the steps are those of build_jeep.py. docs/Vehicle_Pipeline.md explains them.
 """
 import argparse
+import json
 import math
 import os
 import re
@@ -34,6 +36,7 @@ import sculta                       # noqa: E402
 import sdkfz222_paint as colours    # noqa: E402
 import sdkfz222_parts as plan       # noqa: E402
 import sdkfz222_source as shape     # noqa: E402
+import surface_maps                 # noqa: E402
 import vehicle_check                # noqa: E402
 
 CARS = {'europe': ('la_kfz222', colours.EUROPE), 'africa': ('la_kfz222af', colours.AFRICA), 'grey': ('la_kfz222gr', colours.GREY)}
@@ -47,6 +50,7 @@ WHEEL = (-0.080, 1.090, 0.705)                          # the steering wheel
 
 TURRET_MAP = 'turret'                                   # a texture of its own for the turret and its guns
 j.SIZES = {j.BODY: 2048, TURRET_MAP: 2048, j.MECH: 2048, j.FAR: 1024, j.BURNT: 2048}
+j.SURFACES, j.SMALLER = (j.BODY, TURRET_MAP, j.MECH), 1     # these get a normal and a specular map, the second of half the size
 j.MOVING = ('WHEEL', 'SWHEEL', 'ARM', 'SPARE')
 j.MIDDLE = 0.0
 j.SHARP, j.PACK = 50, 'CONCAVE'
@@ -75,6 +79,15 @@ j.LAYOUTS.update({x: small.dome(1, True) for x in ('WHEEL__tire', 'WHEEL__rim', 
 j.LAYOUTS.update({'lamp%s__%s' % (q, x): small.dome(0) for q in 'RL' for x in ('case', 'cover')})
 j.LAYOUTS['SWHEEL__rim'] = lambda o: j.round_about(o, 0, 0.190)
 j.LAYOUTS['box__case'] = small.planes
+
+
+def sheets(o):
+    """The front wings near by: each plane of the folded sheet and of its turned edge as it is. Sculta lays them out in one piece, drawn out three times on the slopes. The rolled rims keep theirs."""
+    if not o['level'] and max(p.area for p in o.data.polygons) > 0.005:
+        small.planes(o)
+
+
+j.LAYOUTS.update({'wingF%s__wing' % q: sheets for q in 'RL'})
 j.TEXELS = {'vez__base': 0.4, 'telo__floor': 0.4, 'telo__springs': 0.25, 'telo__beams': 0.3, 'telo__cups': 0.3, 'telo__shafts': 0.3, 'telo__drive': 0.3, 'WHEEL__drum': 0.4, 'WHEEL__lugs': 0.6, 'telo__bulkhead': 0.4, 'telo__dash': 1.6,
             'telo__plate': 1.5, 'wingRR__plate': 1.5, 'telo__transmission': 0.35, 'telo__ammo': 0.5, 'telo__ammofit': 0.4, 'telo__tins': 0.4, 'sito00__wire': 0.3, 'sito01__wire': 0.3, 'sito00__small': 0.5,
             'sito01__small': 0.5, 'sito00__frame': 0.6, 'sito01__frame': 0.6, 'lafeta__pillar': 0.6, 'lafeta__small': 0.6, 'lafeta__bolts': 0.6, 'telo__ring': 0.6, 'WHEEL__tire': 1.1, 'WHEEL__rim': 1.1, 'WHEEL__hub': 1.2,
@@ -471,8 +484,30 @@ def buckled(o):
         o.data.transform(Matrix.Translation((GUN[2], j.AWAY * o['level'], GUN[1])) @ Matrix.Rotation(math.radians(4), 4, 'Y') @ Matrix.Translation((-GUN[2], -j.AWAY * o['level'], -GUN[1])))
 
 
-def wreck(a, model, donor, world, material, work):
-    bpy.ops.wm.read_factory_settings(use_empty=True)
+def on_texture(a, work, name, tex, how, parts, margin):
+    """One texture: its pieces laid out, kept for the stage "model" and for --repaint, and painted."""
+    file = os.path.join(os.path.abspath(work), name + '.blend')
+    if a.repaint:
+        bpy.ops.wm.open_mainfile(filepath=file)
+        o = bpy.data.objects[name]
+        for x in bpy.context.selected_objects:
+            x.select_set(False)
+        o.select_set(True)
+        bpy.context.view_layer.objects.active = o
+        names = json.loads(o['names'])
+    else:
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        o, names = j.together(parts(), name)
+        flat_normals(o, names)
+        j.layout(o, margin)
+        np.save(os.path.join(work, name + '.npy'), [j.arrays(o, names)], allow_pickle=True)
+        o['names'] = json.dumps(names)
+        bpy.ops.wm.save_as_mainfile(filepath=file)
+    j.texture(o, names, tex, a, how)
+
+
+def burnt_out(a, work):
+    """What is left after the fire, as parts."""
     lost = ('cover', 'wire', 'pole', 'ball', 'spadehandle', 'axehandle', 'roll', 'bag', 'rod', 'bottle', 'bottlefit', 'gunnerback', 'loaderback', 'driverback', 'fold0', 'blanket0', 'rope', 'nosestraps',
             'mirrorglass', 'lampglass', 'handle', 'ring')
     COVERED[0] = False
@@ -484,11 +519,14 @@ def wreck(a, model, donor, world, material, work):
             left.append(o)
     for o in left:
         buckled(o)
-    o, names = j.together(j.seen_only(left), 'wreck')
-    flat_normals(o, names)
-    j.layout(o, 0.0022)
-    arr = j.arrays(o, names)
-    j.texture(o, names, j.BURNT, a, colours.burnt)
+    return j.seen_only(left)
+
+
+def wreck(a, model, donor, world, material, work):
+    on_texture(a, work, 'wreck', j.BURNT, colours.burnt, lambda: burnt_out(a, work), 0.0022)
+    if a.repaint:
+        return
+    arr = np.load(os.path.join(work, 'wreck.npy'), allow_pickle=True)[0]
     out = j.assembled(donor, [(arr, material)], world, (0, 18.0, 38.0, 0.0), ('antena', 'magazin'), 1.0)
     for f in out['frames']:
         if f['name'] in ('antena', 'magazin'):
@@ -508,6 +546,18 @@ def smaller(src, dst):
     b.save_bmp(px, dst)
 
 
+def smaller_map(src, dst):
+    """The same for one of its surface maps: the file without its largest level."""
+    with open(src, 'rb') as f:
+        data = f.read()
+    w, t, levels, _ = surface_maps.about(data)
+    head = bytearray(data[:128])
+    for at, v in ((12, t // 2), (16, w // 2), (20, (w // 2) * (t // 2)), (28, levels - 1)):       # (16 bytes for 4 x 4 texels in both kinds)
+        head[at:at + 4] = v.to_bytes(4, 'little')
+    with open(dst, 'wb') as f:
+        f.write(bytes(head) + data[128 + w * t:])
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--game', required=True)
@@ -516,11 +566,12 @@ def main():
     p.add_argument('--car', default='europe', choices=sorted(CARS))
     p.add_argument('--stage', default='body,turret,mech,far,wreck,model', help='all but the last can run at the same time')
     p.add_argument('--draft', action='store_true', help='textures of half the size')
+    p.add_argument('--repaint', action='store_true', help='only paint again what an earlier run has laid out')
     a = p.parse_args(sys.argv[sys.argv.index('--') + 1:])
     a.stage = a.stage.split(',')
     model, look = CARS[a.car]
     COVERED[0] = a.car == 'grey'
-    a.jeep = j.Jeep(model, model[3:], None, (), (), (), look, (None,) * 4)
+    a.jeep = j.Jeep(model, model[3:], None, (), (), (), look, (None,) * 4, surface=True)
     a.jeep.maps[TURRET_MAP], a.jeep.bright[TURRET_MAP] = model + 't.bmp', None
     if a.draft:
         j.SIZES.update({k: v // 2 for k, v in j.SIZES.items()})
@@ -535,24 +586,16 @@ def main():
     def one_of(o):
         frame = o['part'].split('__')[0]
         return TURRET_MAP if frame in TURNS else j.BODY if o['paint'] == 'Paint' and frame not in j.MOVING else j.MECH
+
+    def near(name, tex):
+        parts = parts_of(a, 0, work, name)
+        mine = {o['part'].split('__')[0] for o in parts if one_of(o) == tex}
+        return [o for o in j.seen_only([o for o in parts if o['part'].split('__')[0] in mine]) if one_of(o) == tex]      # (the others stay in the scene: they take light away)
     for tex, name in ((j.BODY, 'body'), (TURRET_MAP, 'turret'), (j.MECH, 'mech')):
         if name in a.stage:
-            bpy.ops.wm.read_factory_settings(use_empty=True)
-            parts = parts_of(a, 0, work, name)
-            mine = {o['part'].split('__')[0] for o in parts if one_of(o) == tex}
-            parts = j.seen_only([o for o in parts if o['part'].split('__')[0] in mine])         # (the others stay in the scene: they take light away)
-            o, names = j.together([o for o in parts if one_of(o) == tex], name)
-            flat_normals(o, names)
-            j.layout(o, 0.0016)
-            np.save(os.path.join(work, name + '.npy'), [j.arrays(o, names)], allow_pickle=True)
-            j.texture(o, names, tex, a, colours.painted)
+            on_texture(a, work, name, tex, colours.painted, lambda: near(name, tex), 0.0016)
     if 'far' in a.stage:
-        bpy.ops.wm.read_factory_settings(use_empty=True)
-        far, names = j.together(j.seen_only([o for lv in (1, 2, 3) for o in parts_of(a, lv, work, 'f')]), 'far')
-        flat_normals(far, names)
-        j.layout(far, 0.0022)
-        np.save(os.path.join(work, 'far.npy'), [j.arrays(far, names)], allow_pickle=True)
-        j.texture(far, names, j.FAR, a, colours.painted)
+        on_texture(a, work, 'far', j.FAR, colours.painted, lambda: j.seen_only([o for lv in (1, 2, 3) for o in parts_of(a, lv, work, 'f')]), 0.0022)
     if 'wreck' in a.stage:
         wreck(a, model, donor, world, 6, work)
     if 'model' in a.stage:
@@ -569,6 +612,8 @@ def main():
         shots(a, model, donor['frames'])
         bpy.ops.wm.read_factory_settings(use_empty=True)
         smaller(os.path.join(a.mg34, 'Maps', 'w_mg34laf.bmp'), os.path.join(a.out, 'Maps', 'la_kfz222g.bmp'))
+        for x in ('_normal.dds', '_specular.dds'):
+            smaller_map(os.path.join(a.mg34, 'Maps', 'w_mg34laf' + x), os.path.join(a.out, 'Maps', 'la_kfz222g' + x))
 
 
 if __name__ == '__main__':

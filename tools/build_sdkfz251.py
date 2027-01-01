@@ -1,14 +1,16 @@
 """Builds the game's two Sd.Kfz. 251: one new Ausf. C on the frames of la_hakl_Ev (grey, Europe) and la_hakl_Af (sand, Africa), their tracks, wrecks and shadows.
 
-    SCULTA_EXE=.../sculta blender -b --factory-startup -P tools/build_sdkfz251.py -- --game MODELS --out DIR [--stage body,room,mech,far,wreck,model] [--draft]
+    SCULTA_EXE=.../sculta blender -b --factory-startup -P tools/build_sdkfz251.py -- --game MODELS --out DIR [--stage body,room,mech,far,wreck,model,zones] [--draft]
 
---game    the game's la_hakl_Ev.4ds and la_hakl_Af.4ds
---out     gets Models/la_hakl_?.4ds, cla_hakl_?.4ds, sla_hakl_?.6ds and Maps/: la_sk51?b.bmp (hull), ?i (the crew's room), ?m (wheels, mechanics, tools), ?l (levels 1 to 3),
-          ?k and ?h (the tracks, solid and with holes), cla_sk51?.bmp and cla_sk51?k, ?h (the wreck); ? is e (grey) or d (sand)
+--game    the game's la_hakl_Ev.4ds and la_hakl_Af.4ds, and their DMla_hakl_?.4ds
+--out     gets Models/la_hakl_?.4ds, cla_hakl_?.4ds, DMla_hakl_?.4ds (hit zones), sla_hakl_?.6ds and Maps/: la_sk51?b.bmp (hull), ?i (the crew's room), ?m (wheels, mechanics, tools), ?l (levels 1 to 3),
+          ?k and ?h (the tracks, solid and with holes), cla_sk51?.bmp and cla_sk51?k, ?h (the wreck); ? is e (grey) or d (sand);
+          _normal.dds and _specular.dds for ?b, ?i, ?m and ?k
 
 The shape is in sdkfz251_source.py and sdkfz251_parts.py, the tracks in sdkfz251_tracks.py, the paint in sdkfz251_paint.py; the steps are those of build_jeep.py. All stages
 but the last can run at once. Both cars' parts are modelled and laid out once; the desert car has its seats and its floor higher, as its crew sits higher, and no shield.
-The frames stay the game's but for the headlamps' light, the seat at the rear left (it was 18 cm lower than the others) and the front axle. The hit zones stay the game's own.
+The frames stay the game's but for the headlamps' light, the seat at the rear left (it was 18 cm lower than the others) and the front axle. The hit zones keep the game's shape; their
+armour is thinner (`zones`).
 """
 import argparse
 import json
@@ -35,6 +37,7 @@ import sculta                       # noqa: E402
 import sdkfz251_source as shape     # noqa: E402
 import sdkfz251_tracks as tracks    # noqa: E402
 import surf                         # noqa: E402
+import surface_maps                 # noqa: E402
 import vehicle_check                # noqa: E402
 from sdkfz251_paint import LOOKS, burnt, painted      # noqa: E402
 from sdkfz251_parts import PLAIN    # noqa: E402
@@ -53,6 +56,8 @@ GONE = ('Stojan',)                                      # a picture of a gun's m
 STRIPS = {'STRIPR00': 1, 'STRIPL00': -1}
 METRES = (15.0, 32.0, 62.0, 0.0)                        # up to where each level is drawn
 SETS = {'body': 'b', 'room': 'i', 'mech': 'm', 'far': 'l'}
+SURFACES = 'body', 'room', 'mech'                          # these get a normal and a specular map, the second of half the size
+j.SMALLER = 1
 SIZES = {'body': 2048, 'room': 2048, 'mech': 2048, 'far': 2048, 'wreck': 1024}
 BRIGHT = {'e': (0.205, 0.235, 0.165, 0.190, 0.085), 'd': (0.330, 0.300, 0.215, 0.270, 0.090)}
 
@@ -175,8 +180,10 @@ def textures(o, names, which, a, how):
             back = np.array((-v * j.AWAY, 0, u * j.AWAY))
             d[q] = surf.near(p[q], A[e] - back, B[e] - back, 0.008)[0]
     noise = kb.kept(surf.par(paint.noise))
+    known = surface_maps.frames(o, size) if which in SURFACES else None
     for paint_ in a.paints:
-        colour = how(p, nrm[used].astype(float), ids[used], names, ao, d.astype(float), noise, j.letters, LOOKS[paint_])
+        keep = {} if known else None
+        colour = how(p, nrm[used].astype(float), ids[used], names, ao, d.astype(float), noise, j.letters, LOOKS[paint_], *(() if keep is None else (keep,)))
         px = np.zeros((size, size, 3))
         px[used] = np.clip(colour / 255, 0, 1)
         have = used
@@ -187,6 +194,8 @@ def textures(o, names, which, a, how):
         name = 'cla_sk51%s.bmp' % paint_ if which == 'wreck' else 'la_sk51%s%s.bmp' % (paint_, SETS[which])
         px = j.finish(px, have, have, name, BRIGHT[paint_][tuple(SIZES).index(which)])
         b.save_bmp(px, os.path.join(a.out, 'Maps', name))
+        if keep:
+            j.surface(o, used, keep, os.path.join(a.out, 'Maps', name[:-4]), known)
 
 
 def group_of(o):
@@ -357,16 +366,31 @@ def wreck(a, model):
 
 
 def track_maps(a, name, look, burnt_=False):
-    solid, keyed, full = tracks.textures(surf.par(paint.noise), look.dust, (0.30 if look.camo else 0.0) + 0.42 * look.dusty, burnt_)
+    keep = None if burnt_ else {}
+    solid, keyed, full = tracks.textures(surf.par(paint.noise), look.dust, (0.30 if look.camo else 0.0) + 0.42 * look.dusty, burnt_, keep)
     b.save_bmp(solid[::-1] / 255, os.path.join(a.out, 'Maps', name + 'k.bmp'))
     tracks.save_keyed(keyed, full, os.path.join(a.out, 'Maps', name + 'h.bmp'))
+    if keep:
+        t.track_surface(keep, os.path.join(a.out, 'Maps', name + 'k'))
+
+
+def zones(a, model):
+    """The game's hit zones with thinner armour. In the game the nose, the bonnet and the glacis take 1,750 off a hit (material 16): a 2 cm shell, which has 1,400, could never do anything there, and the desert
+    car's sides have 1,500 HP. Here every plate takes 800 (15) and has 1,000 HP: two hits of 2 cm on one plate, and still nothing for rifles and machine guns. The floor stays as it is, for mines."""
+    m = h.load(os.path.join(a.game, 'DM%s.4ds' % model))
+    plates = [f for f in m['frames'] if f['name'].startswith('D_ZONE') and f['name'] != 'D_ZONE00']
+    for f in plates:
+        f['params'] = re.sub(r'matid\d+', 'matid15', re.sub(r'HP\d+', 'HP1000', f['params']))
+    if len(plates) != 14 or any(f['params'] != 'HP1000,matid15' for f in plates):
+        raise ValueError('other hit zones than expected')
+    h.save(m, os.path.join(a.out, 'Models', 'DM%s.4ds' % model))
 
 
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--game', required=True)
     p.add_argument('--out', required=True)
-    p.add_argument('--stage', default='body,room,mech,far,wreck,model')
+    p.add_argument('--stage', default='body,room,mech,far,wreck,model,zones')
     p.add_argument('--paints', default='e,d')
     p.add_argument('--draft', action='store_true', help='textures of half the size, less tightly packed')
     p.add_argument('--repaint', action='store_true', help='only paint again what an earlier run has laid out')
@@ -412,6 +436,10 @@ def main():
             if paint_ in a.paints:
                 assembled(a, model)
                 wreck(a, model)
+    if 'zones' in a.stage:
+        for model, paint_ in CARS.items():
+            if paint_ in a.paints:
+                zones(a, model)
 
 
 if __name__ == '__main__':
