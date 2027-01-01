@@ -14,7 +14,7 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`Breda30`](Breda30) | Breda Mod. 30, the Italian light machine gun, carried, with a reload and a reload sound of its own | 438 |
 | [`Type92`](Type92) | New models for the game's Japanese Type 92 (its "Type 97"), on the tripod and in the bunkers of Burma | 30 |
 | [`TKvz37`](TKvz37) | A new model for the Czechoslovak TK vz. 37 in the bunkers of Czech 6, with its telescope or with iron sights | 40 |
-| [`US_Jeep`](US_Jeep) | New model for the game's US Jeep without a gun, and its wreck | |
+| [`US_Jeep`](US_Jeep) | New model for the game's US Jeep without a gun, and its wreck, with normal and specular maps | |
 | [`US_Jeep_Hood`](US_Jeep_Hood) | New model for the game's green US Jeep with its hood up (`la_JeepK`), which no mission has, and its wreck, with normal and specular maps; for missions to place | |
 | [`US_Jeep_Winter`](US_Jeep_Winter) | New model for the game's US Jeep with its hood up, under whitewash and snow, and its wreck, with normal and specular maps | |
 | [`Citroen_11`](Citroen_11) | New model for the game's Citroën 11 (Traction Avant), as built before the war, its wreck and a shadow | |

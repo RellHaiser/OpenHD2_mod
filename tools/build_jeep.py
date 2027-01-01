@@ -2,7 +2,7 @@
 
     us      la_jeepuvj, the US Jeep
     sas     la_Jeepsas, the SAS's desert Jeep, still with the game's old gun: tools/build_m1919.py puts ours on it
-    winter  la_JeepW, the US Jeep under whitewash with its hood up, and with normal and specular maps
+    winter  la_JeepW, the US Jeep under whitewash with its hood up
     hood    la_JeepK, the same in olive drab, without the snow
 
     SCULTA_EXE=.../sculta blender -b --factory-startup -P tools/build_jeep.py -- --source source_models --game MODELS --out DIR [--jeep sas|winter|hood]
@@ -11,9 +11,9 @@
           wheel, axle, each about its own frame), JeepSAS.sculta and JeepWinter.sculta (what only those have; the hood of both that have it up). All are written with a level L, 0 near to 3 far.
 --game    the unpacked game's la_jeepuvj.4ds, la_Jeepsas.4ds (the one in Patch.dta: the game loads that), la_JeepW.4ds or la_JeepK.4ds, whose frames stay exactly as they are
 --out     gets Models/<model>.4ds, c<model>.4ds and Maps/la_usjeep.bmp (body), la_usjeepm.bmp (wheels, seats, mechanics),
-          la_usjeepl.bmp (levels 1 to 3), cla_usjeep.bmp (the wreck); for the SAS Jeep la_sasjeep.bmp ..., for the winter
-          Jeep la_usjeepw.bmp ... and la_usjeepwh.bmp (its hood), the near ones also as _normal.dds and _specular.dds; for the green one with
-          its hood up the same with la_usjeepk
+          la_usjeepl.bmp (levels 1 to 3), cla_usjeep.bmp (the wreck), the near ones also as _normal.dds and _specular.dds; for the SAS
+          Jeep la_sasjeep.bmp ..., for the winter Jeep la_usjeepw.bmp ... and la_usjeepwh.bmp (its hood); for the green one with its hood up
+          the same with la_usjeepk
 
 The hit zones and the shadow stay the game's own: the outline is the same.
 A part is named <frame of the game>__<part>. docs/Vehicle_Pipeline.md explains the steps.
@@ -49,7 +49,7 @@ SMALLER = 0                                          # how many times that specu
 
 
 class Jeep:
-    def __init__(self, model, maps, more, without, panes, gun, look, bright, wheel=1.0, hood=(), surface=False, far=1024, light=False):
+    def __init__(self, model, maps, more, without, panes, gun, look, bright, wheel=1.0, hood=(), surface=False, far=1024, light=False, smaller=0):
         self.model, self.more, self.without, self.look = model, more, without, look
         self.maps = {BODY: 'la_%s.bmp' % maps, MECH: 'la_%sm.bmp' % maps, FAR: 'la_%sl.bmp' % maps, BURNT: 'cla_%s.bmp' % maps, HOOD: 'la_%sh.bmp' % maps}
         self.panes, self.gun = panes, gun            # the game's own meshes that stay (and the lamps' glow, BILLBOARD..)
@@ -57,15 +57,17 @@ class Jeep:
         self.bright = dict(zip((BODY, MECH, FAR, BURNT, HOOD), bright))  # mean brightness of the textures
         self.hood = hood                             # frames of cloth with a texture of their own, which burn away
         self.surface, self.far = surface, far        # normal and specular maps for the near textures; the far levels' texture
+        self.smaller = smaller                       # SMALLER for this one
         self.light = light                           # a wreck within the guide's 8,000 vertices
 
 
 JEEPS = {
-    'us': Jeep('la_jeepuvj', 'usjeep', None, (), ('sklo01', 'sklo02'), (), US, (0.185, 0.150, 0.170, 0.095)),
+    'us': Jeep('la_jeepuvj', 'usjeep', None, (), ('sklo01', 'sklo02'), (), US, (0.185, 0.150, 0.170, 0.095), surface=True, smaller=1),
     # No windscreen, no hood's bows, no tools on the side, no blackout lamp on the wing; its own grille.
     'sas': Jeep('la_Jeepsas', 'sasjeep', 'JeepSAS',
                 ('Box09__', 'telo__bow', 'telo__grille', 'telo__toolhandles', 'telo__shovel', 'telo__axe', 'telo__straps', 'Line40__lamp', 'Line40__guard'),
-                (), ('BARREL01_00', 'ammo', 'zaver', 'Object01', 'Box04'), DESERT, (0.290, 0.205, 0.265, 0.100), 0.3356 / 0.3405),
+                (), ('BARREL01_00', 'ammo', 'zaver', 'Object01', 'Box04'), DESERT, (0.290, 0.205, 0.265, 0.100), 0.3356 / 0.3405,
+                surface=True, smaller=1),
     # The hood up on its bows, not folded behind the seats, and the windscreen higher.
     'winter': Jeep('la_JeepW', 'usjeepw', 'JeepWinter', ('Box09__frame', 'Box09__rib', 'Box09__wipers', 'telo__bow'), ('sklo01', 'sklo02'), (), WINTER,
                    (0.325, 0.205, 0.330, 0.095, 0.375), 0.336 / 0.3405, hood=('Roof',), surface=True, far=2048, light=True),
@@ -819,7 +821,7 @@ def wreck(a, donor, world, material, work):
 
 
 def main():
-    global MENDED
+    global MENDED, SMALLER
     MENDED = True
     p = argparse.ArgumentParser()
     p.add_argument('--source', required=True)
@@ -830,6 +832,7 @@ def main():
     p.add_argument('--draft', action='store_true', help='textures of half the size')
     a = p.parse_args(sys.argv[sys.argv.index('--') + 1:])
     a.stage, a.jeep = a.stage.split(','), JEEPS[a.jeep]
+    SMALLER = a.jeep.smaller
     if a.draft:
         SIZES.update({k: v // 2 for k, v in SIZES.items()})
     work = os.path.join(a.out, 'work')

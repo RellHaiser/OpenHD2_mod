@@ -26,6 +26,7 @@ Maps/w_m2hb*_normal.dds, *_specular.dds
                                    none. Nothing else needs them (35 MB)
 Needed from the mod M1919          Maps/w_m1919*.bmp, *sasjeep*.bmp, for la_JeepsM2 and its wreck
 Needed from the mod US_Jeep        Maps/*.bmp, for la_jeepM2H and its wreck
+                                   (the .dds files beside them give both Jeeps' bodies their relief and shine)
 
 In a mission    a static weapon with one of the w_M2 models, item 36 and boxes of item 203 in its store; a car with one of the Jeeps, boxes
                 of 203 in its store (la_JeepsM2: also 202). la_jeepM2H has as many letters as la_jeepuvj, la_JeepsM2 as la_Jeepsas.

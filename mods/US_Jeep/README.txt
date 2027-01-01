@@ -7,6 +7,9 @@ Maps/la_usjeep.bmp       body, windscreen, wings (2048)
 Maps/la_usjeepm.bmp      wheels, seats, instruments, engine, chassis (2048)
 Maps/la_usjeepl.bmp      the three far levels (1024)
 Maps/cla_usjeep.bmp      the wreck (1024)
+Maps/la_usjeep_normal.dds, la_usjeep_specular.dds, la_usjeepm_normal.dds, la_usjeepm_specular.dds
+                         relief and highlights, for the near level: joints, edges, the tyres' sides, seams, mud. OpenHD2 shows them with
+                         "Normal and specular maps" switched on; without that the Jeep looks as before. Models and pictures are unchanged.
 
 The game's own and unchanged: frames, driving, seats, hit zones (DMla_jeepuvj), window panes and lamps' glow. The game's
 Jeep has a longer wheelbase than the real one (2.29 m instead of 2.03 m) and wheels of 0.68 m; the new body is drawn to that.

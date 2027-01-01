@@ -15,7 +15,7 @@ NUMBER = 'U.S.A. 20187443'
 
 class Look:
     """The colours of a paint and what is on it."""
-    white, dusty, number, bumper = 0.0, 1.0, NUMBER, None
+    white, dusty, number, bumper, deep = 0.0, 1.0, NUMBER, None, 1.0          # deep: how much of `deeper` goes into the maps
 
     def __init__(self, **k):
         self.__dict__.update(k)
@@ -30,9 +30,9 @@ DESERT = Look(paint=(137, 116, 84), inside=(124, 106, 77), chassis=(82, 71, 53),
               seam=(58, 47, 33), seam_lit=(168, 148, 114), screw=(62, 51, 36), rubbed=(166, 147, 114), chip=(70, 66, 45), scuff=(104, 92, 70),
               dust=(158.0, 136, 101), marks=0.16, under=1.0, grime=0.42, sprayed=('SWHEEL__column',), bars=((-0.200, 0.014),))
 # The Ardennes: whitewash over the olive drab, by brush and round the number, which boots, hands and rain take off again.
-WINTER = Look(**{**US.__dict__, 'white': 1.0, 'dusty': 0.50, 'dust': (100.0, 91, 76), 'canvas': (112, 104, 76), 'number': 'U.S.A. 20394716', 'bumper': 'HQ-21'})
+WINTER = Look(**{**US.__dict__, 'deep': 0.0, 'white': 1.0, 'dusty': 0.50, 'dust': (100.0, 91, 76), 'canvas': (112, 104, 76), 'number': 'U.S.A. 20394716', 'bumper': 'HQ-21'})
 # The one with its hood up in summer (la_JeepK): the US Jeep's paint, cloth that sun and rain have bleached unevenly.
-HOODED = Look(**{**US.__dict__, 'canvas': (108, 104, 76), 'number': 'U.S.A. 20215377', 'bumper': 'HQ-9'})
+HOODED = Look(**{**US.__dict__, 'deep': 0.0, 'canvas': (108, 104, 76), 'number': 'U.S.A. 20215377', 'bumper': 'HQ-9'})
 # The hood (source_models/JeepWinter.sculta): z, and the height of its lower edge at the sides
 HOOD_EDGE = np.array([(-1.616, 1.598), (-1.500, 1.592), (-1.230, 1.566), (-1.080, 1.566), (-0.930, 1.578), (-0.780, 1.594), (-0.610, 1.558), (-0.450, 1.530), (-0.280, 1.505), (-0.110, 1.481),
                       (0.050, 1.465), (0.200, 1.447), (0.336, 1.434)])
@@ -117,6 +117,26 @@ def askew(noise):
     return lambda p, s, seed=0: noise(p @ q, s, seed)
 
 
+def deeper(p, part, kind, fixed, mm, noise, white, splash, rust, mid, fine):
+    """More relief for the maps, in metres: edges that are not knife sharp, sheet that is not quite flat, mud, seams, the tyres' sides."""
+    od, r = np.isin(kind, ('OliveDrab', 'Inside')), np.hypot(p[:, 1], p[:, 2])
+    hard = od | np.isin(kind, ('Chassis', 'Steel', 'Black'))
+    out = -0.0006 * ss(3.5, 0.3, mm) * hard
+    out += od * fixed * (0.0010 * (noise(p, 7, 81) - 0.5) + 0.0002 * (mid - 0.5))
+    out += 0.00012 * white * ss(0.25, 0.45, 0.5 * mid + 0.5 * fine)
+    out += 0.0007 * splash * (0.4 + 0.6 * fine) * np.where(fixed, 1.0, 0.4)
+    out -= 0.0002 * hard * rust * fine
+    k = kind == 'Canvas'                                        # a seam along the edges, and the edge drawn in
+    out -= k * (0.0009 * ss(1.6, 0.3, np.abs(mm - 5.6)) + 0.0010 * ss(2.5, 0.0, mm))
+    k = kind == 'Wood'
+    out -= k * (0.0004 * noise(p * (1, 1, 0.05), 240, 8) + 0.0006 * ss(3.0, 0.3, mm))
+    tyre = (kind == 'Rubber') & np.char.startswith(part.astype(str), 'WHEEL')
+    for at in (0.247, 0.291, 0.300):
+        out -= tyre * 0.0012 * ss(0.0030, 0.0008, np.abs(r - at))
+    out += tyre * (0.0005 * (fine - 0.5) - 0.0008 * ss(4.0, 0.3, mm) * (r > 0.31))
+    return out
+
+
 def painted(p, n, ids, names, ao, d, noise, letters, look=US, keep=None):
     noise = askew(noise)
     part = np.array([x[0] for x in names])[ids]
@@ -134,7 +154,7 @@ def painted(p, n, ids, names, ao, d, noise, letters, look=US, keep=None):
     od = np.isin(kind, ('OliveDrab', 'Inside'))
     metal = od | np.isin(kind, ('Chassis', 'Steel', 'Black'))
     up = np.clip(n[:, 1], 0, 1)
-    relief, wash = np.zeros(len(p)), np.zeros(len(p))        # (what only the maps and the winter need)
+    relief, wash, thin = (np.zeros(len(p)) for _ in range(3))   # (what only the maps, the winter and the desert need)
 
     # ---- the paint itself: uneven, bleached above, darker where hands and water were
     c *= (0.86 + 0.20 * big + 0.12 * mid + 0.05 * (grit - 0.5))[:, None]
@@ -359,8 +379,14 @@ def painted(p, n, ids, names, ao, d, noise, letters, look=US, keep=None):
         light += (0.55 - light) * 0.80 * bare * od
         light *= (1 - 0.55 * wash) * (1 - 0.35 * snow) * (1 - 0.80 * np.clip(amount * 1.2, 0, 1)) * np.clip(ao, 0, 1) ** 0.8
         rough = rough - 0.10 * rub * od + 0.18 * np.clip(rust + chip, 0, 1) * metal - 0.18 * bare * od + 0.22 * wash + 0.20 * np.clip(amount, 0, 1) + 0.14 * (fine - 0.5)
+        if look.under:                                             # sprayed sand is dull; the olive drab under it has the older gloss
+            sand = od * (1 - thin)
+            light, rough = light * (1 - 0.40 * sand), rough + 0.14 * sand
+            relief += 0.00010 * sand
         keep['light'] = np.repeat(light[:, None], 3, 1)
         keep['gloss'] = np.clip(-0.4 * np.log2(np.clip(rough, 0.16, 1)), 0, 1)      # docs/Weapon_Pipeline.md: the gloss for a roughness
+        if look.deep:
+            relief = relief + look.deep * deeper(p, part, kind, fixed, mm, noise, white * look.marks, splash, rust, mid, fine)
         keep['relief'] = relief + od * 0.00012 * (grit - 0.5)
     return c
 
