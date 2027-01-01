@@ -74,10 +74,11 @@ For a vehicle `la_x`:
     A picture that all paints share, such as the wheels', needs one.
   - **Begin with the body's nearest texture,** where rivets, welds, hinges and louvres are seen up close, then the inside of an open car. Leave out the far levels and the wreck.
   - **Paint is dull, bare metal is not.** Keep the body's highlight weak, dust and whitewash weaker still, and leave the shine to worn edges, tools and tracks.
-  - **A finished vehicle can get them later, and its models and pictures stay as they are.** `--repaint` takes the layout from `work_*/*.blend` of its last build, so keep that folder. Let `painted` take `keep`, set `SURFACE` (`build_tiger_e.py`), and compare
+  - **A finished vehicle can get them later, and its models and pictures stay as they are.** `--repaint` takes the layout from `work_*/*.blend` of its last build, so keep that folder. Let `painted` take `keep` and end in `tiger_paint.shining`, set `SURFACE` (`build_panther.py`), and compare
     the pictures that come out with the released ones: byte for byte the same, or the maps do not belong to them. Drawn anew, a layout seldom comes out the same.
   - **Give relief by the angle it makes, not by its real depth.** A texel is 4 to 6 mm on a tank's plates: paint chips of 0.3 mm tilted nothing there, and the desert Tiger's hull was as flat as without maps. Three degrees for rolled plate, five for chips, more for
     cast parts. What is painted as a wave of light and dark, such as Zimmerit, needs as its relief the wave whose *slope* that light is, or its ridges are lit from below.
+    Pressed wheels stay smooth: with the plates' unevenness the Panther's looked dimpled (`skin` in `shining`).
   - **With three paints, a specular map of half the size** (`j.SMALLER`) takes a third off the whole, as the big guns have it.
 - A new name should have **as many letters as the donor's** at first. Then a mission's files can be changed with nothing else moving, by any tool.
 
@@ -799,7 +800,7 @@ Try it in the original game **and** in OpenHD2.
 
 ## What is not known yet
 
-- What the normal and specular maps of many different vehicles in one mission cost. Only the Bedford, the Krupp, the Puma, the two Jeeps with the hood up, the M3 half-track, the ISU-152 (34 MB each: two files of 5.6 MB for each of three pictures, the last two with two small ones more), the Chariot (25 MB) and the three Tigers (25 MB each, with highlights of half the size) have them so far.
+- What the normal and specular maps of many different vehicles in one mission cost. Only the Bedford, the Krupp, the Puma, the two Jeeps with the hood up, the M3 half-track, the ISU-152 (34 MB each: two files of 5.6 MB for each of three pictures, the last two with two small ones more), the Chariot (25 MB), the three Tigers, the Panther and the four Panzer IVs (23 to 24 MB each, with highlights of half the size) have them so far.
 - How many vertices and textures a mission with many new vehicles bears in the original game. Tried so far: a Jeep of 32,000 and one of 60,000, both on the same map.
 - What `AI00` and `AI01` are for, and `HEAD` and `BALLAST`, which the code knows and no vehicle has.
 - The meaning of the other driving values.

@@ -152,9 +152,11 @@ def heights(u, x):
     return np.maximum(h, step * bar), step > 0.5
 
 
-def textures(noise, dust=(122, 102, 72), dusty=0.4, burnt=False):
-    """The solid texture and the one with holes, as arrays 0 to 255 from the top (rows v, columns u), and where the second is solid."""
+def textures(noise, dust=(122, 102, 72), dusty=0.4, burnt=False, keep=None):
+    """The solid texture and the one with holes, as arrays 0 to 255 from the top (rows v, columns u), and where the second is solid.
+    `keep` gets the solid one's slopes along u and v, and its gloss."""
     W, H = 1024, 1024
+    slope, gloss = np.zeros((H, W, 2)), np.zeros((H, W))
 
     def grid(v0, v1, size):
         rows_ = np.arange(int(round(v0 * H)), int(round(v1 * H)))
@@ -194,6 +196,8 @@ def textures(noise, dust=(122, 102, 72), dusty=0.4, burnt=False):
     dirt = dusty * ss(70, 28, h) * ss(0.25, 0.7, 0.5 * n2 + 0.5 * n1)
     c = c * (1 - dirt[..., None]) + mud * (0.55 + 0.4 * n3[..., None]) * dirt[..., None]
     solid[r_] = c * (1 - 0.72 * windows(np.abs(x - HALF), w)[..., None])
+    slope[r_] = t.slopes(h, WIDE)
+    gloss[r_] = k * (0.24 * bar + 0.10 * ss(40, 58, h)) * (1 - dirt) * (0.6 + 0.6 * n3)
     r_, u, x = grid(*INSIDE, WIDE)
     w, m = u % PITCH, np.abs(x - HALF)
     j = np.clip(np.searchsorted(PINS, x) - 1, 0, len(PINS) - 2)
@@ -204,6 +208,10 @@ def textures(noise, dust=(122, 102, 72), dusty=0.4, burnt=False):
     run = ((m > 6) & (m < 114)) | ((m > 184) & (m < 290))
     c = t.lit(h + 14 * foot + 2 * n1, 1.9, n1, rust, k * run * 0.50 * ss(0.3, 0.7, n3) * (h > 30))
     solid[r_] = (c * 0.88 + mud * 0.12 * dusty) * (1 - 0.6 * windows(m, w)[..., None])
+    slope[r_] = t.slopes(h + 14 * foot + 2 * n1, WIDE)
+    gloss[r_] = 0.32 * k * run * (h > 30) * (0.5 + 0.6 * n3)
+    if keep is not None:
+        keep['slope'], keep['gloss'] = slope, gloss
     r_, u, q = grid(*SIDE, OUT * 1e3)
     c, shape = edge(u % PITCH, OUT * 1e3 - q, wavy(u, q, 90, 6), False)
     solid[r_] = np.where(shape[..., None], c, np.array(rust, float) * 0.30)

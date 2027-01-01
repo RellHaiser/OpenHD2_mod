@@ -9,6 +9,9 @@ Models/la_panther_f01_00.5DS, la_panther_f02_00.5DS
                              its shots
 Maps/la_panta.bmp            hull (2048); t: turret (2048); m: wheels, spare links and small things (2048); l: the far levels; k, h: the tracks, the solid belt and its bars and horns
 Maps/cla_panta.bmp           the wreck; k and h: its tracks
+Maps/la_panta*_normal.dds, la_panta*_specular.dds
+                             relief and highlights for hull, turret, m and k: the Zimmerit's squares, welds, chips, cast parts, links. OpenHD2 shows them
+                             with "Normal and specular maps" switched on; without that the tank looks as before. Models and pictures are the ones of 2026-12-30.
 Test_Range                   Africa 5 as a driving range, see below. For testing only.
 
 The game's own and unchanged: the names, the seats, the guns (items 48 and 50), the driving in each mission, and what each hit zone stands.
