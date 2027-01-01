@@ -5,7 +5,7 @@ down), and their wrecks.
 
 --game    the game's la_kubel*.4ds, the newest of each (they are in Patch.dta)
 --out     gets Models/la_kubel*.4ds, cla_kubel*.4ds, sla_kubel*.6ds and Maps/: la_kb82?b.bmp (body), ?c (canvas top), ?m (inside, wheels, mechanics),
-          ?l (levels 1 to 3), cla_kb82?.bmp (the wreck); ? is e (grey), d (sand with patches), w (whitewashed) or r (captured, with red stars; it has e's c and m)
+          ?l (levels 1 to 3), cla_kb82?.bmp (the wreck), _normal.dds and _specular.dds for ?b, ?c and ?m; ? is e (grey), d (sand with patches), w (whitewashed) or r (captured, with red stars; it has e's c and m)
 
 The shape is in kuebel_source.py and kuebel_parts.py, the paint in kuebel_paint.py; the steps are those of build_jeep.py. All stages but the last can run at once.
 Everything that any of the six has is modelled and laid out once; CARS says who has what. The frames stay the game's but for the headlamps' light, the exhaust's smoke
@@ -31,6 +31,7 @@ import kuebel_source as shape       # noqa: E402
 import paint                        # noqa: E402
 import sculta                       # noqa: E402
 import surf                         # noqa: E402
+import surface_maps                 # noqa: E402
 import vehicle_check                # noqa: E402
 from kuebel_paint import LOOKS, burnt, painted      # noqa: E402
 
@@ -47,6 +48,7 @@ LAMPS = {'LIGHTRE00': (-0.712, 0.806, 1.594), 'LIGHTRE01': (0.712, 0.806, 1.594)
 HINGES = {'DOOR0': (-0.585, 0.022), 'DOOR1': (0.585, 0.022), 'DOOR2': (-0.585, 0.022), 'DOOR3': (0.585, 0.022)}      # x, z; the game's own turn about their middles
 METRES = (13.0, 28.0, 55.0, 0.0)                        # up to where each level is drawn
 SETS = {'body': 'b', 'top': 'c', 'mech': 'm', 'far': 'l'}
+SURFACES = 'body', 'top', 'mech'                        # these get a normal and a specular map, the second of half the size
 SHARED = {('r', 'top'): 'e', ('r', 'mech'): 'e'}
 SIZES = {'body': 2048, 'top': 2048, 'mech': 2048, 'far': 2048, 'wreck': 1024}
 BRIGHT = {'e': (0.185, 0.300, 0.150, 0.200, 0.085), 'd': (0.255, 0.320, 0.170, 0.235, 0.090), 'w': (0.300, 0.330, 0.170, 0.270, 0.095)}
@@ -214,10 +216,12 @@ def textures(o, names, which, a, how):
             back = np.array((-v * j.AWAY, 0, u * j.AWAY))
             d[q] = surf.near(p[q], A[e] - back, B[e] - back, 0.008)[0]
     noise = kept(surf.par(paint.noise))
+    known = surface_maps.frames(o, size) if which in SURFACES else None
     for paint_ in a.paints:
         if (paint_, which) in SHARED:
             continue
-        colour = how(p, nrm[used].astype(float), ids[used], names, ao, d.astype(float), noise, j.letters, LOOKS[paint_])
+        keep = {} if known else None
+        colour = how(p, nrm[used].astype(float), ids[used], names, ao, d.astype(float), noise, j.letters, LOOKS[paint_], *(() if keep is None else (keep,)))
         px = np.zeros((size, size, 3))
         px[used] = np.clip(colour / 255, 0, 1)
         have = used
@@ -228,6 +232,8 @@ def textures(o, names, which, a, how):
         name = 'cla_kb82%s.bmp' % paint_ if which == 'wreck' else 'la_kb82%s%s.bmp' % (paint_, SETS[which])
         px = j.finish(px, have, have, name, BRIGHT[paint_][tuple(SIZES).index(which)])
         b.save_bmp(px, os.path.join(a.out, 'Maps', name))
+        if keep:
+            j.surface(o, used, keep, os.path.join(a.out, 'Maps', name[:-4]), known)
 
 
 def buckled(o):
@@ -389,6 +395,7 @@ def main():
     p.add_argument('--repaint', action='store_true', help='only paint again what an earlier run has laid out')
     a = p.parse_args(sys.argv[sys.argv.index('--') + 1:])
     a.stage, a.paints = a.stage.split(','), a.paints.split(',')
+    j.SMALLER = 1                                       # (here, as build_halftrack.py imports this file)
     work = os.path.join(a.out, 'work')
     for d in (work, os.path.join(a.out, 'Models'), os.path.join(a.out, 'Maps')):
         os.makedirs(d, exist_ok=True)

@@ -60,6 +60,34 @@ def panzer_15(u, v, high):
     return out
 
 
+def strokes(u, v, half, *lines):
+    """Brush strokes between points, `half` a stroke's width: 0 to 1."""
+    e = np.full(np.shape(u), 9.0)
+    for (a, b), (c, d) in lines:
+        t = np.clip(((u - a) * (c - a) + (v - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2), 0, 1)
+        e = np.minimum(e, np.hypot(u - a - t * (c - a), v - b - t * (d - b)))
+    return ss(half * 1.55, half * 0.45, e)                     # (as wide as a texel or so: a harder edge comes out jagged)
+
+
+def panzer_3(u, v, high):
+    """The sign of the 3rd Panzer Division: a Y upside down, two short uprights at its upper right. Yellow."""
+    u, v = u / high + 0.10, v / high
+    return strokes(u, v, 0.050, ((0, 0.45), (0, -0.02)), ((0, -0.02), (-0.36, -0.45)), ((0, -0.02), (0.36, -0.45)), ((0.24, 0.45), (0.24, 0.10)), ((0.46, 0.45), (0.46, 0.10)))
+
+
+def panzer_regiment(u, v, wide):
+    """The tactical sign of a tank unit: a leaning rhomboid."""
+    u, v = u / wide, v / wide
+    corners = ((-0.50, -0.25), (0.28, -0.25), (0.50, 0.25), (-0.28, 0.25))
+    return strokes(u, v, 0.045, *zip(corners, corners[1:] + corners[:1]))
+
+
+def artillery(u, v, high):
+    """The tactical sign of motorised artillery as the Kuebelwagen in the Australian War Memorial has it: a bar with its ends bent down over two uprights."""
+    u, v = u / high, v / high
+    return strokes(u, v, 0.048, ((-0.42, 0.45), (0.42, 0.45)), ((-0.42, 0.45), (-0.42, 0.28)), ((0.42, 0.45), (0.42, 0.28)), ((-0.10, 0.45), (-0.10, -0.45)), ((0.10, 0.45), (0.10, -0.45)))
+
+
 def dabbed(u, v, wide, high, noise):
     """A patch of another paint under a sign, with a brushed or sprayed edge: 0 to 1. `noise`: 0 to 1 at each place."""
     return ss(1.06, 0.90, np.hypot(u / (wide / 2), v / (high / 2)) + 0.22 * (noise - 0.5))
