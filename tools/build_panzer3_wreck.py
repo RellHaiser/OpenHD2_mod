@@ -1,14 +1,14 @@
 """Builds the burnt-out Panzer III Ausf. E of Africa 2: its turret as a gun that one can still man, the wreck it stands on, and the turret that lies beside another wreck.
 
-    SCULTA_EXE=.../sculta blender -b --factory-startup -P tools/build_panzer3_wreck.py -- --game MODELS --out DIR [--stage gun,gunfar,hull,mech,hullfar,model] [--draft] [--shape] [--repaint] [--maps]
+    SCULTA_EXE=.../sculta blender -b --factory-startup -P tools/build_panzer3_wreck.py -- --game MODELS --out DIR [--stage gun,gunfar,hull,mech,hullfar,model] [--draft] [--shape] [--repaint]
 
 --game    the unpacked game's models: la_Pancer_Vez (.4ds, _f00_00.5DS), la_PanzRoz, la_PanzRoz03, la_Panzer IIIAf
 --out     gets Models/la_Pancer_Vez.4ds       the gun: seat, names, limits and sight stay the game's
                Models/la_Pancer_Vez_f00_00.5DS  a shot: the barrel jumps back, the eye shakes a little
                Models/la_PanzRoz.4ds          the wreck without its turret
                Models/la_PanzRoz03.4ds        the turret on the ground
-               Maps/la_pz3wt.bmp (turret), ..tl.bmp (its levels 1 to 3), ..b.bmp (hull), ..m.bmp (wheels, small things), ..l.bmp (levels 1 to 3), ..k.bmp and ..h.bmp (the tracks: solid, with holes)
---maps   also the turret's normal and specular maps for OpenHD2 (Maps/la_pz3wt_normal.dds, la_pz3wt_specular.dds, la_pz3wtl_specular.dds), beside the same pictures. The hull has none.
+               Maps/la_pz3wt.bmp (turret), ..tl.bmp (its levels 1 to 3), ..b.bmp (hull), ..m.bmp (wheels, small things), ..l.bmp (levels 1 to 3), ..k.bmp and ..h.bmp (the tracks: solid, with holes),
+               and for OpenHD2 the normal and specular maps (.dds) of the near level: la_pz3wt, ..b, ..m and ..k, and the turret's far levels' specular map (..tl)
 All stages but the last can run at the same time; --shape, --draft and --repaint are those of build_panzer3.py.
 
 The shape is that of the tank (panzer3_source.py, panzer3_parts.py) with panzer3_wreck.py's changes.
@@ -43,6 +43,7 @@ import vehicle_check                # noqa: E402
 
 GUN, WRECK, LYING = 'la_Pancer_Vez', 'la_PanzRoz', 'la_PanzRoz03'
 TURRET, HULL, MECH, FAR, TURRET_FAR = 'gun', 'hull', 'mech', j.FAR, j.BURNT      # (the last two are painted at twice their size)
+HALF = (HULL, MECH)                                       # their specular maps are half as large as the pictures
 MAPS = {TURRET: 'la_pz3wt.bmp', TURRET_FAR: 'la_pz3wtl.bmp', HULL: 'la_pz3wb.bmp', MECH: 'la_pz3wm.bmp', FAR: 'la_pz3wl.bmp'}
 TRACKS = 'la_pz3w'
 M = 1e-3
@@ -61,7 +62,7 @@ def beaten(o):
     """Thin sheet has warped; over the lost wheel the bang has thrown the fender up; the springs are weak, so the wheels' arms stand higher."""
     frame, piece = o['part'].split('__')
     side = j.AWAY * o['level']
-    if piece in ('fender', 'lip'):                       # cut across, so that it can bend
+    if piece in ('fender', 'lip', 'angle', 'flaps', 'hinge'):       # cut across, so that it can bend
         bm = bmesh.new()
         bm.from_mesh(o.data)
         cuts = [(x, 0) for x in np.arange(-2.55, 2.75, (0.34, 0.51, 0.85, 1.7)[o['level']])]
@@ -76,6 +77,7 @@ def beaten(o):
         bm.free()
     P = np.array([v.co for v in o.data.vertices])        # x ahead, y left, z up
     P[:, 1] -= side
+    o.data.attributes.new('rest', 'FLOAT_VECTOR', 'POINT').data.foreach_set('vector', P.ravel())
     if frame.startswith(('Loft', 'Mesh03', 'Line04', 'Box2')):
         d = np.stack([paint.noise(P, 2.6, 30 + i) - 0.5 for i in range(3)], 1) * 0.09
         small = np.stack([paint.noise(P, 8, 40 + i) - 0.5 for i in range(3)], 1) * 0.03
@@ -100,6 +102,25 @@ def beaten(o):
     o.data.vertices.foreach_set('co', P.ravel())
 
 
+def as_new(layout):
+    """The layout of a piece as it was before it was bent: a dented plate is still one plate, not hundreds of planes."""
+    def do(o):
+        me = o.data
+        rest = me.attributes.get('rest')
+        if not rest:
+            return layout(o)
+        bent, flat = np.empty(3 * len(me.vertices)), np.empty(3 * len(me.vertices))
+        me.vertices.foreach_get('co', bent)
+        rest.data.foreach_get('vector', flat)
+        me.vertices.foreach_set('co', flat)
+        me.update()
+        layout(o)
+        me.vertices.foreach_set('co', bent)
+        me.update()
+        me.attributes.remove(me.attributes['rest'])
+    return do
+
+
 def parts(a, kind, levels, work, tag, keep=lambda o: True):
     a.early = kind                                       # (parts_of hands it on to text())
     out = []
@@ -115,7 +136,12 @@ def parts(a, kind, levels, work, tag, keep=lambda o: True):
 
 def track_maps(a):
     """The burnt tracks, but browner and with the desert's sand in their recesses."""
-    solid, keyed, full = tracks.textures(surf.par(paint.noise), None, 0.3, True)
+    keep = {}
+    solid, keyed, full = tracks.textures(surf.par(paint.noise), None, 0.3, True, keep)
+    gloss = 0.25 * keep['gloss'][::-1]                   # (rust has next to none)
+    n = np.concatenate((-keep['slope'], np.ones((*gloss.shape, 1))), 2)
+    n = (n / np.linalg.norm(n, axis=2, keepdims=True))[::-1]
+    surface_maps.save(os.path.join(a.out, 'Maps', TRACKS + 'k'), n[..., :2], np.repeat(0.04 + 0.5 * gloss[..., None], 3, 2), (0.16 + 0.8 * gloss).clip(0, 1), 1)
 
     def sandy(px):
         light = px.mean(-1, keepdims=True)
@@ -127,7 +153,7 @@ def track_maps(a):
 
 def with_maps(a, work, tex, *more):
     """t.laid_out, and from the same paint the picture's normal map (the near level only) and specular map."""
-    if not a.maps or a.shape:
+    if a.shape:
         return t.laid_out(a, work, tex, *more, plan.painted)
     keep = {}
     t.laid_out(a, work, tex, *more, lambda *q: plan.painted(*q, keep=keep))
@@ -150,7 +176,7 @@ def with_maps(a, work, tex, *more):
         bent = b.bled(bent, there, 12)
     print('%s: highlight %.3f, gloss %.2f' % (tex, *q[used][:, :2].mean(0)))
     q = np.clip(b.bled(q, used, 12), 0, 1)
-    surface_maps.save(os.path.join(a.out, 'Maps', os.path.splitext(MAPS[tex])[0]), bent, np.repeat(q[..., :1], 3, 2), q[..., 1])
+    surface_maps.save(os.path.join(a.out, 'Maps', os.path.splitext(MAPS[tex])[0]), bent, np.repeat(q[..., :1], 3, 2), q[..., 1], *((1,) if tex in HALF else ()))
 
 
 def merged(arr):
@@ -284,9 +310,9 @@ def wreck(a, work, plain, holes):
             if f['name'] != 'WHL04':
                 f['pos'] = tuple(home - (0, DROP, 0))
         if f['name'] == 'Cylinder46':
-            home = np.array((1.208, shape.ROLLERS[1] * M, shape.ROLLERS[0][0] * M))
+            home = np.array((1.208, shape.ROLLERS[1] * M, shape.ROLLERS[0][1][0] * M))
         if f['name'] == 'Box22':
-            home = np.array((-1.050, 1.290, -1.140))
+            home = np.array((-1.048, 1.310, -1.062))
         homes.append((np.eye(3), home))
     world = {f['name']: q for f, q in zip(model['frames'], homes)}
     j.source_of = tank.frames_of(world)
@@ -321,7 +347,6 @@ def main():
     p.add_argument('--draft', action='store_true', help='textures of half the size')
     p.add_argument('--shape', action='store_true', help='no textures')
     p.add_argument('--repaint', action='store_true', help='only the textures again, on the last layout')
-    p.add_argument('--maps', action='store_true', help="the turret's normal and specular maps too")
     a = p.parse_args(sys.argv[sys.argv.index('--') + 1:])
     a.stage = a.stage.split(',')
     if a.shape:
@@ -330,6 +355,9 @@ def main():
     j.SIZES.update({TURRET: 2048, HULL: 2048, MECH: 2048, FAR: 1024, TURRET_FAR: 1024})
     if a.draft:
         j.SIZES.update({k: v // 2 for k, v in j.SIZES.items()})
+    j.LAYOUTS.update({'Box2%s__wires' % q: tank.face_on for q in '23'} | {'Box2%s__gridbolts' % q: tank.face_on for q in '23'} | {'telo__racebolts': tank.face_on} | {'Box2%s__%s' % (q, x): tank.planes for q in '23' for x in ('airboxes', 'gridframes')})
+    j.LAYOUTS = {k: as_new(v) for k, v in j.LAYOUTS.items()}
+    j.ROUND += ('Box22__wires', 'Box23__wires', 'Box22__gridbolts', 'Box23__gridbolts', 'telo__racebolts')
     j.TEXELS.update({'telo__gearbox': 0.4, 'telo__tunnel': 0.4, 'telo__bins': 0.4, 'telo__seats': 0.4, 'telo__springs': 0.3, 'telo__bars': 0.4, 'telo__cases': 0.5, 'telo__race': 0.7, 'telo__stub': 0.4,
                      'telo__well': 0.3, 'lidhole__dark': 0.2, 'Box22__intakes': 1.2, 'Box23__intakes': 1.2, 'telo__gridframes': 1.0, 'telo__shothole': 0.4, 'vez__shothole': 0.4})
     a.jeep = j.Jeep(WRECK, '', None, (), (), (), tank.colours.DESERT, (None,) * 4)
@@ -347,11 +375,11 @@ def main():
     if 'gunfar' in a.stage:
         with_maps(a, work, TURRET_FAR, lambda: parts(a, 'turret', (1, 2, 3), work, 'gunfar'), 0.0022)
     if HULL in a.stage:
-        t.laid_out(a, work, HULL, lambda: parts(a, 'hull', (0,), work, 'hull', lambda o: not small(o)), 0.0014, plan.painted)
+        with_maps(a, work, HULL, lambda: parts(a, 'hull', (0,), work, 'hull', lambda o: not small(o)), 0.0014)
     if 'tracks' in a.stage:
         track_maps(a)
     if MECH in a.stage:
-        t.laid_out(a, work, MECH, lambda: parts(a, 'hull', (0,), work, 'mech', small), 0.0014, plan.painted)
+        with_maps(a, work, MECH, lambda: parts(a, 'hull', (0,), work, 'mech', small), 0.0014)
         if not a.shape:
             track_maps(a)
     if 'hullfar' in a.stage:

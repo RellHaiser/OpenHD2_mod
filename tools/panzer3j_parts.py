@@ -22,6 +22,16 @@ def nut(s, p, out, r=12, h=10):
     return s.turned([(0, -2), (r, -2), (r * 0.86, h), (0, h)], p, out, 16, 6)
 
 
+def small(s, p, out, r, h, n):
+    """One of the smallest bolts; a tank with PLAIN has simple cones."""
+    return s.turned([(0, -2), (r, -2), (0, h)], p, out, 16, n) if getattr(s, 'PLAIN', False) else None
+
+
+def few(s, L):
+    """The burnt-out tank's wheels: the first far level's with fewer sides (wreck() in build_panzer3.py)."""
+    return L == 1 and getattr(s, 'FEW', False)
+
+
 def hinge(s, L, P, p, wide, deep, bolts):
     """A hatch's hinge on the plate P: two leaves, the knuckle between them; four bolts, which go to the list `bolts`."""
     u, v = P.uv(p)
@@ -29,7 +39,7 @@ def hinge(s, L, P, p, wide, deep, bolts):
     out = [leaf(-1), leaf(1), s.rod([P.at(u - wide * 0.42, v, 11), P.at(u + wide * 0.42, v, 11)], 10, 6)]
     if L == 0:
         way = P.at(0, 0, 1) - P.at(0, 0, 0)
-        bolts += [cone(s, P.at(u + a * wide * 0.31, v + b * 29, 9), way, 11, 17, 5) for a in (-1, 1) for b in (-1, 1)]
+        bolts += [small(s, P.at(u + a * wide * 0.31, v + b * 29, 9), way, 13, 13, 6) or cone(s, P.at(u + a * wide * 0.31, v + b * 29, 9), way, 11, 17, 5) for a in (-1, 1) for b in (-1, 1)]
     return out
 
 
@@ -69,10 +79,22 @@ def hull(s, L, part, kind):
     part('telo__rearhooks', 'Paint', *[solid(loop, *sorted((k * x, k * (x + 22))), 'side', [[(-2352, 812), (-2392, 806), (-2438, 780), (-2424, 756), (-2352, 740)]] if L == 0 else ()) for k, _ in s.BOTH for x in (B - 4, B - 96)], last=1)
     part('telo__rearpins', 'Paint', *[turned([(0, -112), (15, -112), (15, 30), (27, 34), (27, 46), (0, 48)], (k * (B - 0), 722, -2446), (k, 0, 0), 10) for k, _ in s.BOTH], last=0)
 
-    # ================= the hull's sides
+    fittings(s, L, part)
+    suspension(s, L, part)
+    fenders(s, L, part, kind)
+    deck(s, L, part, kind)
+
+
+def fittings(s, L, part, escape=ESCAPE):
+    """On the hull's sides: the final drives, the idlers' cranks, the escape hatches."""
+    rod, turned, solid, hull_of = s.rod, s.turned, s.solid, s.hull_of
+    B = s.TUB
+    side = lambda P, x0, x1, *h: [solid(P, *sorted((k * x0, k * x1)), 'side', *h) for k, _ in s.BOTH]               # noqa: E731
     # the final drive's housing: a cover with ribs, a ring of bolts
-    at = lambda k: (0, 646, 2320)                                           # noqa: E731
+    dy, dz = s.DRIVE
+    at = lambda k: (0, dy, dz)                                              # noqa: E731
     drive = [(0, 900), (285, 900), (285, 944), (268, 956), (226, 956), (210, 972), (150, 985), (118, 1012), (112, 1075), (0, 1075)] if L == 0 else [(0, 900), (285, 900), (285, 950), (130, 985), (112, 1075), (0, 1075)]
+    PLAIN = getattr(s, 'PLAIN', False)
     part('telo__drives', 'Paint', *[turned(drive, at(k), (k, 0, 0), 24) for k, _ in s.BOTH], last=1)
     if L == 0:
         ribs, bolts = [], []
@@ -80,30 +102,27 @@ def hull(s, L, part, kind):
             for i in range(9):
                 t = np.radians(40 * i + 15)
                 e, n = a_((np.sin(t), np.cos(t))), a_((np.cos(t), -np.sin(t)))
-                P = [(x, 646 + (e * r + n * q)[1], 2320 + (e * r + n * q)[0]) for r, x in ((112, 1016), (222, 978), (112, 950), (222, 950)) for q in (-5, 5)]
+                P = [(x, dy + (e * r + n * q)[1], dz + (e * r + n * q)[0]) for r, x in ((112, 1016), (222, 978), (112, 950), (222, 950)) for q in (-5, 5)]
                 ribs.append(hull_of([(k * x, y, z) for x, y, z in P]))
-            bolts += [nut(s, (k * 956, 646 + 248 * np.cos(t), 2320 + 248 * np.sin(t)), (k, 0, 0), 10, 9) for t in np.arange(12) * np.pi / 6]
+            bolts += [nut(s, (k * 956, dy + 248 * np.cos(t), dz + 248 * np.sin(t)), (k, 0, 0), 10, 9) for t in np.arange(12) * np.pi / 6]
         part('telo__driveribs', 'Paint', *ribs)
-        part('telo__drivebolts', 'Paint', *bolts)
+        if not PLAIN:
+            part('telo__drivebolts', 'Paint', *bolts)
     # the idler's crank and the track's adjuster
     part('telo__idlerarms', 'Paint', *[turned([(0, 900), (118, 900), (118, 985), (76, 1000), (70, 1070), (0, 1070)], (0, 646, s.IDLE), (k, 0, 0), 14) for k, _ in s.BOTH],
          *side([(s.IDLE + 60, 700), (s.IDLE - 40, 745), (-2310, 800), (-2330, 770), (-2330, 640), (s.IDLE - 40, 560), (s.IDLE + 60, 590)], B - 5, B + 46), last=1)
-    part('telo__escape', 'Paint', *side(ESCAPE, B - 5, B + 14), last=2)
+    part('telo__escape', 'Paint', *side(escape, B - 5, B + 14), last=2)
     for k, _ in s.BOTH:                                                     # its hinge: a leaf on the hatch, one on the hull, five knuckles, bolts
         X = lambda *v: sorted(k * (B + e) for e in v)                       # noqa: E731,B023
         if L == 0:
             part('telo__escapehinges', 'Paint', solid([(812, 944), (742, 944), (730, 932), (730, 718), (742, 706), (812, 706)], *X(8, 24), 'side'),
                  solid([(968, 930), (956, 942), (838, 942), (838, 708), (956, 708), (968, 720)], *X(-4, 14), 'side'),
                  *[rod([(k * (B + 17), 706 + 47.6 * i + 1, 825), (k * (B + 17), 706 + 47.6 * (i + 1) - 1, 825)], 19 if i % 2 else 16, 8) for i in range(5)])
-            part('telo__escapebolts', 'Paint', *[cone(s, (k * (B + e), y, z), (k, 0, 0), 13, 13) for z, e in ((770, 24), (888, 14), (936, 14)) for y in (748, 825, 902)])
+            part('telo__escapebolts', 'Paint', *[small(s, (k * (B + e), y, z), (k, 0, 0), 14, 12, 6) or cone(s, (k * (B + e), y, z), (k, 0, 0), 13, 13) for z, e in ((770, 24), (888, 14), (936, 14)) for y in (748, 825, 902)])
             part('telo__escapelock', 'Paint', turned([(0, 12), (26, 12), (26, 20), (12, 24), (0, 24)], (k * B, 860, 470), (k, 0, 0), 14))
         else:
             part('telo__escapehinges', 'Paint', solid([(812, 944), (730, 944), (730, 706), (812, 706)], *X(8, 24), 'side'), solid([(968, 942), (838, 942), (838, 708), (968, 708)], *X(-4, 14), 'side'),
                  rod([(k * (B + 17), y, 825) for y in (706, 944)], 19, 6), last=1)
-
-    suspension(s, L, part)
-    fenders(s, L, part, kind)
-    deck(s, L, part, kind)
 
 
 def suspension(s, L, part):
@@ -126,7 +145,7 @@ def suspension(s, L, part):
                 bumps += [solid(wall, w + a, w + a + 10, 'end') for a in (-56, 46)] + [box(*span(-4, 96), 550, 562, w - 47, w + 47)]
                 if L == 0:
                     bumps += [box(*span(86, 97), 560, 604, w - 47, w + 47)]
-                    bolts += [nut(s, (k * (B + 97), 584, w + a), (k, 0, 0), 9, 8) for a in (-26, 26)]
+                    bolts += [small(s, (k * (B + 97), 584, w + a), (k, 0, 0), 11, 9, 6) or nut(s, (k * (B + 97), 584, w + a), (k, 0, 0), 9, 8) for a in (-26, 26)]
                     buffers.append(hull_of([(k * (B + x), y, w + e * d) for x, y, d in ((12, 552, 40), (88, 552, 40), (24, 504, 30), (76, 504, 30)) for e in (-1, 1)]))
                 else:
                     buffers.append(box(*span(16, 86), 510, 552, w - 36, w + 36))
@@ -144,7 +163,7 @@ def suspension(s, L, part):
                     damp += [turned([(0, -34), (34, -34), (34, 34), (0, 34)], (k * 984, 456, z + 180), (1, 0, 0), 8), turned([(0, -30), (34, -30), (34, 30), (0, 30)], (k * 984, 892, z + 180), (1, 0, 0), 8)]
                     damp.append(hull_of([(k * (B + x), y_, z + 180 + e * d) for x, y_, d in ((-4, 1010, 34), (-4, 860, 62), (30, 1010, 30), (24, 850, 40)) for e in (-1, 1)]))
                     bolts += [cone(s, (k * 1014, 892, z + 180), (k, 0, 0), 20, 12), cone(s, (k * 1018, 456, z + 180), (k, 0, 0), 20, 12)]
-                    bolts += [nut(s, (k * (B + 26), 868 + 0 * e, z + 180 + e * 48), (k, 0, 0), 9, 8) for e in (-1, 1)]
+                    bolts += [small(s, (k * (B + 26), 868, z + 180 + e * 48), (k, 0, 0), 11, 9, 6) or nut(s, (k * (B + 26), 868 + 0 * e, z + 180 + e * 48), (k, 0, 0), 9, 8) for e in (-1, 1)]
     part('telo__arms', 'Paint', *arms, last=0)
     part('telo__bumps', 'Paint', *bumps, last=1)
     part('telo__buffers', 'Rubber', *buffers, last=1)
@@ -167,7 +186,7 @@ def suspension(s, L, part):
             part(name + '__arm', 'Paint', turned([(0, 920), (92, 920), (92, 936), (60, 975), (56, 1132), (0, 1132)], at, to, 12), last=1)
 
 
-def fenders(s, L, part, kind):
+def fenders(s, L, part, kind, stays=STAYS, angle=(-2300, 1640), notek=2130, lamp=2096, tail=-2230):
     box, rod, turned, solid, hull_of = s.box, s.rod, s.turned, s.solid, s.hull_of
     B, W, y, O = s.TUB, s.UPPER, s.FENDER, s.OUTER
     top = [s.LEVEL, s.HINGE]
@@ -194,30 +213,30 @@ def fenders(s, L, part, kind):
                 for i in range(6):
                     x = x0 + 40 + i * (O - x0 - 80) / 5
                     part(name + '__hingeleaves', 'Paint', hull_of([(k * (x + a * 26), q + 14 + (qt - q) * b * t / 370 + h, z + (zt - z) * b * t / 370) for a in (-1, 1) for t in (6, 40) for b in (1,) for h in (0, 7)]))
-                    part(name + '__hingescrews', 'Paint', nut(s, a_((k * x, q + 21 + (qt - q) * 26 / 370, z + (zt - z) * 26 / 370)), away, 7, 5))
+                    part(name + '__hingescrews', 'Paint', *[small(s, e, away, 9, 7, 6) or nut(s, e, away, 7, 5) for e in (a_((k * x, q + 21 + (qt - q) * 26 / 370, z + (zt - z) * 26 / 370)),)])
         if L == 0:
             # tubes from the hull down to the edge, a foot at each end
-            for z in STAYS:
+            for z in stays:
                 q = s.fender_y(z)
                 a, b = a_((k * (W + 6), q + 92, z + 285)), a_((k * (O - 62), q + 20, z))
                 part(name + '__stays', 'Paint', rod([a, b], 19, 8), hull_of([(b[0] + k * dx, q + h, z + dz) for dx in (-34, 34) for dz in (-34, 34) for h in (-2, 8)]),
                      hull_of([(k * (W + dx), a[1] + dy, a[2] + dz) for dx, dy, dz in ((-3, 40, 34), (-3, -40, 34), (-3, 40, -34), (-3, -40, -34), (14, 26, 20), (14, -26, 20), (14, 26, -20), (14, -26, -20))]))
                 part(name + '__stays', 'Paint', solid([(b[2] - 30, q), (b[2] + 26, q), (b[2] + 14, q + 58), (b[2], q + 66), (b[2] - 14, q + 58)], *X(O - 58, O - 48), 'side'))
             # an angle along the hull carries the fender
-            part(name + '__angle', 'Paint', box(*X(B - 4, B + 62), y - 12, y, -2300, 1640), box(*X(B - 4, B + 8), y - 60, y, -2300, 1640))
-            part(name + '__anglebolts', 'Paint', *[nut(s, (k * (B + 8), y - 34, z), (k, 0, 0), 10, 9) for z in np.arange(-2200, 1640, 320)])
+            part(name + '__angle', 'Paint', box(*X(B - 4, B + 62), y - 12, y, *angle), box(*X(B - 4, B + 8), y - 60, y, *angle))
+            part(name + '__anglebolts', 'Paint', *[small(s, (k * (B + 8), y - 34, z), (k, 0, 0), 11, 9, 6) or nut(s, (k * (B + 8), y - 34, z), (k, 0, 0), 10, 9) for z in np.arange(angle[0] + 100, angle[1], 320)])
     # lamps: on the left the shaded driving light, on the right a small one; behind, the light to keep the distance by
-    q = s.fender_y(2130)
-    p = (-1140, q, 2130)
+    q = s.fender_y(notek)
+    p = (-1140, q, notek)
     part('Loft05__notek', 'Paint', turned([(0, -2), (36, -2), (36, 6), (17, 12), (15, 44), (24, 48), (24, 60), (0, 62)], p, (0, 1, 0), 14), last=1)
     if L < 2:
         ring = lambda h, a, b, d: [(p[0] + a * np.sin(t), q + h, p[2] + d + (b * np.cos(t) if np.cos(t) > 0 else 0.72 * a * np.cos(t))) for t in np.linspace(0, 2 * np.pi, (12, 8)[L], endpoint=False)]       # noqa: E731
         part('Loft05__notekhead', 'Paint', hull_of(ring(54, 58, 92, 0) + ring(72, 64, 100, 0) + ring(98, 44, 52, -6) + ring(108, 20, 22, -8)))
-    q = s.fender_y(2096)
-    p = (1420, q + 62, 2096)
-    part('Loft04__lamps', 'Paint', turned([(0, -34), (30, -32), (44, -20), (46, 12), (38, 14), (36, 6), (0, 6)], p, (0, 0, 1), 18), solid([(1388, q - 1), (1452, q - 1), (1432, q + 24), (1408, q + 24)], 2084, 2096, 'end'), last=1)
+    q = s.fender_y(lamp)
+    p = (1420, q + 62, lamp)
+    part('Loft04__lamps', 'Paint', turned([(0, -34), (30, -32), (44, -20), (46, 12), (38, 14), (36, 6), (0, 6)], p, (0, 0, 1), 18), solid([(1388, q - 1), (1452, q - 1), (1432, q + 24), (1408, q + 24)], lamp - 12, lamp, 'end'), last=1)
     part('Loft04__lampglass', 'Lens', turned([(0, 5), (37, 5), (32, 11), (0, 13)], p, (0, 0, 1), 16), last=1)
-    p = (-1390, y + 78, -2230)
+    p = (-1390, y + 78, tail)
     part('Loft05__rearlamp', 'Paint', box(p[0] - 52, p[0] + 52, p[1] - 26, p[1] + 30, p[2] - 26, p[2] + 26), box(p[0] - 8, p[0] + 8, y + 12, p[1], p[2] - 10, p[2] + 10), box(p[0] - 56, p[0] + 56, p[1] + 26, p[1] + 34, p[2] - 48, p[2] + 28), last=1)
     part('Loft05__rearlampglass', 'Lens', *[box(p[0] + a - 9, p[0] + a + 9, p[1] - 14, p[1] + 14, p[2] - 28, p[2] - 25) for a in (-34, -12, 12, 34)], last=0)
 
@@ -443,25 +462,41 @@ def rear(s, L, part, kind):
 
 def stowage(s, L, part, kind):
     """What lies on the fenders; some of it differs from tank to tank."""
+    clamps = []
+    aerial(s, L, part)
+    jack(s, L, part, (1395, s.FENDER + 74, -900))
+    digging(s, L, part, clamps)
+    spares(s, L, part, 'Krabice03', -1190, 640, 2 if kind != 'winter' else 1)
+    toolbox(s, L, part, -470, 60)
+    crowbar(s, L, part, clamps, 330)
+    bottle(s, L, part, (-1120, s.FENDER + 88, 1260))
+    cutters(s, L, part)
+    part('telo__clamps', 'Paint', *clamps, last=0)
+    loads(s, L, part, kind)
+
+
+def clamp(s, clamps, x, z, h=46):
+    """A holder for a tool on the fender."""
+    y = s.FENDER + 14
+    clamps.extend([s.box(x - 26, x + 26, y - 3, y + 6, z - 14, z + 14), s.box(x - 26, x + 26, y, y + h, z - 11, z + 11), s.box(x + 26, x + 34, y + h - 10, y + h + 12, z - 4, z + 4)])
+
+
+def aerial(s, L, part):
+    """Right: the aerial on its armoured base, folded down into its wooden trough."""
     box, rod, turned, solid, hull_of = s.box, s.rod, s.turned, s.solid, s.hull_of
     lod = lambda *v: v[L]                                                   # noqa: E731
-    y = s.FENDER + 14
-    W, U = s.WHEEL, s.UPPER
-    clamps = []
-    clamp = lambda x, z, h=46, along=True: clamps.extend([box(x - 26, x + 26, y - 3, y + 6, z - 14, z + 14)] + ([box(x - 26, x + 26, y, y + h, z - 11, z + 11),      # noqa: E731
-                                                          box(x + 26, x + 34, y + h - 10, y + h + 12, z - 4, z + 4)]))
-
-    # ================= right: the aerial on its armoured base, folded down into its wooden trough
-    p = (1008, 1402, -90)
-    part('telo__aerialbase', 'Paint', turned([(0, -128), (30, -128), (44, -112), (48, -20), (48, 92), (40, 104), (0, 104)] if L == 0 else [(0, -128), (46, -110), (46, 104), (0, 104)], p, (0, 0, 1), 18), box(U - 4, U + 14, 1330, 1474, -120, 66), last=1)
+    y, U = s.FENDER + 14, s.UPPER
+    d = s.DECK - 1535
+    p = (1008, 1402 + d, -90)
+    part('telo__aerialbase', 'Paint', turned([(0, -128), (30, -128), (44, -112), (48, -20), (48, 92), (40, 104), (0, 104)] if L == 0 else [(0, -128), (46, -110), (46, 104), (0, 104)], p, (0, 0, 1), 18), box(U - 4, U + 14, 1330 + d, 1474 + d, -120, 66), last=1)
     if L == 0:
-        part('telo__aerialbase', 'Paint', hull_of([(x, y_, z) for x, y_ in ((U, 1356), (1008, 1360), (1008, 1444), (U, 1448)) for z in (-60, 40)]))
-        part('telo__aerialbolts', 'Paint', *[cone(s, (U + 14, q, z), (1, 0, 0), 13, 13) for q in (1348, 1456) for z in (-102, 48)])
-    part('Krabice01__aerialfoot', 'Rubber', turned([(0, 0), (30, 0), (30, 26), (22, 34), (20, 70), (26, 74), (26, 92), (12, 100), (0, 100)], (1008, 1402, -210), (0.72, 0, -0.70), 12), last=1)
+        part('telo__aerialbase', 'Paint', hull_of([(x, y_ + d, z) for x, y_ in ((U, 1356), (1008, 1360), (1008, 1444), (U, 1448)) for z in (-60, 40)]))
+        part('telo__aerialbolts', 'Paint', *[cone(s, (U + 14, q + d, z), (1, 0, 0), 13, 13) for q in (1348, 1456) for z in (-102, 48)])
+    part('Krabice01__aerialfoot', 'Rubber', turned([(0, 0), (30, 0), (30, 26), (22, 34), (20, 70), (26, 74), (26, 92), (12, 100), (0, 100)], (1008, 1402 + d, -210), (0.72, 0, -0.70), 12), last=1)
     z0, z1 = -330, -2000
-    X, H = (lambda z: 1240 + 12 * (z0 - z) / (z0 - z1)), (lambda z: 1382 - 62 * (z0 - z) / (z0 - z1))      # (it hangs lower behind)
+    X, H = (lambda z: 1240 + 12 * (z0 - z) / (z0 - z1)), (lambda z: 1382 + d - 62 * (z0 - z) / (z0 - z1))      # (it hangs lower behind)
     board = lambda a, b, h0, h1: hull_of([(X(z) + x, H(z) + h, z) for z in (z0, z1) for x in (a, b) for h in (h0, h1)])        # noqa: E731
-    part('Krabice01__aerial', 'Steel', rod([(1076, 1402, -276), (1160, 1410, -372), (X(-520), H(-520) + 30, -520), (X(-800), H(-800) + 26, -800), (X(z1 + 40), H(z1 + 40) + 26, z1 + 40)], 8, 6), last=1)
+    part('Krabice01__aerial', 'Steel', rod([(1076, 1402 + d, -276), (1160, 1410 + d, -372), (X(-520), H(-520) + 30, -520), (X(-800), H(-800) + 26, -800), (X(z1 + 40), H(z1 + 40) + 26, z1 + 40)], 8, 6), last=1)
     part('Krabice01__trough', 'Wood', board(-32, -20, 8, 60), board(20, 32, 8, 60), board(-32, 32, 0, 11), last=1)
     part('Krabice01__troughfar', 'Wood', board(-32, 32, 0, 60), first=2)
     legs = lod((-420, -1180, -1950), (-420, -1950), (), ())
@@ -469,8 +504,12 @@ def stowage(s, L, part, kind):
     if L == 0:
         part('Krabice01__legs', 'Paint', *[box(X(z) + e * 34 - 2, X(z) + e * 34 + 2, H(z) - 9, H(z) + 42, z - 24, z + 24) for z in legs for e in (-1, 1)], *[box(X(z) - 46, X(z) + 46, y - 1, y + 6, z - 34, z + 34) for z in legs])
         part('Krabice01__legbolts', 'Steel', *[nut(s, (X(z) + 36, H(z) + 26, z + e), (1, 0, 0), 7, 6) for z in legs for e in (-13, 13)])
-    # a jack outside of it
-    p = (1395, y + 60, -900)
+
+
+def jack(s, L, part, p):
+    box, rod, turned, solid, hull_of = s.box, s.rod, s.turned, s.solid, s.hull_of
+    lod = lambda *v: v[L]                                                   # noqa: E731
+    y = s.FENDER + 14
     part('Krabice02__jack', 'Steel', turned([(0, -300), (42, -300), (42, -262), (30, -258), (30, -236), (58, -230), (58, 96), (64, 98), (64, 120), (44, 126), (34, 130), (34, 236), (48, 240), (48, 262), (0, 264)] if L == 0 else [(0, -300), (38, -300), (58, -230), (60, 120), (34, 130), (34, 262), (0, 262)], p, (0, 0, 1), 14))
     if L == 0:
         part('Krabice02__jack', 'Steel', hull_of([(p[0] + a, p[1] + b, p[2] + c_) for a, b in ((-70, -44), (-30, -44), (-70, 6), (-30, 6)) for c_ in (-292, -246)]), turned([(0, 52), (15, 52), (15, 78), (0, 78)], (p[0], p[1], p[2] + 60), (0, 1, 0), 8))
@@ -478,75 +517,119 @@ def stowage(s, L, part, kind):
     if L == 0:
         t = np.linspace(-0.35, np.pi + 0.35, 9)
         part('Krabice02__jackstraps', 'Paint', *[s.c.strip([(p[0] + 63 * np.cos(q), p[1] + 63 * np.sin(q), z) for q in t], 26, 4, up=(0, 0, 1)) for z in (p[2] - 150, p[2] + 60)])
-    # spade and axe, a crowbar at the edge
-    part('telo__spadehandle', 'Wood', rod([(1180, y + 28, 380), (1180, y + 28, -430)], 17, 10), last=1)
-    part('telo__spadehandle', 'Wood', rod([(1132, y + 28, -430), (1228, y + 28, -430)], 15, 8), last=0)
-    part('telo__spade', 'Steel', solid(s.c.rounded([(1180 - 92, 690), (1180 - 98, 420), (1180 - 30, 372), (1180 + 30, 372), (1180 + 98, 420), (1180 + 92, 690), (1180, 742)], 26, lod(2, 0, 0, 0)), y + 18, y + 25, 'flat'), last=1)
-    part('telo__spade', 'Steel', turned([(0, -90), (24, -90), (20, 90), (0, 90)], (1180, y + 28, 420), (0, 0, 1), 10), last=0)
-    part('telo__axehandle', 'Wood', rod([(1080, y + 26, 60), (1090, y + 26, -260), (1078, y + 26, -560)], 17, 8), last=1)
-    part('telo__axe', 'Steel', solid([(1040, 96), (1100, 100), (1186, 128), (1194, 72), (1186, 14), (1100, 40), (1040, 40)], y + 14, y + 42, 'flat'), last=1)
-    for x, z in ((1180, 240), (1180, -330), (1082, -120), (1080, -480)):
-        clamp(x, z)
 
-    # ================= left: two spare wheels, a tool box, the crowbar, the extinguisher, the wire cutters
-    at = lambda h: (-1190, y + h, 640)                                      # noqa: E731
+
+def digging(s, L, part, clamps, dz=0):
+    """Spade and axe, `dz` further ahead."""
+    rod, turned, solid = s.rod, s.turned, s.solid
+    lod = lambda *v: v[L]                                                   # noqa: E731
+    y = s.FENDER + 14
+    part('telo__spadehandle', 'Wood', rod([(1180, y + 28, dz + 380), (1180, y + 28, dz - 430)], 17, 10), last=1)
+    part('telo__spadehandle', 'Wood', rod([(1132, y + 28, dz - 430), (1228, y + 28, dz - 430)], 15, 8), last=0)
+    part('telo__spade', 'Steel', solid(s.c.rounded([(1180 + x, dz + z) for x, z in ((-92, 690), (-98, 420), (-30, 372), (30, 372), (98, 420), (92, 690), (0, 742))], 26, lod(2, 0, 0, 0)), y + 18, y + 25, 'flat'), last=1)
+    part('telo__spade', 'Steel', turned([(0, -90), (24, -90), (20, 90), (0, 90)], (1180, y + 28, dz + 420), (0, 0, 1), 10), last=0)
+    part('telo__axehandle', 'Wood', rod([(1080, y + 26, dz + 60), (1090, y + 26, dz - 260), (1078, y + 26, dz - 560)], 17, 8), last=1)
+    part('telo__axe', 'Steel', solid([(x, dz + z) for x, z in ((1040, 96), (1100, 100), (1186, 128), (1194, 72), (1186, 14), (1100, 40), (1040, 40))], y + 14, y + 42, 'flat'), last=1)
+    for x, z in ((1180, 240), (1180, -330), (1082, -120), (1080, -480)):
+        clamp(s, clamps, x, dz + z)
+
+
+def spares(s, L, part, frame, x, z, many):
+    """Spare wheels, one on the other."""
+    rod, turned, hull_of = s.rod, s.turned, s.hull_of
+    lod = lambda *v: v[L]                                                   # noqa: E731
+    y, W = s.FENDER + 14, s.WHEEL
+    at = lambda h: (x, y + h, z)                                            # noqa: E731
     n = lod(22, 16, 10, 8)
-    stack = (0, 150) if kind != 'winter' else (0,)
+    stack = (0, 150)[:many]
     for h in stack:
         T = [(197, 4), (W - 8, 4), (W, 12), (W, 91), (W - 8, 99), (197, 99)] if L == 0 else [(198, 4), (W, 4), (W, 99), (198, 99)]
-        part('Krabice03__spare', 'Rubber', turned(T, at(h), (0, 1, 0), 16, n), last=1)
+        part(frame + '__spare', 'Rubber', turned(T, at(h), (0, 1, 0), 16, n), last=1)
         disc = [(0, 10), (200, 10), (200, 94), (188, 94), (178, 60), (92, 48), (80, 84), (62, 98), (0, 104)] if L == 0 else [(0, 10), (200, 10), (200, 92), (178, 58), (76, 48), (66, 90), (0, 96)]
-        part('Krabice03__sparedisc', 'Wheel', turned(disc, at(h), (0, 1, 0), 16, n), last=1)
-        part('Krabice03__sparefar', 'Rubber', turned([(0, 4), (W, 4), (W, 99), (0, 99)], at(h), (0, 1, 0), 16, n), first=2)
+        part(frame + '__sparedisc', 'Wheel', turned(disc, at(h), (0, 1, 0), 16, n), last=1)
+        part(frame + '__sparefar', 'Rubber', turned([(0, 4), (W, 4), (W, 99), (0, 99)], at(h), (0, 1, 0), 16, n), first=2)
     if L == 0:
         top = stack[-1]
-        part('Krabice03__sparenut', 'Paint', hull_of([(-1190 + a * 96, y + top + q, 640 + b * 20) for a in (-1, 1) for b in (-1, 1) for q in (100, 112)]), turned([(0, 110), (20, 110), (20, 134), (0, 136)], at(top), (0, 1, 0), 8),
-             rod([(-1190 + a, y + top + 126, 640) for a in (-52, 52)], 8, 6))
+        part(frame + '__sparenut', 'Paint', hull_of([(x + a * 96, y + top + q, z + b * 20) for a in (-1, 1) for b in (-1, 1) for q in (100, 112)]), turned([(0, 110), (20, 110), (20, 134), (0, 136)], at(top), (0, 1, 0), 8),
+             rod([(x + a, y + top + 126, z) for a in (-52, 52)], 8, 6))
         if len(stack) > 1:
-            part('Krabice03__sparenut', 'Paint', turned([(0, 96), (70, 96), (70, 156), (0, 156)], at(0), (0, 1, 0), 14))
-    b0, b1 = -470, 60
+            part(frame + '__sparenut', 'Paint', turned([(0, 96), (70, 96), (70, 156), (0, 156)], at(0), (0, 1, 0), 14))
+
+
+def toolbox(s, L, part, b0, b1):
+    box, rod, solid = s.box, s.rod, s.solid
+    y = s.FENDER + 14
     part('Krabice03__case', 'Paint', solid([(-972, y), (-1290, y), (-1290, y + 92), (-972, y + 92)], b0, b1, 'end'))
     part('Krabice03__caselid', 'Paint', solid([(-964, y + 90), (-1298, y + 90), (-1298, y + 108), (-1284, y + 122), (-964, y + 122)], b0 - 8, b1 + 8, 'end'), last=1)
     if L == 0:
         part('Krabice03__caselocks', 'Paint', *[t for z in (b0 + 90, b1 - 90) for t in (box(-1304, -1296, y + 40, y + 112, z - 17, z + 17), rod([(-1306, y + 60, z - 12), (-1312, y + 48, z - 12), (-1312, y + 48, z + 12), (-1306, y + 60, z + 12)], 4, 5))], *[rod([(-966, y + 112, z - 40), (-966, y + 112, z + 40)], 8, 6) for z in (b0 + 90, b1 - 90)])
-        part('Krabice03__casehandle', 'Steel', rod([(-1294, y + 66, -245), (-1318, y + 58, -240), (-1318, y + 58, -170), (-1294, y + 66, -165)], 6, 6))
-    part('telo__crowbar', 'Steel', rod([(-1420, y + 24, 330), (-1420, y + 24, -560), (-1420, y + 30, -620), (-1420, y + 52, -668)], 14, lod(8, 5, 4, 4)), last=1)
-    for z in (200, -420):
-        clamp(-1420, z, 42)
-    p = (-1120, y + 74, 1260)
+        part('Krabice03__casehandle', 'Steel', rod([(-1294, y + 66, b0 + 225), (-1318, y + 58, b0 + 230), (-1318, y + 58, b0 + 300), (-1294, y + 66, b0 + 305)], 6, 6))
+
+
+def crowbar(s, L, part, clamps, z):
+    """A crowbar at the left fender's edge, from Z `z` back."""
+    lod = lambda *v: v[L]                                                   # noqa: E731
+    y = s.FENDER + 14
+    part('telo__crowbar', 'Steel', s.rod([(-1420, y + 24, z), (-1420, y + 24, z - 890), (-1420, y + 30, z - 950), (-1420, y + 52, z - 998)], 14, lod(8, 5, 4, 4)), last=1)
+    for d in (130, 750):
+        clamp(s, clamps, -1420, z - d, 42)
+
+
+def bottle(s, L, part, p):
+    """The fire extinguisher."""
+    box, rod, turned = s.box, s.rod, s.turned
+    y = s.FENDER + 14
     part('telo__bottle', 'Paint', turned([(0, -226), (52, -226), (70, -204), (70, 150), (62, 178), (40, 196), (22, 202), (22, 226), (0, 226)], p, (0, 0, 1), 18), last=1)
     if L == 0:
         part('telo__bottletap', 'Steel', turned([(0, 0), (26, 0), (26, 16), (0, 16)], (p[0], p[1] + 26, p[2] + 214), (0, 1, 0), 10), rod([(p[0], p[1], p[2] + 226), (p[0] + 34, p[1] - 6, p[2] + 236), (p[0] + 64, p[1] - 20, p[2] + 214)], 9, 6), rod([(p[0], p[1] + 6, p[2] + 214), (p[0], p[1] + 32, p[2] + 214)], 8, 6))
         part('telo__bottlestraps', 'Paint', *[t for z in (p[2] - 130, p[2] + 90) for t in (s.c.strip([(p[0] + 75 * np.cos(q), p[1] + 75 * np.sin(q), z) for q in np.linspace(-0.5, np.pi + 0.5, 10)], 28, 4, up=(0, 0, 1)), box(p[0] - 80, p[0] + 80, y - 2, y + 14, z - 18, z + 18))])
-    part('telo__cutters', 'Wood', rod([(-1230, y + 24, -640), (-1262, y + 24, -900), (-1300, y + 24, -1240)], 15, lod(8, 5, 4, 4)), rod([(-1322, y + 24, -640), (-1306, y + 24, -900), (-1330, y + 24, -1240)], 15, lod(8, 5, 4, 4)), last=1)
-    part('telo__cutterhead', 'Steel', solid([(-1246, -640), (-1306, -640), (-1300, -560), (-1318, -470), (-1290, -440), (-1276, -520), (-1262, -440), (-1234, -470), (-1252, -560)], y + 12, y + 36, 'flat'), last=1)
-    if L == 0:
-        part('telo__cutterhead', 'Steel', turned([(0, 34), (22, 34), (20, 44), (0, 46)], (-1276, y, -590), (0, 1, 0), 10))
-    part('telo__clamps', 'Paint', *clamps, last=0)
 
-    # ================= behind, and what each front had
+
+def cutters(s, L, part, dz=0):
+    """The wire cutters."""
+    rod, turned, solid = s.rod, s.turned, s.solid
+    lod = lambda *v: v[L]                                                   # noqa: E731
+    y = s.FENDER + 14
+    part('telo__cutters', 'Wood', rod([(-1230, y + 24, dz - 640), (-1262, y + 24, dz - 900), (-1300, y + 24, dz - 1240)], 15, lod(8, 5, 4, 4)), rod([(-1322, y + 24, dz - 640), (-1306, y + 24, dz - 900), (-1330, y + 24, dz - 1240)], 15, lod(8, 5, 4, 4)), last=1)
+    part('telo__cutterhead', 'Steel', solid([(x, dz + z) for x, z in ((-1246, -640), (-1306, -640), (-1300, -560), (-1318, -470), (-1290, -440), (-1276, -520), (-1262, -440), (-1234, -470), (-1252, -560))], y + 12, y + 36, 'flat'), last=1)
+    if L == 0:
+        part('telo__cutterhead', 'Steel', turned([(0, 34), (22, 34), (20, 44), (0, 46)], (-1276, y, dz - 590), (0, 1, 0), 10))
+
+
+def loads(s, L, part, kind, z=-1800, log=(-1610, -2170)):
+    """Behind on the left, what each front had: cans for water and fuel, or tarpaulins."""
+    box, rod, solid = s.box, s.rod, s.solid
+    lod = lambda *v: v[L]                                                   # noqa: E731
+    y = s.FENDER + 14
     can = lambda x, z: solid(s.c.rounded([(x - 82, y + 4), (x + 82, y + 4), (x + 82, y + 440), (x + 40, y + 468), (x - 82, y + 468)], 34, lod(3, 1, 0, 0)), z - 172, z + 172, 'end')      # noqa: E731
     if kind == 'desert':
-        for name, xs, z in (('Krabice03', (-1070, -1245), -1800),):
+        for name, xs in (('Krabice03', (-1070, -1245)),):
             part(name + '__cans', 'Paint', *[can(x, z) for x in xs], last=2)
             part(name + '__cancaps', 'Paint', *[box(x + d - 9, x + d + 9, y + 460, y + 502, z - 95, z + 60) for x in xs for d in (-46, 0, 46)], *[box(x - 26, x + 26, y + 455, y + 496, z + 92, z + 146) for x in xs], last=1)
             part(name + '__straps', 'Steel', box(-1336, -962, y + 236, y + 252, z - 178, z + 178), last=1)
     else:
-        part('Krabice03__log', 'Canvas', rod([(-1075, y + 80, -1610), (-1075, y + 80, -2170)], 76, lod(14, 8, 5, 4)), rod([(-1236, y + 74, -1630), (-1236, y + 74, -2190)], 70, lod(14, 8, 5, 4)), last=2)
-        part('Krabice03__straps', 'Dark', *[s.c.strip([(-990, y + 2, z), (-994, y + 110, z), (-1040, y + 159, z), (-1110, y + 160, z), (-1160, y + 126, z), (-1210, y + 148, z), (-1270, y + 142, z), (-1310, y + 96, z), (-1314, y + 2, z)], 26, 5, up=(0, 0, 1)) for z in (-1740, -2040)], last=0)
+        part('Krabice03__log', 'Canvas', rod([(-1075, y + 80, z_) for z_ in log], 76, lod(14, 8, 5, 4)), rod([(-1236, y + 74, z_ - 20) for z_ in log], 70, lod(14, 8, 5, 4)), last=2)
+        part('Krabice03__straps', 'Dark', *[s.c.strip([(-990, y + 2, z), (-994, y + 110, z), (-1040, y + 159, z), (-1110, y + 160, z), (-1160, y + 126, z), (-1210, y + 148, z), (-1270, y + 142, z), (-1310, y + 96, z), (-1314, y + 2, z)], 26, 5, up=(0, 0, 1)) for z in (log[0] - 130, log[1] + 130)], last=0)
 
 
 def turret(s, L, part, kind):
+    for how in (body, mantlet, sides, roof, stowbin, cupola):
+        how(s, L, part, kind)
+
+
+def body(s, L, part, kind):
     box, rod, turned, solid, hull_of = s.box, s.rod, s.turned, s.solid, s.hull_of
     lod = lambda *v: v[L]                                                   # noqa: E731
-    G, C = s.GUN, s.CORNER
-    top, low = s.ROOF, s.LOW
-    up = a_((0.0, 1, 0))
-    part('vez__walls', 'Paint', hull_of([q for p in C.values() for q in (p, s.mirrored(p))]))
+    part('vez__walls', 'Paint', hull_of([q for p in s.CORNER.values() for q in (p, s.mirrored(p))]))
     part('vez__ring', 'Paint', turned([(0, -10), (812, -10), (812, 16), (0, 16)], (0, s.DECK, s.AXIS), (0, 1, 0), 40), last=1)
     x0, z0 = s.CUPOLA
-    part('vez__bulge', 'Paint', turned([(0, -330), (352, -330), (376, -290), (376, 0), (0, 0)], (x0, top, z0), (0, 1, 0), 34))
+    part('vez__bulge', 'Paint', turned([(0, -330), (352, -330), (376, -290), (376, 0), (0, 0)], (x0, s.ROOF, z0), (0, 1, 0), 34))
 
+
+def mantlet(s, L, part, kind):
+    box, rod, turned, solid, hull_of = s.box, s.rod, s.turned, s.solid, s.hull_of
+    lod = lambda *v: v[L]                                                   # noqa: E731
+    G = s.GUN
     # ---- between wall and mantlet: the housings of the trunnions
     n = lod(12, 8, 6, 5)
     bend = [(np.cos(t), np.sin(t)) for t in np.linspace(-np.pi / 2, np.pi / 2, n)]
@@ -597,7 +680,12 @@ def turret(s, L, part, kind):
     part(B + '__tube', 'Paint', turned(P if L < 2 else [(0, 1500), (62, 1500), (44, m), (0, m)], (G[0], G[1], 0), (0, 0, 1), 20))
     part(B + '__bore', 'Dark', turned([(0, m - 54), (25, m - 54), (25, m - 46), (0, m - 46)], (G[0], G[1], 0), (0, 0, 1), 14), last=0)
 
-    # ---- the walls
+
+def sides(s, L, part, kind):
+    """What is on the turret's walls: the doors and their hinges, vision ports, pistol ports, rails, the rain channel."""
+    box, rod, turned, solid, hull_of = s.box, s.rod, s.turned, s.solid, s.hull_of
+    lod = lambda *v: v[L]                                                   # noqa: E731
+    top = s.ROOF
     for k, _ in s.BOTH:
         T = s.turret_plate('door', k)
         out = T.at(0, 0, 1) - T.at(0, 0, 0)
@@ -662,7 +750,12 @@ def turret(s, L, part, kind):
             part('vez__pistolnut', 'Paint', cone(s, Q.on(x=k * 496, y=1674), way, 17, 20))
         part('vez__rails', 'Paint', rod([a_((k * x, y, z)) for x, y, z in ((582, top - 6, -112), (586, top + 44, -106), (594, top + 54, -88), (650, top + 54, 206), (656, top + 44, 224), (656, top - 6, 230))], 11, lod(8, 5, 4, 4)), last=1)
 
-    # ---- the roof: the ventilator under its cover, a port for signals, the hatch's strip, the vane to sight along
+
+def roof(s, L, part, kind):
+    """The ventilator under its cover, a port for signals, the plates' joint, the vane to sight along."""
+    box, rod, turned, solid, hull_of = s.box, s.rod, s.turned, s.solid, s.hull_of
+    lod = lambda *v: v[L]                                                   # noqa: E731
+    top = s.ROOF
     x, z = 264, 465
     y, tilt = s.roof_y(z), (0, 1, 0.069)
     P = [(0, -10), (112, -10), (112, 6), (84, 12), (84, 34), (128, 38), (128, 50), (116, 58), (0, 60)] if L == 0 else [(0, -10), (86, -10), (86, 34), (128, 38), (120, 58), (0, 60)]
@@ -677,7 +770,11 @@ def turret(s, L, part, kind):
         part('vez__roofplate', 'Paint', *[box(-430, 430, top - 3, top + 5, z_ - 12, z_ + 12) for z_ in (s.WIDE + 2,)])
         part('vez__vane', 'Paint', hull_of([(a, q, z_) for a in (-4, 4) for q, z_ in ((top - 2, 182), (top - 2, 226), (top + 92, 196), (top + 92, 204))]))
 
-    # ---- the stowage bin at the rear
+
+def stowbin(s, L, part, kind):
+    """The stowage bin at the rear."""
+    box, rod, turned, solid, hull_of = s.box, s.rod, s.turned, s.solid, s.hull_of
+    lod = lambda *v: v[L]                                                   # noqa: E731
     f0, f1 = (560, 2166, -500), (578, 1972, -440)
     body = [(470, 2094, -986), (470, 1900, -1002), f0, f1, (548, 1894, -560)]
     part('vez__bin', 'Paint', hull_of([(k * x, y, z) for k, _ in s.BOTH for x, y, z in body]), hull_of([(k * x, y, z) for k, _ in s.BOTH for y in (1655, 1912) for x, z in ((378, -1012), (362, -470))]))
@@ -692,7 +789,13 @@ def turret(s, L, part, kind):
             part('vez__binbars', 'Paint', hull_of([p + (k * d, h, 0) for p in q for d in (-6, 14) for h in (-14, 12)]))
             part('vez__binfeet', 'Paint', *[hull_of([(k * (x + a * 26), y, z) for a in (-1, 1) for y, z in ((1658, -540), (1575, -540), (1575, -500), (1658, -480))]) for x in (300,)], *[nut(s, (k * (300 + a), 1604, -540), (0, 0, -1), 11, 10) for a in (-14, 14)])
 
-    # ---- the commander's cupola: a drum with five blocks, before each a sliding visor of two parts; a lid in two halves
+
+def cupola(s, L, part, kind):
+    """A drum with five blocks, before each a sliding visor of two parts; a lid in two halves. And the machine gun beside the driver."""
+    box, rod, turned, solid, hull_of = s.box, s.rod, s.turned, s.solid, s.hull_of
+    lod = lambda *v: v[L]                                                   # noqa: E731
+    x0, z0 = s.CUPOLA
+    top = s.ROOF
     at = (x0, top, z0)
     P = [(0, -12), (378, -12), (378, 40), (404, 44), (410, 60), (410, 104), (394, 126), (392, 132), (392, 224), (384, 242), (350, 254), (347, 262), (347, 312), (338, 322), (0, 322)] if L < 2 else [(0, -12), (400, 20), (408, 100), (392, 130), (390, 240), (347, 256), (345, 320), (0, 322)]
     part('poklop__drum', 'Paint', turned(P, at, (0, 1, 0), 16, lod(36, 24, 14, 10)))
@@ -718,21 +821,28 @@ def turret(s, L, part, kind):
 
 def gear(s, L, part, kind):
     """The wheels, each about its axle; X from the tank's middle, for the right hand side."""
-    turned, solid, hull_of = s.turned, s.solid, s.hull_of
+    for how in (roadwheel, sprocket, idler):
+        how(s, L, part)
+
+
+def roadwheel(s, L, part, eight=7, cap=12):
+    turned, solid = s.turned, s.solid
     lod = lambda *v: v[L]                                                   # noqa: E731
     O, X = (0.0, 0.0, 0.0), (1, 0, 0)
     W, RIM = s.WHEEL, 199.0
     n0, n1 = lod(20, 16, 11, 8), lod(12, 12, 10, 8)
+    if few(s, L):
+        n0, n1 = 12, 8
 
     # ---- the road wheels: two discs with a tyre each, eight holes and eight small ones, a cap with eight bolts
     if L == 0:
         part('ROA__tyres', 'Rubber', turned([(RIM - 2, 1290), (W, 1290), (W, 1376), (W - 8, 1385), (RIM - 2, 1381)], O, X, 16, n0))
         part('ROA__inner', 'Rubber', turned([(0, 1105), (W, 1105), (W, 1200), (0, 1200)], O, X, 16, n1))
         hole = lambda r, q, d, n: s.circle(r * np.sin(q), r * np.cos(q), d, n)          # noqa: E731
-        part('ROA__dish', 'Wheel', solid(s.circle(0, 0, 182, n0), 1312, 1328, 'side', [hole(134, i * np.pi / 4, 26, 7) for i in range(8)]),
+        part('ROA__dish', 'Wheel', solid(s.circle(0, 0, 182, n0), 1312, 1328, 'side', [hole(134, i * np.pi / 4, 26, eight) for i in range(8)]),
              turned([(178, 1312.2), (RIM, 1312.2), (RIM, 1380), (190, 1380), (178, 1328)], O, X, 16, n0))
         part('ROA__blind', 'Dark', turned([(0, 1296), (RIM - 1, 1296), (RIM - 1, 1312.4), (0, 1312.4)], O, X, 16))
-        part('ROA__cap', 'Wheel', turned([(0, 1320), (98, 1320), (94, 1336), (57, 1352), (52, 1388), (42, 1398), (0, 1399)], O, X, 16, 12))
+        part('ROA__cap', 'Wheel', turned([(0, 1320), (98, 1320), (94, 1336), (57, 1352), (52, 1388), (42, 1398), (0, 1399)], O, X, 16, cap))
     else:
         part('ROA__tyres', 'Rubber', turned([(0, 1290), (W, 1290), (W, 1385), (RIM - 2, 1385), (RIM - 2, 1310), (0, 1310)], O, X, 16, n0), last=1)
         part('ROA__inner', 'Rubber', turned([(0, 1105), (W, 1105), (W, 1200), (0, 1200)], O, X, 16, n1), last=1)
@@ -740,6 +850,11 @@ def gear(s, L, part, kind):
     part('ROA__far', 'Rubber', turned([(0, 1105), (W, 1105), (W, 1385), (0, 1385)], O, X, 16, n0), first=2)
     part('ROA__drum', 'Wheel', turned([(0, 1196), (100, 1196), (100, 1314), (0, 1314)], O, X, 8), last=0)
 
+
+def sprocket(s, L, part):
+    turned, solid = s.turned, s.solid
+    lod = lambda *v: v[L]                                                   # noqa: E731
+    O, X = (0.0, 0.0, 0.0), (1, 0, 0)
     # ---- the sprocket: two rings of 21 teeth, the outer disc with six openings, a wide round cap
     r0, r1 = 386.0, s.SPROCKET
     turn = lambda i, d: np.radians(i * 360 / 21 + d)                        # noqa: E731
@@ -759,20 +874,26 @@ def gear(s, L, part, kind):
     part('SPR__hub', 'Wheel', turned(cap if L == 0 else [(0, 1340), (204, 1340), (182, 1396), (142, 1414), (104, 1398), (0, 1400)], O, X, 16, lod(24, 18, 10, 8)))
     part('SPR__drum', 'Wheel', turned([(0, 1090), (322, 1138), (322, 1166), (196, 1176), (196, 1322), (0, 1322)], O, X, 16, lod(14, 14, 10, 8)), last=1)
 
+
+def idler(s, L, part):
+    turned, solid, hull_of = s.turned, s.solid, s.hull_of
+    lod = lambda *v: v[L]                                                   # noqa: E731
+    O, X = (0.0, 0.0, 0.0), (1, 0, 0)
     # ---- the idler: eight spokes, wide at the rim, each with a rib
     r = s.IDLER
-    ring = lambda a, b, d: turned([(r - 40, a), (r - 6, a), (r, a + 6), (r, b - 6), (r - 6, b), (r - 40, b)] if L == 0 and d > 0 else [(r - 40, a), (r, a), (r, b), (r - 40, b)], O, X, 16, lod(26, 18, 12, 10))      # noqa: E731
+    many = (lod(26, 18, 12, 10), lod(26, 16, 0, 0), lod(24, 14, 10, 8)) if not few(s, L) else (12, 12, 8)
+    ring = lambda a, b, d: turned([(r - 40, a), (r - 6, a), (r, a + 6), (r, b - 6), (r - 6, b), (r - 40, b)] if L == 0 and d > 0 else [(r - 40, a), (r, a), (r, b), (r - 40, b)], O, X, 16, many[0])      # noqa: E731
     q8 = np.arange(8) * np.pi / 4 + 0.2
     if L < 2:
         part('IDL__rings', 'Wheel', ring(1290, 1356, 1), ring(1134, 1200, -1))
         wedge = lambda q: [(rr * np.sin(t), rr * np.cos(t)) for rr, t in ((r - 46, q - 0.19), (r - 38, q), (r - 46, q + 0.19), (186, q + 0.09), (158, q), (186, q - 0.09))]       # noqa: E731
-        part('IDL__spokes', 'Wheel', solid(s.circle(0, 0, r - 20, lod(26, 16, 0, 0)), 1306, 1320, 'side', [s.c.rounded(wedge(q + np.pi / 8), 30, lod(1, 0, 0, 0)) for q in q8]))
+        part('IDL__spokes', 'Wheel', solid(s.circle(0, 0, r - 20, many[1]), 1306, 1320, 'side', [s.c.rounded(wedge(q + np.pi / 8), 30, lod(1, 0, 0, 0)) for q in q8]))
         if L == 0:
             part('IDL__ribs', 'Wheel', *[hull_of([(x, rr * np.cos(q) - e * 6 * np.sin(q), rr * np.sin(q) + e * 6 * np.cos(q)) for e in (-1, 1) for rr, x in ((116, 1376), (r - 34, 1344), (116, 1250), (r - 34, 1296))]) for q in np.pi / 2 - q8 + np.pi / 2])
             part('IDL__innerspokes', 'Wheel', *[hull_of([(x, rr * np.cos(q) - e * w * np.sin(q), rr * np.sin(q) + e * w * np.cos(q)) for e in (-1, 1) for rr, w in ((110, 22), (r - 34, 44)) for x in (1164, 1176)]) for q in q8])
     else:
         part('IDL__rings', 'Wheel', turned([(0, 1150), (r, 1134), (r, 1356), (0, 1320)], O, X, 16, lod(0, 0, 12, 10)))
     hub = [(0, 1130), (116, 1130), (116, 1376), (108, 1392), (84, 1410), (52, 1422), (0, 1427)]
-    part('IDL__hub', 'Wheel', turned(hub if L == 0 else [(0, 1130), (114, 1130), (114, 1380), (70, 1418), (0, 1426)], O, X, 16, lod(24, 14, 10, 8)), last=1)
+    part('IDL__hub', 'Wheel', turned(hub if L == 0 else [(0, 1130), (114, 1130), (114, 1380), (70, 1418), (0, 1426)], O, X, 16, many[2]), last=1)
     if L == 0:
         part('IDL__bolts', 'Wheel', *[s.turned([(0, 0), (12, 0), (11, 12), (0, 13)], (1398, 82 * np.cos(t), 82 * np.sin(t)), (1, 0.42 * np.cos(t), 0.42 * np.sin(t)), 6) for t in np.arange(6) * np.pi / 3 + 0.3])

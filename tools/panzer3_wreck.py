@@ -12,16 +12,17 @@ import panzer3_paint as colours
 import panzer3_parts as plan
 import panzer3_source as s
 import panzer3_tracks as tracks
-from jeep_paint import askew, mix, spots
+from jeep_paint import askew, mix
 from surf import ss
 from surface_maps import gloss_of
 
-LOST = ('lampglass', 'glass', 'spadehandle', 'axehandle', 'bottle', 'crowbar', 'clamps', 'jackfeet', 'axe', 'horn', 'lamps', 'visorbolts', 'stays')      # what the fire and the soldiers after it took
+LOST = ('lampglass', 'glass', 'rearlampglass', 'visorglass', 'spade', 'spadehandle', 'axe', 'axehandle', 'bottle', 'bottletap', 'bottlestraps', 'crowbar', 'cutters', 'cutterhead', 'clamps', 'horn', 'lamps', 'cable',
+        'notekhead', 'aerialbase', 'aerialbolts')        # what the fire and the soldiers after it took
 GONE = ('Krabice01', 'Krabice02', 'Krabice03', 'Cylinder06', 'BARREL01_00')
 SAG = 0.060                                              # the springs have lost their temper: the hull hangs lower between its wheels
 RING, RACE = 738.0, 772.0                                # the opening the turret stood on, and the ball race round it
-ROOM = (-865, 865, 330, 1396, -560, 1640)                # the room inside: x, y, z
-colours.TURRET += ('lidR', 'lidL', 'lidhole')
+ROOM = (-865, 865, 330, 1434, -530, 1640)                # the room inside: x, y, z
+colours.TURRET = colours.later.TURRET = colours.TURRET + ('lidR', 'lidL', 'lidhole')
 
 
 def hole(at, out, r=27):
@@ -51,12 +52,13 @@ def text(lv, kind=''):
             put('lidR__lid', mat, e[0], **when)
             return put('lidL__lid', mat, e[1], **when)
         if name == 'poklop__lidhinges':
-            put('lidR__handle', mat, e[4], **when)
-            put('lidL__handle', mat, e[5], **when)
+            put(('lidR', 'lidL')[nth] + '__handle', mat, e[4], **when)
             e = e[:4]
+        if name == 'poklop__lidlock':
+            name = 'lidR__lidlock'
         if frame in ('Box19', 'Box04'):                  # (the gun has no frames for the roof's two ports)
             name = 'vez__flag' + piece
-        if piece in ('airboxes', 'gridframes', 'intakes'):
+        if piece in ('airboxes', 'gridframes', 'intakes', 'wires', 'gridbolts'):
             name = ('Box23__', 'Box22__')[nth] + piece
         if name == 'Cylinder46__arm':                    # its roller is off
             name = 'telo__stub'
@@ -65,12 +67,10 @@ def text(lv, kind=''):
             e = ['(%s) | cut(%s)' % (e[0], s.box(*(v + wide * k for v, k in zip(ROOM, (-1, 1, 0, 0, -1, 1)))))]
             if name == 'telo__upper':
                 e[0] += ' | cut(%s)' % s.turned([(0, -90), (RING + 14, -90), (RING + 14, 60), (0, 60)], (0, s.DECK, s.AXIS), (0, 1, 0), (40, 28)[L])
-        if name == 'vez__frames':                        # their inner sides just behind the windows'
-            e = ['(%s) | cut(%s)' % (q, s.box(x0 - 2, x1 + 2, s.GUN[1] - 118, s.GUN[1] + 110, s.GUN[2] + 60, s.GUN[2] + 400)) for q, (x0, x1) in zip(e, s.WINDOWS)]
         put(name, mat, *e, **when)
     if kind == 'turret':
         plan.turret(s, L, part, 'desert')
-        put('lidhole__dark', 'Dark', s.turned([(0, 260), (300, 260), (300, 272), (0, 272)], (s.CUPOLA[0], s.ROOF, s.CUPOLA[1]), (0, 1, 0), 16), last=1)
+        put('lidhole__dark', 'Dark', s.turned([(0, 250), (292, 250), (292, 258), (0, 258)], (s.CUPOLA[0], s.ROOF, s.CUPOLA[1]), (0, 1, 0), 16), last=1)
         for name, k, z, y in (('front', 1, 430, 1640), ('back', -1, None, 1745)):
             T = s.turret_plate(name, k)
             at = T.on(z=z, y=y) if z else T.at(*(sum(T.uv(p) for p in T.P) / 4)) + (0, 60, 0)
@@ -78,8 +78,8 @@ def text(lv, kind=''):
             put('vez__shothole', 'Dark', dark, last=1)
             put('vez__shotlip', 'Steel', lip, last=1)
         return '\n'.join(out) + '\n'
-    plan.hull(s, L, part, 'desert')
-    plan.gear(s, L, part, 'desert')
+    for how in (plan.hull, plan.front, plan.deck, plan.rear, plan.stowage, plan.gear):
+        how(s, L, part, 'desert')
     inside(L, put)
     return '\n'.join(out) + '\n'
 
@@ -117,10 +117,10 @@ TRAIL = ((-5.26, -0.43), (-4.75, -0.335), (-4.22, -0.225), (-3.72, -0.150), (-3.
 
 def thrown(wheels, drop):
     """The left track as (solid, with holes): it has come apart above and lies behind the tank. Y of TRAIL is `drop` below the tank's."""
-    P, _ = tracks.path(wheels)
+    P, _ = tracks.path(wheels, -1)
     first = min((i for i in range(len(P)) if P[i][1] < 0.2 and P[i][0] < wheels[6][0] + 0.02), key=lambda i: -P[i][0])
     P = np.roll(P, -first, 0)
-    stop = next(i for i in range(len(P)) if P[i][1] > 0.95 and P[i][0] < s.ROLLERS[0][0] / 1e3 + 0.02)
+    stop = next(i for i in range(len(P)) if P[i][1] > 0.95 and P[i][0] < s.ROLLERS[0][-1][0] / 1e3 + 0.02)
     P = np.array([(z, y + drop) for z, y in TRAIL] + P[:stop + 1].tolist() + [(1.235, 1.028), (1.135, 0.965), (1.075, 0.870), (1.055, 0.765)])
     d = np.diff(P, axis=0)
     way = np.concatenate(([0], np.cumsum(np.linalg.norm(d, axis=1)), [0]))
@@ -151,7 +151,8 @@ def thrown(wheels, drop):
 def painted(p, n, ids, names, ao, d, noise, letters, look, keep=None):
     """The desert's paint where it is left, scorched; bare rust, soot round the openings, white ash and sand on what is flat.
     `keep` (a dict) gets for every texel `light` and `gloss` of the highlight, 0 to 1, and `relief` in metres."""
-    c = colours.painted(p, n, ids, names, ao, d, noise, letters, look)
+    sound = {}                                           # what the tank's own paint says of its relief: joints, bolts, tread
+    c = colours.painted(p, n, ids, names, ao, d, noise, letters, look, **({} if keep is None else {'keep': sound}))
     noise = askew(noise)
     part = np.array([x[0] for x in names])[ids].astype(str)
     kind = np.array([x[1] for x in names])[ids]
@@ -208,12 +209,7 @@ def painted(p, n, ids, names, ao, d, noise, letters, look, keep=None):
         light = np.where(k, 0.12 + 0.30 * torn, light) * (1 - 0.85 * np.clip(dull, 0, 1)) * ao ** 0.8
         rough = np.where(k, 0.60 - 0.12 * torn, np.where(paint, 0.62, 0.72) + 0.20 * gone + 0.10 * edge + 0.14 * (fine - 0.5)) + 0.2 * dull
         # what is left of the paint stands above the rust and has blistered at its edges; the rust is pitted; sand fills it again
-        relief = paint * (0.00045 * (1 - gone) + 0.00055 * edge * (fine - 0.35)) + metal * gone * (0.0012 * (fine - 0.5) + 0.0007 * (grit - 0.5))
+        relief = sound['relief'] + paint * (0.00045 * (1 - gone) + 0.00055 * edge * (fine - 0.35)) + metal * gone * (0.0012 * (fine - 0.5) + 0.0007 * (grit - 0.5))
         relief *= 1 - np.clip(1.3 * drift, 0, 1)
-        for q, way in colours.turret_joints(p, n, part):
-            relief -= 0.0016 * q * ss(0.0062, 0.0022, way)
-        q = np.flatnonzero(np.isin(part, ('poklop__drum', 'lidR__lid', 'lidL__lid')) & (n[:, 1] > -0.3))
-        if len(q):
-            relief[q] += 0.0030 * ss(0.0135, 0.0085, spots(p[q], colours.bolt_places(), 0.03)[0])
         keep.update(light=light, gloss=gloss_of(rough), relief=relief * (kind != 'Dark'))
     return c

@@ -22,6 +22,7 @@ import config
 config.setup_sys_path()
 import hand_fit as HF
 import hands as HD
+import left_grip
 import left_hand as LH
 import numpy as np
 import outline as O
@@ -237,6 +238,7 @@ def make(out):
     raw = Path(out).name.startswith("noway")                                                      # for right_way.py: under the game's name
     for f in tmp.iterdir():
         shutil.copyfile(f, Path(out) / ((BASE if raw else NAME) + f.name[len(BASE):]))
+    left_grip.closed(out, BASE, HERE / "grip.json")
     return done
 
 

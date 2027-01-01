@@ -7,7 +7,7 @@
 --tank    europe (la_sherman, olive drab), africa (la_shermanAf, earth brown) or winter (la_shermanW, whitewash)
 --out     gets Models/<model>.4ds, c<model>.4ds (wreck), DM<model>.4ds (hit zones), s<model>.6ds (shadow), <model>_f01_00.5DS and _f02_00.5DS (shots), and
           Maps/la_m4e.bmp (hull), ..t.bmp (turret), ..m.bmp (running gear, small things), ..l.bmp (levels 1 to 3), ..k.bmp and ..h.bmp (the tracks), cla_m4e.bmp and cla_m4k/h.bmp;
-          m4a and m4w for the others
+          m4a and m4w for the others; _normal.dds for hull, turret, m and k, _specular.dds of half their size for the same
 The other options are those of build_panzer3.py, which does the work: here are only this tank's names, the places of its frames and its hit zones.
 
 The game's Sherman is 0.6 m longer than a real one: its wheels, its boxes and hit zones move with the new hull.
@@ -46,6 +46,8 @@ e.TANKS = {'europe': ('la_sherman', 'la_sherman', 'm4e', colours.EUROPE, ''),
            'winter': ('la_shermanW', 'la_shermanW', 'm4w', colours.WINTER, 'winter')}
 t.KEPT = e.KEPT = ('VIEW00', 'VIEW01', 'Zamerovac01', 'VIEW02', 'Zamerovac02', 'Zamerovac010', 'VIEW03', 'ChamferBox01')
 e.TURNING = colours.TURRET
+e.SURFACE, j.SMALLER = True, 1
+j.SURFACES = j.BODY, t.TURRET, j.MECH
 BOGIES = colours.BOGIES                                # their springs, wheels' arms and return rollers
 
 
@@ -63,7 +65,7 @@ j.SHARP = 61                                             # bevels run softly int
 def cast(o):
     """A layout for a casting: seen from above, from both sides, from before and behind and from below; what bends away is drawn wider there."""
     me = o.data
-    if o['part'] == 'vez__cast':                         # what lies on the hull is never seen
+    if o['part'] == 'vez__cast':                         # what lies on the hull needs no room in the texture; `floor` closes it again
         bm = bmesh.new()
         bm.from_mesh(me)
         bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.z < -0.7 and all(v.co.x > -0.97 and v.co.z < low(shape.RING) + 0.002 for v in f.verts)], context='FACES')
@@ -216,6 +218,61 @@ def layout(o, margin):
 
 
 j.layout = layout
+
+
+def floor(model):
+    """Closes the turret from below on every level, over the ring as well: with the overhang's underside alone one looks past the ring into the hollow turret, and out through its far side, from low
+    beside the tank. Laid on after the layout, with the paint of that underside mirrored at its front edge, so the textures stay as they are."""
+    for l in next(f for f in model['frames'] if f['name'] == 'vez')['lods']:
+        V = np.frombuffer(l['vertices'], '<f4').reshape(-1, 8).astype(float)
+        uses, best = {}, (0, None, None)
+        for g in l['groups']:
+            for q in np.frombuffer(g['faces'], '<u2').reshape(-1, 3).astype(int):
+                P = V[q, :3]
+                n = np.cross(P[1] - P[0], P[2] - P[0])
+                for i in range(3):
+                    k = tuple(sorted(tuple(np.round(P[i_] * 2000).astype(int)) for i_ in (i, (i + 1) % 3)))
+                    uses.setdefault(k, []).append((q[i], q[(i + 1) % 3]))
+                if -n[1] > 0.6 * np.linalg.norm(n) and -n[1] > best[0] and P[:, 2].max() < -0.75 and -0.002 < P[:, 1].min() and P[:, 1].max() < 0.1:
+                    best = -n[1], q, g
+        # the open edge at the turret's foot, once round
+        rim = [e_[0] for e_ in uses.values() if len(e_) == 1 and np.abs(V[list(e_[0]), 1]).max() < 0.001]
+        ring = {tuple(np.round(V[i, :3] * 2000).astype(int)): V[i, [0, 2]] for e_ in rim for i in e_}
+        ring = np.array(list(ring.values()))
+        assert len(ring) == len(rim) > 8, (len(ring), len(rim))
+        ring = ring[np.argsort(np.arctan2(ring[:, 1] + 0.2, ring[:, 0]))]
+        # the underside's paint: u and v from x and z, and how wide it is at z
+        _, q, group = best
+        to = np.linalg.solve(np.c_[V[q][:, [0, 2]], np.ones(3)], V[q, 6:])
+        under = V[(np.abs(np.c_[V[:, [0, 2]], np.ones(len(V))] @ to - V[:, 6:]).max(1) < 2e-4) & (V[:, 1] < 0.1) & (V[:, 2] < ring[:, 1].min() + 0.001)]
+        z0, back = ring[:, 1].min(), under[:, 2].min()
+        deep = (z0 - back) * 0.75
+        half = sorted({round(z, 3): np.abs(under[np.abs(under[:, 2] - z) < 0.002, 0]).max() for z in under[:, 2]}.items())
+        ring = np.vstack((ring, (0.0, -0.2)))
+        z = z0 - deep * (1 - np.exp((z0 - ring[:, 1]) * 0.5 / deep))
+        x = np.sign(ring[:, 0]) * np.interp(z, *np.array(half).T) * 0.97
+        x[np.abs(ring[:, 0]) < 0.001] = 0.0
+        n = len(ring) - 1
+        new = np.c_[ring[:, 0], np.zeros(n + 1), ring[:, 1], np.tile((0.0, -1.0, 0.0), (n + 1, 1)), np.c_[x, z, np.ones(n + 1)] @ to]
+        T = np.array([(i, (i + 1) % n, n) for i in range(n)])
+        A = np.cross(new[T[:, 1], :3] - new[T[:, 0], :3], new[T[:, 2], :3] - new[T[:, 0], :3])[:, 1]
+        assert (A < 0).all() or (A > 0).all()                                # (seen from its middle the edge never doubles back)
+        T = T if A[0] < 0 else T[:, ::-1]
+        group['faces'] += (T + len(V)).astype('<u2').tobytes()
+        l['vertices'] += new.astype('<f4').tobytes()
+        assert len(V) + n < 65535
+
+
+together = j.assembled
+
+
+def assembled(*q):
+    out = together(*q)
+    floor(out)
+    return out
+
+
+j.assembled = assembled
 e.rebuilt, e.zones, e.beaten, e.shadow = rebuilt, zones, beaten, companions
 
 if __name__ == '__main__':

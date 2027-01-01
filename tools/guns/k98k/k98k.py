@@ -3,7 +3,7 @@ A(X, Y) = pixels of Kar_98K_mod01_noBG.png, upper rifle (right side, 0.6363 mm; 
 Bolt handle, cleaning rod: Kar_98K_-_AM.021488.jpg (handle up). Widths: the view from above of a Gewehr 98's action (same action) on the page militaria.british-classic-motorcycles.co.uk, kar-98k; TX() there.
 Millimetres, x right, y up, z to the muzzle, the axes of the game's rifle: bolt turns about y = 55, trigger at z = -228.8; then muzzle, bolt handle and magazine lie where the game's do (10 mm at most).
 The bolt sleeve, safety, cocking piece and extractor do not turn with the bolt (part `gunllock01`); the bolt goes back 102 mm instead of the game's 77, or it would stand in the rounds (k98k_clips.py).
-Line of sight 22 mm above the bore as on the real one, the game's is 14: the clips lower the aimed rifle. No sight hood: both museum rifles have none, and it hides the target."""
+Line of sight 22 mm above the bore as on the real one, the game's is 14: the clips lower the aimed rifle. Both museum rifles lack the sight hood; hood.py adds it to the finished models."""
 import math
 import os
 import sys

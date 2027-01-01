@@ -80,7 +80,8 @@ def spec():
     if M.W5:
         return HF.Spec(GAME, solids, trig, M.PIN, PULL, half=3.4, flip=F, touch_y=y, thumb_x=-(M.GW + 6.5), wrap=M.GW, guard=(band, 7.4), lo=LO, hi=HI, thumb_down=(.10, .55),
                        starts=((0, 0, 0), (0, 0, -8), (0, -6, -6), (1, 6, -8), (3, -8, 0), (0, 8, -14)))
-    # round both tubes behind the mechanism; the thumb goes over the upper one and forward along its left side: standing up behind the cap, as in the game, it covers the sights of a gun of real size
+    # round both tubes behind the mechanism; the thumb goes over the upper one and forward along its left side: standing up behind the cap, as in the game, it covers the sights of a gun of real size.
+    # A new fit lays it there; fingers_tube.json has it lower, at the right of the tube (new_thumb.py): over the cap it still hid the front sight's foot
     return HF.Spec(GAME, solids, trig, M.PIN, PULL, half=3.4, flip=F, touch_y=y, thumb=(-10.0, 34.0, -166.0), thumb_pull=1.2, thumb_ahead=8.0, thumb_skin=1.5, wrap=5.0, guard=(band, 7.4), lo=LO, hi=HI, thumb_down=(.10, .75),
                    starts=((4, 0, -4), (6, 6, -8), (8, 10, -4), (4, 8, 2), (8, 0, -10), (6, 14, -10)))
 

@@ -458,7 +458,9 @@ def script():
 
 def build(level):
     import sculta as SC
-    return [Part(n, v, f) for n, v, f in SC.load(str(_HERE / "work" / ("sp_%s%s.glb" % (VAR, "" if level < 0 else "_lod%d" % level))))]
+    import under_plate
+    parts = [Part(n, v, f) for n, v, f in SC.load(str(_HERE / "work" / ("sp_%s%s.glb" % (VAR, "" if level < 0 else "_lod%d" % level))))]
+    return under_plate.cleared(parts)
 
 
 # --------------------------------------------------------------------------- the carried model: closed simple solids

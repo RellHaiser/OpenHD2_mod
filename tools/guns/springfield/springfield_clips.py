@@ -24,6 +24,7 @@ config.setup_sys_path()
 import hand_fit as HF
 import hands as HD
 import hd2_4ds as h4
+import left_grip
 import left_hand as LH
 import numpy as np
 import outline as O
@@ -144,6 +145,8 @@ def knob_at(k, f):
     return np.array([x * np.cos(a) - y * np.sin(a), M.AX + x * np.sin(a) + y * np.cos(a), KNOB[2] - back(k, f)])
 
 
+# the empty case, from frame 19 on (mm): up, forward and to the right, clear of the telescope. Thrown straight to the right it was behind the hand after one frame: nobody saw it (found by play, 2026-12-31)
+THROWN = [(30, 62, 20), (46, 104, 62), (62, 138, 104), (80, 163, 144), (100, 180, 182), (128, 188, 214), (172, 180, 238), (232, 152, 254), (312, 104, 262), (412, 36, 262)]
 PULLED = [(0, 0), (1, 1), (3, 1), (7, 0)]
 
 
@@ -168,14 +171,14 @@ def tracks():
             p, r = [], []
             for f in fr:
                 q, w = SEAT, norm(REST["nabojnice"])
-                if k in SHOTS and 14 <= f <= 23:
-                    if part == "kulka" or f == 23:
+                if k in SHOTS and 14 <= f <= 19 + len(THROWN):
+                    if part == "kulka" or f == 19 + len(THROWN):
                         q = BUTT
                     elif f <= 18:                                                                 # on the bolt's face
                         q = np.array([0, M.AX, M.FACE - 1.5 + 26 - back(k, f)])
-                    else:                                                                         # thrown out to the right, clear of the telescope
-                        q = np.array([(34, 58, 6), (104, 88, 14), (240, 150, 6), (400, 120, -40)][f - 19], float)
-                        w = norm(wk.rel_pose(BASE + ev, f, models_dir=ORIG)[0]["nabojnice"])
+                    else:
+                        q = np.array(THROWN[f - 19], float)
+                        w = norm(wk.rel_pose(BASE + ev, min(f, 22), models_dir=ORIG)[0]["nabojnice"]) @ lathe(-38.0 * max(0, f - 22))
                 elif k in LOADS and f < 95:
                     g = wk.rel_pose(BASE + ev, f, models_dir=ORIG)[0]["nabojnice"]
                     q = (g @ F)[3, :3] * 1e3
@@ -275,6 +278,8 @@ def make(out):
     raw = Path(out).name.startswith("noway")                                                      # for right_way.py: under the game's name
     for f in tmp.iterdir():
         shutil.copyfile(f, Path(out) / ((BASE if raw else NAME) + f.name[len(BASE):]))
+    if NAME == BASE:
+        left_grip.closed(out, BASE, HERE / "grip.json")
     return done
 
 

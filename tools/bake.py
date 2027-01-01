@@ -11,6 +11,7 @@ The maps hold positions and normals as the script draws them; only the mesh goes
 Usage:
     blender -b --factory-startup -P tools/bake.py -- <gun.py> <out_mesh.npz> <out_maps.npz> <size> world|fpv [--layout MODEL.4ds]
 
+`ALONE = [(parts), ...]` in the gun file: first-person parts whose soft shadows are baked without the rest of the gun.
 --layout: for a gun that is finished. The texture's layout is not packed (that comes out differently every time) but read from its model, which must have the
 same triangles. Then `paint.py` paints the same picture again, and `hand_maps.py` makes normal and specular maps that fit it.
 """
@@ -374,7 +375,7 @@ if LAYOUT:
     take_layout(LAYOUT)
 
 
-def bake(sock, kind="EMIT", n=1):
+def bake(sock, kind="EMIT", n=1, obs=obs):
     sc.cycles.samples = n
     im = bpy.data.images.new("b", BS, BS, float_buffer=True, alpha=True, is_data=True)
     im.generated_color = (0, 0, 0, 0)
@@ -400,6 +401,23 @@ nrm = bake(geo.outputs["Normal"])[..., [0, 2, 1]]
 mask = np.linalg.norm(nrm, axis=-1) > 0.5
 ids = np.rint(bake(at.outputs["Fac"])[..., 0]).astype(int)
 AO = bake(ao.outputs["AO"], n=5)[..., 0]
+for group in G.get("ALONE", ()) if FPV else ():
+    # Parts that turn or slide and show other sides then (a revolver's cylinder): no shadow of the gun round them, only their own
+    own = obs[0].copy()
+    own.data = obs[0].data.copy()
+    sc.collection.objects.link(own)
+    bm = bmesh.new()
+    bm.from_mesh(own.data)
+    pid_ = bm.faces.layers.float["pid"]
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if names[int(round(f[pid_]))] not in group], context="FACES")
+    bm.to_mesh(own.data)
+    bm.free()
+    obs[0].hide_render = True
+    obs[0].select_set(False)
+    alone = bake(ao.outputs["AO"], n=5, obs=[own])[..., 0]
+    bpy.data.objects.remove(own)
+    k = mask & np.isin(ids, [names.index(n_) for n_ in group])
+    AO[k] = alone[k]
 edge = np.zeros(mask.shape, "f4") if G.get("WEIGHTED") else np.clip((1 - bake(dt.outputs["Value"], n=5)[..., 0]) * 4, 0, 1)
 print("BAKED cover %.2f" % mask.mean())
 np.savez(

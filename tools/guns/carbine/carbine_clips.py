@@ -16,6 +16,7 @@ import config
 config.setup_sys_path()
 import carbine as M
 import hand_fit as HF
+import left_grip
 import left_hand as LH
 import numpy as np
 import outline as O
@@ -166,6 +167,8 @@ def make(out):
     for f in tmp.iterdir():
         if f.name.lower().startswith(GAME.lower()):
             shutil.copy2(f, Path(out) / (BASE + f.name[len(GAME):]))
+    if BASE == GAME:
+        left_grip.closed(out, BASE, HERE / "grip.json")
     return done
 
 

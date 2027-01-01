@@ -215,7 +215,34 @@ Then look at it. Five pictures find most mistakes before the game does, and a bu
 | In the hands: idle, the last round's shot (slide or bolt back), the middle of the reload | Place of the parts, magazine in the hand, dark insides |
 | The grip close up, from left, right and behind | **No finger or thumb through the grip** |
 | The shot, frames 0, 1, 2 and 3 | The hammer falls forwards, the way of slide, bolt and trigger |
-| All levels of the carried model from the side | The same outline, no holes or shards, a readable texture |
+| All levels of the carried model from the side | The same outline, no holes or shards, a readable texture, nothing that floats |
+| The butt from behind, and a revolver's cylinder turned half a step | No wood flickering through the plate, no shadow that turns with the cylinder |
+
+The inspection of all the original's carried weapons (31 December 2026) found these, which are easy to miss:
+
+- **A stock that ends in the butt plate's own face** flickers through it, and the plate's baked shadow gets black blotches. `under_plate.py` takes that end of the wood away: `cleared` in the gun's `build`, and
+  as a program in a finished model.
+- **A part that turns keeps the shadow of what stood round it.** `ALONE = [('cyl', 'star')]` in the gun file bakes the soft shadow of these first-person parts without the rest of the gun.
+- **A hand that leads a magazine** has to touch it in every frame, not only in those it was fitted in. `tools/guns/zb26/mag_hand.py` takes the hand's way from a gun with the same magazine.
+- **The right thumb** must not stand in the line of sight when the gun is aimed. `new_thumb.py` lays it another way in finished clips, and changes nothing else in them.
+
+What the test in the game added (1 January 2027):
+
+- **A left hand that only carries the fore-end looks loose.** `left_grip.py fit` closes it round the packaged model (finger tips up on the sides, thumb forward, nothing deeper than a few millimetres) and writes the gun's
+  `grip.json`; `left_grip.py apply` gives that hold to finished clips, and `left_grip.closed` does it at the end of the gun's `make`. Guns that share clips are fitted together: `GUN.4ds,GUN2.4ds`. **Look for all the clips a gun
+  uses**: the No. 4 draws with `#FPVDeisle*` and aims with `#FPVLee*`, and the hand jumps if only one set is changed.
+- **A detour of the left hand must not lead it off a magazine it holds.** `Moves.clear` with `Reload` did that in the PPS-43: see `tools/guns/pps43/mag_hand.py`.
+- **A hold that fits better can make an old jump show.** In many of the game's `Arm` clips the hand hovers 20 to 60 mm beside the stock and is on it one frame later; `Disarm` begins the same way. Only the collar
+  bone's place jumps, so look at the hand's place in the gun's space, frame by frame. `left_grip.py land` lays a way for it instead: in from the side over some 17 frames, the fingers closing last, clear of the gun.
+  It writes the ways into `grip.json` (`land`), and `left_grip.closed` walks them. Always begin from the clip before it: run on its own result, it finds no jump any more.
+- **A wrist that turns more than some 20 degrees a frame looks like a twist.** The BAR's left hand went from the cocking handle to the fore-end in that way. `"turn": {clip: [from, to]}` in `grip.json` makes the turn even between
+  two frames (`left_grip.turn`).
+- **A gun that borrows another's clips** can have a set of its own in OpenHD2, by `fpv_animations.toml`, without a changed `FpvAnims.sav`: so has the ZB 26, whose receiver is narrower than the Bren's.
+- **Peep sights show the smallest error.** The game's aimed clips point some tenths of a degree up. `sight_line.py` lays the line of sight on the view's axis; look at frame 0 of the aimed shot with a view of 10 degrees.
+- **A thrown case has to be seen.** Film the shot from the eye, every frame: it needs some six frames clear of the hand. One that leaves straight to the right can stay behind the hand on the bolt: throw it up first.
+- **Test maps: give every item the height of the ground at its own place.** The Tutorial's ground slopes, and what lies below it cannot be picked up.
+- **Do not make finished clips again only to change one thing.** `hand=76` or `thumb_of=74` in the guns' `holds.json` count the rows of `tools/natural_left_all.npz`. That file is made on each computer from the clips it has unpacked,
+  so the same number can be another hand there, and the gun gets other left fingers. Change the finished clip, as the tools above do, or compare the new clips with the packaged ones.
 
 ### 6. Tables, texts, pack, test
 

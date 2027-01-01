@@ -871,7 +871,7 @@ def paint(p, n, ids, names, AO, edge, noise):
     kt = is_sl & (n[..., 1] > 0.85) & (z < z_top_a) & (z > z_top_b) & (np.abs(x) < 0.0042)
     if kt.any():
         u_ = (z_top_a - z[kt]) / (z_top_a - z_top_b)
-        v_ = (x[kt] + 0.0042) / 0.0084
+        v_ = (0.0042 - x[kt]) / 0.0084                  # read with the muzzle at the left
         t = SF.stamp("PM 556  1941", u_, v_, (z_top_a - z_top_b) / 0.0084)
         show.deeper(kt, .12 * t)
         c[kt] = c[kt] * (1.0 - 0.36 * t[:, None]) + np.array([18.0, 19.0, 20.0]) * (0.36 * t[:, None])

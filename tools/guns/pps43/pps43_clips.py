@@ -13,6 +13,7 @@ import config
 config.setup_sys_path()
 import hand_fit as HF
 import left_hand as LH
+import mag_hand
 import numpy as np
 import outline as O
 import own_clips as OC
@@ -109,7 +110,7 @@ KNOB = np.array([-2.0, -4.0, -4.0]) * 1e-3                                      
 
 def make(out):
     m = LH.Moves(held(), HERE / "left.json", weights)
-    m.clear(("Arm", "Disarm", "Reload"), cache=HERE / "work" / "detours.json", after=(HERE / "left.json", __file__))
+    m.clear(("Arm", "Disarm"), cache=HERE / "work" / "detours.json", after=(HERE / "left.json", __file__))
 
     def free(ev, f):
         if ev not in COCK:
@@ -124,8 +125,10 @@ def make(out):
 
     pull = [(0, 1), (3, 1), (7, 0)]
     fj = HERE / "fingers.json"
-    return OC.make(out, GAME, {"cock": (M.XC, M.PIN[1] * 1e-3, -M.PIN[0] * 1e-3)}, pull=(PULL, 1.0, -1), squeeze={e: pull for e in ("Shot", "AimSh")}, left=m.left, left_bend=m.bend, fingers=fj if fj.exists() else None, flip=F,
+    done = OC.make(out, GAME, {"cock": (M.XC, M.PIN[1] * 1e-3, -M.PIN[0] * 1e-3)}, pull=(PULL, 1.0, -1), squeeze={e: pull for e in ("Shot", "AimSh")}, left=m.left, left_bend=m.bend, fingers=fj if fj.exists() else None, flip=F,
                    grip=(0, -.040, -.095), firm=True, free=free, shift=shift, src=CLIPS, tracks=OC.open_bolt(GAME, wk.rel_pose(GAME + "Idle1", 0, models_dir=CLIPS)[0]["gunlock"][3, :3], 128.0, {"Reload": 51, "Arm": 39}, src=CLIPS))
+    mag_hand.make(out)
+    return done
 
 
 if __name__ == "__main__":
