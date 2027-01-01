@@ -4,7 +4,8 @@
 
 --game    the unpacked game's models: la_panther and what belongs to it. Names, seats and driving stay the game's
 --out     gets Models/la_panther.4ds, cla_panther.4ds (wreck), DMla_panther.4ds (hit zones), sla_panther.6ds (shadow), la_panther_f01_00.5DS and _f02_00.5DS (shots), and
-          Maps/la_panta.bmp (hull), ..t.bmp (turret), ..m.bmp (running gear, small things), ..l.bmp (levels 1 to 3), ..k.bmp and ..h.bmp (the tracks), cla_panta.bmp and cla_pantak/h.bmp
+          Maps/la_panta.bmp (hull), ..t.bmp (turret), ..m.bmp (running gear, small things), ..l.bmp (levels 1 to 3), ..k.bmp and ..h.bmp (the tracks), cla_panta.bmp and cla_pantak/h.bmp;
+          _normal.dds for hull, turret, m and k, _specular.dds of half their size for the same
 The other options are those of build_panzer3.py, which does the work: here are only this tank's names, the places of its frames and its hit zones.
 
 The game's Panther is a sixth too wide and has six road wheels' worth of room for eight: its wheels, seats' eyes, turret, boxes and hit zones move with the new hull. The box CENTRE stays: the driving
@@ -41,6 +42,8 @@ e.TANKS = {'europe': ('la_panther', 'la_panther', 'panta', colours.EUROPE, '')}
 t.KEPT = e.KEPT = ('VIEW00', 'ChamferBox01', 'SWHEEL', 'VIEW01', 'Zamerovac01', 'VIEW02', 'Zamerovac02', 'VIEW03', 'ChamferBox03')
 t.STRIPS = e.STRIPS = {'STRIPR01': 1, 'STRIPL00': -1}
 e.TURNING = colours.TURRET
+e.SURFACE, j.SMALLER = True, 1
+j.SURFACES = j.BODY, t.TURRET, j.MECH
 j.MOVING = shape.WHEELS
 
 

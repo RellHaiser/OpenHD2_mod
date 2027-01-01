@@ -8,7 +8,7 @@
           round hull and turret, three colours)
 --out     gets Models/<model>.4ds, c<model>.4ds (wreck), DM<model>.4ds (hit zones), s<model>.6ds (shadow), <model>_f01_00.5DS and _f02_00.5DS (shots), and
           Maps/la_pz4ge.bmp (hull), ..t.bmp (turret), ..m.bmp (wheels, small things), ..l.bmp (levels 1 to 3), ..k.bmp and ..h.bmp (the tracks), cla_pz4ge.bmp and cla_pz4gk/h.bmp;
-          pz4ga, pz4gw and pz4gs for the others
+          pz4ga, pz4gw and pz4gs for the others; _normal.dds for hull, turret, m and k, _specular.dds of half their size for the same
 The other options are those of build_panzer3.py, which does the work: here are only this tank's names, the places of its frames and its hit zones.
 
 It has eight road wheels on each side, the Panzer III six: the frames DWHL08, DWHL09, DWHR08 and DWHR09 are new, the idler is number 9. A mission's driving values have a set for each axle, and
@@ -45,6 +45,8 @@ e.TANKS = {'europe': ('la_Panzer4G_E', 'la_Panzer III', 'pz4ge', colours.EUROPE,
            'winter': ('la_Panzer4G_W', 'la_Panzer III', 'pz4gw', colours.WINTER, 'winter'),
            'skirts': ('la_Panzer4G_S', 'la_Panzer III', 'pz4gs', colours.SKIRTS, 'skirts')}
 GUN = {'skirts': 368}                                    # 7.5 cm guns of its own (tools/add_kwk40.py): L/43, and L/48 on the last one
+e.SURFACE, j.SMALLER = True, 1
+j.SURFACES = j.BODY, t.TURRET, j.MECH
 CYLINDERS = '46', '47', '48', '21', '22', '04'
 
 

@@ -220,15 +220,17 @@ def lit(h, mm, noise_, base, shine, fine=1):
     return c * (light * hole)[..., None]
 
 
+def slopes(h, size):
+    """How steep a band of the belt's texture is along and across; h in mm, `size` mm high and a metre long. Each band by itself: between two of them is no step."""
+    along, down = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) / 2 / (1000 / h.shape[1]), np.gradient(h, size / len(h), axis=0)
+    return np.stack((along, down), 2).clip(-1.2, 1.2)
+
+
 def textures(noise, dust=(122, 102, 72), dusty=0.4, burnt=False, keep=None):
     """The solid texture and the one with holes, as arrays 0 to 255 from the top (rows v, columns u), and where the second is solid.
     `keep` gets the solid one's slopes along u and v, and its gloss."""
     W, H = 1024, 2048
     slope, gloss = np.zeros((H, W, 2)), np.zeros((H, W))
-
-    def felt(rows_, h, size):                            # (each band by itself: between two of them is no step)
-        along, down = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) / 2 / (1000 / W), np.gradient(h, size / len(rows_), axis=0)
-        slope[rows_] = np.stack((along, down), 2).clip(-1.2, 1.2)
 
     def grid(v0, v1, height, size):
         rows_ = np.arange(int(round(v0 * height)), int(round(v1 * height)))
@@ -264,7 +266,7 @@ def textures(noise, dust=(122, 102, 72), dusty=0.4, burnt=False, keep=None):
     c = lit(h, 0.8, n1, rust, k * bar * (0.35 + 0.5 * ss(0.35, 0.7, n3)), 2)
     dirt = dusty * ss(70, 28, h) * ss(0.25, 0.7, 0.5 * n2 + 0.5 * n1)
     solid[r_] = c * (1 - dirt[..., None]) + mud * (0.55 + 0.4 * n3[..., None]) * dirt[..., None]
-    felt(r_, h, 725.0)
+    slope[r_] = slopes(h, 725.0)
     gloss[r_] = k * (0.24 * bar + 0.10 * ss(40, 60, h)) * (1 - dirt) * (0.6 + 0.6 * n3)
     r_, u, x = grid(*INSIDE, H, 725.0)
     w = u % 125
@@ -279,7 +281,7 @@ def textures(noise, dust=(122, 102, 72), dusty=0.4, burnt=False, keep=None):
     n1, n3 = wavy(u, x, 60, 4), wavy(u, x, 220, 5)
     c = lit(h + 14 * foot + 2 * n1, 0.95, n1, rust, k * run * 0.45 * ss(0.3, 0.7, n3) * (h > 30), 2)
     solid[r_] = c * 0.86 + mud * 0.14 * dusty
-    felt(r_, h + 14 * foot + 2 * n1, 725.0)
+    slope[r_] = slopes(h + 14 * foot + 2 * n1, 725.0)
     gloss[r_] = 0.32 * k * run * (h > 30) * (0.5 + 0.6 * n3)
     if keep is not None:
         keep['slope'], keep['gloss'] = slope, gloss

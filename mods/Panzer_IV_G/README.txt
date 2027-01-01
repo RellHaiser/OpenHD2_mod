@@ -13,6 +13,9 @@ Models/*_f01_00.5DS, *_f02_00.5DS
 Maps/la_pz4ge.bmp            hull (2048); t: turret (2048); m: wheels and small things (2048); l: the far levels; k, h: the tracks, the solid belt and its bars and horns
                              the same with ga for the desert, gw for the winter and gs for the one with plates
 Maps/cla_pz4g*.bmp           the wrecks; k and h, their tracks, are shared
+Maps/la_pz4g*_normal.dds, la_pz4g*_specular.dds
+                             relief and highlights for hull, turret, m and k: the fenders' tread, joints, gratings, chips, links. OpenHD2 shows them
+                             with "Normal and specular maps" switched on; without that the tanks look as before. Models and pictures are the ones of 2026-12-29.
 Tables/items.sav             the game's own table (PatchX01.dta) with items 367 and 368, the guns, and 208, their shell
 Tables/OpenHD2/items.toml    the same for OpenHD2
 Text/<language>/TEXTY_KWK40.txt     their names

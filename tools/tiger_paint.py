@@ -88,6 +88,25 @@ def heads(c, y, z, r_, n, size, look, on, start=0.0):
     return c
 
 
+def shining(keep, p, kind, ao, noise, mid, fine, relief, cast, rub, worn, metal, soot, there, slot, wet, dusty, under, skin=1.0):
+    """Fills `keep` for the normal and the specular map. `relief` in metres; `cast`: where the skin is rougher than rolled plate, `skin`: how uneven the rest is; all the others
+    say where something is, 0 to 1: rubbed edges, primer, bare steel, soot, whitewash, dark openings, oil, dust, the hull's underside."""
+    P = np.isin(kind, ('Paint', 'Wheel'))
+    light, rough = np.full(len(p), 0.10), np.full(len(p), 0.75)
+    for k_, l, r_ in (('Paint', 0.12, 0.68), ('Wheel', 0.12, 0.70), ('Track', 0.24, 0.52), ('Muffler', 0.07, 0.85), ('Steel', 0.32, 0.46), ('Dark', 0.05, 0.80), ('Rubber', 0.07, 0.72), ('Lens', 0.60, 0.20),
+                      ('Wood', 0.08, 0.66), ('Canvas', 0.05, 0.85)):
+        light[kind == k_], rough[kind == k_] = l, r_
+    light = np.where(P, light * (0.75 + 0.5 * mid) + 0.10 * rub, light * (0.80 + 0.4 * mid))
+    light *= (1 - 0.65 * np.clip(worn, 0, 1)) * (1 - 0.8 * np.clip(soot, 0, 1)) * (1 - 0.35 * there * P)       # (primer, soot and whitewash are dull)
+    light += (0.50 - light) * 0.85 * np.clip(metal, 0, 1) + (0.30 - light) * 0.6 * wet
+    rough += 0.14 * (fine - 0.5) - 0.12 * rub * P + 0.14 * np.clip(worn, 0, 1) + 0.10 * there * P - 0.18 * np.clip(metal, 0, 1) - 0.25 * wet
+    light *= (1 - 0.85 * np.clip(dusty * 1.3, 0, 1)) * (1 - 0.95 * slot) * np.clip(ao, 0, 1) ** 0.8 * (1 - 0.55 * under)
+    rough += 0.25 * dusty
+    # A texel is 4 to 6 mm on the plates: what shall tilt it by some degrees has to be deeper than on the real tank.
+    relief = relief + P * skin * (0.0016 * noise(p, 14, 63) + 0.0008 * noise(p, 40, 64)) + cast * (0.0018 * noise(p, 38, 61) + 0.0008 * noise(p, 90, 62))
+    keep['light'], keep['gloss'], keep['relief'] = np.repeat(light[:, None], 3, 1), gloss_of(rough), relief
+
+
 def painted(p, n, ids, names, ao, d, noise, letters, look, keep=None):
     noise = askew(noise)
     part = np.array([x[0] for x in names])[ids].astype(str)
@@ -336,20 +355,8 @@ def painted(p, n, ids, names, ao, d, noise, letters, look, keep=None):
     c *= ((0.34 + 0.66 * ao ** 1.05) * (0.95 + 0.13 * n[:, 1]))[:, None]
 
     if keep is not None:
-        light, rough = np.full(len(p), 0.10), np.full(len(p), 0.75)
-        for k_, l, r_ in (('Paint', 0.12, 0.68), ('Wheel', 0.12, 0.70), ('Track', 0.24, 0.52), ('Muffler', 0.07, 0.85), ('Steel', 0.32, 0.46), ('Dark', 0.05, 0.80), ('Rubber', 0.07, 0.72), ('Lens', 0.60, 0.20),
-                          ('Wood', 0.08, 0.66), ('Canvas', 0.05, 0.85)):
-            light[kind == k_], rough[kind == k_] = l, r_
-        light = np.where(P, light * (0.75 + 0.5 * mid) + 0.10 * rub, light * (0.80 + 0.4 * mid))
-        light *= (1 - 0.65 * np.clip(worn_, 0, 1)) * (1 - 0.8 * np.clip(soot, 0, 1)) * (1 - 0.35 * there * P)       # (primer, soot and whitewash are dull)
-        light += (0.50 - light) * 0.85 * np.clip(metal, 0, 1) + (0.30 - light) * 0.6 * wet
-        rough += 0.14 * (fine - 0.5) - 0.12 * rub * P + 0.14 * np.clip(worn_, 0, 1) + 0.10 * there * P - 0.18 * np.clip(metal, 0, 1) - 0.25 * wet
-        light *= (1 - 0.85 * np.clip(dusty * 1.3, 0, 1)) * (1 - 0.95 * slot) * np.clip(ao, 0, 1) ** 0.8 * (1 - 0.55 * under)
-        rough += 0.25 * dusty
-        # A texel is 4 to 6 mm on the plates: what shall tilt it by some degrees has to be deeper than on the real tank.
-        cast = np.isin(part, ('Barr01__plate', 'Barr01__collars', 'Cylinder05__drum'))                  # a rougher skin than rolled plate
-        relief += P * (0.0016 * noise(p, 14, 63) + 0.0008 * noise(p, 40, 64)) + cast * (0.0018 * noise(p, 38, 61) + 0.0008 * noise(p, 90, 62))
-        keep['light'], keep['gloss'], keep['relief'] = np.repeat(light[:, None], 3, 1), gloss_of(rough), relief
+        cast = np.isin(part, ('Barr01__plate', 'Barr01__collars', 'Cylinder05__drum'))
+        shining(keep, p, kind, ao, noise, mid, fine, relief, cast, rub=rub, worn=worn_, metal=metal, soot=soot, there=there, slot=slot, wet=wet, dusty=dusty, under=under)
     return c
 
 

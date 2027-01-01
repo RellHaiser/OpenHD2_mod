@@ -2,7 +2,7 @@
 It is tiger_paint.py with this tank's places.
 
 Places are in metres in the game's axes (x right, y up, z ahead), in the tank or about a wheel's axle; Y and Z are the same as the shape has them (from the ground, from the road wheels' middle).
-Colours are 0 to 255. The game has no light of its own for gloss or dirt, so all of it is in the texture.
+Colours are 0 to 255. The game has no light of its own for gloss or dirt, so all of it is in the texture. `keep` gets relief and highlights for OpenHD2's maps, as in tiger_paint.py.
 """
 import numpy as np
 
@@ -12,7 +12,7 @@ from jeep_paint import Look, askew, mix, spots, writing
 from sdkfz222_paint import cross
 from surf import ss
 from tiger_paint import BASE as TIGER
-from tiger_paint import heads, seam
+from tiger_paint import heads, joint, seam, shining
 
 # France, 1944: most of the yellow is under green and brown. The game's own Panther is nearly black; this one is darker than our Tiger, so that the two fit
 EUROPE = Look(paint=(124, 111, 77), camo=((64, 70, 47), (80, 54, 41)), under=(82, 54, 43), light=(158, 146, 108), dark=(66, 59, 41), dust=(108.0, 95, 73), dusty=0.62, zimmerit=1.0, white=0.0,
@@ -49,7 +49,7 @@ def trident(u, v, r):
     return on | (np.abs(v + 0.15) < 0.10) & (u < 0.62)
 
 
-def painted(p, n, ids, names, ao, d, noise, letters, look):
+def painted(p, n, ids, names, ao, d, noise, letters, look, keep=None):
     noise = askew(noise)
     part = np.array([x[0] for x in names])[ids].astype(str)
     kind = np.array([x[1] for x in names])[ids]
@@ -66,6 +66,7 @@ def painted(p, n, ids, names, ao, d, noise, letters, look):
     run = noise(p * (1, 0.07, 1), 52, 4)                       # what rain leaves on standing plates
     base = dict(BASE, Paint=look.paint, Wheel=look.paint, Lens=look.lens)
     c = np.zeros((len(p), 3))
+    relief, slot, worn_, metal, soot, there = (np.zeros(len(p)) for _ in range(6))      # metres; dark openings, rubbed and bare places, soot, whitewash: 0 to 1
     for k, v in base.items():
         c[kind == k] = v
     P = np.isin(kind, ('Paint', 'Wheel'))
@@ -97,6 +98,10 @@ def painted(p, n, ids, names, ao, d, noise, letters, look):
         q = mix(q, np.array(look.under, float) * 1.05, 0.62 * gone)
         q = mix(q, np.array(look.dark, float) * 0.5, 0.6 * ss(0.30, 0.5, gone) * ss(0.75, 0.5, gone))
         c[k] = q[k]
+        # the middle of each square stands highest: the height whose slope `shine` is
+        u, v = a - np.floor(a) - 0.5, b - np.floor(b) - 0.5
+        relief += k * ((0.0032 - 0.0024 * (u * u + v * v) - 0.0016 * groove) * (1 - gone) + 0.0005 * (fine - 0.5))
+        worn_ += k * 0.6 * gone
 
     sky = up ** 1.6 * (0.75 + 0.5 * big)
     c[P] = mix(c, look.light, 0.14 * sky)[P]
@@ -110,19 +115,26 @@ def painted(p, n, ids, names, ao, d, noise, letters, look):
     lid = np.maximum(np.abs(x) - 0.95, np.abs(Z - 1.48) - 0.32)
     way = np.minimum.reduce([np.abs(Z + 1.605), np.abs(Z + 2.745), np.abs(Z - 1.075), np.where(level > 0, np.abs(lid), 9), np.where(Z < -1.605, np.abs(np.abs(x) - 0.62), 9)])
     c[k] = seam(c, way, look, mid)[k]
+    relief += k * joint(way)
     k = (part == 'vez__walls') & (n[:, 1] > 0.9)
-    c[k] = seam(c, np.minimum(np.abs(Z - 0.30), np.where(level > 0, np.abs(np.hypot(x + 0.306, Z + 0.765) - 0.47), 9)), look, mid)[k]
+    way = np.minimum(np.abs(Z - 0.30), np.where(level > 0, np.abs(np.hypot(x + 0.306, Z + 0.765) - 0.47), 9))
+    c[k] = seam(c, way, look, mid)[k]
+    relief += k * joint(way)
     k = (part == 'telo__tub') & (np.abs(n[:, 0]) > 0.8)
     c[k] = seam(c, np.abs(Y - 0.62), look, mid)[k]
+    relief += k * joint(np.abs(Y - 0.62))
     s = np.flatnonzero(np.isin(part, ('telo__upper', 'vez__walls')) & (n[:, 1] > 0.9))
     if len(s):
         e = spots(np.stack((x, Y, Z), 1)[s], bolt_places(), 0.03)[0] * 1e3
         c[s] = mix(c[s], np.array(look.dark, float) * 0.45, 0.75 * ss(20, 15, e))
         c[s] = mix(c[s], look.light, 0.45 * ss(13, 9, e))
+        relief[s] += 0.0022 * ss(14, 8, e) - 0.0012 * ss(20, 15, e)
 
     # ---- far off: the engine's gratings and fans are plain pieces
     k = (piece == 'grilles') & (n[:, 1] > 0.6)
-    c[k] = mix(c, (20, 19, 18), 0.80 * ((np.abs((x * 1e3) % 75 - 37.5) < 24) & (np.abs((Z * 1e3) % 95 - 47.5) < 38)))[k]
+    open_ = (np.abs((x * 1e3) % 75 - 37.5) < 24) & (np.abs((Z * 1e3) % 95 - 47.5) < 38)
+    c[k] = mix(c, (20, 19, 18), 0.80 * open_)[k]
+    slot = np.maximum(slot, k * open_)
     k = (piece == 'fans') & (n[:, 1] > 0.3) & (level > 1)
     if k.any():
         u, v = np.abs(x) - plan.FANS[0] / 1e3, Z - plan.FANS[1] / 1e3
@@ -161,24 +173,34 @@ def painted(p, n, ids, names, ao, d, noise, letters, look):
     c[P] = mix(c, look.under, 0.70 * chip)[P]
     spot = ss(0.70, 0.76, 0.5 * mid + 0.35 * fine + 0.15 * grit) * (0.35 + 0.65 * up)
     c[P] = mix(c, look.under, 0.50 * spot)[P]
+    relief -= P * 0.0011 * np.clip(chip + spot, 0, 1)
+    worn_ += P * np.clip(chip + spot, 0, 1)
     trod = P & flat & np.isin(piece, ('lid', 'hatches', 'frontlid', 'enginelid'))
     c[trod] = mix(c, (88, 82, 72), 0.32 * ss(0.45, 0.7, 0.5 * mid + 0.5 * fine))[trod]
     k = kind == 'Steel'
     c[k] = (c * (0.86 + 0.16 * mid + 0.10 * fine)[:, None])[k]
     c[k] = mix(c, (108, 107, 104), 0.5 * ss(4.5, 0.4, mm) * ss(0.25, 0.6, mid))[k]
+    metal += k * 0.6 * ss(4.5, 0.4, mm) * ss(0.25, 0.6, mid)
     c[k] = mix(c, (92, 64, 46), 0.35 * ss(0.55, 0.75, 0.5 * mid + 0.5 * fine))[k]
     k = piece == 'cable'                                  # twisted wire
-    c[k] = (c * (0.78 + 0.34 * np.sin(z * 2 * np.pi / 0.042 + (y + x) * 90))[:, None])[k]
+    strand = np.sin(z * 2 * np.pi / 0.042 + (y + x) * 90)
+    c[k] = (c * (0.78 + 0.34 * strand)[:, None])[k]
+    relief += k * 0.0012 * strand
     k = kind == 'Track'
     c[k] = (c * (0.80 + 0.40 * mid)[:, None])[k]
     c[k] = mix(mix(c, (98, 68, 48), 0.45 * ss(0.4, 0.7, 0.6 * mid + 0.4 * fine)), (122, 115, 104), 0.45 * ss(5, 0.6, mm) * ss(0.3, 0.6, mid))[k]
+    metal += k * 0.5 * ss(5, 0.6, mm) * ss(0.3, 0.6, mid)
+    relief += np.isin(kind, ('Track', 'Muffler')) * 0.0010 * (fine - 0.5)
     k = kind == 'Wood'
-    c[k] = (c * (0.72 + 0.45 * noise(p * (1, 1, 0.12) + 3, 220, 8))[:, None])[k]
+    grain = noise(p * (1, 1, 0.12) + 3, 220, 8)
+    c[k] = (c * (0.72 + 0.45 * grain)[:, None])[k]
+    relief += k * 0.0005 * grain
     k = kind == 'Muffler'
     if k.any():
         c[k] = mix(mix(c, (124, 78, 50), 0.55 * ss(0.4, 0.7, 0.6 * mid + 0.4 * fine)), (40, 37, 35), 0.60 * ss(0.46, 0.75, noise(p, 7, 9)) + 0.40 * ss(1.72, 1.95, Y))[k]
     k = kind == 'Lens'
     c[k] = (c * (0.75 + 0.18 * np.sin(x * 700))[:, None])[k]
+    relief += k * 0.0005 * np.sin(x * 700)
 
     # ---- the wheels
     if wheel.any():
@@ -192,6 +214,7 @@ def painted(p, n, ids, names, ao, d, noise, letters, look):
                 c = heads(c, y, z, r_, many, size, look, W & out & (frame == f_) & (level > 0))
         k = W & out & np.isin(frame, ('WHO', 'WHI'))      # the rim's ring, the dish's edge
         c[k] = mix(c, np.array(look.dark, float) * 0.6, 0.5 * ss(0.005, 0.002, np.abs(r - 0.324)) + 0.4 * ss(0.005, 0.002, np.abs(r - 0.134)))[k]
+        relief -= k * 0.0015 * (ss(0.005, 0.002, np.abs(r - 0.324)) + 0.8 * ss(0.005, 0.002, np.abs(r - 0.134)))
         k = W & out & (frame == 'SPR') & (level > 1)      # far off the sprocket is one piece: the openings between its spokes are painted
         t = (a / (np.pi / 4)) % 1 - 0.5
         c[k] = mix(c, pit, 0.90 * ss(0.012, 0.0, np.maximum(np.abs(r - 0.224) - 0.066, (np.abs(t) * np.pi / 4 - 0.25) * r)))[k]
@@ -201,38 +224,50 @@ def painted(p, n, ids, names, ao, d, noise, letters, look):
         k = kind == 'Rubber'
         c[k] = mix(c, (88, 80, 68), 0.42 * ss(0.3, 0.7, 0.5 * mid + 0.5 * big))[k]
         c[k] = mix(c, (24, 23, 22), 0.6 * ss(0.0045, 0.0015, np.abs(r - 0.398)))[k]
+        relief += k * (0.0010 * (fine - 0.5) - 0.0020 * ss(0.0045, 0.0015, np.abs(r - 0.398)))
         k = (frame == 'SPR') & (r > 0.392)                # the teeth: the links polish them
         c[k] = mix(c, (126, 120, 110), 0.70 * ss(0.2, 0.5, mid))[k]
+        metal += k * ss(0.2, 0.5, mid)
         k = (frame == 'IDL') & ~out & (r > 0.28)
         c[k] = mix(c, (112, 106, 97), 0.60 * ss(0.2, 0.55, mid))[k]
+        metal += k * 0.8 * ss(0.2, 0.55, mid)
 
     # ---- soot, oil
     foot = np.min([np.sqrt((x - v[0] / 1e3) ** 2 + (Y - plan.MOUTH[0] / 1e3) ** 2 + (Z - plan.MOUTH[1] / 1e3) ** 2) for v in plan.PIPES[:2]], 0)
     k = ~turret & ~wheel
     c[k] = mix(c, (32, 30, 28), 0.62 * ss(0.50, 0.08, foot) * (0.5 + 0.7 * mid))[k]
+    soot += k * ss(0.50, 0.08, foot)
     k = frame == 'BARREL02_00'
     if k.any():
         c[k] = mix(c, (26, 25, 24), 0.60 * ss(shape.MUZZLE / 1e3 - 0.50, shape.MUZZLE / 1e3 - 0.05, Z) * (0.6 + 0.5 * mid))[k]
+        soot += k * 0.8 * ss(shape.MUZZLE / 1e3 - 0.50, shape.MUZZLE / 1e3 - 0.05, Z)
     oil = flat & ~turret & (Z < -1.6) & ~wheel
-    c[oil] = mix(c, (40, 35, 28), 0.40 * ss(0.50, 0.85, 0.6 * noise(p, 5, 12) + 0.4 * mid))[oil]
+    wet = oil * ss(0.50, 0.85, 0.6 * noise(p, 5, 12) + 0.4 * mid)
+    c[oil] = mix(c, (40, 35, 28), 0.40 * wet)[oil]
 
     # ---- dust and mud: thrown up by the tracks, lying on what is flat
     dust = np.array(look.dust, float)
     low = np.where(wheel, 0.62, ss(1.55, 0.70, Y))
-    keep = np.where(turret, 0.45, 1.0) * np.where(np.isin(kind, ('Lens', 'Dark')), 0.4, 1.0)
-    amount = (0.05 + 0.52 * low * ss(0.10, 0.75, 0.5 * big + 0.5 * mid) + 0.18 * up * ss(0.30, 0.75, mid)) * keep * look.dusty
+    much = np.where(turret, 0.45, 1.0) * np.where(np.isin(kind, ('Lens', 'Dark')), 0.4, 1.0)
+    amount = (0.05 + 0.52 * low * ss(0.10, 0.75, 0.5 * big + 0.5 * mid) + 0.18 * up * ss(0.30, 0.75, mid)) * much * look.dusty
     amount += 0.25 * look.dusty * (frame == 'Loft20') * ss(0.3, 0.7, mid)
-    splash = ss(0.58, 0.72, 0.5 * noise(p, 36, 11) + 0.5 * fine) * low * keep
-    c = mix(c, dust * (0.86 + 0.25 * fine[:, None]), np.clip(amount + 0.30 * splash, 0, 0.88) * (0.5 + 0.5 * np.clip(ao, 0, 1)))
+    splash = ss(0.58, 0.72, 0.5 * noise(p, 36, 11) + 0.5 * fine) * low * much
+    dusty = np.clip(amount + 0.30 * splash, 0, 0.88) * (0.5 + 0.5 * np.clip(ao, 0, 1))
+    c = mix(c, dust * (0.86 + 0.25 * fine[:, None]), dusty)
+    relief += np.where(wheel, 0.0004, 0.0012) * splash * fine
     under = ~turret & ~wheel & (n[:, 1] < -0.5)
     c = mix(c, (52, 45, 36), 0.55 * under)
     # ---- grime in the corners, light from above
     c = mix(c, np.array(look.dark, float) * 0.45, 0.50 * ss(0.55, 0.10, ao))
     c *= ((0.34 + 0.66 * ao ** 1.05) * (0.95 + 0.13 * n[:, 1]))[:, None]
+    if keep is not None:
+        cast = P & ((frame == 'Celo_tankud') | (part == 'vez__cupola'))
+        shining(keep, p, kind, ao, noise, mid, fine, relief, cast, rub=rub, worn=worn_, metal=metal, soot=soot, there=there, slot=slot, wet=wet, dusty=dusty, under=under,
+                skin=np.where(wheel, 0.35, 1.0))       # (wheels are pressed, and smooth)
     return c
 
 
-def burnt(p, n, ids, names, ao, d, noise, letters, look):
+def burnt(p, n, ids, names, ao, d, noise, letters, look, keep=None):
     """The same after the fire: soot, bare rust, ash on top."""
     c = painted(p, n, ids, names, ao, d, noise, letters, look)
     noise = askew(noise)
