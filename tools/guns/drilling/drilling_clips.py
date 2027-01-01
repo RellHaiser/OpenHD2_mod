@@ -22,6 +22,7 @@ import config
 config.setup_sys_path()
 import hand_fit as HF
 import hands as HD
+import left_grip
 import left_hand as LH
 import numpy as np
 import outline as O
@@ -258,6 +259,7 @@ def make(out):
                    tracks=tracks(), shift=lambda ev, f: AIMED * aimed(ev, f), tilt=tilt, src=ORIG, **left)
     for f in tmp.iterdir():
         shutil.copyfile(f, Path(out) / (NAME + f.name[len(BASE):]))
+    left_grip.closed(out, BASE, HERE / "grip.json")
     return done
 
 

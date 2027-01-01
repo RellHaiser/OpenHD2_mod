@@ -68,6 +68,8 @@ comments are in [OpenHD2_game](https://github.com/RellHaiser/OpenHD2_game).
 | `bake_all.py`, `rig.py`, `mips.py` | Shapes and bakes of several guns at once; the finished files on the game's rig; smaller copies of large textures switched on |
 | `own_clips.py`, `hand_fit.py`, `left_hand.py` | A gun's own copy of the game's first-person animations; the right and the left hand laid on it |
 | `right_way.py` | The right hand's shortest way round a gun between grip, bolt and clip |
+| `left_grip.py`, `new_thumb.py`, `sight_line.py` | Repairs in finished first-person clips: the left hand close round the fore-end and its way there, the right thumb out of the sights, peep sights on the aim |
+| `under_plate.py` | Takes away the end of a stock that flickers through its butt plate |
 | `woods.py` | The wood of every family of guns: its colour, wear, streaks and grain |
 | `check_parts.py`, `bake_paint.sh` | Every faulty part of a Sculta text at once; bake and paint one gun |
 | `hand_maps.py` | The normal and the specular map of a gun painted by `paint.py --maps` |

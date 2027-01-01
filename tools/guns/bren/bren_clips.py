@@ -20,6 +20,7 @@ import bren as M
 import hand_fit as HF
 import hd2_4ds as h4
 import hd2_5ds as h5
+import left_grip
 import left_hand as LH
 import numpy as np
 import outline as O
@@ -205,6 +206,8 @@ def make(out):
                    grip=(0, -.045, -.012), firm=True, still=1.0, free=free, shift=shift, src=CLIPS)
     for f in tmp.iterdir():
         shutil.copy2(f, Path(out) / (BASE + f.name[len(GAME):]))
+    if not M.M3:
+        left_grip.closed(out, BASE, HERE / "grip.json")
     return done
 
 

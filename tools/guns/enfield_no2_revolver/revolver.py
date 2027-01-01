@@ -27,6 +27,7 @@ UVANGLE = 66
 UVMARGIN = 0.0016
 UVPACK = "ADD"
 WORLD_LODS = 4
+ALONE = [("cyl", "star")]                                                # it turns: the frame's shadow would turn with it
 FLAT = ()
 FLATCOL = (12, 12, 13)
 TEXEL = {"latch": 1.5, "hammer": 1.3, "fsight": .9, "round": .8, "loader": .5, "cyl": 1.0}
@@ -228,7 +229,8 @@ def script_world(k):
         P.part("cam", body(S(CAM), -W + .6, W - .6, 0.0))
         P.part("thumb", body(S(THUMB), -14.4, -11.0, 0.0))
     if k < 2:
-        P.part("loop", tube([(7.2 * math.cos(a), Y(690) + 8.4 * math.sin(a), Z(199) + 2.4 * math.cos(a)) for a in (2 * math.pi * j / 8 for j in range(9))], 1.35, 3))
+        # without its stud: it hangs from the grip itself
+        P.part("loop", tube([(7.2 * math.cos(a), Y(690) + 6.5 + 8.4 * math.sin(a), Z(199) + 2.4 * math.cos(a)) for a in (2 * math.pi * j / 8 for j in range(9))], 1.35, 3))
     if k < 3:
         g = SH.simp([G(u) for u in GUARD], (.5, 1.5, 3.4)[k])
         p = np.array(g, float); t = np.gradient(p, axis=0); m = np.stack([-t[:, 1], t[:, 0]], -1) / np.linalg.norm(t, axis=1)[:, None] * 1.2

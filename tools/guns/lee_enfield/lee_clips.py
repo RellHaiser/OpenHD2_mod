@@ -20,6 +20,7 @@ import config
 config.setup_sys_path()
 import hand_fit as HF
 import hands as HD
+import left_grip
 import left_hand as LH
 import numpy as np
 import own_clips as OC
@@ -180,6 +181,8 @@ def make(out):
     for f in tmp.iterdir():
         e = f.name[len(BASE):]
         shutil.copyfile(f, Path(out) / (f.name if raw or e[0] != "L" else "#FPVLee" + e[1:]))
+    for b in (BASE, "#FPVLee"):
+        left_grip.closed(out, b, HERE / "grip.json")
     return done
 
 

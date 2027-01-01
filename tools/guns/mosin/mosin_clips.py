@@ -23,6 +23,7 @@ import config
 config.setup_sys_path()
 import hand_fit as HF
 import hands as HD
+import left_grip
 import left_hand as LH
 import numpy as np
 import outline as O
@@ -143,6 +144,8 @@ def knob_at(k, f):
 
 
 SIGN = 1 if (np.array([0, -1.0, 0]) @ OC.turn((.1, 0, 0)))[2] < 0 else -1                         # the trigger's tip goes back
+# the empty case, from frame 20 on (mm): steeply up, clear of the hand on the bolt, then over to the right. Thrown straight to the right it was behind the hand (found by play, 2027-01-01)
+THROWN = [(22, 100, 120), (28, 165, 160), (38, 215, 205), (54, 250, 245), (78, 268, 280), (115, 270, 308), (168, 254, 330), (238, 222, 345), (325, 172, 352), (425, 104, 352)]
 PULLED = [(0, 0), (1, 1), (3, 1), (7, 0)]
 
 
@@ -168,14 +171,14 @@ def tracks():
             p, r = [], []
             for f in fr:
                 q, w = SEAT if part != "ammoframe" else BUTT, np.eye(3)
-                if k in SHOTS and 15 <= f <= 23 and part in ("shell01", "bullet01"):
-                    if part == "bullet01" or f == 23:
+                if k in SHOTS and 15 <= f <= 20 + len(THROWN) and part in ("shell01", "bullet01"):
+                    if part == "bullet01" or f == 20 + len(THROWN):
                         q = BUTT
                     elif f <= 19:                                                                 # on the bolt's face
                         q = np.array([0, M.AX, M.FACE - 1.4 + 21 - back(k, f)])
-                    else:                                                                         # thrown out to the right
-                        q = np.array([(36, 86, 126), (120, 124, 130), (300, 170, 110)][f - 20], float)
-                        w = norm(rel[f + 1]["shell01"])
+                    else:
+                        q = np.array(THROWN[f - 20], float)
+                        w = norm(rel[min(f, 21) + 1]["shell01"]) @ lathe(-38.0 * max(0, f - 21))
                 elif k in LOADS:
                     s_ = rel[f]["shell01"]
                     d = (s_ @ F)[3, :3] * 1e3 - GSEAT
@@ -276,6 +279,7 @@ def make(out):
     raw = Path(out).name.startswith("noway")                                                      # for right_way.py: under the game's name
     for f in tmp.iterdir():
         shutil.copyfile(f, Path(out) / ((BASE if raw else NAME) + f.name[len(BASE):]))
+    left_grip.closed(out, BASE, HERE / "grip.json")
     return done
 
 

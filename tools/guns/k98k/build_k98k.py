@@ -24,6 +24,7 @@ if "K98_VARIANT" not in os.environ:
     sys.exit()
 sys.path[:0] = [str(HERE)]
 import k98k as M
+import hood
 import k98k_clips as C
 import numpy as np
 
@@ -74,6 +75,7 @@ def fpv():
             f["instance"], f["lods"] = 0, []
     h4.save(rig, str(out))
     print(V, "first person", c, "vertices", sum(v for v, _ in c.values()), "triangles", sum(t for _, t in c.values()))
+    hood.put(MO, MA, FPV[:-4])
     same(out)
 
 
@@ -94,6 +96,7 @@ def world():
             fr["pos"] = tuple(float(q) for q in np.array(p) * 1e-3 + at)
     out = put(MO, WORLD)
     h4.save(rig, str(out))
+    hood.put(MO, MA, WORLD[:-4])
     same(out)
     print(V, "carried", [(len(v), len(f)) for v, f in L])
 

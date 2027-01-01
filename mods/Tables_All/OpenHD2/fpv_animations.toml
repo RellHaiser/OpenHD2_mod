@@ -1,0 +1,18 @@
+# Only for OpenHD2: the ZB vz. 26 (item 19) gets first-person animations of its own, with the left hand close around its narrower receiver.
+# Without this file, and in the original game, it stands, fires, is drawn and put away with the Bren's, as the game has it.
+# If there is an fpv_animations.toml in that folder already, put this entry into it.
+
+# ZB vz. 26
+[items.19]
+idle = "#FPVZb26Idle1.I3D"
+idle_empty = "#FPVZb26Idle1.I3D"
+fire = "#FPVZb26Shot.I3D"
+fire_last = "#FPVZb26Shot.I3D"
+aim_fire = "#FPVZb26AimShot.I3D"
+aim_fire_last = "#FPVZb26AimShot.I3D"
+reload = "#FPVZb26Reload.I3D"
+draw = "#FPVZb26Arm.I3D"
+put_away = "#FPVZb26Disarm.I3D"
+put_away_empty = "#FPVZb26Disarm.I3D"
+aim_in = "#FPVZb26Aim.I3D"
+aim_out = "#FPVZb26Daim.I3D"
