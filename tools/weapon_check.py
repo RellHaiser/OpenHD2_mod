@@ -297,10 +297,15 @@ class Checker:
         half_height = half_width * 0.75
         place = self.places()
         look, eye = place[next(i for i, f in enumerate(self.frames) if f['name'] == camera)]
+        above, n = set(), next(i for i, f in enumerate(self.frames) if f['name'] == camera) + 1
+        while n:
+            above.add(n)
+            n = self.frames[n - 1]['parent']
         # What each ray meets first beyond the cut: its nearest front and its nearest back.
         front, back = {}, {}
         for f, (axes, pos) in zip(self.frames, place):
-            if f['type'] != h.FRAME_VISUAL or not f.get('lods') or f['name'].upper().startswith('VIEW'):
+            view = f['name'].upper().startswith('VIEW')  # only this seat's, and its glass hides nothing
+            if f['type'] != h.FRAME_VISUAL or not f.get('lods') or view and f['parent'] not in above:
                 continue
             level = f['lods'][0]
             seen = []
@@ -309,6 +314,8 @@ class Checker:
                 p = [a + b - c for a, b, c in zip(p, pos, eye)]
                 seen.append([sum(a * b for a, b in zip(p, axis)) for axis in look])
             for g in level['groups']:
+                if view and g['material'] and self.model['materials'][g['material'] - 1].get('alpha_map', '').strip('\0'):
+                    continue
                 for corners in struct.iter_unpack('<3H', g['faces']):
                     a, b, c = (seen[n] for n in corners)
                     if max(a[2], b[2], c[2]) <= near:

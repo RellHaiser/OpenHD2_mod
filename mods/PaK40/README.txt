@@ -15,7 +15,7 @@ Maps/la_pak40n*_normal.dds, *_specular.dds
 
 Not as the real gun, for the game's gunner: the trails are spread by 45 degrees a side instead of 32, and the guard beside the breech is 36 mm
 farther in. He crouches with a hand on each handwheel, and his leg and arm would go through them. The whole gun turns with its wheels, as the
-game's does.
+game's does. The lower shield has a recess for the cradle, which would go through it when the gun is aimed down.
 
 To go back to the game's gun, delete these files: it is in SabreSquadron.dta.
 Built by tools/build_pak40.py (the relief and shine with --maps).
