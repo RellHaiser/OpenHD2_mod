@@ -4,7 +4,7 @@ import numpy as np
 a = np.array
 
 
-def seat(c, L, part, name, x0, x1, cushion, back, pleats):
+def seat(c, L, part, name, x0, x1, cushion, back, pleats, piped=True):
     """A cushion and a back with sewn pleats. Each is a closed solid: its side view (Z, Y, how much the pleats swell there), from one side to the other."""
     lod = (lambda *v: v[L])                                                 # noqa: E731
     for what, P in (('cushion', cushion), ('back', back)):
@@ -26,7 +26,7 @@ def seat(c, L, part, name, x0, x1, cushion, back, pleats):
             q = P[:, :2] + out * (puff * P[:, 2:3] - pull)
             rows.append([(x0 + (x1 - x0) * u, y, z) for z, y in q])
         part('%s__%s' % (name, what), 'Seat', c.solid_of(rows))
-        if L == 0:                                                          # piping round both ends
+        if L == 0 and piped:                                                # piping round both ends
             q = P[:, :2] - out * 5
             part('%s__%spiping' % (name, what), 'Cloth', *[c.loop([(x, y, z) for z, y in q], 5, 5) for x in (x0 + 5, x1 - 5)])
 
