@@ -44,6 +44,7 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`Puma`](Puma) | New model for the game's Puma, an Sd.Kfz. 234/2 in three colours, and its wreck, with normal and specular maps; it keeps the game's gun, as missions carry that one's shells | |
 | [`Kuebelwagen`](Kuebelwagen) | New model for the game's six Kübelwagen: grey, desert and winter with the top up, grey, desert and captured by the Red Army with the top folded, and their wrecks, with normal and specular maps | |
 | [`BMW_R75`](BMW_R75) | New model for the game's BMW R 75 with sidecar, and its wreck; a second one with our MG 34 on the sidecar and both in sand for Africa are new vehicles, for missions to place (those with the gun need `MG34`, `MG34_Ground` and `MG34_Lafette`); with normal and specular maps | 369 |
+| [`Trialce`](Trialce) | Moto Guzzi Trialce, an Italian motor tricycle with a bench for two behind the rider, in sand, brown and green, and its wreck, with normal and specular maps: a new vehicle, for missions to place or to take the place of a BMW R 75 | |
 | [`Attacking_Fighters`](Attacking_Fighters) | New models for the two fighters that strafe the player's soldiers: Macchi C.200 (Africa 1, Sicily 2) and Bf 109 F-4/trop (Africa 2) | |
 | [`PaK40`](PaK40) | A new model for the game's 7.5 cm PaK 40, with its shot and its wreck | 259 |
 | [`leFH18_40`](leFH18_40) | 10.5 cm leFH 18/40 in place of the game's "17mm kanon", green and in the snow, with their shots and wrecks | 41 |
@@ -71,7 +72,7 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`First_Person_Arms`](First_Person_Arms) | New arms and hands in first person, for every soldier | |
 
 They are made with the scripts in `tools` from the models in [`source_models`](../source_models), as `docs/Weapon_Pipeline.md` describes. Our own meshes and textures are on
-the rigs of the game's weapons. The Jeeps', the Citroën's, the Opels', the Bedford's, the Mercedes's, the SPA's, the Admiral's, the Tatra's, the Krupp's, the M3 half-track's, the Kübelwagen's, the BMW's, the Puma's and the Sd.Kfz. 251's bodies and the Tigers, Panzer IIIs, Panzer IVs, Shermans, the Panthers and the ISU-152 are ours too, on the rigs of the game's vehicles, and so are the mini-submarine and the two attacking fighters. The Sd.Kfz. 222 has a rig of its own.
+the rigs of the game's weapons. The Jeeps', the Citroën's, the Opels', the Bedford's, the Mercedes's, the SPA's, the Admiral's, the Tatra's, the Krupp's, the M3 half-track's, the Kübelwagen's, the BMW's, the Trialce's, the Puma's and the Sd.Kfz. 251's bodies and the Tigers, Panzer IIIs, Panzer IVs, Shermans, the Panthers and the ISU-152 are ours too, on the rigs of the game's vehicles, and so are the mini-submarine and the two attacking fighters. The Sd.Kfz. 222 has a rig of its own.
 
 ## Installing
 
@@ -100,4 +101,4 @@ Smaller sets for OpenHD2: the MG 34, the MG 42 and the new pistols in `New_Pisto
 | `MG34_Tower` | `MG34_Ground` | `Arctic1_obj` |
 
 `mpmaplist.txt` lists these maps. Without them leave it out, or the game offers maps that are not there.
-The folders `Test_Range` in `M1919`, `M2HB`, `BredaM37`, `Type92` and `SdKfz_222` need nothing else: the game takes the rest of its Tutorial from its archives. Those of `Tiger_I`, `Panzer_III_E`, `Panzer_III_J`, `Panzer_IV_G`, `Opel_Blitz`, `Bedford_OYD`, `Krupp_Protze`, `M3_Halftrack`, `Kuebelwagen`, `SdKfz_251`, `Sherman`, `Panther_A`, `ISU_152`, `Puma`, `US_Jeep_Winter`, `BMW_R75` and `Attacking_Fighters` are Africa 5 instead, that of `Panzer_III_Wreck` is Africa 2, those of `StuG_III_G`, `Panzer_IV_F2`, `Mercedes_L3000`, `Panther_G`, `Opel_Admiral`, `Tatra_57A`, `SPA_38R` and `M13_40` Africa 1. Use one at a time, and remove it after testing.
+The folders `Test_Range` in `M1919`, `M2HB`, `BredaM37`, `Type92` and `SdKfz_222` need nothing else: the game takes the rest of its Tutorial from its archives. Those of `Tiger_I`, `Panzer_III_E`, `Panzer_III_J`, `Panzer_IV_G`, `Opel_Blitz`, `Bedford_OYD`, `Krupp_Protze`, `M3_Halftrack`, `Kuebelwagen`, `SdKfz_251`, `Sherman`, `Panther_A`, `ISU_152`, `Puma`, `US_Jeep_Winter`, `BMW_R75` and `Attacking_Fighters` are Africa 5 instead, that of `Panzer_III_Wreck` is Africa 2, those of `StuG_III_G`, `Panzer_IV_F2`, `Mercedes_L3000`, `Panther_G`, `Opel_Admiral`, `Tatra_57A`, `SPA_38R`, `M13_40` and `Trialce` Africa 1. Use one at a time, and remove it after testing.

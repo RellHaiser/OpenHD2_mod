@@ -661,6 +661,20 @@ not a car's 40,000.
 - **A light coat shows what a dark one hid.** `seen_only` tests a few points of each face, and had taken pieces out of the grooves between the tyre's blocks and the inner side of the sidecar's nose. Nobody noticed on the grey motorcycle.
   `whole_tyre` and `lined` in `build_bmw.py` put them back after the picture is laid out, each with the picture of its neighbour or its twin further round, so the finished pictures stay. Rays from all round, aimed at the wheels too, find such gaps.
 
+### On three wheels: the Moto Guzzi Trialce
+
+`tools/build_trialce.py` makes `mods/Trialce`: a new vehicle, `la_Trialce`, the Italian army's motor tricycle, on the frames of our BMW R 75 and by its steps. It has 49,900 vertices near, of the 50,000 for a lorry.
+
+- **The game wants an even number of wheels.** The motorcycle has one without a mesh (`DWHR00`, `WHR00`) beside its front wheel. Here it stands in the very place of the front wheel: three wheels to the eye, and a triangle for the physics that leans to neither side.
+- **The centre of mass is a part of the `CENTRE` box, so move the box.** The motorcycle's `centre_x` of 0.35 lies between it and its sidecar. The box is pushed 20 cm to the right, so that the same value is the middle here, and a mission's motorcycle can become this vehicle without it.
+- **Real springs as struts.** The fork's two coil springs are `AXISL0a` and `AXISL0b`. The game makes their mesh, which is 1 m long in the file, as long as the gap between its frame and the place named in its properties: centimetres from the wheel, along the fork's own axes
+  (aside, ahead, and up as a negative number).
+- **A new rake needs new rotations.** The fork stands at 25 degrees here, not at 30. `put` in `build_trialce.py` gives each frame its place and its axes in the model, parents first, and works out the numbers for the file.
+- **Turn the fork by steps and let the faces be tested against each other,** with the wheel down and pushed up. At rest its tubes cut the leg shields beyond 40 degrees: so its `steering` is 40, not the motorcycle's 55. With the wheel pushed right up, the mudguard still cuts them from 20 degrees on, for a moment on a hard bump.
+- **Seats' digits add up.** `SEAT157` is a passenger who sits astride and keeps his weapon. No vehicle of the game has it; here it passed the test in the game. Sitting as in a car their legs were too long for the footwell.
+- **One lamp, two `LIGHTRE` frames,** 6 cm apart behind the same glass: with one alone the game throws no beam.
+- **A wreck from two levels:** tyres, shields and lamp from the vehicle's second level, the rest from its third, without what a fire takes (`wreck_parts`, `lost`). It stays within the 8,000.
+
 ### In the air: the two attacking fighters
 
 `tools/build_fighters.py` makes `mods/Attacking_Fighters`, the Macchi C.200 and the Bf 109 that strafe the player's soldiers. They are actors of the type AirAttack, not vehicles: no `CENTRE`, wheels, seats, hit zones, wreck or shadow, so most of what `vehicle_check.py` finds missing does not matter.
