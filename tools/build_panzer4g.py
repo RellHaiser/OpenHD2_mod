@@ -5,7 +5,7 @@
 
 --game    the unpacked game's models: la_Panzer III and what belongs to it
 --tank    europe (la_Panzer4G_E, grey, of 1942), desert (la_Panzer4G_A), winter (la_Panzer4G_W, whitewash, smoke launchers) or skirts (la_Panzer4G_S, of 1943: the longer gun, plates
-          round hull and turret, three colours)
+          round hull and turret, three colours); f2 (la_Panzer4F2, the Ausf. F2 of spring 1942: round muzzle brake, smoke candles in a box behind, spare wheels on the left)
 --out     gets Models/<model>.4ds, c<model>.4ds (wreck), DM<model>.4ds (hit zones), s<model>.6ds (shadow), <model>_f01_00.5DS and _f02_00.5DS (shots), and
           Maps/la_pz4ge.bmp (hull), ..t.bmp (turret), ..m.bmp (wheels, small things), ..l.bmp (levels 1 to 3), ..k.bmp and ..h.bmp (the tracks), cla_pz4ge.bmp and cla_pz4gk/h.bmp;
           pz4ga, pz4gw and pz4gs for the others; _normal.dds for hull, turret, m and k, _specular.dds of half their size for the same
@@ -43,7 +43,13 @@ e.WRECK = 'cla_pz4g'
 e.TANKS = {'europe': ('la_Panzer4G_E', 'la_Panzer III', 'pz4ge', colours.EUROPE, ''),
            'desert': ('la_Panzer4G_A', 'la_Panzer III', 'pz4ga', colours.DESERT, 'desert'),
            'winter': ('la_Panzer4G_W', 'la_Panzer III', 'pz4gw', colours.WINTER, 'winter'),
-           'skirts': ('la_Panzer4G_S', 'la_Panzer III', 'pz4gs', colours.SKIRTS, 'skirts')}
+           'skirts': ('la_Panzer4G_S', 'la_Panzer III', 'pz4gs', colours.SKIRTS, 'skirts'),
+           'f2': ('la_Panzer4F2', 'la_Panzer III', 'pz4f2', colours.F2, 'f2')}
+if 'f2' in sys.argv:                                     # (it is a mod by itself)
+    e.WRECK = 'cla_pz4f2'
+    tracks.SORTED = True
+    # its wreck stays within 8,000 vertices: near by the second far level, with these parts of the first one
+    e.CLOSE = {'ROA': ('tyres', 'inner', 'dish'), 'SPR': ('disc', 'hub'), 'IDL': ('rings', 'spokes', 'hub'), 'poklop': ('drum',)}
 GUN = {'skirts': 368}                                    # 7.5 cm guns of its own (tools/add_kwk40.py): L/43, and L/48 on the last one
 e.SURFACE, j.SMALLER = True, 1
 j.SURFACES = j.BODY, t.TURRET, j.MECH
@@ -55,27 +61,27 @@ def each(frames, pieces):
 
 
 t.FLAT = ('upper', 'tub', 'overhang', 'intakes', 'walls', 'door', 'fender', 'flaps', 'guards', 'splash', 'hatches', 'deckhatches', 'lids', 'collar', 'visor', 'visorblock', 'plate', 'case', 'caselid', 'bin',
-          'binlid', 'boxes', 'trays', 'housing', 'hoods', 'grids', 'gridframes', 'far', 'noserack', 'inner', 'skirts', 'shelf', 'humps', 'browcaps', 'block', 'trough')
+          'binlid', 'boxes', 'trays', 'housing', 'hoods', 'grids', 'gridframes', 'far', 'noserack', 'inner', 'skirts', 'shelf', 'humps', 'browcaps', 'block', 'trough', 'smokebox')
 # small enough to share their corners' normals: a third of the vertices
-j.ROUND = tuple(['ROA__ribs'] + each('telo', 'gearbolts rollerbolts drivebolts idlerbolts capbolts rearbolts lowbolts padbolts visorbolts sidebolts aerialbolts hatchlocks decklocks stripbolts towbolts gridbolts slats')
+j.ROUND = tuple(['ROA__ribs'] + each('telo', 'gearbolts rollerbolts drivebolts idlerbolts capbolts rearbolts lowbolts padbolts visorbolts sidebolts aerialbolts hatchlocks decklocks stripbolts towbolts gridbolts slats smokebolts')
                 + each('Loft04 Loft05', 'hingescrews anglebolts flapscrews') + each('vez', 'visorbolts cones pistolnut binscrews binfeet skirtbolts') + each('Mesh01 Mesh04', 'cones')
                 + ['Cylinder05__hitchbolts', 'Krabice01__legbolts', 'Krabice03__traybolts', 'Celo_veze01__platebolts', 'Box19__portbolts', 'poklop__bolts', 'ROA__bolts', 'SPR__bolts', 'SPR__ringbolts', 'IDL__bolts']
                 + ['Cylinder%s__bolts' % n for n in CYLINDERS])
 # and so are small boxes: hooks, straps, clamps
 j.ROUND += tuple(each('telo', 'clamps arms cablehooks lifts lidhandles') + each('Loft04 Loft05', 'skirtarms skirthooks hingeleaves') + each('vez', 'skirthinges skirtarms catch straps') + each('Mesh01 Mesh04', 'catch straps')
-                 + ['Krabice02__jackfeet', 'Krabice01__legs', 'Krabice03__caselocks'])
+                 + ['Krabice02__jackfeet', 'Krabice01__legs', 'Krabice03__caselocks', 'Krabice01__caselocks'])
 j.SHARP = 61                                             # bevels run softly into the big faces beside them; the plates in t.FLAT stay flat
 j.LAYOUTS = {x: face_on for x in j.ROUND}
 j.LAYOUTS.update({x: face_on for x in each('telo', 'cable cableeyes cablehooks lifts driveribs bottlestraps deckhandles deckeyes deckpads clamps welds mgframe mginner arms bumps casts buffers noselinks glacislinks '
                                            'linkrack aerialbase idlerarms caps towlugs towpins towplates pads lidhinges lidhandles lidflaps intakeribs shackles rodstraps liftplates stripbolts')
                   + each('Loft04 Loft05', 'stays hinge hingeleaves skirtarms skirthooks angle') + each('vez', 'rails gutter hinges knuckles straps lugs lughooks catch portpin caparms pistol flapball doorstop '
                                                                                                       'smokebar smokebands welds skirtarms skirthinges binlatches binarms binhinges')
-                  + each('Mesh01 Mesh04', 'knuckles straps catch portpin flapball') + ['Krabice03__caselocks', 'Krabice03__casehandle', 'Krabice02__jackfeet', 'Krabice02__jackstraps', 'Krabice01__legs', 'Mesh03__piperings',
+                  + each('Mesh01 Mesh04', 'knuckles straps catch portpin flapball') + ['Krabice03__caselocks', 'Krabice03__casehandle', 'Krabice01__caselocks', 'Krabice01__casehandle', 'telo__smokehinges', 'Krabice02__jackfeet', 'Krabice02__jackstraps', 'Krabice01__legs', 'Mesh03__piperings',
                                                                                          'poklop__lidhinges', 'poklop__slitcheeks', 'Line04__straps', 'Cylinder05__hitchpin', 'Cylinder05__chain', 'Box04__porthinge']})
 j.LAYOUTS.update({x: dome(1, True) for x in each('ROA', 'cap dish tyres inner') + each('SPR', 'hub disc ring drum rims') + each('IDL', 'hub rings flanges')})
 j.LAYOUTS.update({'Cylinder%s__%s' % (n, x): dome(1) for n in CYLINDERS if n not in ('47', '04') for x in ('tyres', 'dish')})
 j.LAYOUTS['telo__drives'] = dome(1)
-j.LAYOUTS.update({x: planes for x in each('telo', 'upper tub overhang visor visorblock boxes intakes hatches lids deckhatches hoods noserack grids shelf') + each('Loft04 Loft05', 'fender flaps lip guards skirts splash')
+j.LAYOUTS.update({x: planes for x in each('telo', 'upper tub overhang visor visorblock boxes intakes hatches lids deckhatches hoods noserack grids shelf smokebox') + each('Loft04 Loft05', 'fender flaps lip guards skirts splash')
                   + each('vez', 'walls bin binlid door skirts') + each('Mesh01 Mesh04', 'door') + each('Krabice03 Krabice01', 'trays case caselid') + each('Celo_veze01', 'housing inner plate') + ['Box01__strip']})
 
 
@@ -107,7 +113,7 @@ j.LAYOUTS.update({x: dome(2) for x in ('poklop__drum', 'Box19__port', 'Box04__po
 e.SMALL = tuple('drivebolts driveribs arms bumps casts gearbolts rollerbolts idlerarms idlerbolts caps capbolts welds hinge hingeleaves hingescrews stays angle anglebolts flapscrews padbolts pads deckpads visorbolts '
                 'sidebolts hatchlocks decklocks deckhandles deckeyes lidhinges lidhandles lidflaps lifts liftplates rearbolts lowbolts stripbolts hitch hitchbolts bolts aerialbolts aerialbase legs jackfeet jackstraps '
                 'caselocks casehandle bottlestraps clamps cancaps cans noserack linkrack towplates towlugs towbolts traybolts rodstraps cablehooks lamp notekhead horn rearlamp brackets straps tankpipe tankends '
-                'intakeribs gridbolts skirtarms skirthooks rail bottle fillerbars shackles sparenut'.split())
+                'intakeribs gridbolts skirtarms skirthooks rail bottle fillerbars shackles sparenut smokebolts smokehinges'.split())
 e.LOST = tuple('lampglass glass rearlampglass visorglass spadehandle axehandle hammer cutters aerial aerialfoot trough troughfar log straps bottle crowbar cancaps cable block boxstraps lampcable rods rodstraps'.split())
 j.TEXELS = {**{x: 0.45 for x in each('telo', 'arms gearbolts rollerbolts drivebolts driveribs idlerarms idlerbolts capbolts cable buffers lowbolts deckeyes stripbolts gridbolts')
                + each('Loft04 Loft05', 'angle anglebolts hinge stays') + each('ROA', 'inner drum') + each('SPR', 'drum rims') + each('Cylinder05', 'chain hitchbolts') + ['IDL__innerspokes', 'vez__ring', 'telo__shelf']
@@ -147,7 +153,7 @@ def grown(f, x=1.0, y=1.0, z=1.0):
 
 def rebuilt(model):
     """Two axles more, and all places of this tank: wheels, seats' eyes, turret, guns, exhaust, smoke, the boxes that meet the world."""
-    kind = next((k for k in ('desert', 'winter', 'skirts') if k in sys.argv), '')
+    kind = next((k for k in ('desert', 'winter', 'skirts', 'f2') if k in sys.argv), '')
     frames = model['frames']
     at = {f['name']: i for i, f in enumerate(frames)}
     for side in 'LR':                                    # the idler goes to the end, road wheels like the sixth take its place

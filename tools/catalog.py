@@ -179,6 +179,7 @@ VEHICLES = [
     ("la_Panzer3J_E", "Panzer III Ausf. J, Europe", False, "Axis", "Germany", "la_Panzer3J_E"),
     ("la_Panzer3J_A", "Panzer III Ausf. J, Africa", False, "Axis", "Germany", "la_Panzer3J_A"),
     ("la_Panzer3J_W", "Panzer III Ausf. J, winter", False, "Axis", "Germany", "la_Panzer3J_W"),
+    ("la_Panzer4F2", "Panzer IV Ausf. F2", False, "Axis", "Germany", "la_Panzer4F2"),
     ("la_Panzer4G_E", "Panzer IV Ausf. G, Europe", False, "Axis", "Germany", "la_Panzer4G_E"),
     ("la_Panzer4G_A", "Panzer IV Ausf. G, Africa", False, "Axis", "Germany", "la_Panzer4G_A"),
     ("la_Panzer4G_W", "Panzer IV Ausf. G, winter", False, "Axis", "Germany", "la_Panzer4G_W"),

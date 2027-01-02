@@ -182,6 +182,8 @@ def fenders(s, L, part, kind):
     q = s.fender_y(2210)
     p = (-1250, q, 2210)
     part('Cylinder06__lamp', 'Paint', turned([(0, -2), (44, -2), (44, 8), (22, 14), (18, 48), (28, 54), (28, 70), (0, 72)], p, (0, 1, 0), 14), last=1)
+    if kind == 'f2' and L == 2:                                             # (without its foot the lamp hangs in the air)
+        part('Cylinder06__lamp', 'Paint', box(p[0] - 20, p[0] + 20, p[1] - 30, p[1] + 74, p[2] - 20, p[2] + 20))
     if L < 3:
         ring = lambda h, a, b, d: [(p[0] + a * np.sin(t), q + h, p[2] + d + (b * np.cos(t) if np.cos(t) > 0 else 0.72 * a * np.cos(t))) for t in np.linspace(0, 2 * np.pi, (14, 9, 6)[L], endpoint=False)]       # noqa: E731
         part('Cylinder06__notekhead', 'Paint', hull_of(ring(64, 66, 104, 0) + ring(84, 74, 112, 0) + ring(112, 50, 58, -6) + ring(122, 22, 24, -8)))
@@ -412,6 +414,16 @@ def rear(s, L, part, kind):
         part('Cylinder05__hitchbolts', 'Paint', *[nut(s, (a * x_, y + 55, R - z_), (0, 1, 0), 14, 12) for a in (-1, 1) for x_, z_ in ((340, 34), (150, 70))])
         part('Cylinder05__chain', 'Steel', rod([(56, y + 88, R - 100), (96, y + 30, R - 60), (120, y + 20, R - 34), (140, y + 60, R - 18)], 5, 5))
         part('telo__lowbolts', 'Paint', *[stud(s, (k * x, y_, R), back, 14, 11) for k, _ in s.BOTH for x, y_ in ((480, 580), (480, 780), (660, 780), (820, 780), (300, 780), (300, 560))])
+    # ---- the F2: smoke candles in an armoured box beside the rope, open below (soon afterwards launchers on the turret took their place)
+    if kind == 'f2':
+        x0, x1, y0, y1 = -886, -326, 1388, 1598
+        part('telo__smokebox', 'Paint', hull_of([(x, y_, z) for x in (x0, x1) for y_ in (y0, y1) for z in (T + 2, T - 24)]
+                                                + [(x, y_, T - 150) for x in (x0 + 26, x1 - 26) for y_ in (y0, y1 - 30)]))
+        part('telo__smokedark', 'Dark', box(x0 + 40, x1 - 40, y0 - 2, y0 + 4, T - 136, T - 10), last=0)
+        if L == 0:
+            part('telo__smokes', 'Steel', *[turned([(0, y0 - 16), (44, y0 - 16), (44, y0 + 6), (0, y0 + 6)], (x, 0, T - 74), (0, 1, 0), 10) for x in np.linspace(x0 + 92, x1 - 92, 5)])
+            part('telo__smokebolts', 'Paint', *[nut(s, (x, y_, T - 24), back, 13, 10) for x in (x0 + 12, x1 - 12) for y_ in (y0 + 40, y1 - 40)])
+            part('telo__smokehinges', 'Paint', *[rod([(x - 34, y1 + 4, T - 20), (x + 34, y1 + 4, T - 20)], 11, 7) for x in (x0 + 130, x1 - 130)])
     # ---- the engine's silencer, on two brackets with straps
     c = (0, 1062, -2640)
     r = 172
@@ -510,6 +522,14 @@ def stowage(s, L, part, kind):
         e = -300 * h
         part('telo__bottletap', 'Steel', turned([(0, 0), (26, 0), (26, 16), (0, 16)], (p[0], p[1] + 26, p[2] + e - 20), (0, 1, 0), 10), rod([(p[0], p[1], p[2] + e - 40), (p[0] + 34, p[1] - 6, p[2] + e - 56), (p[0] + 64, p[1] - 20, p[2] + e - 30)], 9, 6))
         part('telo__bottlestraps', 'Paint', *[t for z in (p[2] - 150 * h, p[2] + 190 * h) for t in (s.c.strip([(p[0] + (r + 4) * np.cos(q), p[1] + (r + 4) * np.sin(q), z) for q in np.linspace(-0.4, np.pi + 0.4, 9)], 30, 4, up=(0, 0, 1)), box(p[0] - r - 8, p[0] + r + 8, y - 2, y + 16, z - 18, z + 18))])
+    def case(name, k, b0, b1):
+        part(name + '__case', 'Paint', solid([(k * 1172, y + 8), (k * 1400, y + 8), (k * 1400, y + 196), (k * 1172, y + 196)], b0, b1, 'end'), last=2)
+        part(name + '__caselid', 'Paint', solid([(k * 1166, y + 194), (k * 1406, y + 194), (k * 1406, y + 214), (k * 1392, y + 228), (k * 1166, y + 228)], b0 - 7, b1 + 7, 'end'), last=1)
+        if L == 0:
+            part(name + '__caselocks', 'Steel', *[t for z in (b0 + 70, b1 - 70) for t in (box(*sorted((k * 1412, k * 1404)), y + 164, y + 218, z - 17, z + 17),
+                                                                                         rod([(k * 1412, y + 180, z - 12), (k * 1418, y + 168, z - 12), (k * 1418, y + 168, z + 12), (k * 1412, y + 180, z + 12)], 4, 5))])
+            part(name + '__casehandle', 'Steel', rod([(k * 1290 + a, y + h, (b0 + b1) / 2) for a, h in ((-60, 228), (-56, 250), (56, 250), (60, 228))], 7, 6))
+
     # ---- behind on the right: two spare wheels in a rack; in Africa cans; in Russia the tarpaulin
     if kind in ('', 'skirts'):
         part('Krabice01__trays', 'Paint', box(1176, 1402, y, y + 9, -2256, -1724), *[solid([(a, y), (a + e * 9, y), (a + e * 9, y + 120), (a, y + 120)], 1176, 1402, 'side') for a, e in ((-1724, 1), (-2256, -1))], box(1394, 1402, y + 4, y + 120, -2256, -1724), last=2)
@@ -520,6 +540,8 @@ def stowage(s, L, part, kind):
             part('Krabice01__sparefar', 'Rubber', turned([(0, 4), (s.WHEEL, 4), (s.WHEEL, 76), (0, 76)], p, (1, 0, 0), 16, lod(18, 15, 10, 8)), first=2)
         if L == 0:
             part('Krabice01__sparenut', 'Paint', rod([(1180, y + 12 + s.WHEEL, -1990), (1398, y + 12 + s.WHEEL, -1990)], 18, 10), turned([(0, 1366), (74, 1366), (74, 1376), (22, 1380), (22, 1396), (0, 1397)], (0, y + 12 + s.WHEEL, -1990), (1, 0, 0), 12))
+    elif kind == 'f2':                                                     # (here the wheels are on the left: this one has its tool case behind)
+        case('Krabice01', 1, -2330, -1790)
     elif kind == 'desert':
         cans('Krabice01', [(1262, -1960), (1262, -2330)])
         part('Krabice01__straps', 'Steel', *[t for z in (-1960, -2330) for t in (box(1172, 1352, y + 236, y + 252, z - 178, z + 178),)], last=1)
@@ -541,14 +563,19 @@ def stowage(s, L, part, kind):
     if L == 0:
         part('Krabice03__traybolts', 'Paint', *[stud(s, (-1428, y + h, z), (-1, 0, 0), 10, 7) for h in (24, 140) for z in (ta - 26, tb + 26)], *[nut(s, (-U - 20, y + 404, z + e * 5), (0, 0, e), 14, 11) for z, e in ((ta, 1), (tb, 1))],
              *[solid([(-U + 4, y + 420), (-U - 40, y + 420), (-U - 40, y + 392), (-U + 4, y + 330)], z - e - 6, z - e + 6, 'end') for z, e in ((ta, 0), (tb, 0))])
-    cans('Krabice03', [(-1242, 246), (-1242, -118)] if big else [(-1242, 246)])
-    part('Krabice03__straps', 'Dark', *[s.c.strip([(-1152, y + 330, z), (-1158, y + 474, z), (-1240, y + 480, z), (-1332, y + 440, z), (-1336, y + 100, z)], 28, 4, up=(0, 0, 1)) for z in ((210, -154) if big else (210,))], last=0)
-    b0, b1 = -626, (-320 if big else -20)
-    part('Krabice03__case', 'Paint', solid([(-1172, y + 8), (-1400, y + 8), (-1400, y + 196), (-1172, y + 196)], b0, b1, 'end'), last=2)
-    part('Krabice03__caselid', 'Paint', solid([(-1166, y + 194), (-1406, y + 194), (-1406, y + 214), (-1392, y + 228), (-1166, y + 228)], b0 - 7, b1 + 7, 'end'), last=1)
-    if L == 0:
-        part('Krabice03__caselocks', 'Steel', *[t for z in (b0 + 70, b1 - 70) for t in (box(-1412, -1404, y + 164, y + 218, z - 17, z + 17), rod([(-1412, y + 180, z - 12), (-1418, y + 168, z - 12), (-1418, y + 168, z + 12), (-1412, y + 180, z + 12)], 4, 5))])
-        part('Krabice03__casehandle', 'Steel', rod([(-1290 + a, y + h, (b0 + b1) / 2) for a, h in ((-60, 228), (-56, 250), (56, 250), (60, 228))], 7, 6))
+    if kind == 'f2':                                                        # two spare wheels side by side in it
+        for z in (132, -356):
+            p = (-1330, y + 12 + s.WHEEL, z)
+            part('Krabice03__spare', 'Rubber', turned(wheel, p, (-1, 0, 0), 16, lod(18, 15, 10, 8)), last=1)
+            part('Krabice03__sparedisc', 'Wheel', turned(disc, p, (-1, 0, 0), 16, lod(18, 15, 10, 8)), last=1)
+            part('Krabice03__sparefar', 'Rubber', turned([(0, 4), (s.WHEEL, 4), (s.WHEEL, 76), (0, 76)], p, (-1, 0, 0), 16, lod(18, 15, 10, 8)), first=2)
+            if L == 0:
+                part('Krabice03__sparenut', 'Paint', rod([(-U + 4, p[1], z), (-1400, p[1], z)], 18, 8), turned([(0, 1398), (52, 1398), (52, 1406), (22, 1410), (22, 1424), (0, 1425)], (0, p[1], z), (-1, 0, 0), 10))
+    else:
+        cans('Krabice03', [(-1242, 246), (-1242, -118)] if big else [(-1242, 246)])
+        part('Krabice03__straps', 'Dark', *[s.c.strip([(-1152, y + 330, z), (-1158, y + 474, z), (-1240, y + 480, z), (-1332, y + 440, z), (-1336, y + 100, z)], 28, 4, up=(0, 0, 1)) for z in ((210, -154) if big else (210,))], last=0)
+        b0, b1 = -626, (-320 if big else -20)
+        case('Krabice03', -1, b0, b1)
     # hammer and shackles ahead of it, the wire cutters; behind, the crowbar at the edge, the rods that clean the gun
     part('telo__hammer', 'Wood', rod([(-1392, y + 30, 1120), (-1392, y + 30, 640)], 16, 8), last=1)
     part('telo__hammerhead', 'Steel', box(-1444 + 14, -1330, y + 6, y + 58, 560, 620), last=1)
@@ -632,7 +659,7 @@ def turret(s, L, part, kind):
     m = s.LONG[kind]
     o = (G[0], G[1], 0)
     ahead = (0, 0, 1)
-    if kind == 'desert':                                                    # the first ones had a brake like a ball, with one opening on either side
+    if kind in ('desert', 'f2'):                                            # the first ones had a brake like a ball, with one opening on either side
         b = m - 268
         bulb = [(0, b), (66, b), (68, b + 26), (74, b + 32), (92, b + 78), (106, b + 134), (107, b + 176), (98, b + 222), (78, b + 252), (62, m), (41, m), (41, m - 40), (0, m - 40)]
         body = turned(bulb if L < 2 else [(0, b), (66, b), (104, b + 134), (104, b + 180), (60, m), (0, m)], o, ahead, 26)
@@ -714,7 +741,7 @@ def turret(s, L, part, kind):
             part('vez__doorstop', 'Paint', hull_of([f(z, y, w) for z, y, w in ((205, 1652, -3), (292, 1652, -3), (205, 1604, -3), (292, 1604, -3), (232, 1642, 60), (276, 1642, 60), (232, 1614, 60), (276, 1614, 60))]), rod([f(238, 1572, 60), f(240, 1668, 60)], 17, 10))
         A = s.turret_plate('front', k)                                      # ahead of the door: on the earlier ones a vision port, then three launchers for smoke; a hook to lift the turret
         way = A.at(0, 0, 1) - A.at(0, 0, 0)
-        if kind in ('', 'desert'):
+        if kind in ('', 'desert', 'f2'):
             m_ = A.on(z=262, y=2030)
             part('vez__visor', 'Paint', raised(s, A, m_, 348, 176, 34, (11, 38), 12, lod(3, 1, 0, 0)), last=2)
             part('vez__visorslit', 'Dark', A.solid(s.rect(A, m_, 136, 10), 36, 40), last=0)
@@ -873,6 +900,23 @@ def skirting(s, L, part):
 
 
 def gear(s, L, part, kind):
+    """The wheels; the F2's wreck has simpler ones, for its 8,000 vertices (`lighter` in build_panzer3.py)."""
+    if not (L == 1 and getattr(s, 'FEW', False)):
+        return wheels(s, L, part, kind)
+    O, X, r, W = (0.0, 0.0, 0.0), (1, 0, 0), s.IDLER, s.WHEEL
+    wedge = lambda q, r0, r1, a, b: [(r_ * np.sin(q + d), r_ * np.cos(q + d)) for r_, d in ((r0, -a), (r1, -b), (r1, b), (r0, a))]              # noqa: E731
+    part('ROA__tyres', 'Rubber', s.turned([(0, 1264), (W, 1264), (W, 1340), (168, 1340), (150, 1306), (0, 1306)], O, X, 16, 10))
+    part('ROA__inner', 'Rubber', s.turned([(0, 1119), (W, 1119), (W, 1196), (0, 1196)], O, X, 16, 7))
+    part('ROA__dish', 'Wheel', s.turned([(0, 1300), (94, 1300), (84, 1342), (0, 1350)], O, X, 16, 7))
+    part('SPR__disc', 'Wheel', s.solid(s.circle(0, 0, 366, 14), 1304, 1338, 'side', [wedge(i * np.pi / 3, 190, 295, 0.22, 0.32) for i in range(6)]),
+         s.turned([(0, 1122), (366, 1122), (366, 1152), (0, 1152)], O, X, 16, 12))
+    part('SPR__hub', 'Wheel', s.turned([(0, 1330), (166, 1330), (160, 1370), (0, 1380)], O, X, 16, 9))
+    part('IDL__rings', 'Wheel', *[s.turned([(r - 40, x), (r, x), (r, x + 40), (r - 40, x + 40)], O, X, 16, 12) for x in (1144, 1276)])
+    part('IDL__spokes', 'Wheel', *[s.rod([(1230 + 30, 50 * np.cos(q), 50 * np.sin(q)), (1296, (r - 30) * np.cos(q), (r - 30) * np.sin(q))], 17, 3) for q in np.arange(7) * 2 * np.pi / 7 + 0.2])
+    part('IDL__hub', 'Wheel', s.turned([(0, 1120), (70, 1120), (70, 1330), (0, 1345)], O, X, 16, 7))
+
+
+def wheels(s, L, part, kind):
     """The wheels, each about its axle; X from the tank's middle, for the right hand side."""
     turned, solid, hull_of, rod = s.turned, s.solid, s.hull_of, s.rod
     lod = lambda *v: v[L]                                                   # noqa: E731
