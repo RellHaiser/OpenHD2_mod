@@ -404,7 +404,7 @@ def taper(P, sizes, up=(0, 1, 0), n=8, ends=True):
     """A lever: oval rings along the points P; sizes (half height along `up`, half width) for each point. The ends are rounded off."""
     import sdkfz222_kit
     P = np.asarray(P, float)
-    n = max(4, [n, n * 3 // 4, n // 2, 4][_STATE['L']])
+    n = max(4, [round(n * _STATE.get('near', 1) ** 0.5), n * 3 // 4, n // 2, 4][_STATE['L']])
     d = np.gradient(P, axis=0)
     rows = []
     for i, (p, (a, b)) in enumerate(zip(P, sizes)):
@@ -439,7 +439,7 @@ def turned(P, at, to=(0, 0, 1), n=16, exactly=0):
 
 
 def seg(n):
-    return max([n, round(n * 0.55), round(n * 0.32), round(n * 0.2)][_STATE['L']], [6, 5, 4, 4][_STATE['L']] if n > 4 else 3)
+    return max([round(n * _STATE.get('near', 1)), round(n * 0.55), round(n * 0.32), round(n * 0.2)][_STATE['L']], [6, 5, 4, 4][_STATE['L']] if n > 4 else 3)
 
 
 MATS = {'Paint': (0.012, 0.013, 0.016), 'Cloth': (0.16, 0.11, 0.075), 'Roof': (0.24, 0.20, 0.15), 'Chassis': (0.03, 0.03, 0.03), 'Chrome': (0.5, 0.5, 0.48),
