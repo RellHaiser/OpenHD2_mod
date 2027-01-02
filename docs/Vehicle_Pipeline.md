@@ -458,6 +458,21 @@ Zimmerit and side skirts.
   The ray test above aims at the whole lorry and did not find it: send rays along the gap itself.
 - **The number behind belongs where the bed does not hide it:** on the frame's end, not below the boards.
 
+### A lorry with a gun of its own: the FIAT-SPA 38R with the Breda 20/65
+
+`tools/build_spa38.py` makes `mods/SPA_38R`: a new vehicle, `la_Spa38Breda`, on the frames of the game's Opel with the Flak 38 (`la_OpelFAf`), with the gun's frames of our Flak 38 (`tools/opel_flak.py`). The lorry has about 40,100 vertices of its 50,000, the gun 15,100.
+
+- **Measure the gap between tyre and wing on a photograph from straight beside the vehicle.** Circles about the hub, laid over the picture, gave the wing at once: its lip runs an even 6 cm from the tyre, its crown 10 cm further out. Drawn by eye, the wing was
+  26 mm from the tyre behind, and the axle stood 8 cm too far back. In the game it was the first thing one saw.
+- **Turn the front wheels against the lorry, and lift them.** At 15° of lock the old wing was cut. Now the wheels are clear of it at 40°. Lifted 5 cm at full lock the tyre touches the wing's inner edge.
+- **The gun is the game's item 46,** the Flak 38, for the time being: its 20 rounds (magazine 209) and its sound. The lorry's frames and seats have the names they have on the Opel, so a mission that drives `la_OpelFAf` needs only another model's name, and keeps the
+  magazines its `items.dat` puts there. The range does just that with Africa 1's `la_OpelFuj`.
+- **The gunner sits beside the gun, not behind it.** Behind it he would have had the grips in his chest. The sight's arm is moved by a rod in reality, for which the game has nothing: it stays level for others, and the gunner himself has the sight of `VIEW02`.
+- **Turn the gun through all its limits by a script,** and let it list what cuts what: only the bearings do.
+- **The hit zones come from two models:** gun and seats from the Opel with the Flak, the boards of the bed from the open one, which has walls there.
+- **Keep parts at the level where they still carry something.** The arm with the sight, the grips and the mirrors hung in the air from the third or the fourth level on, and in the wreck, as their holders ended a level earlier.
+- **A dial needs room before a sloping panel.** The panel leans 8 mm over its height and covered the upper half of the instruments.
+
 ### A saloon on another saloon's rig: the Opel Admiral
 
 `tools/build_admiral.py` makes `mods/Opel_Admiral`: a new vehicle, `la_OpelAdmir`, on the frames of the game's Citroën 11 in Patch.dta, by the Citroën's steps. It has 39,950 vertices of the 40,000 for a car.

@@ -1,0 +1,11 @@
+// For trying vehicles: nothing else of Africa 1 runs, and nobody is there.
+Block
+	{
+	SetObjectiveStatus(1, 0);
+	SetObjectiveStatus(2, 4);
+	SetObjectiveStatus(3, 4);
+	SetObjectiveStatus(4, 4);
+	SetObjectiveStatus(5, 4);
+	SetObjectiveStatus(6, 4);
+	SetObjectiveStatus(7, 4);
+	}

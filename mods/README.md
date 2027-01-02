@@ -29,6 +29,7 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`Opel_Blitz`](Opel_Blitz) | New model for the game's seven Opel Blitz lorries: grey, desert and winter, with canvas, open, and with our Flak 38 on the bed, and their wrecks, with normal and specular maps | |
 | [`Bedford_OYD`](Bedford_OYD) | New model for the game's Bedford lorry, an OYD with canvas over the bed, and its wreck; the first vehicle with normal and specular maps for OpenHD2 | |
 | [`Mercedes_L3000`](Mercedes_L3000) | Mercedes-Benz L 3000, a three-tonner in grey with an open bed, after the one in the first Hidden & Dangerous, and its wreck, with normal and specular maps: a new vehicle, for missions to place | |
+| [`SPA_38R`](SPA_38R) | FIAT-SPA 38R, an Italian lorry in sand with a 20 mm Breda 20/65 on its bed, and its wreck, with normal and specular maps: a new vehicle, for missions to place or to take the place of the Opel with the Flak, as it uses the game's gun (46) | |
 | [`Opel_Admiral`](Opel_Admiral) | Opel Admiral of 1937, a black staff car with flags on its wings, after the one in the first Hidden & Dangerous, and its wreck, with normal and specular maps: a new vehicle, for missions to place | |
 | [`Tatra_57A`](Tatra_57A) | New model for the game's Tatra 57 A, a light blue roadster with a rumble seat that no mission uses, its wreck, hit zones and a shadow, with normal and specular maps | |
 | [`Krupp_Protze`](Krupp_Protze) | New model for the game's Krupp lorry, a six-wheeled Kfz. 70 in grey, and its wreck, with normal and specular maps; its hit zones are where the lorry is now | |
@@ -69,7 +70,7 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`First_Person_Arms`](First_Person_Arms) | New arms and hands in first person, for every soldier | |
 
 They are made with the scripts in `tools` from the models in [`source_models`](../source_models), as `docs/Weapon_Pipeline.md` describes. Our own meshes and textures are on
-the rigs of the game's weapons. The Jeeps', the Citroën's, the Opels', the Bedford's, the Mercedes's, the Admiral's, the Tatra's, the Krupp's, the M3 half-track's, the Kübelwagen's, the BMW's, the Puma's and the Sd.Kfz. 251's bodies and the Tigers, Panzer IIIs, Panzer IVs, Shermans, the Panthers and the ISU-152 are ours too, on the rigs of the game's vehicles, and so are the mini-submarine and the two attacking fighters. The Sd.Kfz. 222 has a rig of its own.
+the rigs of the game's weapons. The Jeeps', the Citroën's, the Opels', the Bedford's, the Mercedes's, the SPA's, the Admiral's, the Tatra's, the Krupp's, the M3 half-track's, the Kübelwagen's, the BMW's, the Puma's and the Sd.Kfz. 251's bodies and the Tigers, Panzer IIIs, Panzer IVs, Shermans, the Panthers and the ISU-152 are ours too, on the rigs of the game's vehicles, and so are the mini-submarine and the two attacking fighters. The Sd.Kfz. 222 has a rig of its own.
 
 ## Installing
 
@@ -98,4 +99,4 @@ Smaller sets for OpenHD2: the MG 34, the MG 42 and the new pistols in `New_Pisto
 | `MG34_Tower` | `MG34_Ground` | `Arctic1_obj` |
 
 `mpmaplist.txt` lists these maps. Without them leave it out, or the game offers maps that are not there.
-The folders `Test_Range` in `M1919`, `M2HB`, `BredaM37`, `Type92` and `SdKfz_222` need nothing else: the game takes the rest of its Tutorial from its archives. Those of `Tiger_I`, `Panzer_III_E`, `Panzer_III_J`, `Panzer_IV_G`, `Opel_Blitz`, `Bedford_OYD`, `Krupp_Protze`, `M3_Halftrack`, `Kuebelwagen`, `SdKfz_251`, `Sherman`, `Panther_A`, `ISU_152`, `Puma`, `US_Jeep_Winter`, `BMW_R75` and `Attacking_Fighters` are Africa 5 instead, that of `Panzer_III_Wreck` is Africa 2, those of `StuG_III_G`, `Panzer_IV_F2`, `Mercedes_L3000`, `Panther_G`, `Opel_Admiral` and `Tatra_57A` Africa 1. Use one at a time, and remove it after testing.
+The folders `Test_Range` in `M1919`, `M2HB`, `BredaM37`, `Type92` and `SdKfz_222` need nothing else: the game takes the rest of its Tutorial from its archives. Those of `Tiger_I`, `Panzer_III_E`, `Panzer_III_J`, `Panzer_IV_G`, `Opel_Blitz`, `Bedford_OYD`, `Krupp_Protze`, `M3_Halftrack`, `Kuebelwagen`, `SdKfz_251`, `Sherman`, `Panther_A`, `ISU_152`, `Puma`, `US_Jeep_Winter`, `BMW_R75` and `Attacking_Fighters` are Africa 5 instead, that of `Panzer_III_Wreck` is Africa 2, those of `StuG_III_G`, `Panzer_IV_F2`, `Mercedes_L3000`, `Panther_G`, `Opel_Admiral`, `Tatra_57A` and `SPA_38R` Africa 1. Use one at a time, and remove it after testing.

@@ -37,9 +37,9 @@ HANGS = {"la_bmwr75": {"DWHL00": (0.0, -0.0788, 0.0455), "DWHL01": (0.0, -0.084,
 HANGS["la_bmwr75m"] = HANGS["la_bmwr75af"] = HANGS["la_bmwr75maf"] = HANGS["la_bmwr75"]
 HANGS["la_puma"] = {"DWH%s%02d" % (side, i): (0.0, -0.109, 0.0) for side in "LR" for i in range(4)}
 HANGS["la_pantherg_w"] = {"DWH%s%02d" % (side, i): (0.0, {0: -0.050, 1: -0.168, 8: -0.168, 9: -0.050}.get(i, -0.178), 0.0) for side in "LR" for i in range(10)}
-# The bunker gun's telescope picture and its 3 m case hose swamp a catalog frame; the turret's is its sight.
+# The bunker gun's telescope picture and its 3 m case hose swamp a catalog frame; the turret's and the SPA 38R's are the gunner's sights.
 SKIP_MODEL = {"la_m_bunkr01": {"view00", "cylinder06"}, "la_m_bunkr02": {"cylinder06"},
-              "la_pancer_vez": {"view00"}}
+              "la_pancer_vez": {"view00"}, "la_spa38breda": {"view02"}}
 # The receiver's rear as the gunners of the MG 34s and MG 42s see it (tools/near_piece.py): from anywhere else a plate.
 SKIP_MODEL.update({gun + name: {"view00"} for gun in ("w_mg34", "w_mg42") for name in ("crouch", "stand", "lie", "mp")})
 # The bunker gun's case box stands on the floor far under the gun: drop what is below this height.
@@ -208,6 +208,8 @@ def world_meshes(path, pose=None, hide=()):
         if not lods:
             continue
         lod = lods[0]
+        if "view02" in skip and len(lod["vertices"]) == 3 * 32 and len(lods) > 1:
+            lod = lods[1]       # an empty first level hides the sight from the gunner, who has VIEW02
         verts = np.frombuffer(lod["vertices"], "<f4").reshape(-1, 8).astype(float)
         faces, mats = [], []
         for group in lod["groups"]:
