@@ -149,6 +149,8 @@ VEHICLES = [
     ("la_Kubel_rus", "Kübelwagen, Red Army, open", True, "Allies", "Soviet Union", "la_Kubel_rus"),
     ("la_BmwR75", "BMW R75", True, "Axis", "Germany", "la_BmwR75"),
     ("la_BmwR75M", "BMW R75, MG 34", False, "Axis", "Germany", "la_BmwR75M"),
+    ("la_BmwR75Af", "BMW R75, Africa", False, "Axis", "Germany", "la_BmwR75Af"),
+    ("la_BmwR75MAf", "BMW R75, Africa, MG 34", False, "Axis", "Germany", "la_BmwR75MAf"),
     ("la_Bedford", "Bedford OYD", True, "Allies", "United Kingdom", "la_Bedford"),
     ("la_halftruck", "M3 half-track", True, "Allies", "United States", "la_halftruck"),
     ("la_krupp", "Krupp Protze", True, "Axis", "Germany", "la_krupp"),
