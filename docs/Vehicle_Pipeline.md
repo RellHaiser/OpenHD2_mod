@@ -670,7 +670,7 @@ not a car's 40,000.
 - **Real springs as struts.** The fork's two coil springs are `AXISL0a` and `AXISL0b`. The game makes their mesh, which is 1 m long in the file, as long as the gap between its frame and the place named in its properties: centimetres from the wheel, along the fork's own axes
   (aside, ahead, and up as a negative number).
 - **A new rake needs new rotations.** The fork stands at 25 degrees here, not at 30. `put` in `build_trialce.py` gives each frame its place and its axes in the model, parents first, and works out the numbers for the file.
-- **Turn the fork by steps and let the faces be tested against each other,** with the wheel down and pushed up. Beyond 40 degrees its tubes cut the leg shields: so its `steering` is 40, not the motorcycle's 55.
+- **Turn the fork by steps and let the faces be tested against each other,** with the wheel down and pushed up. At rest its tubes cut the leg shields beyond 40 degrees: so its `steering` is 40, not the motorcycle's 55. With the wheel pushed right up, the mudguard still cuts them from 20 degrees on, for a moment on a hard bump.
 - **Seats' digits add up.** `SEAT157` is a passenger who sits astride and keeps his weapon. No vehicle of the game has it; here it passed the test in the game. Sitting as in a car their legs were too long for the footwell.
 - **One lamp, two `LIGHTRE` frames,** 6 cm apart behind the same glass: with one alone the game throws no beam.
 - **A wreck from two levels:** tyres, shields and lamp from the vehicle's second level, the rest from its third, without what a fire takes (`wreck_parts`, `lost`). It stays within the 8,000.
