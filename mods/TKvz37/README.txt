@@ -29,7 +29,8 @@ Different from the game's gun
 - The bore is 3.6 cm lower and the gun turns about a point 7 cm farther out. So the iron sights look through all five openings of the two maps at every aim.
 - The telescope is on the gun's left, where it was on the real one.
 
-Not as the real gun: the player's telescope does not enlarge, and the cases fly out to the right, where one can see them, instead of down into the hose.
+The empty cases fall down through the hose and out of its end, as on the real one. The gunner hears them, but the gun hides them from his eye.
+Not as the real gun: the player's telescope does not enlarge.
 When the gun points far up, the gunner's hands do not quite reach the grips, as with the game's gun.
 
 Test_Range      a Tutorial with both in the yard ahead of the start, its scripts off and the range's doors open. For testing only; there is no wall about them.
