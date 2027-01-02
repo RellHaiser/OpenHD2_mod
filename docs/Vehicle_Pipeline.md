@@ -471,6 +471,18 @@ Zimmerit and side skirts.
 - **Save vertices at what nobody sees:** backs of trims and hidden edges of the door panels. The first near level had 57,200.
 - **The driving values are the Citroën's,** changed by weight, power and size: 1605 kg and 75 hp for about 125 km/h.
 
+### An open car: the Tatra 57 A
+
+`tools/build_tatra.py` makes `mods/Tatra_57A`: a new model for the game's own `la_tatra_c`, which no mission uses. It has the game's frames and names and 39,942 vertices of the 40,000 for a car. Its shape and measures are the real car's.
+
+- **An open car is seen from inside and from behind at every distance.** Floor, linings, dashboard, scuttle and the underside of the cowl stay down to the farthest level. Without them one looked through the cabin at the ground.
+- **Closed cars hide what lies under the edges.** Here daylight came in below the cowl, at the front corner of the rumble seat's lid and along the tops of the doors. Shoot rays from a standing man's eyes and count those that meet the back of a face first:
+  a few single ones at thin edges remain, a cluster is a hole.
+- **The original's hit zones can have faults of their own.** The boxes of the two front seats were swapped, so that a shot at one man hit the other. Compare the seats of the model with those of its `DM` file before taking them over.
+- **A collision box that leans does not lean in the game:** it stays along the car's axes. The windscreen's and the open lid's are straight boxes round the slanting parts.
+- **Joints between sheets follow the mesh.** A line painted by its distance in space came out dashed where the sheet curves away. Measured along the sheet, and with the wing's joint on one row of its net, it is whole.
+- **No mission has values for it.** The range takes the Citroën's (`--like`), changed to 900 kg and 25 hp for about 90 km/h.
+
 ### A half-track with real wheel sizes: the M3
 
 `tools/build_halftrack.py` makes `mods/M3_Halftrack`: the game's `la_halftruck`, on the Krupp's steps with the 251's flat plates and a track of its own (`halftrack_tracks.py`). It has 49,800 vertices of the 50,000, tracks included.
