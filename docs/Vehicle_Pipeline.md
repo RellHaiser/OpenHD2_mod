@@ -364,6 +364,16 @@ The Tigers were built twice, the second time with 110,000 to 120,000 vertices ne
   the housing's front, the commander's 0.15 m over the lid, where the frame of his sight hides it.
 - **The layout takes longest** (a minute and more for each of the big textures). `--repaint` keeps it, so another colour takes seconds.
 
+### The same tank a few months earlier: the Panzer IV Ausf. F2
+
+`tools/build_panzer4g.py --tank f2` makes `mods/Panzer_IV_F2`: the Ausf. G's hull, turret, rig and tracks with what the F2 had differently. It is a fifth kind in the same four files, not a copy of them.
+
+- **First look up what was really different.** The first Ausf. G were F2s by another name. What changed came bit by bit in 1942: the brake, the smoke candles behind, the vision ports in the turret. The rest can stay.
+- **Prove that the other kinds stay the same.** The shape is one text (`panzer4g_source.text(level, kind)`): compare its hash for every level and kind before and after the change. Equal texts need no new build and no new test.
+- **A mod by itself needs its own shared files.** The four tanks share the burnt tracks' textures (`WRECK`). The F2 has its own, `cla_pz4f2k.bmp`, so that either mod works without the other.
+- **Its wreck keeps to 8,000 vertices** without its guns; the four older ones have 23,000. It takes the StuG's way (`CLOSE`), with simpler wheels (`gear` in `panzer4g_parts.py`). For that the living track's moving vertices have to come first
+  (`SORTED` in `panzer4g_tracks.py`), or the wreck's track would move at the wrong places.
+
 ### A tank without a turret: the StuG III Ausf. G
 
 `tools/build_stug3g.py` makes `mods/StuG_III_G` on the frames of the game's Panzer III, by the Ausf. J's steps and with its hull and running gear. There are three: grey, the same under whitewash, and one of 1944 with

@@ -25,6 +25,8 @@ WINTER = Look(**{**EUROPE.__dict__, 'white': 1.0, 'number': '635', 'ink': (138, 
 # 1943 and 1944: dark yellow, green and red-brown sprayed over it
 SKIRTS = Look(paint=(152, 133, 90), camo=((82, 90, 58), (106, 70, 48)), under=(98, 58, 44), light=(184, 166, 122), dark=(88, 74, 48), dust=(122.0, 106, 80), dusty=0.75, zimmerit=0.0, white=0.0,
               number='734', ink=(34, 32, 31), edge=(206, 202, 190), lens=(172, 172, 160))
+# the F2, spring of 1942: the grey as it came from the works
+F2 = Look(**{**EUROPE.__dict__, 'paint': (82, 87, 89), 'number': '521'})
 BASE = dict(TIGER, Track=(68, 63, 59), Canvas=(92, 88, 68), Muffler=(96, 64, 46))
 DOWN = shape.DOWN / 1e3                                 # the shape's heights are above the ground, those here the model's
 AXIS, DECK = shape.AXIS / 1e3, shape.DECK / 1e3 - DOWN
@@ -34,6 +36,7 @@ ROLLERS = ('Cylinder46', 'Cylinder47', 'Cylinder48', 'Cylinder21', 'Cylinder22',
 GEAR = ('drives', 'arms', 'bumps', 'casts', 'caps')
 CANS = {'': ((-1.242, 0.246),), 'desert': ((-1.242, 0.246), (-1.242, -0.118), (1.262, -1.960), (1.262, -2.330))}
 CANS['winter'] = CANS['skirts'] = CANS['']
+CANS['f2'] = ()
 
 
 def turning(p, n, frame, piece, ao):
@@ -70,7 +73,7 @@ def palm(u, v, r):
 
 def painted(p, n, ids, names, ao, d, noise, letters, look, keep=None):
     noise = askew(noise)
-    make = {id(EUROPE): '', id(DESERT): 'desert', id(WINTER): 'winter', id(SKIRTS): 'skirts'}[id(look)]
+    make = {id(EUROPE): '', id(DESERT): 'desert', id(WINTER): 'winter', id(SKIRTS): 'skirts', id(F2): 'f2'}[id(look)]
     part = np.array([x[0] for x in names])[ids].astype(str)
     kind = np.array([x[1] for x in names])[ids]
     split = np.char.partition(part, '__')
@@ -188,8 +191,12 @@ def painted(p, n, ids, names, ao, d, noise, letters, look, keep=None):
     q[k] = cross(z - 1.010, y - 1.385, 0.110)[k]
     k = (piece == 'boxes') & (n[:, 0] < -0.8)
     q[k] = cross(z - 1.045, y - 1.428, 0.112)[k]
-    k = (part == 'telo__overhang') & (n[:, 2] < -0.6)
-    q[k] = cross(x + 0.560, y - 1.420, 0.112)[k]
+    if make == 'f2':                                     # on the box of the smoke candles
+        k = (part == 'telo__smokebox') & (n[:, 2] < -0.6)
+        q[k] = cross(x + 0.606, y - 1.405, 0.078)[k]
+    else:
+        k = (part == 'telo__overhang') & (n[:, 2] < -0.6)
+        q[k] = cross(x + 0.560, y - 1.420, 0.112)[k]
     if make == 'skirts':
         k = np.isin(part, ('Loft04__skirts', 'Loft05__skirts')) & (np.abs(n[:, 0]) > 0.8)
         q[k] = cross(z - 0.860, y - 1.180, 0.160)[k]

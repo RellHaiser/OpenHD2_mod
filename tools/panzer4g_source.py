@@ -1,6 +1,6 @@
-"""The shape of the Panzerkampfwagen IV Ausf. G, for Sculta (https://github.com/wrong-nebula/sculta).
+"""The shape of the Panzerkampfwagen IV Ausf. G and of the F2 before it, for Sculta (https://github.com/wrong-nebula/sculta).
 
-    python tools/panzer4g_source.py LEVEL DIR [desert|winter|skirts]        writes DIR/Panzer4G_LEVEL.sculta
+    python tools/panzer4g_source.py LEVEL DIR [desert|winter|skirts|f2]      writes DIR/Panzer4G_LEVEL.sculta
 
 LEVEL is 0 (near) to 3 (far); without a word more it is the grey tank of 1942. tools/build_panzer4g.py calls text(LEVEL, KIND) and does the rest.
 
@@ -116,7 +116,7 @@ wall_x = lambda y, z: 1640.0 - LEAN * y - (0.055 if z > WIDE else -0.23) * (z - 
 brow_z = lambda y: 760.0 + (2209.0 - y) * 0.2            # noqa: E731  (the turret's front plate)
 SHIELD = 462.0                                           # half the mantlet's width
 CUPOLA = (0.0, -745.0)
-LONG = {'': 3560.0, 'desert': 3560.0, 'winter': 3560.0, 'skirts': 3945.0}      # the muzzle: L/43, and L/48 on the last ones
+LONG = {'': 3560.0, 'desert': 3560.0, 'winter': 3560.0, 'f2': 3560.0, 'skirts': 3945.0}      # the muzzle: L/43, and L/48 on the last ones
 # ---- the plates round the turret (1943), seen from above: X, Z of the outside. A wing before the front corner, straight on past the doors, then one long curve round the bin
 APRON = ((670.0, 975.0), (1010.0, 850.0), (1195.0, 30.0), (1195.0, -590.0))
 BEHIND = ((1055.0, -1000.0), (900.0, -1330.0), (758.0, -1515.0), (564.0, -1682.0), (359.0, -1795.0), (164.0, -1853.0), (0.0, -1870.0))

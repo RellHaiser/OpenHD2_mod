@@ -1,0 +1,3 @@
+31208	"Ammunition - 7,5 cm KwK 40"		;
+31367	"7,5 cm KwK 40 L/43"		;
+31368	"7,5 cm KwK 40 L/48"		;

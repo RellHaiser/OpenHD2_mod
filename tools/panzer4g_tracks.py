@@ -6,12 +6,14 @@ import numpy as np
 
 import panzer4g_source as s
 import tiger_tracks as t
+from panzer3_tracks import first, moved                  # noqa: F401
 from panzer3j_tracks import BARS, EDGE, FACE, INSIDE, LOWER, NOTCH, NOTCHES, RIBS, SIDE, TEETH, heights, textures      # noqa: F401
 
 X0, X1 = (v / 1e3 for v in s.TRACK)
 HORNS = (s.MIDDLE / 1e3,)                                        # one row of them, between the two discs of every wheel
 SPROCKET, IDLER = 0.386, 0.340                           # the inner face's radius there
 LAST = s.LAST
+SORTED = False                                           # the bars' vertices that the game moves come first, so that a wreck can leave the others out (`first`): the F2's
 OUT, BAR, HORN, FOOT, LAYERS, NEAR, LINKS = t.OUT, t.BAR, t.HORN, t.FOOT, t.LAYERS, t.NEAR, t.LINKS
 
 save_keyed = t.save_keyed
@@ -90,7 +92,7 @@ def mesh(wheels, side):
         e = 1e-4
         solid.append((np.array([(HORNS[0], y - r - e * k, z + e * (k == 1), 0, -1, 0, 0.0, 0.3) for k in range(3)]), np.array([(0, 1, 2)])))
     res = []
-    for V, T in (t.joined(solid), t.joined(holes)):
+    for V, T in (t.joined(solid), first(t.joined(holes), wheels) if SORTED else t.joined(holes)):
         if side < 0:
             V = V * (-1, 1, 1, -1, 1, 1, 1, 1)
             T = T[:, ::-1]
