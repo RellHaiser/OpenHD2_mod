@@ -1,6 +1,6 @@
 """Gives a stationary gun back what its gunner does not see of it, because it is nearer than 0.1 m to his eye.
 
-    python tools/near_piece.py MODEL.4ds [--seat N] [--shot FILE.5DS] [--out FOLDER]
+    python tools/near_piece.py MODEL.4ds [--seat N] [--shot FILE.5DS] [--late METRES] [--out FOLDER]
 
 The game draws nothing nearer than 0.1 m to `cameraFPV`, so a receiver that runs under the eye ends in a cut in the lower part of the picture.
 This takes what lies between FROM and TO metres ahead of the eye and moves each point along its own ray to a place beyond the cut (NEAR to FAR): from
@@ -9,6 +9,9 @@ only to the gunner in first person. It hangs below `VERTNN`, not below the barre
 `closed_inside` (tools/build_mg34_lafette.py) put into the gun are taken out: they would stand before it.
 Its materials are the gun's own, but drawn as see-through ones are, with nothing see-through in them: so the part is drawn after the ambient occlusion
 (`[Render] AmbientOcclusion`), which would take it for a plate that stands on the gun and darken it in bands.
+Between the cut and the part, a strip of the gun's own surface is seen. Where that surface rises ahead of the eye, as the MG 34's cover does, the
+occlusion darkens it, and the strip is a dark band across the gun. So there the gun's upper faces are drawn late too, up to the top of the rise (--late,
+metres ahead of the eye), where the occlusion ends by itself. On a flat cover, as the MG 42's, nothing is to be done.
 In the shot (--shot) the gun comes back and the eye does not: there the part grows to the sides, so that it still meets the gun's surface.
 """
 import argparse
@@ -25,6 +28,7 @@ FROM, TO = 0.030, 0.118                      # what is taken, metres ahead of th
 NEAR, FAR = 0.1025, 0.1045                   # and where it goes: before the gun's own surface, and before what the cut shows of its inside
 SLICES = 14                                  # the distance changes along a face, and with it the texture: so the faces are sliced
 INSIDE = 0.135                               # the receiver's inner sides begin there: nearer they would stand before the part
+LATE_DOWN = 0.075                            # --late: how far down from the line of sight the gun's faces are drawn late
 SIDE = 1.9                                   # only what can be in the picture: metres beside the line of sight for each metre ahead
 
 
@@ -138,8 +142,32 @@ def drawn_late(model, level):
         group['material'] = materials.index(late) + 1
 
 
-def add(model, seat=0):
-    """Puts VIEWNN into the model (or renews it) and takes the walls out."""
+def joined(model, level):
+    """`level` with the faces drawn late back in their own group."""
+    pictures = [(model['materials'][g['material'] - 1].get('diffuse_map') or '').upper() for g in level['groups']]
+    first = level['groups'][0]
+    same = [g for g, p in zip(level['groups'], pictures) if p == pictures[0]]
+    rest = [g for g, p in zip(level['groups'], pictures) if p != pictures[0]]
+    return dict(level, groups=[dict(first, faces=b''.join(g['faces'] for g in same))] + rest)
+
+
+def with_late_faces(model, level, eye, to):
+    """`level` with its upper faces from the eye to `to` metres ahead of it drawn late: in groups of their own."""
+    points, faces = points_faces(level)
+    points[:, :3] -= eye
+    early, late = [], []
+    for group, f in zip(level['groups'], faces):
+        corners = points[f]
+        near = (corners[:, :, 2].max(1) > 0) & (corners[:, :, 2].max(1) <= to) & (corners[:, :, 1].min(1) > -LATE_DOWN)
+        early.append(dict(group, faces=f[~near].astype('<u2').tobytes()))
+        if near.any():
+            late.append(dict(group, faces=f[near].astype('<u2').tobytes()))
+    drawn_late(model, {'groups': late})
+    return dict(level, groups=early + late)
+
+
+def add(model, seat=0, late=0.0):
+    """Puts VIEWNN into the model (or renews it), takes the walls out, and has the gun's faces up to `late` metres ahead drawn late."""
     frames = model['frames']
     names = [f['name'].upper() for f in frames]
     view, vert, barrel = 'VIEW%02d' % seat, names.index('VERT%02d' % seat), names.index('BARREL%02d_00' % seat)
@@ -150,11 +178,13 @@ def add(model, seat=0):
     eye = next(f for f in frames if f['name'].upper().startswith('CAMERAFPV'))
     assert eye['parent'] in (barrel + 1, vert + 1)
     gun = frames[barrel]
-    gun['lods'][0] = without_walls(gun['lods'][0])
+    gun['lods'][0] = without_walls(joined(model, gun['lods'][0]))
     gun['lods'][0] = without_inside(gun['lods'][0], np.array(eye['pos']))
     level = near_level(gun['lods'][0], np.array(eye['pos']))
     assert level, 'nothing of the gun is that near to the eye'
     drawn_late(model, level)
+    if late:
+        gun['lods'][0] = with_late_faces(model, gun['lods'][0], np.array(eye['pos']), late)
     frames.append(dict(gun, name=view, parent=vert + 1, pos=tuple(eye['pos']), params='', lods=[level]))
     return len(level['vertices']) // 32
 
@@ -185,10 +215,11 @@ def main():
     p.add_argument('model')
     p.add_argument('--seat', type=int, default=0)
     p.add_argument('--shot')
+    p.add_argument('--late', type=float, default=0.0)
     p.add_argument('--out', help='another folder for the results')
     a = p.parse_args()
     model = h.load(a.model)
-    print('%d vertices' % add(model, a.seat))
+    print('%d vertices' % add(model, a.seat, a.late))
     def place(path):
         return os.path.join(a.out, os.path.basename(path)) if a.out else path
 

@@ -64,7 +64,7 @@ aim_mode = "iron_sights"
 fov_factor = 0.9599311
 front_sight = 0.768             # metres from the eye to the front sight's tip, aimed (the option "Aimed weapon tilt")
 
-# On the Lafette
+# Stationary, with the belt of 250 rounds from a box (216): on the Lafette, on the anti-aircraft tripod, and the standing gunner's on its bipod
 [items.361]
 record = "animated"
 components = ["firearm", "scope"]
@@ -83,7 +83,7 @@ pouch = 0
 carry_mode = "lmg"
 behaviour = "fixed"
 attachment = "none"
-ammo_item = 201
+ammo_item = 216
 
 [items.361.firearm]
 unknown_0c = 1.0
@@ -110,7 +110,53 @@ unknown_58 = 1.0
 aim_mode = "iron_sights"
 fov_factor = 1.0471976
 
-# The belt of the stationary MG 42s and of the guns of the Ju 88: 250 rounds, from a box. The game's has 75, which is a drum that the MG 42 does not take.
+# The same gun with the drum of 50 rounds (201): the lying gunner's, and on the sidecar of the BMW R 75
+[items.369]
+record = "animated"
+components = ["firearm", "scope"]
+name = "MG 34 drum"
+text = 31309
+model = ""
+fpv_model = ""
+image = "wi_ge-mg34"
+weight = 14.26
+size = 2
+team = "none"
+category = 7
+shell_sound = 0
+armed_sound = 40
+pouch = 0
+carry_mode = "lmg"
+behaviour = "fixed"
+attachment = "none"
+ammo_item = 201
+
+[items.369.firearm]
+unknown_0c = 1.0
+damage = 725.0
+shot_sound = 34
+attack_delay = 100.0
+effect = 65
+can_reload = true
+unknown_24 = 0
+projectile_type = 0
+reload_sound = 38
+reload_time = 4500.0
+muzzle_velocity = 754.0
+ideal_range = 75.4
+damage_falloff = 2.0
+aimed_dispersion = 0.8
+unknown_44 = 0.004
+last_shot_sound = -1
+bolt_sound = -1
+short_name = "MG 42"
+unknown_58 = 1.0
+
+[items.369.scope]
+aim_mode = "iron_sights"
+fov_factor = 1.0471976
+
+# The belt of the stationary MG 34s and MG 42s and of the guns of the Ju 88: 250 rounds, from a box. The game's has 75, which is a drum that the MG 42 does not take.
 [items.216]
 rounds = 250.0
 

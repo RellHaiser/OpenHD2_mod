@@ -29,7 +29,7 @@ Maps/*_normal.dds, *_specular.dds  beside the pictures of all these guns; the fa
 
 Tables/items.sav                   the game's own table (PatchX01.dta) with items 362, the gun, and 446, its drum of 50 rounds, added. The game's MG 42 belt (216) stays as it is
 Tables/FpvAnims.sav                the game's own table with the entry for 362. With more than one of these mods take mods/Tables_All.
-Tables/OpenHD2/items.toml          201, 309, 361, 362 and 446 for OpenHD2, in place of the MG 34's file, and 216, the stationary guns' belt, with 250 rounds.
+Tables/OpenHD2/items.toml          201, 309, 361, 362, 369 and 446 for OpenHD2, in place of the MG 34's file, and 216, the stationary guns' belt, with 250 rounds.
                                    The guns of the half-tracks and of the Ju 88 in Africa 6 use it too
 Text/<language>/TEXTY_MG42.txt     31309 and 31446, the names of the MG 34 and of the drum. Also in mods/Weapon_Names
 mpmaplist.txt                      the game's own list with the test maps, and with item 362 allowed on Africa1, Africa3 and Arctic1, deathmatch and objectives; for testing

@@ -3,18 +3,19 @@
     python tools/add_mounted_mg34.py item FROM/Tables/items.sav TO/Tables/items.sav
     python tools/add_mounted_mg34.py place MISSION_FOLDER TO_FOLDER [GUN ...]
 
-item    adds item ITEM, "MG 34" on a mount: the mounted MG 42 (33) with the MG 34's name, picture, weight, sounds and
-        ammunition, the game's MG 34 belt (201), which becomes the drum of 50 rounds. Not the tank's MG 34 (48) nor the carried one (309): the game takes the gunner's pose from the projectile
+item    adds item ITEM, "MG 34" on a mount: the mounted MG 42 (33) with the MG 34's name, picture, weight and sounds. It shares the MG 42's belt (216).
+        And DRUM_ITEM, the same gun with the drum, for the lying gunner and for the BMW R 75: its ammunition is the game's MG 34 belt (201), which becomes
+        the drum of 50 rounds. Neither is the tank's MG 34 (48) nor the carried one (309): the game takes the gunner's pose from the projectile
         type, and only the MG 42's has a machine gunner, standing, crouching or lying by the model's seat. The table keeps its size: its 500 slots are followed by filler.
 place   copies the mission's actors.bin and items.dat with the stationary MG 42s named (by default all of them) turned into
-        MG 34s of the same kind (KINDS), and the MG 42 belts stored at them into the MG 34's. Both models' names have the
+        MG 34s of the same kind (KINDS), and the MG 42 belts stored at the lying ones into the MG 34's drums. Both models' names have the
         same length, so nothing else in the files moves.
 """
 import os
 import struct
 import sys
 
-ITEM = 361
+ITEM, DRUM_ITEM = 361, 369
 MG42, TANK_MG34, CARRIED_MG34 = 33, 48, 309
 MG42_BELT, MG34_BELT = 216, 201
 OLD, NEW = b'w_mg42', b'w_mg34'
@@ -53,23 +54,26 @@ def drum(belt):
 def add_item(data):
     slots, filler = read_slots(data)
     assert len(set(filler)) <= 1, 'something follows the slots'
-    assert len(slots[ITEM]) == 4 or slots[ITEM][NAME:NAME + 8] == b'MG 34 La', 'slot %d is taken' % ITEM
+    for item in (ITEM, DRUM_ITEM):
+        assert len(slots[item]) == 4 or slots[item][NAME:NAME + 5] == b'MG 34', 'slot %d is taken' % item
     new = bytearray(slots[MG42])
     for offset in (SHOT_SOUND, RELOAD_SOUND):
         new[offset:offset + 4] = slots[TANK_MG34][offset:offset + 4]
     new[IMAGE:IMAGE + 20] = b'wi_ge-mg34'.ljust(20, b'\0')
     struct.pack_into('<I', new, TEXT, TEXT_MG34)
     struct.pack_into('<f', new, WEIGHT, MG34_WEIGHT)
-    new[NAME:NAME + NAME_SIZE] = b'MG 34 Lafette'.ljust(NAME_SIZE, b'\0')
-    struct.pack_into('<I', new, AMMO, MG34_BELT)
-    slots[ITEM], slots[MG34_BELT] = bytes(new), drum(slots[MG34_BELT])
+    for item, name, ammunition in ((ITEM, b'MG 34 Lafette', MG42_BELT), (DRUM_ITEM, b'MG 34 drum', MG34_BELT)):
+        new[NAME:NAME + NAME_SIZE] = name.ljust(NAME_SIZE, b'\0')
+        struct.pack_into('<I', new, AMMO, ammunition)
+        slots[item] = bytes(new)
+    slots[MG34_BELT] = drum(slots[MG34_BELT])
     return joined(slots, filler, len(data))
 
 
 def place(actors, items, guns):
     actors, items = bytearray(actors), bytearray(items)
     wanted = {g.lower() for g in guns}
-    done, belts = [], 0
+    done, lying, belts = [], set(), 0
     for kind in KINDS:
         model, at = (OLD + kind).lower() + b'\0', 0
         while True:
@@ -87,6 +91,8 @@ def place(actors, items, guns):
                 if not wanted or name.decode('latin1').lower() in wanted:
                     actors[at:at + len(NEW)] = NEW
                     done.append(name)
+                    if kind == b'Lie':
+                        lying.add(name.lower())
             at += 1
     missing = wanted - {n.decode('latin1').lower() for n in done}
     assert done and not missing, 'no such MG 42: %s' % ', '.join(sorted(missing) or ['any'])
@@ -96,7 +102,7 @@ def place(actors, items, guns):
         name = bytes(items[at + 4:at + 4 + size - 1])
         at += 4 + size + 1
         _, kind, _, placed = struct.unpack_from('<4i', items, at)
-        if name.lower() in {n.lower() for n in done} and kind == MG42_BELT:
+        if name.lower() in lying and kind == MG42_BELT:
             struct.pack_into('<i', items, at + 4, MG34_BELT)
             belts += 1
         at += 24 + (32 if placed else 0)
@@ -117,14 +123,14 @@ def main():
             data = add_item(f.read())
         with open(target, 'wb') as f:
             f.write(data)
-        print('item %d added' % ITEM)
+        print('items %d and %d added' % (ITEM, DRUM_ITEM))
         return
     files = [find(source, n) for n in ('actors.bin', 'items.dat')]
     actors, items, done, belts = place(*[open(f, 'rb').read() for f in files], sys.argv[4:])
     for path, data in zip(files, (actors, items)):
         with open(os.path.join(target, os.path.basename(path)), 'wb') as f:
             f.write(data)
-    print('%d guns (%s), %d belts' % (len(done), ', '.join(n.decode('latin1') for n in done), belts))
+    print('%d guns (%s), %d belts made drums' % (len(done), ', '.join(n.decode('latin1') for n in done), belts))
 
 
 if __name__ == '__main__':

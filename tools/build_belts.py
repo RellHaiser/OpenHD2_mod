@@ -10,9 +10,9 @@ For each kind of belt it writes belt_*.4ds, a round in its link in up to three l
     BELTBOXNN_NN                 where it comes up from the rounds in the box
     beltleg                      what it goes around: the mount's leg, the gun's side, the box's edge
     truhlik or kasten            the box, where the gun had none: on the ground to its left, or on the M1919A4's tray
-    BELTDRUMNN_NN, beltway1 ...  on the Gurttrommel of the carried guns (first person), the BMW and the lying MG 42: the belt from the gun through its opening and
+    BELTDRUMNN_NN, beltway1 ...  on the Gurttrommel of the carried guns (first person), the BMW and the lying MGs: the belt from the gun through its opening and
                                  inside it
-    mgdrum                       the lying MG 42's Gurttrommel, the carried one's, in place of its fixed belt
+    mgdrum                       the lying MG 34's and MG 42's Gurttrommel, the carried one's, in place of the fixed belt
     naboj_bedna                  a layer of rounds in it, which goes down with the shots and is gone when the belt's end has left the box ("beltstore")
 and the property "fixedbelt" on the fixed pieces of belt, which OpenHD2 hides then. The original game knows none of these properties: it shows the fixed belt as
 before, and the box beside it. All of it can be done again on a model that has it already. The guns' own build scripts make them without it: run this after them."""
@@ -456,28 +456,28 @@ MG34_FEED, MG42_FEED = (-0.0281, -0.1839), (-0.0219, -0.1509)
 MG42_DRUM = (-0.004, 0.0, 0.031)
 
 
-def drum_of_mg42(rig, mods):
-    """The lying MG 42 has the carried one's drum. It turns about its bipod, and its feed is half a metre behind that: a box on the ground would be swept over,
-    or go along over the ground with it."""
+def drum_of_carried(rig, mods, folder, name, feed, by=(0.0, 0.0, 0.0)):
+    """The lying guns have the carried ones' drum. They turn about their bipod, and the feed is half a metre behind that: a box on the ground would be swept over,
+    or go along over the ground with the gun."""
     rig.without(OTHERS + ['mgdrum'])
-    carried, far = (h.load(os.path.join(mods, 'MG42/Models', name + '.4ds'))['frames'] for name in ('w_mg42FPV', 'w_mg42'))
+    carried, far = (h.load(os.path.join(mods, folder, 'Models', model + '.4ds'))['frames'] for model in (name + 'FPV', name))
     gun, case, muzzle, magazine = (next(f for f in carried if f['name'] == n) for n in ('fpv_weapon', 'Cardum', 'Shdum', 'magazine'))
     levels = [magazine['lods'][0], coarser(magazine['lods'][0], DRUM_SECOND)]
     around = []
-    for level, material in zip(levels, ('W_MG42DRUM.BMP',) * 2):                                # (the first-person model has it turned half around)
+    for level, material in zip(levels, (name.upper() + 'DRUM.BMP',) * 2):                                # (the first-person model has it turned half around)
         v = points(level).copy()
         v[:, [0, 2, 3, 5]] *= -1
         around.append((dict(level, vertices=v.astype('<f4').tobytes()), material))
     v = points(around[0][0])[:, :3]
     middle = (v.min(0) + v.max(0)) / 2
     around = [(moved(level, -middle), material) for level, material in around]
-    around += [(level, 'W_MG42LOD.BMP') for level in next(f for f in far if f['name'] == 'mag2')['lods'][:2]]
+    around += [(level, name.upper() + 'LOD.BMP') for level in next(f for f in far if f['name'] == 'mag2')['lods'][:2]]
     lods = [moved(level, (0, 0, 0), rig.material(material), metres) for (level, material), metres in zip(around, DRUM_LEVELS)]
     # Where the carried gun's own frames are on this one: the bore's height, and the cases' port along it.
     at = np.array(magazine['pos']) - gun['pos']
     at += (0.0, rig.find('SHDUM00')['pos'][1] - muzzle['pos'][1], rig.find('CARDUM00')['pos'][2] - case['pos'][2])
     rig.show('mgdrum', 'BARREL00_00', at + middle, lods, 'matid12')
-    drum(rig, 'mgdrum', '00_00', MG42_FEED, MG42_DRUM, origin=middle)
+    drum(rig, 'mgdrum', '00_00', feed, by, origin=middle)
     rig.without_spare_materials()
 
 
@@ -556,16 +556,8 @@ def lafette(rig, mods, edge):
            gun=about(rig, ((-0.012, -0.045, -0.10), (-0.012, -0.045, 0.06), 0.030), ((-0.046, -0.115, -0.15), (-0.046, -0.115, 0.06), 0.026)))
 
 
-def on_bipod(rig, mods, edge, lying):
-    gun = about(rig, ((-0.012, -0.045, -0.10), (-0.012, -0.045, 0.06), 0.030))
-    if lying:
-        # The gun turns about its bipod, half a metre ahead: the box goes along, or the gun would sweep over it. (drum_of_mg42 is the better way.)
-        german(rig, mods, OTHERS, edge, -0.125, -float(rig.origin('HORT00')[1]), 'HORT00', gun=gun)
-    else:
-        german(rig, mods, OTHERS, edge, -0.230, 0.0, gun=gun)
-
-
-def on_tripod(rig, mods, edge):
+def standing(rig, mods, edge):
+    """On the bipod or the tripod, the gunner standing."""
     german(rig, mods, OTHERS, edge, -0.230, 0.0, gun=about(rig, ((-0.012, -0.045, -0.10), (-0.012, -0.045, 0.06), 0.030)))
 
 
@@ -575,13 +567,13 @@ GUNS = {
     'M1919/w_1919Stand': lambda r, m, j: m1919(r, j, '00', 'BARREL00_00', 'VERT00', None, ()),
     'M1919/la_Jeepsas': lambda r, m, j: m1919(r, j, '01', 'BARREL01_00', 'VERT01', None, ()),
     'MG42/w_mg42Crouch': lambda r, m, j: lafette(r, m, -0.054),
-    'MG42/w_mg42Lie': lambda r, m, j: drum_of_mg42(r, m),
-    'MG42/w_mg42Stand': lambda r, m, j: on_bipod(r, m, -0.054, False),
-    'MG42/w_mg42MP': lambda r, m, j: on_tripod(r, m, -0.054),
+    'MG42/w_mg42Lie': lambda r, m, j: drum_of_carried(r, m, 'MG42', 'w_mg42', MG42_FEED, MG42_DRUM),
+    'MG42/w_mg42Stand': lambda r, m, j: standing(r, m, -0.054),
+    'MG42/w_mg42MP': lambda r, m, j: standing(r, m, -0.054),
     'MG34_Lafette/w_mg34Crouch': lambda r, m, j: lafette(r, m, -0.040),
-    'MG34_Ground/w_mg34Lie': lambda r, m, j: on_bipod(r, m, -0.040, True),
-    'MG34_Ground/w_mg34Stand': lambda r, m, j: on_bipod(r, m, -0.040, False),
-    'MG34_Ground/w_mg34MP': lambda r, m, j: on_tripod(r, m, -0.040),
+    'MG34_Ground/w_mg34Lie': lambda r, m, j: drum_of_carried(r, m, 'MG34', 'w_mg34', MG34_FEED),
+    'MG34_Ground/w_mg34Stand': lambda r, m, j: standing(r, m, -0.040),
+    'MG34_Ground/w_mg34MP': lambda r, m, j: standing(r, m, -0.040),
     'MG34/w_mg34FPV': lambda r, m, j: drum(r, 'magazine', '00_00', MG34_FEED),
     'MG42/w_mg42FPV': lambda r, m, j: drum(r, 'magazine', '00_00', MG42_FEED, MG42_DRUM),
     'BMW_R75/la_BmwR75M': lambda r, m, j: drum_of_bmw(r),

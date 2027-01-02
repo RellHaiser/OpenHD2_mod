@@ -29,7 +29,7 @@ ORIGINAL = {
     259, 260, 261, 262, 263, 264, 251,
 }
 OURS = {
-    309, 361, 362, 363, 364, 365, 366, 367, 368,
+    309, 361, 362, 363, 364, 365, 366, 367, 368, 369,
     405, 406, 407, 409, 410, 411, 413, 415, 421, 423, 424, 425, 426, 427,
     430, 431, 432, 433, 435, 436, 438, 440, 442, 444, 445, 447, 448, 450, 452, 453, 454, 458, 460, 461, 462,
 }
@@ -69,7 +69,7 @@ META = {
     40: ("mounted", "Czechoslovakia"), 41: ("mounted", "Germany"), 42: ("mounted", "Germany"),
     43: ("mounted", "Germany"), 45: ("mounted", "Germany"), 46: ("mounted", "Germany"),
     47: ("mounted", "Germany"), 49: ("mounted", "Germany"), 51: ("mounted", "Germany"), 55: ("mounted", "Germany"),
-    259: ("mounted", "Germany"), 361: ("mounted", "Germany"), 363: ("mounted", "Italy"),
+    259: ("mounted", "Germany"), 361: ("mounted", "Germany"), 369: ("mounted", "Germany"), 363: ("mounted", "Italy"),
 }
 
 # Carried model, first-person model. Absent: text only.
@@ -127,7 +127,8 @@ MOUNTED_MODELS = {
     51: [("la_Pancer_Vez", "Panzer III turret, burnt out")],
     259: [("la_Pak40", "PaK 40")],
     361: [("w_mg34Crouch", "MG 34, Lafette"), ("w_mg34Stand", "MG 34, bipod standing"),
-          ("w_mg34Lie", "MG 34, bipod lying"), ("w_mg34MP", "MG 34, anti-aircraft tripod")],
+          ("w_mg34MP", "MG 34, anti-aircraft tripod")],
+    369: [("w_mg34Lie", "MG 34, bipod lying, drum")],
     363: [("w_BredaCrouch", "Breda M37, tripod crouching"), ("w_BredaStand", "Breda M37, mast"),
           ("w_BredaLie", "Breda M37, tripod lying")],
 }
@@ -233,7 +234,7 @@ NAME_FALLBACK = {
     43: "MG 81, Junkers Ju 88 (Africa6)", 55: "MG 81, Junkers Ju 88 (Africa6)",
     66: "Clam Mk III", 67: "Explosives bag", 68: "Dynamite", 251: "Limpet mine",
     260: "Parabellum P08, silenced", 261: "Webley signal pistol",
-    264: "Panzerschreck", 309: "MG 34", 361: "MG 34", 362: "MG 42", 363: "Breda M37",
+    264: "Panzerschreck", 309: "MG 34", 361: "MG 34", 369: "MG 34", 362: "MG 42", 363: "Breda M37",
 }
 AXIS = {"Germany", "Japan", "Italy", "Czechoslovakia"}
 ALLIES = {"United States", "United Kingdom", "Soviet Union", "France", "Belgium"}
@@ -445,7 +446,7 @@ def vehicle_note(model):
 
 
 def item_name(item_id, item, texts):
-    if item_id in NAME_FALLBACK and item_id in (35, 41, 309, 361, 362, 363):
+    if item_id in NAME_FALLBACK and item_id in (35, 41, 309, 361, 362, 363, 369):
         # Weapon_Names or the gun's own text wins when present
         pass
     text = item["text"] if item else None

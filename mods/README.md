@@ -6,7 +6,7 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 |---|---|---|
 | [`MG34`](MG34) | MG 34 with the Gurttrommel 34, carried, with a reload of its own | 309 |
 | [`MG34_Lafette`](MG34_Lafette) | MG 34 on the Lafette 34, for missions to place | 361 |
-| [`MG34_Ground`](MG34_Ground) | MG 34s on the bipod (gunner standing or lying) and on the anti-aircraft tripod. Needs `MG34_Lafette` | 361 |
+| [`MG34_Ground`](MG34_Ground) | MG 34s on the bipod (gunner standing or lying) and on the anti-aircraft tripod. Needs `MG34_Lafette` | 361, 369 |
 | [`MG42`](MG42) | New models for the game's stationary MG 42s, and a carried MG 42 | 33, 362 |
 | [`M1919`](M1919) | Browning M1919A4: the game's on its tripod and on the SAS Jeep, and two more for missions to place | 34 |
 | [`M2HB`](M2HB) | Browning M2HB: three on the M3 tripod, one on the US Jeep (needs the maps of `US_Jeep`), one on the SAS Jeep beside the M1919A4; for missions to place | 36 |
@@ -41,7 +41,7 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`ISU_152`](ISU_152) | New model for the game's ISU-152 in its real size, and its wreck, with normal and specular maps; the shield moves with the gun now | |
 | [`Puma`](Puma) | New model for the game's Puma, an Sd.Kfz. 234/2 in three colours, and its wreck, with normal and specular maps; it keeps the game's gun, as missions carry that one's shells | |
 | [`Kuebelwagen`](Kuebelwagen) | New model for the game's six Kübelwagen: grey, desert and winter with the top up, grey, desert and captured by the Red Army with the top folded, and their wrecks, with normal and specular maps | |
-| [`BMW_R75`](BMW_R75) | New model for the game's BMW R 75 with sidecar, and its wreck; a second one with our MG 34 on the sidecar and both in sand for Africa are new vehicles, for missions to place (those with the gun need `MG34`, `MG34_Ground` and `MG34_Lafette`); with normal and specular maps | 361 |
+| [`BMW_R75`](BMW_R75) | New model for the game's BMW R 75 with sidecar, and its wreck; a second one with our MG 34 on the sidecar and both in sand for Africa are new vehicles, for missions to place (those with the gun need `MG34`, `MG34_Ground` and `MG34_Lafette`); with normal and specular maps | 369 |
 | [`Attacking_Fighters`](Attacking_Fighters) | New models for the two fighters that strafe the player's soldiers: Macchi C.200 (Africa 1, Sicily 2) and Bf 109 F-4/trop (Africa 2) | |
 | [`PaK40`](PaK40) | A new model for the game's 7.5 cm PaK 40, with its shot and its wreck | 259 |
 | [`leFH18_40`](leFH18_40) | 10.5 cm leFH 18/40 in place of the game's "17mm kanon", green and in the snow, with their shots and wrecks | 41 |
