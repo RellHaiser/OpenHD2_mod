@@ -154,7 +154,7 @@ VEHICLES = [
     ("la_Bedford", "Bedford OYD", True, "Allies", "United Kingdom", "la_Bedford"),
     ("la_halftruck", "M3 half-track", True, "Allies", "United States", "la_halftruck"),
     ("la_krupp", "Krupp Protze", True, "Axis", "Germany", "la_krupp"),
-    ("la_tatra_c", "Tatra", True, "Axis", "Germany", None),
+    ("la_tatra_c", "Tatra 57 A", True, "Axis", "Czechoslovakia", "la_tatra_c"),
     ("la_OpelE", "Opel Blitz, Europe", True, "Axis", "Germany", "La_OpelE"),
     ("la_OpelAfK", "Opel Blitz, Africa", True, "Axis", "Germany", "la_OpelAfK"),
     ("la_opelAfK_duo", "Opel Blitz, Africa, Sabre Squadron", True, "Axis", "Germany", "la_opelAfK_duo"),
