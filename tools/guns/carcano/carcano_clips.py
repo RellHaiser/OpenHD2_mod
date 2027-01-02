@@ -21,10 +21,12 @@ sys.path[:0] = [str(HERE), str(ROOT)]
 import config
 
 config.setup_sys_path()
+import bolt_hand
 import carcano as M
 import hand_fit as HF
 import hands as HD
 import hd2_5ds as h5
+import left_grip
 import left_hand as LH
 import numpy as np
 import outline as O
@@ -306,6 +308,9 @@ def make(out):
         if not raw and f.stem[len(BASE):] not in EVENTS:                                          # Aim, AimShot, Daim: only measured, the sniper's rifle does not use them
             continue
         shutil.copyfile(f, Path(out) / ((BASE if raw else NAME) + f.name[len(BASE):]))
+    if not raw:
+        left_grip.closed(out, NAME, FILE("grip"))                                                 # the left hand closed round the fore-end
+        bolt_hand.closed(out, NAME, FILE("bolt"))                                                 # the right one on the handle's ball as the Kar 98k's, which came through its back
     return done
 
 

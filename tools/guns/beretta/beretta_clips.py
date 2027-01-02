@@ -26,6 +26,7 @@ import borrow as B
 import hand_fit as HF
 import hands as HD
 import hd2_4ds as h4
+import left_grip
 import left_hand as LH
 import numpy as np
 import outline as O
@@ -345,6 +346,8 @@ def make(out):
                    grip=(0, .004, -.012), firm=True, free=free, tracks=tracks(), shift=shift, src=ORIG)
     for f in tmp.iterdir():
         shutil.copyfile(f, Path(out) / ((BASE if raw else NAME) + f.name[len(BASE):]))
+    if not raw:
+        left_grip.closed(out, NAME, FILE("grip"))                                                 # the left hand closed round the fore-end
     return done
 
 

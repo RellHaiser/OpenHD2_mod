@@ -235,6 +235,10 @@ What the test in the game added (1 January 2027):
 - **A hold that fits better can make an old jump show.** In many of the game's `Arm` clips the hand hovers 20 to 60 mm beside the stock and is on it one frame later; `Disarm` begins the same way. Only the collar
   bone's place jumps, so look at the hand's place in the gun's space, frame by frame. `left_grip.py land` lays a way for it instead: in from the side over some 17 frames, the fingers closing last, clear of the gun.
   It writes the ways into `grip.json` (`land`), and `left_grip.closed` walks them. Always begin from the clip before it: run on its own result, it finds no jump any more.
+  `CLIP@44-57` does the same for a part of a clip (coming to the hold from frame 44 to 57), `CLIP@8-0` for leaving it, as in a reload.
+- **The hand on a bolt's handle is the donor rifle's, the handle is not.** The Carcanos' ball came out through the back of the hand that pushed the bolt home. `bolt_hand.py fit` looks how the ball lies in the hand of a
+  rifle that is right (our Kar 98k) and moves our arm until it lies the same; look at it from behind and the right, frame by frame. Beside a telescope the forearm may then cut the eyepiece: `aside=FRAME:MM`.
+- **A closer hold is not always better:** the Breda Mod. 30's hand is low on purpose, because its magazine folds forward over the fingers. Film the reload before keeping a new hold.
 - **A wrist that turns more than some 20 degrees a frame looks like a twist.** The BAR's left hand went from the cocking handle to the fore-end in that way. `"turn": {clip: [from, to]}` in `grip.json` makes the turn even between
   two frames (`left_grip.turn`).
 - **A gun that borrows another's clips** can have a set of its own in OpenHD2, by `fpv_animations.toml`, without a changed `FpvAnims.sav`: so has the ZB 26, whose receiver is narrower than the Bren's.
