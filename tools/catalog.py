@@ -164,6 +164,7 @@ VEHICLES = [
     ("la_OpelWDuo", "Opel Blitz, winter, Sabre Squadron", True, "Axis", "Germany", "La_OpelWDuo"),
     ("la_OpelFAf", "Opel Blitz, Africa, with Flak", True, "Axis", "Germany", "la_OpelFAf"),
     ("la_MercL3000", "Mercedes-Benz L 3000", False, "Axis", "Germany", "la_MercL3000"),
+    ("la_Spa38Breda", "FIAT-SPA 38R with the 20 mm Breda 20/65", False, "Axis", "Italy", "la_Spa38Breda"),
     ("la_OpelAdmir", "Opel Admiral", False, "Axis", "Germany", "la_OpelAdmir"),
     ("la_hakl_Af", "Sd.Kfz. 251, Africa", True, "Axis", "Germany", "la_hakl_Af"),
     ("la_hakl_Ev", "Sd.Kfz. 251, Europe", True, "Axis", "Germany", "la_hakl_Ev"),
