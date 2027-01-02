@@ -1,10 +1,11 @@
-"""Builds the game's motorcycle: a new BMW R 75 with sidecar on the frames of la_BmwR75, its wreck and its shadow.
+"""Builds the game's motorcycle: a new BMW R 75 with sidecar on the frames of la_BmwR75, its wreck and its shadow, and the pictures of the same one in sand.
 
-    SCULTA_EXE=.../sculta blender -b --factory-startup -P tools/build_bmw.py -- --game MODELS --out DIR [--stage body,mech,far,wreck,model] [--draft]
+    SCULTA_EXE=.../sculta blender -b --factory-startup -P tools/build_bmw.py -- --game MODELS --out DIR [--stage body,mech,far,wreck,model] [--paints e,d] [--draft]
 
 --game    the game's la_BmwR75.4ds, the newest (it is in Patch.dta: the older one stands 5 cm higher)
 --out     gets Models/la_BmwR75.4ds, cla_bmwR75.4ds, sla_BmwR75.6ds and Maps/: la_bmr75b.bmp (tank, sidecar, mudguards, boxes), la_bmr75m.bmp (engine, frame, wheels, seats),
-          la_bmr75l.bmp (levels 1 to 3), cla_bmr75.bmp (the wreck)
+          la_bmr75l.bmp (levels 1 to 3), cla_bmr75.bmp (the wreck); _normal.dds and _specular.dds for b and m. la_bmr75db.bmp and so on are the same in sand
+--paints  e (grey), d (sand). The models in sand are made by build_bmw_mg34.py, which has the hit zones
 
 The shape is in bmw_source.py and bmw_parts.py, the paint in bmw_paint.py; the steps are those of build_jeep.py. All stages but the last can run at once.
 The frames stay the game's but for the lamp's light, the exhaust's smoke and the fork's two struts, which are the rubber gaiters here: the game stretches them between
@@ -28,21 +29,23 @@ import build_shadows                # noqa: E402
 import hd2_4ds as h                 # noqa: E402
 import bmw_source as shape          # noqa: E402
 import paint                        # noqa: E402
+import surface_maps                 # noqa: E402
 import sculta                       # noqa: E402
 import surf                         # noqa: E402
 import vehicle_check                # noqa: E402
-from bmw_paint import GREY, burnt, painted      # noqa: E402
+from bmw_paint import LOOKS, burnt, painted      # noqa: E402
 
 MODEL, WRECK = 'la_BmwR75', 'cla_bmwR75'
 CALLED = {'Spodni Tlumic': 'Tlumic', 'AXISL0a': 'GAITER', 'AXISL0b': 'GAITER', 'Rectangle29': 'SPARE'}
 WITH_THE_WHEEL = ('Spodni Tlumic', 'Box04', 'Cylinder07')       # go up and down with the front wheel
-BX = shape.BX / 1e3
+BX, CX = shape.BX / 1e3, shape.CX / 1e3
 POINTS = {'LIGHTRE00': (BX, 0.884, 0.852), 'EXHAUST00': (BX + 0.154, 0.446, -0.955), 'EXHAUST01': (BX + 0.150, 0.450, -0.950)}
 METRES = (11.0, 24.0, 48.0, 0.0)                        # up to where each level is drawn
 SETS = {'body': 'la_bmr75b.bmp', 'mech': 'la_bmr75m.bmp', 'far': 'la_bmr75l.bmp'}
 MAPS = dict(SETS, wreck='cla_bmr75.bmp')
 SIZES = {'body': 2048, 'mech': 2048, 'far': 2048, 'wreck': 1024}
-BRIGHT = {'body': 0.175, 'mech': 0.175, 'far': 0.170, 'wreck': 0.085}
+BRIGHT = {'e': {'body': 0.175, 'mech': 0.175, 'far': 0.170, 'wreck': 0.085}, 'd': {'body': 0.255, 'mech': 0.215, 'far': 0.225, 'wreck': 0.090}}
+SURFACES = ['body', 'mech']                             # these get a normal and a specular map, the second of half the size
 
 j.AWAY = 10.0
 j.MOVING = ('WHEEL', 'GAITER')                          # these stand apart: they throw no shade on the rest
@@ -220,6 +223,11 @@ def laid_out(a, o, names, which):
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(work, which + '.blend'))
 
 
+def picture(which, coat):
+    """The name of a stage's picture: la_bmr75b.bmp, in sand la_bmr75db.bmp."""
+    return MAPS[which].replace('bmr75', 'bmr75' + coat.replace('e', ''))
+
+
 def textures(o, names, which, a, how):
     """build_jeep's texture() for vehicle, levels and moving parts that stand apart."""
     more = 2 if which in ('far', 'wreck') else 1          # painted at twice their size: thin lines stay whole
@@ -240,16 +248,23 @@ def textures(o, names, which, a, how):
         if e.any():
             back = np.array((-v * j.AWAY, 0, u * j.AWAY))
             d[q] = surf.near(p[q], A[e] - back, B[e] - back, 0.008)[0]
-    colour = how(p, nrm[used].astype(float), ids[used], names, ao, d.astype(float), surf.par(paint.noise), j.letters, GREY)
-    px = np.zeros((size, size, 3))
-    px[used] = np.clip(colour / 255, 0, 1)
-    have = used
-    if more > 1:
-        k = size // more
-        weight = used.reshape(k, more, k, more).sum((1, 3))
-        px, have = px.reshape(k, more, k, more, 3).sum((1, 3)) / np.maximum(weight, 1)[..., None], weight > 0
-    px = j.finish(px, have, have, MAPS[which], BRIGHT[which])
-    b.save_bmp(px, os.path.join(a.out, 'Maps', MAPS[which]))
+    noise = surf.par(paint.noise)
+    noise = opel.kept(noise) if more == 1 else noise     # (at twice the size it would take 8 GB)
+    known = surface_maps.frames(o, size) if which in SURFACES else None
+    for coat in a.paints.split(','):
+        name, keep = picture(which, coat), {} if known else None
+        colour = how(p, nrm[used].astype(float), ids[used], names, ao, d.astype(float), noise, j.letters, LOOKS[coat], *(() if keep is None else (keep,)))
+        px = np.zeros((size, size, 3))
+        px[used] = np.clip(colour / 255, 0, 1)
+        have = used
+        if more > 1:
+            k = size // more
+            weight = used.reshape(k, more, k, more).sum((1, 3))
+            px, have = px.reshape(k, more, k, more, 3).sum((1, 3)) / np.maximum(weight, 1)[..., None], weight > 0
+        px = j.finish(px, have, have, name, BRIGHT[coat][which])
+        b.save_bmp(px, os.path.join(a.out, 'Maps', name))
+        if keep:
+            j.surface(o, used, keep, os.path.join(a.out, 'Maps', name[:-4]), known)
 
 
 def buckled(o):
@@ -267,12 +282,82 @@ def buckled(o):
     o.data.vertices.foreach_set('co', P.ravel())
 
 
+def whole_tyre(V, F, n=44):
+    """Gives the near tyre back what `seen_only` took from it between the blocks, where one can look in after all: each gap gets the piece that lies there elsewhere on the same ring."""
+    r, t = np.hypot(V[:, 1], V[:, 2]) * 1e3, np.arctan2(V[:, 2], V[:, 1])
+    rings = [(262, -59), (292, -58), (312, -52), (321, -40), (323, -20), (323, 0), (323, 20), (321, 40), (312, 52), (292, 58), (262, 59)]
+    on = np.full(len(V), -9)
+    for i, (radius, x) in enumerate(rings):
+        on[(np.abs(r - radius) < 0.3) & (np.abs(np.abs(V[:, 0]) * 1e3 - abs(x)) < 0.3) & ((V[:, 0] * x > 0) | (x == 0))] = i
+    step, at = 2 * np.pi / n, on[F]
+    strip = np.where(np.ptp(at, 1) == 1, at.min(1), -9)
+    first = t[F[:, 0]]
+    mid = first + ((t[F] - first[:, None] + np.pi) % (2 * np.pi) - np.pi).mean(1)
+    place = np.floor(mid / step).astype(int) % n
+    gone, more, points = [], [], [V]
+    count = len(V)
+    for i in range(len(rings) - 1):
+        have = {k: np.flatnonzero((strip == i) & (place == k)) for k in range(n)}
+        for k in [k for k in have if len(have[k]) < 2]:
+            like = min((q for q in have if len(have[q]) == 2), key=lambda q: min((q - k) % n, (k - q) % n))
+            turn = (k - like) * step
+            c, s_ = math.cos(turn), math.sin(turn)
+            W = V[F[have[like]].ravel()].copy()
+            for a in (1, 4):                                    # place and normal
+                W[:, a], W[:, a + 1] = c * W[:, a] - s_ * W[:, a + 1], s_ * W[:, a] + c * W[:, a + 1]
+            gone += list(have[k])
+            points.append(W)
+            more.append(np.arange(6).reshape(2, 3) + count)
+            count += 6
+    if more:
+        print('  tyre: %d gaps closed' % len(more))
+        V, F = np.concatenate(points), np.concatenate([np.delete(F, gone, 0)] + more)
+    return V, F
+
+
+def lined(V, F):
+    """The sidecar's nose and sides before the cowl with an inner side everywhere: `seen_only` had taken pieces of it that one does see, from behind down into the footwell. They get the
+    picture of the nearest piece that is there."""
+    P, n = V[F][:, :, :3], V[F][:, :, 3:6].mean(1)
+    mid = P.mean(1)
+    half = np.array([shape.half(z * 1e3) for z in P[:, :, 2].ravel()], float).reshape(-1, 3) / 1e3
+    beside = np.abs(P[:, :, 0] - CX)
+    side = (np.abs(beside - half) < 0.004).all(1) & (np.abs(n[:, 0]) > 0.8)
+    profile = np.array(shape.NOSE, float) / 1e3
+    a, way = profile[:-1], np.diff(profile, axis=0)
+    q = P[:, :, [2, 1]].reshape(-1, 1, 2) - a
+    t = np.clip((q * way).sum(2) / (way ** 2).sum(1), 0, 1)
+    off = np.linalg.norm(q - t[..., None] * way, axis=2).min(1).reshape(-1, 3)
+    nose = (off < 0.026).all(1) & (beside < half + 0.004).all(1) & (np.abs(n[:, 0]) < 0.6)
+    out = np.stack((mid[:, 0] - CX, mid[:, 1] - 0.47, mid[:, 2] - 0.35), 1)
+    faces_out = np.where(side, n[:, 0] * out[:, 0], (n[:, 1:] * out[:, 1:]).sum(1)) > 0
+    sheet = (side | nose) & (P[:, :, 2].min(1) > shape.COWL / 1e3 - 0.002)
+    key = [tuple(sorted(map(tuple, t_.round(3)))) for t_ in P]
+    inner = np.flatnonzero(sheet & ~faces_out)
+    have = {key[i] for i in inner}
+    more, points = [], [V]
+    for i in np.flatnonzero(sheet & faces_out):
+        if key[i] in have or not len(inner):
+            continue
+        like = inner[np.linalg.norm(mid[inner] - mid[i], axis=1).argmin()]
+        W = V[F[i][::-1]].copy()
+        W[:, 3:6] *= -1
+        W[:, 6:8] = V[F[like]][:, 6:8]
+        more.append(len(V) + 3 * len(more) + np.arange(3))
+        points.append(W)
+    print('  sidecar: %d pieces lined, %d were' % (len(more), len(inner)))
+    return np.concatenate(points), np.concatenate((F, np.array(more, F.dtype).reshape(-1, 3)))
+
+
 def for_frames(arrays):
     """The arrays under the names that source_of() asks for: the spare is a wheel too, the gaiter as long as the game wants its struts (1 m)."""
     out = {}
     for (frame, lv), (V, F) in arrays.items():
         if frame == 'WHEEL':
+            V, F = whole_tyre(np.array(V), np.array(F)) if lv == 0 else (V, F)
             out[('SPARE', lv)] = (V, F)
+        if frame == 'telo' and lv < 2:
+            V, F = lined(np.array(V), np.array(F))
         if frame == 'GAITER':
             V = V.copy()
             V[:, 2] *= 1000 / (shape.COVER - shape.SLIDER)
@@ -349,10 +434,11 @@ def main():
     p.add_argument('--game', required=True)
     p.add_argument('--out', required=True)
     p.add_argument('--stage', default='body,mech,far,wreck,model')
+    p.add_argument('--paints', default='e,d')
     p.add_argument('--draft', action='store_true', help='textures of half the size, less tightly packed')
     p.add_argument('--repaint', action='store_true', help='only paint again what an earlier run has laid out')
     a = p.parse_args(sys.argv[sys.argv.index('--') + 1:])
-    a.stage = a.stage.split(',')
+    a.stage, j.SMALLER = a.stage.split(','), 1
     work = os.path.join(a.out, 'work')
     for d in (work, os.path.join(a.out, 'Models'), os.path.join(a.out, 'Maps')):
         os.makedirs(d, exist_ok=True)

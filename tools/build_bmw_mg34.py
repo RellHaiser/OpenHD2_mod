@@ -1,10 +1,12 @@
-"""Builds the BMW R 75 with our MG 34 on its sidecar, la_BmwR75M: a new vehicle beside the game's la_BmwR75.
+"""Builds the BMW R 75 with our MG 34 on its sidecar, la_BmwR75M: a new vehicle beside the game's la_BmwR75; and both motorcycles in sand, la_BmwR75Af and la_BmwR75MAf.
 
-    SCULTA_EXE=.../sculta blender -b --factory-startup -P tools/build_bmw_mg34.py -- --mods DIR --out DIR [--stage gun,wreck,model] [--draft] [--repaint]
+    SCULTA_EXE=.../sculta blender -b --factory-startup -P tools/build_bmw_mg34.py -- --mods DIR --out DIR [--stage gun,wreck,model,africa] [--paints e,d] [--draft] [--repaint]
 
 --mods    holds BMW_R75 (tools/build_bmw.py), MG34 and MG34_Ground (tools/build_mg34.py, build_mg34_ground.py): the motorcycle, the gun and its drum come from there
 --out     gets Models/ la_BmwR75M.4ds, cla_BmwR75M.4ds (wreck), DMla_BmwR75M.4ds (hit zones), sla_BmwR75M.6ds (shadow), la_BmwR75M_f02_00.5DS (shot) and
           Maps/ la_bmr75g.bmp (mount and drum carrier), cla_bmr75g.bmp (burnt: the mount), cla_bmr75h.bmp (burnt: the gun). The rest of the textures are the three mods'.
+          la_bmr75dg.bmp and cla_bmr75dg.bmp are the mount in sand
+--stage   africa makes the two in sand from the finished ones in --mods, so it comes last of all, after tools/build_belts.py
 
 The motorcycle keeps its frames. Its bare post is taken out of the sidecar's mesh, the seat becomes a gunner's (SEAT18), and below it hang HORT02 > VERT02 > BARREL02_00. The gun is
 the one of w_mg34MP with its folded bipod, but fed from the 50 round drum, as the carried one: a belt would hang into the gunner's lap. The item is the mounted MG 34's, 361, with
@@ -15,6 +17,8 @@ import copy
 import json
 import math
 import os
+import re
+import shutil
 import sys
 
 import bpy
@@ -34,6 +38,7 @@ import bmw_parts                    # noqa: E402
 from bmw_paint import burnt, painted        # noqa: E402
 
 MODEL, ITEM = 'la_BmwR75M', 361
+AFRICA = {'la_BmwR75': 'la_BmwR75Af', 'la_BmwR75M': 'la_BmwR75MAf'}
 PIVOT = np.array((mount.GX, mount.GY, mount.GZ)) / 1e3
 SEAT = (0.074, 0.491, -0.306)                           # 5 cm left of the passenger's, so that the butt meets the shoulder
 LIMITS = 'up25,down12,left35,right35'
@@ -49,7 +54,9 @@ SOURCE_TO_GUN = np.array((0.0, -0.030, -0.274))         # w_mg34MP's gun against
 
 bb.SIZES.update(gun=1024, wreck=512)
 bb.MAPS.update(gun='la_bmr75g.bmp', wreck='cla_bmr75g.bmp')
-bb.BRIGHT.update(gun=0.175, wreck=0.085)
+bb.BRIGHT['e'].update(gun=0.175, wreck=0.085)
+bb.BRIGHT['d'].update(gun=0.235, wreck=0.090)
+bb.SURFACES.append('gun')
 bmw_parts.parts = mount.parts
 bb.blocks = lambda: None
 bb.spokes = lambda lv: None
@@ -313,11 +320,11 @@ def assembled(a):
     with open(os.path.join(a.out, 'Models', 's' + MODEL + '.6ds'), 'wb') as f:
         f.write(build_shadows.convert(dict(m, frames=parts)))
     print('  shadow: %d vertices' % sum(len(f['lods'][0]['vertices']) // 32 for f in parts))
-    shot(a, m['frames'])
-    damage(a, m['frames'])
+    shot(a, MODEL)
+    damage(a, MODEL, m['frames'], (SEAT[0], SEAT[2]))
 
 
-def shot(a, frames):
+def shot(a, model):
     """The tripod gun's recoil; the drum moves with the barrel, the eye by the shake it has there."""
     old = h5.load(os.path.join(a.mods, 'MG34_Ground', 'Models', 'w_mg34MP_f00_00.5DS'))
     keys = []
@@ -328,12 +335,12 @@ def shot(a, frames):
             n = 4 if kind == 'rot' else 3
             d[kind] = [(x, tuple(float(v) for v in np.frombuffer(old['raw'], '<f4', n, at + 4 * n * i))) for i, x in enumerate(times)]
         keys.append((new, d))
-    with open(os.path.join(a.out, 'Models', MODEL + '_f02_00.5DS'), 'wb') as f:
+    with open(os.path.join(a.out, 'Models', model + '_f02_00.5DS'), 'wb') as f:
         f.write(h5.build(old['frames'], keys, old['raw'][6:14]))
 
 
-def damage(a, vehicle):
-    """The hit zones: our own boxes about the parts, with the health that the game's motorcycle has there."""
+def damage(a, model, vehicle, beside):
+    """The hit zones: our own boxes about the parts, with the health that the game's motorcycle has there. `beside`: x and z of who sits in the sidecar."""
     F, index = [], {}
     like = next(f for f in vehicle if f['name'] == 'telo')
     dummy = next(f for f in vehicle if f['name'] == 'SMOKE_MOTOR')
@@ -366,10 +373,29 @@ def damage(a, vehicle):
     man = lambda s, h_: car.polygons(car.boxed((s[0] - 0.27, 0.45, s[1] - 0.29), (s[0] + 0.27, h_, s[1] + 0.33)), people)      # noqa: E731
     add('SEAT00', '', man((-0.53, -0.20), 1.62))
     add('SEAT01', '', man((-0.53, -0.76), 1.76))
-    add('SEAT02', '', man((SEAT[0], SEAT[2]), 1.50))
+    add('SEAT02', '', man(beside, 1.50))
     plain = vehicle_material(a)
     h.save({'magic': b'4DS\0', 'version': 41, 'stamp': bytes(8), 'materials': [dict(plain, **shell), dict(plain, **shell)], 'frames': F, 'tail': b'\0'},
-           os.path.join(a.out, 'Models', 'DM' + MODEL + '.4ds'))
+           os.path.join(a.out, 'Models', 'DM' + model + '.4ds'))
+
+
+def africa(a):
+    """Both motorcycles in sand: the same models with the other pictures."""
+    have = os.path.join(a.mods, 'BMW_R75', 'Models')
+    there = {n.lower(): os.path.join(have, n) for n in os.listdir(have)}        # (the game writes cla_bmwR75)
+    for old, new in AFRICA.items():
+        for c in ('', 'c'):
+            m = h.load(there[(c + old + '.4ds').lower()])
+            for q in m['materials']:
+                q['diffuse_map'] = re.sub('(?i)(bmr75)(?=[bmlg]?[.])', r'\1D', q['diffuse_map'])
+            h.save(m, os.path.join(a.out, 'Models', c + new + '.4ds'))
+            if not c:
+                world = dict(zip([f['name'] for f in m['frames']], vehicle_check.VehicleChecker.matrices(m['frames'])))
+                seat = world['SEAT02'][1]
+                damage(a, new, m['frames'], (seat[0], seat[2]))
+                print(new, sorted(q['diffuse_map'] for q in m['materials']), 'beside', np.round(seat, 3))
+        shutil.copyfile(there[('s' + old + '.6ds').lower()], os.path.join(a.out, 'Models', 's' + new + '.6ds'))
+    shot(a, AFRICA[MODEL])
 
 
 def vehicle_material(a):
@@ -413,10 +439,11 @@ def main():
     p.add_argument('--mods', required=True)
     p.add_argument('--out', required=True)
     p.add_argument('--stage', default='gun,wreck,model')
+    p.add_argument('--paints', default='e,d')
     p.add_argument('--draft', action='store_true')
     p.add_argument('--repaint', action='store_true')
     a = p.parse_args(sys.argv[sys.argv.index('--') + 1:])
-    a.stage, work = a.stage.split(','), os.path.join(a.out, 'work')
+    a.stage, work, j.SMALLER = a.stage.split(','), os.path.join(a.out, 'work'), 1
     for d in (work, os.path.join(a.out, 'Models'), os.path.join(a.out, 'Maps')):
         os.makedirs(d, exist_ok=True)
     for which in [s for s in a.stage if s in ('gun', 'wreck')]:
@@ -440,6 +467,8 @@ def main():
         bpy.ops.wm.read_factory_settings(use_empty=True)
         assembled(a)
         wreck(a)
+    if 'africa' in a.stage:
+        africa(a)
 
 
 if __name__ == '__main__':

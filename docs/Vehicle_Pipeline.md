@@ -604,6 +604,10 @@ not a car's 40,000.
   limits, look again, and test there what it touches, with the handlebar turned as well. Try the test on wider limits first: it has to find something there.
 - **A mesh of many thin shells cannot be decimated far.** The drum in 480 triangles was red spikes. The far levels take the coarse drum of the carried gun.
 - **The mission's block with the driving values is packed** (it begins with `COMP`). `place_vehicle.py` has `packed` and `unpacked`; with the bare values the game shows no vehicle at all, and no error.
+- **Another paint is the finished model with other pictures.** `build_bmw_mg34.py --stage africa` opens the mod's own models, puts the sand ones' names into their materials and saves them under a new name, so gun, belt and places stay the same.
+  The plain one needs hit zones of our own: the game's `DMla_BmwR75` is not ours to hand on under another name.
+- **A light coat shows what a dark one hid.** `seen_only` tests a few points of each face, and had taken pieces out of the grooves between the tyre's blocks and the inner side of the sidecar's nose. Nobody noticed on the grey motorcycle.
+  `whole_tyre` and `lined` in `build_bmw.py` put them back after the picture is laid out, each with the picture of its neighbour or its twin further round, so the finished pictures stay. Rays from all round, aimed at the wheels too, find such gaps.
 
 ### In the air: the two attacking fighters
 
@@ -884,7 +888,7 @@ Try it in the original game **and** in OpenHD2.
 
 ## What is not known yet
 
-- What the normal and specular maps of many different vehicles in one mission cost. Only the Bedford, the Krupp, the Puma, the two Jeeps with the hood up, the M3 half-track, the ISU-152 (34 MB each: two files of 5.6 MB for each of three pictures, the last two with two small ones more), the Chariot (25 MB), the three Tigers, the two Panthers, the four Panzer IVs, the six Panzer IIIs, the three Shermans, the three Sd.Kfz. 222s, the two Sd.Kfz. 251s, the six Kübelwagen and the seven Opel Blitz (21 to 24 MB each, with highlights of half the size; the Kübelwagen's ten pairs are 70 MB together, the Opels' nine 63 MB and their gun's 27 MB), the wreck of Africa 2 (28 MB) and the US and the SAS Jeep (14 MB each, which the two with the M2HB share) have them so far.
+- What the normal and specular maps of many different vehicles in one mission cost. Only the Bedford, the Krupp, the Puma, the two Jeeps with the hood up, the M3 half-track, the ISU-152 (34 MB each: two files of 5.6 MB for each of three pictures, the last two with two small ones more), the Chariot (25 MB), the three Tigers, the two Panthers, the four Panzer IVs, the six Panzer IIIs, the three Shermans, the three Sd.Kfz. 222s, the two Sd.Kfz. 251s, the six Kübelwagen, the seven Opel Blitz and the four BMW R 75 (21 to 24 MB each, with highlights of half the size; the Kübelwagen's ten pairs are 70 MB together, the Opels' nine 63 MB and their gun's 27 MB, a BMW's two 14 MB, with the gun's mount 16), the wreck of Africa 2 (28 MB) and the US and the SAS Jeep (14 MB each, which the two with the M2HB share) have them so far.
 - How many vertices and textures a mission with many new vehicles bears in the original game. Tried so far: a Jeep of 32,000 and one of 60,000, both on the same map.
 - What `AI00` and `AI01` are for, and `HEAD` and `BALLAST`, which the code knows and no vehicle has.
 - The meaning of the other driving values.

@@ -39,7 +39,7 @@ Each folder is a mod of its own, laid out like the game's folder. Its `README.tx
 | [`ISU_152`](ISU_152) | New model for the game's ISU-152 in its real size, and its wreck, with normal and specular maps; the shield moves with the gun now | |
 | [`Puma`](Puma) | New model for the game's Puma, an Sd.Kfz. 234/2 in three colours, and its wreck, with normal and specular maps; it keeps the game's gun, as missions carry that one's shells | |
 | [`Kuebelwagen`](Kuebelwagen) | New model for the game's six Kübelwagen: grey, desert and winter with the top up, grey, desert and captured by the Red Army with the top folded, and their wrecks, with normal and specular maps | |
-| [`BMW_R75`](BMW_R75) | New model for the game's BMW R 75 with sidecar, and its wreck; a second one with our MG 34 on the sidecar is a new vehicle, for missions to place (needs `MG34`, `MG34_Ground` and `MG34_Lafette`) | 361 |
+| [`BMW_R75`](BMW_R75) | New model for the game's BMW R 75 with sidecar, and its wreck; a second one with our MG 34 on the sidecar and both in sand for Africa are new vehicles, for missions to place (those with the gun need `MG34`, `MG34_Ground` and `MG34_Lafette`); with normal and specular maps | 361 |
 | [`Attacking_Fighters`](Attacking_Fighters) | New models for the two fighters that strafe the player's soldiers: Macchi C.200 (Africa 1, Sicily 2) and Bf 109 F-4/trop (Africa 2) | |
 | [`PaK40`](PaK40) | A new model for the game's 7.5 cm PaK 40, with its shot and its wreck | 259 |
 | [`leFH18_40`](leFH18_40) | 10.5 cm leFH 18/40 in place of the game's "17mm kanon", green and in the snow, with their shots and wrecks | 41 |

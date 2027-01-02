@@ -34,7 +34,7 @@ TANK = ("la_panzer", "la_panther", "la_tiger", "la_hakl", "la_sherman", "la_isu1
 TANK_SKIP = {"view00", "view01", "view02", "view03", "chamferbox01", "chamferbox02", "chamferbox03"}
 # How far the game lets the motorcycle's, the Puma's and the Panther G's wheels down on their springs: in the file they are pushed right up. The motorcycle's front one slides along the fork.
 HANGS = {"la_bmwr75": {"DWHL00": (0.0, -0.0788, 0.0455), "DWHL01": (0.0, -0.084, 0.0), "DWHR01": (0.0, -0.093, 0.0)}}
-HANGS["la_bmwr75m"] = HANGS["la_bmwr75"]
+HANGS["la_bmwr75m"] = HANGS["la_bmwr75af"] = HANGS["la_bmwr75maf"] = HANGS["la_bmwr75"]
 HANGS["la_puma"] = {"DWH%s%02d" % (side, i): (0.0, -0.109, 0.0) for side in "LR" for i in range(4)}
 HANGS["la_pantherg_w"] = {"DWH%s%02d" % (side, i): (0.0, {0: -0.050, 1: -0.168, 8: -0.168, 9: -0.050}.get(i, -0.178), 0.0) for side in "LR" for i in range(10)}
 # The bunker gun's telescope picture and its 3 m case hose swamp a catalog frame; the turret's is its sight.
@@ -302,6 +302,8 @@ def paint(parts, maps, yaw, pitch, width, height):
         for face, mat in zip(faces, mats):
             tex = textures[mat - 1] if 1 <= mat <= len(textures) else textures[0]
             x, y, d = xs[face], ys[face], ds[face]
+            if verts[face, 3:6].sum(0) @ fwd > 0:       # seen from behind: where a sheet's two sides lie in one place, the other one shows
+                d = d + 0.0002
             area = (y[1] - y[2]) * (x[0] - x[2]) + (x[2] - x[1]) * (y[0] - y[2])
             if abs(area) < 1e-8:
                 continue
