@@ -386,6 +386,21 @@ Zimmerit and side skirts.
 - **Clearing the driver's view can open the floor.** `see_through` takes all faces that turn to his eye, also those of the deck before the visor: from outside one looked through the vehicle there. Here only the casemate's faces go (`seen`).
 - **Zimmerit is paint, relief and highlights, no shape:** a pattern of 30 by 25.5 mm with places where it has come off (`coat` in `stug3g_paint.py`). The skirts, the gun and the roof have none.
 
+### Small wheels and a thin belt: the M13/40
+
+`tools/build_m1340.py` makes `mods/M13_40`: a new vehicle, `la_M13_40`, the Italian medium tank, on the frames of the game's Panzer III, by the Ausf. E's steps, with a hull, a turret and running gear of its own. It has 51,200 vertices near.
+
+- **The game puts the belt one radius below a road wheel's holder, and at least as the wheel's own mesh says.** It reads the radius from the mesh's box and does not count the scale of its frame. Under wheels of 33 cm across the belt would have gone into the ground.
+  So the meshes are drawn smaller (119 mm, `READ`), and their frames `WH??01` to `WH??08` are scaled by 1.387. `vehicle_check.py` warns of each of them; a loose vertex 46 mm above the belt under each wheel makes the sum right.
+- **Half the radius is twice the force.** The game divides the engine's torque by that same radius, so the tank needs less `power` than its weight suggests: 95, and not the 180 that the Panzer III's ratio gives.
+- **Ten axles:** eight road wheels, sprocket and idler. `--axles 10` shares the Panzer III's values out among them, as for the Panzer IV.
+- **The wheels of a wreck hang where the living ones did:** the game puts the wreck's meshes onto the living tank's frames. In a picture of the wreck's file alone they stand 14 cm too high, and nothing is wrong.
+- **A frame without a mesh in the wreck keeps the living mesh.** The mantlet is one with the turret from the third level on, which the wreck is made of: in the game the burnt tank would have had a clean mantlet, lamps and number plate. Such a frame gets a speck for a mesh (`wrecked`).
+- **Look out of the driver's eyes.** The bolts of his visor and the floor of its slit hung in the air, as closed bolts also have a back. They are small, and the rays of `see_through` go past them: `seen` goes through the faces one by one.
+- **Keep the barrel out of the gunner's mask.** The black picture round his sight is a real sheet, 27 cm before his eye and 24 cm wide to each side. With the eye at the real sight, 24 cm beside the gun, the barrel stuck out through it.
+  Now the eye is 33 cm beside the gun and 48 cm behind the muzzle: the barrel passes the sheet, and its end lies outside the round picture.
+- **It keeps the Panzer III's guns,** items 51 and 48, so that it can take its place in a mission with the shells that lie there. The two bow machine guns fire as one.
+
 ### Seven of a kind: the Opel Blitz
 
 `tools/build_opel.py` makes `mods/Opel_Blitz`: the game's seven lorries, grey, desert and winter, with canvas, open and with a gun on the bed.

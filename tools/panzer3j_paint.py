@@ -98,6 +98,7 @@ def painted(p, n, ids, names, ao, d, noise, letters, look, keep=None, tank=TANK)
     frame, piece = split[:, 0], split[:, 2]
     if getattr(tank, 'turns', True):
         ao = turning(p, n, frame, piece, ao, tank)
+    tyre, teeth, rim = getattr(tank, 'reach', (0.198, 0.386, 0.32))      # radii: a far wheel's disc ends, a sprocket's teeth and an idler's bare rim begin
     wheel = np.isin(frame, WHEELS)
     turret = np.isin(frame, TURRET)
     level = np.array([v[2] for v in names])[ids]
@@ -110,7 +111,7 @@ def painted(p, n, ids, names, ao, d, noise, letters, look, keep=None, tank=TANK)
     relief, slot, worn_, metal, soot, there = (np.zeros(len(p)) for _ in range(6))      # metres; dark openings, rubbed and bare places, soot, whitewash: 0 to 1
     for k, v in base.items():
         c[kind == k] = v
-    disc = (part == 'ROA__far') & (np.abs(n[:, 0]) > 0.7) & (np.hypot(y, z) < 0.198)          # one piece far off: its disc is paint
+    disc = (part == 'ROA__far') & (np.abs(n[:, 0]) > 0.7) & (np.hypot(y, z) < tyre)          # one piece far off: its disc is paint
     row = [(k, v / 1e3) for k in (1, -1) for v in shape.ROLLERS[0][k]]
     disc |= (piece == 'far') & np.isin(frame, ROLLERS) & (np.abs(n[:, 0]) > 0.7) & (np.min([np.where(x * k > 0, np.hypot(y - shape.ROLLERS[1] / 1e3, z - v), 9.0) for k, v in row], 0) < 0.104)
     kind = np.where(disc, 'Wheel', kind)
@@ -250,7 +251,7 @@ def painted(p, n, ids, names, ao, d, noise, letters, look, keep=None, tank=TANK)
     W = kind == 'Wheel'
     out = np.abs(n[:, 0]) > 0.6
     if wheel.any():
-        k = W & out & (frame == 'ROA')                    # eight holes round the hub
+        k = W & out & (frame == 'ROA') & getattr(tank, 'eight', True)      # eight holes round the hub
         a = (np.arctan2(y, z) + np.pi / 8) % (np.pi / 4) - np.pi / 8
         e = np.hypot(r * np.cos(a) - 0.134, r * np.sin(a))
         c[k] = mix(mix(c, look.light, 0.35 * ss(0.034, 0.028, e)), pit, 0.92 * ss(0.0265, 0.0235, e) * (level > 0))[k]
@@ -268,10 +269,10 @@ def painted(p, n, ids, names, ao, d, noise, letters, look, keep=None, tank=TANK)
         c[k] = mix(c, (92, 84, 72), 0.45 * ss(0.3, 0.7, 0.5 * mid + 0.5 * big))[k]
         c[k] = mix(c, (24, 23, 22), 0.6 * ss(0.0045, 0.0015, np.abs(r - 0.252)))[k]
         relief += k * (0.0010 * (fine - 0.5) - 0.0020 * ss(0.0045, 0.0015, np.abs(r - 0.252)))
-        k = (frame == 'SPR') & (r > 0.386)                # the teeth: the links polish them
+        k = (frame == 'SPR') & (r > teeth)                # the teeth: the links polish them
         c[k] = mix(c, (134, 128, 118), 0.75 * ss(0.2, 0.5, mid))[k]
         metal += k * ss(0.2, 0.5, mid)
-        k = (frame == 'IDL') & ~out & (r > 0.32) & (level < 2)
+        k = (frame == 'IDL') & ~out & (r > rim) & (level < 2)
         c[k] = mix(c, (120, 114, 104), 0.65 * ss(0.2, 0.55, mid))[k]
         metal += k * 0.8 * ss(0.2, 0.55, mid)
     for side_, v in row:
