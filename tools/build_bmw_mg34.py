@@ -9,8 +9,8 @@
 --stage   africa makes the two in sand from the finished ones in --mods, so it comes last of all, after tools/build_belts.py
 
 The motorcycle keeps its frames. Its bare post is taken out of the sidecar's mesh, the seat becomes a gunner's (SEAT18), and below it hang HORT02 > VERT02 > BARREL02_00. The gun is
-the one of w_mg34MP with its folded bipod, but fed from the 50 round drum, as the carried one: a belt would hang into the gunner's lap. The item is the mounted MG 34's, 361, with
-the drum 201 for ammunition. Run tools/build_belts.py after it: that marks the belt's way in the drum.
+the one of w_mg34MP with its folded bipod, but fed from the 50 round drum, as the carried one: a belt would hang into the gunner's lap. The item is the mounted MG 34's with
+the drum (201) for ammunition, 369. Run tools/build_belts.py after it: that marks the belt's way in the drum.
 """
 import argparse
 import copy
@@ -28,16 +28,18 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_bmw as bb              # noqa: E402    (sets build_jeep up for the motorcycle)
 import build_jeep as j              # noqa: E402
 import build_mg34 as b              # noqa: E402
+import build_mg34_lafette as laf    # noqa: E402
 import build_sdkfz222 as car        # noqa: E402    (boxes for the hit zones)
 import build_shadows                # noqa: E402
 import hd2_4ds as h                 # noqa: E402
 import hd2_5ds as h5                # noqa: E402
+import near_piece                   # noqa: E402
 import vehicle_check                # noqa: E402
 import bmw_mg34_parts as mount      # noqa: E402
 import bmw_parts                    # noqa: E402
 from bmw_paint import burnt, painted        # noqa: E402
 
-MODEL, ITEM = 'la_BmwR75M', 361
+MODEL, ITEM = 'la_BmwR75M', 369
 AFRICA = {'la_BmwR75': 'la_BmwR75Af', 'la_BmwR75M': 'la_BmwR75MAf'}
 PIVOT = np.array((mount.GX, mount.GY, mount.GZ)) / 1e3
 SEAT = (0.074, 0.491, -0.306)                           # 5 cm left of the passenger's, so that the butt meets the shoulder
@@ -193,6 +195,9 @@ def rig(model, gun, arrays, drum, numbers, burnt_ones=False):
     F = model['frames']
     index = {f['name']: i + 1 for i, f in enumerate(F)}
     theirs = {f['name']: f for f in gun['frames']}
+    if 'VIEW00' in theirs and not burnt_ones:                                                   # (this gun has the walls, not the part that replaces them)
+        theirs['BARREL00_00']['lods'][0] = near_piece.joined(gun, theirs['BARREL00_00']['lods'][0])
+        laf.closed_inside(theirs['BARREL00_00']['lods'][0], theirs['CAMERAFPV']['pos'])
     seat = index.get('SEAT02')
     if seat:
         body = np.array(vehicle_check.VehicleChecker.matrices(F)[index['BODY'] - 1][1])

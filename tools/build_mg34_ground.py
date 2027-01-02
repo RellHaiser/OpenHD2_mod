@@ -22,7 +22,8 @@ The model's parts, by what moves them:
     naboj01-05      the belt's rounds between the feed and the bend; ammo07 is the straight part that hangs down
 
 The game poses the gunner from the seat, whatever the gun's height: only the hands go to LWS and RWS. So bore, grip and butt are
-where the MG 42's are, and the bipod is fitted to that. The weapon item is the Lafette gun's, ITEM.
+where the MG 42's are, and the bipod is fitted to that. The weapon item is the Lafette gun's, ITEM,
+but the lying gun's has the drum (DRUM_ITEM).
 """
 import math
 import os
@@ -73,7 +74,7 @@ KEEP = {'barrel_jacket': 0.55, 'bipod_head': 0.60, 'front_bushing': 0.65, 'muzzl
 LEGS = ('bipod_leg_l', 'bipod_leg_r')
 GROUPS = ('gun', 'legs', 'clamp', 'fork', 'tripod')
 ON_TRIPOD = GROUPS[2:]
-LAST_THIRD = ()                              # groups without a fourth level
+LAST_THIRD = ('tripod',)                     # groups without a fourth level: the tripod had spikes for legs there
 SECOND = {'gun': 0.34, 'legs': 0.40, 'clamp': 0.5, 'fork': 0.5, 'tripod': 0.5}        # the second level's share of the first
 FAR = ({'gun': 520, 'legs': 100, 'clamp': 40, 'fork': 48, 'tripod': 130}, {'gun': 140, 'tripod': 50})
 BOXES = {'clamp': 3, 'fork': 4}              # the last level of the thin parts: boxes about so many of their pieces, the longest
@@ -370,7 +371,7 @@ def assemble(a, g, rig, place, levels, low_round, far_round):
               dict(old['HORT00'], parent=1, pos=l.minus(hort, seat)),
               dict(old['VERT00'], parent=2, pos=(0.0, 0.0, 0.0)),
               dict(l.visual(old['BARREL00_00'], 'BARREL00_00', 3, (0, 0, 0), lods('gun', hinge)),
-                   params='itemid%d,%s,matid12,hs180,vs180' % (l.ITEM, g.limits))]
+                   params='itemid%d,%s,matid12,hs180,vs180' % (l.DRUM_ITEM if g.model == 'Lie' else l.ITEM, g.limits))]
     barrel = len(frames)
     if not l.NEAR_PIECE:
         l.closed_inside(frames[-1]['lods'][0], b.placer(up, ahead, hinge)(l.EYE, b.SIGHT_LINE, 0))
@@ -416,7 +417,7 @@ def assemble(a, g, rig, place, levels, low_round, far_round):
                            [b.level(l.strip(o, g.hanging), b.placer(0, 0), 2, d) for o, d in ends]))
     rig['frames'] = frames
     if l.NEAR_PIECE:
-        near_piece.add(rig)
+        near_piece.add(rig, late=l.LATE)
     name = 'w_' + b.MODEL + g.model
     h.save(rig, os.path.join(a.out, 'Models', name + '.4ds'))
     total = [0] * 4

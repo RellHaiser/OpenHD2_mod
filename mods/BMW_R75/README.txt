@@ -25,9 +25,9 @@ la_BmwR75
 
 la_BmwR75M
     A new vehicle beside the game's: no mission has it until someone places it.
-    It needs the mods MG34 and MG34_Ground for the textures of gun and drum (w_mg34gnd, w_mg34gndlod, w_mg34drum, w_mg34lod) and the item table of MG34_Lafette for the gun, item 361.
+    It needs the mods MG34 and MG34_Ground for the textures of gun and drum (w_mg34gnd, w_mg34gndlod, w_mg34drum, w_mg34lod) and the item table of MG34_Lafette for the gun, item 369.
     Crew    the driver, one behind him, and the gunner in the sidecar.
-    Gun     MG 34 (item 361) with drums of 50 rounds (item 201). 35 degrees to each side, 25 up, 12 down: within that it touches neither the sidecar nor the handlebar, however it is turned.
+    Gun     MG 34 (item 369) with drums of 50 rounds (item 201). 35 degrees to each side, 25 up, 12 down: within that it touches neither the sidecar nor the handlebar, however it is turned.
     The belt in the gun's drum runs out with the shots in OpenHD2, with belt_gurt34.4ds from the mod MG34. Without that, and in the original game, there is none to be seen.
     In a mission    a car with this model, drums (201) in its store, and the driving values of the game's motorcycle.
 

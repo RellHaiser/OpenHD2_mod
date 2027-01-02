@@ -461,8 +461,10 @@ Only `fpv_weapon`, its **direct** children and `magazine` are animated: a part b
   has 9 cm. Where the real sights are lower, `tools/near_piece.py` gives the gunner the missing piece back: it takes what is nearer and moves it, each point
   along its own ray from the eye, to just beyond the cut, where it looks the same to him. That is a `VIEWNN`, which only he sees and only in first person, and
   the shot gets a track that lets it follow the recoil. Its material is the gun's with the opacity map's flag and an empty name for the map: opaque, but
-  drawn after the ambient occlusion (`[Render] AmbientOcclusion`), which otherwise darkens the piece in bands across the gun. Our MG 42s have it.
-  The MG 34s still have the older way, walls inside the receiver (`closed_inside` in `tools/build_mg34_lafette.py`): no hole, but a flat cut in the
+  drawn after the ambient occlusion (`[Render] AmbientOcclusion`), which otherwise darkens the piece in bands across the gun. Our stationary MG 34s and MG 42s have it.
+  Between the cut and that piece a strip of the gun's own surface is seen. On a cover that rises ahead of the eye (the MG 34's) the occlusion darkens it, and the
+  strip is a dark band: there `--late` has the gun's upper faces drawn late too, up to the top of the rise. A flat cover (the MG 42's) does not need it.
+  The MG 34 on the BMW still has the older way, walls inside the receiver (`closed_inside` in `tools/build_mg34_lafette.py`): no hole, but a flat cut in the
   picture. `weapon_check.py` looks for such holes.
 - **The gunner's body does not follow the gun.** The game puts it at the seat in the pose of its stance and only pulls the hands to `LWS` and `RWS`.
   So keep the donor's bore, grip and butt where they are, to the centimetre, and fit bipod or mount to that. The wrist comes to 8 cm from these
@@ -616,8 +618,8 @@ tools/build_belts.py -- --mods mods w_mg42Crouch`, without names for all of them
 - **`fixedbelt`** in the properties of the gun's own fixed belt, as with a strip.
 - **`of=00_01`** beside `beltstore` or `fixedbelt` says whose they are, in a model with several belts.
 
-A box close to the gun is swept by the barrel or the stock when the gun turns: then it belongs on `HORT00`, as the prone MG 34's does, and without `BELTSTAND`.
-It then slides over the ground with the gun, which looks odd. Where the gun can have a drum, that is the better way: the prone MG 42 has the carried one's (`drum_of_mg42`).
+A box close to the gun is swept by the barrel or the stock when the gun turns. On `HORT00`, without `BELTSTAND`, it would slide over the ground with the gun, which looks odd.
+The prone MG 34 and MG 42 have the carried guns' drum instead (`drum_of_carried`).
 
 Give the box and its rounds the flag that leaves them out of the gun's collision box (`VISUAL_NOT_IN_BOX` in `tools/hd2_4ds.py`), or soldiers walk around it. Then turn the gun through its limits
 against the box, and look at the belt from the gunner's eye at each.
@@ -625,7 +627,7 @@ against the box, and look at the belt from the gunner's eye at each.
 ### A belt in a drum
 
 A Gurttrommel's belt is seen only in the drum's opening. OpenHD2 moves it along a fixed way, and its rounds run out; in the first-person reload the old drum shows what was left and
-the new one is full. The carried MG 34 and MG 42, the prone MG 42 and the BMW's MG 34 have it. `tools/build_drum_belt.py` makes the round, `tools/build_belts.py` (`drum`) marks the guns.
+the new one is full. The carried and the prone MG 34 and MG 42 and the BMW's MG 34 have it. `tools/build_drum_belt.py` makes the round, `tools/build_belts.py` (`drum`) marks the guns.
 
 - **The dummy `BELTDRUM00_00`** below the drum, where the chambered round is, its z axis along the bullet: `belt=belt_gurt34,pitch=0.0145,opening=3`. In the first-person model it goes below
   `magazine` and is always `00_00`; on a mounted gun below any part of it, with the barrel's numbers.
