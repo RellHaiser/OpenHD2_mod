@@ -62,7 +62,7 @@ SCOPE, SIGHT = (62.0, 64.0), 70.0            # the telescope's axis; the line ov
 OUTSIDE, BEHIND = 740.0, -1050.0             # the eye: before the wall, or behind the gun, where nothing of it is nearer than the game draws
 MUZZLE = 166.9
 GRIP, FALL = (-860.1, 100.0, -92.4), 13.0    # a grip's middle; it hangs that many degrees lower than the game's
-CASES, FLY, NARROW = (-722.0, -36.0, -6.0), (.93, .34, -.14), .76       # where the cases come out; the way: right, up, ahead. (The game draws them with a wider angle)
+CASES, FLY = (-552.0, 0.0, -785.0), (0.0, -1.0, 0.0)                    # the cases fall out of the hose's end; the way: right, up, ahead. (The game draws them over the gun: not at the port)
 PITCH, PULL = 0.019, 0.018                   # of the rounds in the belt, and of the empty links
 RECOIL, FRAMES = 0.005, 7
 SHAKE = ((0, 0.0, 0.0), (1, 0.6, 0.15), (2, -0.3, -0.2), (3, 0.12, 0.1), (5, 0.0, 0.0), (FRAMES, 0.0, 0.0))
@@ -159,7 +159,7 @@ def build_gun(a, levels, model, optical, where='Models'):
     fly = np.array(FLY) / np.linalg.norm(FLY)
     lie = np.array((0, 0, 1)) - fly * fly[2]
     lie /= np.linalg.norm(lie)
-    dummy('CARDUM00', 4, at(CASES[0], CASES[1] * NARROW, CASES[2]), np.array((np.cross(fly, lie), fly, lie)))
+    dummy('CARDUM00', 4, at(*CASES), np.array((np.cross(fly, lie), fly, lie)))
     for name, side in (('RWS', 1), ('LWS', -1)):         # as the game's hands hold the game's grips, and turned with ours
         r = np.radians(-side * FALL)
         roll = np.array(((np.cos(r), np.sin(r), 0), (-np.sin(r), np.cos(r), 0), (0, 0, 1)))

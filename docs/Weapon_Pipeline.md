@@ -513,7 +513,8 @@ Only `fpv_weapon`, its **direct** children and `magazine` are animated: a part b
   keeps them.
 - **`VIEWNN` is the sight for his eye alone.** Below `VERTNN` it goes with the gun, while the real sight stays level in the hidden visual. The lines on a glass are two triangles with a picture and an
   opacity picture. No paint may use that opacity picture: it needs materials of its own.
-- **Cases that fall into a bag or a chute** need no `CARDUM`: without it the game throws none (the twin .50).
+- **Cases that fall into a bag or a chute** need no `CARDUM`: without it the game throws none (the twin .50). Where they fall out of a hose, put it at the hose's end, pointing down (the TK vz. 37): at the port
+  they would be drawn falling through the receiver.
 - **A sight beside the gun** cannot be parallel to it and meet its shots. Where the sight is part of the gun, turn `SHDUM` instead, as on the Type 92: 40 m. Turn `cameraFPV` and `VIEWNN` so that their line crosses the shot's at one distance, 80 m for the Flak 38: the shot is
   then 24 cm beside and 20 cm below the cross at 20 m, and as much on the other sides at 140 m.
 - **In third person the player's shots go to what `camera3RD` looks at,** not where the barrel points (`C_SeatWeapon::Fire`). It has to be below `VERTNN` and look along the gun, or the barrel rises and
@@ -615,7 +616,8 @@ tools/build_belts.py -- --mods mods w_mg42Crouch`, without names for all of them
 - **`fixedbelt`** in the properties of the gun's own fixed belt, as with a strip.
 - **`of=00_01`** beside `beltstore` or `fixedbelt` says whose they are, in a model with several belts.
 
-A box close to the gun is swept by the barrel or the stock when the gun turns: then it belongs on `HORT00`, as the prone MGs' does, and without `BELTSTAND`.
+A box close to the gun is swept by the barrel or the stock when the gun turns: then it belongs on `HORT00`, as the prone MG 34's does, and without `BELTSTAND`.
+It then slides over the ground with the gun, which looks odd. Where the gun can have a drum, that is the better way: the prone MG 42 has the carried one's (`drum_of_mg42`).
 
 Give the box and its rounds the flag that leaves them out of the gun's collision box (`VISUAL_NOT_IN_BOX` in `tools/hd2_4ds.py`), or soldiers walk around it. Then turn the gun through its limits
 against the box, and look at the belt from the gunner's eye at each.
@@ -623,7 +625,7 @@ against the box, and look at the belt from the gunner's eye at each.
 ### A belt in a drum
 
 A Gurttrommel's belt is seen only in the drum's opening. OpenHD2 moves it along a fixed way, and its rounds run out; in the first-person reload the old drum shows what was left and
-the new one is full. The carried MG 34 and MG 42 and the BMW's MG 34 have it. `tools/build_drum_belt.py` makes the round, `tools/build_belts.py` (`drum`) marks the guns.
+the new one is full. The carried MG 34 and MG 42, the prone MG 42 and the BMW's MG 34 have it. `tools/build_drum_belt.py` makes the round, `tools/build_belts.py` (`drum`) marks the guns.
 
 - **The dummy `BELTDRUM00_00`** below the drum, where the chambered round is, its z axis along the bullet: `belt=belt_gurt34,pitch=0.0145,opening=3`. In the first-person model it goes below
   `magazine` and is always `00_00`; on a mounted gun below any part of it, with the barrel's numbers.

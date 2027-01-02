@@ -40,6 +40,8 @@ HANGS["la_pantherg_w"] = {"DWH%s%02d" % (side, i): (0.0, {0: -0.050, 1: -0.168, 
 # The bunker gun's telescope picture and its 3 m case hose swamp a catalog frame; the turret's is its sight.
 SKIP_MODEL = {"la_m_bunkr01": {"view00", "cylinder06"}, "la_m_bunkr02": {"cylinder06"},
               "la_pancer_vez": {"view00"}}
+# The receiver's rear as the MG 42s' gunners see it (tools/near_piece.py): from anywhere else a plate.
+SKIP_MODEL.update({"w_mg42" + name: {"view00"} for name in ("crouch", "stand", "lie", "mp")})
 # The bunker gun's case box stands on the floor far under the gun: drop what is below this height.
 FLOOR = {"la_m_bunkr01": 0.5, "la_m_bunkr02": 0.5}
 

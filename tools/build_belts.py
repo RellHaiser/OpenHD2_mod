@@ -10,18 +10,22 @@ For each kind of belt it writes belt_*.4ds, a round in its link in up to three l
     BELTBOXNN_NN                 where it comes up from the rounds in the box
     beltleg                      what it goes around: the mount's leg, the gun's side, the box's edge
     truhlik or kasten            the box, where the gun had none: on the ground to its left, or on the M1919A4's tray
-    BELTDRUMNN_NN, beltway1 ...  on the Gurttrommel of the carried guns (first person) and the BMW: the belt from the gun through its opening and inside it
+    BELTDRUMNN_NN, beltway1 ...  on the Gurttrommel of the carried guns (first person), the BMW and the lying MG 42: the belt from the gun through its opening and
+                                 inside it
+    mgdrum                       the lying MG 42's Gurttrommel, the carried one's, in place of its fixed belt
     naboj_bedna                  a layer of rounds in it, which goes down with the shots and is gone when the belt's end has left the box ("beltstore")
 and the property "fixedbelt" on the fixed pieces of belt, which OpenHD2 hides then. The original game knows none of these properties: it shows the fixed belt as
 before, and the box beside it. All of it can be done again on a model that has it already. The guns' own build scripts make them without it: run this after them."""
 import math
 import os
+import struct
 import sys
 
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hd2_4ds as h              # noqa: E402
+import hd2_5ds as h5             # noqa: E402
 
 STRAIGHT = (0.0, 0.0, 0.0, 1.0)
 DISTANCES = (3.0, 8.0, 20.0)                 # metres up to which each level of a round is drawn: up to 40 of them hang at the gun
@@ -102,7 +106,9 @@ class Rig:
         self.frames = self.model['frames']
         first = next((i for i, f in enumerate(self.frames) if f['name'].startswith('BELT')), len(self.frames))
         self.added = {f['name']: f for f in self.frames[first:]}             # (they are behind all others)
+        behind = [f for f in self.frames[first:] if f['name'].startswith('VIEW')]                            # (tools/near_piece.py's: it stays)
         del self.frames[first:]
+        self.frames += behind
         self.dummy = next(f for f in self.frames if f['name'].upper().startswith('SHDUM'))
         self.visual = next(f for f in self.frames if f.get('lods'))
 
@@ -161,6 +167,31 @@ class Rig:
     def fixed(self, names, params='fixedbelt'):
         for name in names:
             self.find(name)['params'] = params
+
+    def without(self, names):
+        """Takes these frames out of the model, and their motion out of its shot. Nothing may hang below them."""
+        gone = [i for i, f in enumerate(self.frames, 1) if f['name'] in names]
+        assert not any(f['parent'] in gone for f in self.frames)
+        for f in self.frames:
+            f['parent'] -= sum(i < f['parent'] for i in gone)
+        self.frames[:] = [f for f in self.frames if f['name'] not in names]
+        path = self.path[:-4] + '_f00_00.5DS'
+        shot = h5.load(path)
+        if any(o['name'] in names for o in shot['objects']):
+            kept = []
+            for o in shot['objects']:
+                if o['name'] not in names:
+                    kept.append((o['name'], {track: [(t, struct.unpack_from('<4f' if track == 'rot' else '<3f', shot['raw'], at + i * (16 if track == 'rot' else 12)))
+                                                     for i, t in enumerate(times)] for track, (times, at) in h5.tracks(shot, o).items()}))
+            with open(path, 'wb') as f:
+                f.write(h5.build(shot['frames'], kept, shot['raw'][6:14]))
+
+    def without_spare_materials(self):
+        used = sorted({g['material'] for f in self.frames for l in f.get('lods') or () for g in l['groups']} - {0})
+        self.model['materials'] = [self.model['materials'][i - 1] for i in used]
+        for f in self.frames:
+            for l in f.get('lods') or ():
+                l['groups'] = [dict(g, material=1 + used.index(g['material']) if g['material'] else 0) for g in l['groups']]
 
     def belt(self, parent, way, params, barrel='00_00'):
         """The belt's way on `parent`, from the round in the chamber on."""
@@ -422,6 +453,36 @@ def drum_of_bmw(rig):
 
 
 MG34_FEED, MG42_FEED = (-0.0281, -0.1839), (-0.0219, -0.1509)
+MG42_DRUM = (-0.004, 0.0, 0.031)
+
+
+def drum_of_mg42(rig, mods):
+    """The lying MG 42 has the carried one's drum. It turns about its bipod, and its feed is half a metre behind that: a box on the ground would be swept over,
+    or go along over the ground with it."""
+    rig.without(OTHERS + ['mgdrum'])
+    carried, far = (h.load(os.path.join(mods, 'MG42/Models', name + '.4ds'))['frames'] for name in ('w_mg42FPV', 'w_mg42'))
+    gun, case, muzzle, magazine = (next(f for f in carried if f['name'] == n) for n in ('fpv_weapon', 'Cardum', 'Shdum', 'magazine'))
+    levels = [magazine['lods'][0], coarser(magazine['lods'][0], DRUM_SECOND)]
+    around = []
+    for level, material in zip(levels, ('W_MG42DRUM.BMP',) * 2):                                # (the first-person model has it turned half around)
+        v = points(level).copy()
+        v[:, [0, 2, 3, 5]] *= -1
+        around.append((dict(level, vertices=v.astype('<f4').tobytes()), material))
+    v = points(around[0][0])[:, :3]
+    middle = (v.min(0) + v.max(0)) / 2
+    around = [(moved(level, -middle), material) for level, material in around]
+    around += [(level, 'W_MG42LOD.BMP') for level in next(f for f in far if f['name'] == 'mag2')['lods'][:2]]
+    lods = [moved(level, (0, 0, 0), rig.material(material), metres) for (level, material), metres in zip(around, DRUM_LEVELS)]
+    # Where the carried gun's own frames are on this one: the bore's height, and the cases' port along it.
+    at = np.array(magazine['pos']) - gun['pos']
+    at += (0.0, rig.find('SHDUM00')['pos'][1] - muzzle['pos'][1], rig.find('CARDUM00')['pos'][2] - case['pos'][2])
+    rig.show('mgdrum', 'BARREL00_00', at + middle, lods, 'matid12')
+    drum(rig, 'mgdrum', '00_00', MG42_FEED, MG42_DRUM, origin=middle)
+    rig.without_spare_materials()
+
+
+DRUM_SECOND = 0.27                           # the second level's share of the drum's triangles
+DRUM_LEVELS = (6.0, 15.0, 32.0, 0.0)         # as the gun's
 
 
 # ---- the belts' files --------------------------------------------------------------------------------------
@@ -498,7 +559,7 @@ def lafette(rig, mods, edge):
 def on_bipod(rig, mods, edge, lying):
     gun = about(rig, ((-0.012, -0.045, -0.10), (-0.012, -0.045, 0.06), 0.030))
     if lying:
-        # The gun turns about its bipod, half a metre ahead: the box goes along, or the gun would sweep over it.
+        # The gun turns about its bipod, half a metre ahead: the box goes along, or the gun would sweep over it. (drum_of_mg42 is the better way.)
         german(rig, mods, OTHERS, edge, -0.125, -float(rig.origin('HORT00')[1]), 'HORT00', gun=gun)
     else:
         german(rig, mods, OTHERS, edge, -0.230, 0.0, gun=gun)
@@ -514,7 +575,7 @@ GUNS = {
     'M1919/w_1919Stand': lambda r, m, j: m1919(r, j, '00', 'BARREL00_00', 'VERT00', None, ()),
     'M1919/la_Jeepsas': lambda r, m, j: m1919(r, j, '01', 'BARREL01_00', 'VERT01', None, ()),
     'MG42/w_mg42Crouch': lambda r, m, j: lafette(r, m, -0.054),
-    'MG42/w_mg42Lie': lambda r, m, j: on_bipod(r, m, -0.054, True),
+    'MG42/w_mg42Lie': lambda r, m, j: drum_of_mg42(r, m),
     'MG42/w_mg42Stand': lambda r, m, j: on_bipod(r, m, -0.054, False),
     'MG42/w_mg42MP': lambda r, m, j: on_tripod(r, m, -0.054),
     'MG34_Lafette/w_mg34Crouch': lambda r, m, j: lafette(r, m, -0.040),
@@ -522,7 +583,7 @@ GUNS = {
     'MG34_Ground/w_mg34Stand': lambda r, m, j: on_bipod(r, m, -0.040, False),
     'MG34_Ground/w_mg34MP': lambda r, m, j: on_tripod(r, m, -0.040),
     'MG34/w_mg34FPV': lambda r, m, j: drum(r, 'magazine', '00_00', MG34_FEED),
-    'MG42/w_mg42FPV': lambda r, m, j: drum(r, 'magazine', '00_00', MG42_FEED, (-0.004, 0.0, 0.031)),
+    'MG42/w_mg42FPV': lambda r, m, j: drum(r, 'magazine', '00_00', MG42_FEED, MG42_DRUM),
     'BMW_R75/la_BmwR75M': lambda r, m, j: drum_of_bmw(r),
     'M2HB/w_M2Crouch': lambda r, m, j: m2hb(r, '00'),
     'M2HB/w_M2Lie': lambda r, m, j: m2hb(r, '00'),
