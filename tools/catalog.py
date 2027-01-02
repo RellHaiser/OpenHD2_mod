@@ -194,6 +194,7 @@ VEHICLES = [
     ("la_tiger", "Tiger I, Africa", True, "Axis", "Germany", "La_tiger"),
     ("la_tigerEv", "Tiger I, Europe", True, "Axis", "Germany", "La_tigerEv"),
     ("la_tigerW", "Tiger I, winter", True, "Axis", "Germany", "la_tigerW"),
+    ("la_M13_40", "M13/40", False, "Axis", "Italy", "la_M13_40"),
     ("la_Isu152", "ISU-152", True, "Allies", "Soviet Union", "la_Isu152"),
     ("la_PTBoat", "PT boat", True, "Allies", "United States", None),
     ("la_PT_boat", "PT boat", True, "Allies", "United States", None),
