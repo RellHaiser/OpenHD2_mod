@@ -6,9 +6,10 @@ in a way the game's never do. `apply` gives the hold to every clip of the gun, i
 
     python tools/left_grip.py fit MODELS IDLE grip.json GUN.4ds[,GUN2.4ds] [skip=FRAME,FRAME] [side=x,y,z]
     python tools/left_grip.py apply MODELS BASE grip.json [IDLE]
-    python tools/left_grip.py land MODELS IDLE grip.json GUN.4ds[,GUN2.4ds] CLIP ...
+    python tools/left_grip.py land MODELS IDLE grip.json GUN.4ds[,GUN2.4ds] CLIP[@FROM-TO] ...
 
 `land` is for the clips that draw the gun and put it away (#FPV..Arm, #FPV..Disarm), after apply: there the hand came within some centimetres and was on its hold one frame later, in plain sight (found by play, 2027-01-01).
+With frames it is for reloads too: `#FPVxxxReload@44-57` comes to the hold on the way from frame 44 to 57, `#FPVxxxReload@7-0` leaves it on the way from 0 to 7. A hand that has to get round a magazine in front of it looks for a way forward as well.
 
 MODELS: folder with the clips and models; IDLE: the clip whose first frame shows the hold. grip.json keeps the old and the new hold, both in the gun's axes: a gun's *_clips.py calls closed() at the end of make."""
 import glob
@@ -331,7 +332,8 @@ def way(H, R, a, b, go, c, back):
 
 def walk(models, clip, plan):
     """Gives a finished clip the way that `land` found."""
-    back = clip.lower().find("disarm") >= 0
+    clip, at = piece(clip)
+    back = at[0] > at[1] if at else clip.lower().find("disarm") >= 0
     path, m, a, W, H, R = dense(models, clip)
     new = way(H, R, *plan, back)
     up = {q["name"].lower(): (m["frames"][q["parent"] - 1]["name"].lower() if q["parent"] else None) for q in m["frames"]}
@@ -353,12 +355,21 @@ def walk(models, clip, plan):
     Path(path).write_bytes(OC.build(a["frames"], [(names[n], k) for n, k in keys.items()], a["raw"][6:14]))
 
 
+def piece(clip):
+    """"#FPVxxxReload@44-57" -> the clip's name and (44, 57)."""
+    name, _, at = clip.partition("@")
+    return name, tuple(int(v) for v in at.split("-")) if at else None
+
+
 def _land(q):
-    models, idle, clip, guns, before, after = q
-    back = clip.lower().find("disarm") >= 0
+    models, idle, full, guns, before, after = q
+    clip, at = piece(full)
+    back = at[0] > at[1] if at else clip.lower().find("disarm") >= 0
     path, m, a, W, H, R = dense(models, clip)
     last, n, F = still(H, R, back), a["frames"], axes(models, idle)
     lo_, hi_ = (0, min(n, last + before)) if back else (max(1, last - before), min(n - 1, last + after))
+    if at:
+        last, lo_, hi_ = at[1], min(at), max(at)
     keep = some(14)
     w_ = LH.skin_of()[1][keep]
     palm = np.char.find(w_, "finger") < 0
@@ -380,24 +391,28 @@ def _land(q):
         e = o[0 if back else -1]                                         # as deep as on the hold itself is no fault
         return np.maximum(0, o - np.maximum(e, 1.0)).sum(1).max(), o.max(0).round(1).tolist()
     best = None
-    for c in (.5, .65, .35):
-        for y in (0, -20, -40, -60):
-            for x in (0, -20, -40, 20):
-                k, _ = deep((x, y, 0), c, 3)
-                k += .02 * np.hypot(x, y)
-                if best is None or k < best[0] - 1e-6:
-                    best = k, (x, y, 0), c
-    return clip, [lo_, hi_, (np.array(best[1]) @ FI).round(3).tolist(), best[2]], "hold at frame %d; frames %d to %d by way of %s, deepest finger and palm %s" % (last, lo_, hi_, best[1], deep(best[1], best[2])[1])
+    for z in (0, 30, 60):                                                # forward only if sideways and down is not enough
+        if z and best[0] < 4:
+            break
+        for c in (.5, .65, .35):
+            for y in (0, -20, -40, -60):
+                for x in (0, -20, -40, 20):
+                    k, _ = deep((x, y, z), c, 3)
+                    k += .02 * np.linalg.norm((x, y, z))
+                    if best is None or k < best[0] - 1e-6:
+                        best = k, (x, y, z), c
+    return full, [lo_, hi_, (np.array(best[1]) @ FI).round(3).tolist(), best[2]], "hold at frame %d; frames %d to %d by way of %s, deepest finger and palm %s" % (last, lo_, hi_, best[1], deep(best[1], best[2])[1])
 
 
 def land(models, idle, grip, guns, clips, before=12, after=5):
     """Lets the hand come to its hold, and leave it, without a jump: looks for a way round the gun, keeps it in grip.json and gives it to the clips."""
     G = json.loads(Path(grip).read_text())
     with ProcessPoolExecutor(min(6, len(clips))) as ex:
-        for clip, plan, said in ex.map(_land, [(models, idle, c, guns, before, after) for c in clips]):
-            G.setdefault("land", {})[clip] = plan
-            walk(models, clip, plan)
-            print(clip, said, flush=True)
+        found = list(ex.map(_land, [(models, idle, c, guns, before, after) for c in clips]))
+    for clip, plan, said in found:                                       # only now: two pieces of one clip are looked for in the same file
+        G.setdefault("land", {})[clip] = plan
+        walk(models, clip, plan)
+        print(clip, said, flush=True)
     Path(grip).write_text(json.dumps(G, indent=1))
 
 
